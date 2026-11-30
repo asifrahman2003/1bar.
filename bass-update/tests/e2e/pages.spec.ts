@@ -1,0 +1,50 @@
+import { expect, test } from '@playwright/test';
+
+const ROUTES = [
+  '/',
+  '/chords',
+  '/drums',
+  '/bass',
+  '/mix',
+  '/arrange',
+  '/sampling',
+  '/synths',
+  '/library',
+  '/notes',
+];
+const WIDTHS = [375, 768, 1440];
+
+for (const route of ROUTES) {
+  for (const width of WIDTHS) {
+    test(`${route} has no horizontal overflow at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(route);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
+    });
+  }
+}
+
+test('the transport changes key and tempo', async ({ page }) => {
+  await page.goto('/chords');
+  await page.getByRole('button', { name: 'Next key' }).click();
+  await expect(page.getByText('KEY').locator('b')).toHaveText('B♭');
+  await page.getByRole('button', { name: 'Faster' }).click();
+  await expect(page.getByText('BPM')).toContainText('125');
+});
+
+test('picking a chord updates the piano-roll notes', async ({ page }) => {
+  await page.goto('/chords');
+  await page.getByRole('button', { name: /^v\s*Em/ }).click();
+  await expect(page.getByText('E2 G2 B2 E3')).toBeVisible();
+});
+
+test('drum steps toggle', async ({ page }) => {
+  await page.goto('/drums');
+  const step = page.getByRole('button', { name: 'Kick, step 2' });
+  await expect(step).toHaveAttribute('aria-pressed', 'false');
+  await step.click();
+  await expect(step).toHaveAttribute('aria-pressed', 'true');
+});

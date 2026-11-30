@@ -1,0 +1,49 @@
+import { expect, test } from '@playwright/test';
+
+test.describe('rhythm lives where it is used', () => {
+  test('Chords on the grid is on the Chords page and loads a rhythm into the loop builder', async ({
+    page,
+  }) => {
+    await page.goto('/chords#chordgrid');
+    const panel = page.getByRole('region', { name: 'Chords on the grid' });
+    await expect(panel).toBeVisible();
+    await expect(
+      panel.getByRole('link', { name: 'Rhythm basics on the Drums page' }),
+    ).toHaveAttribute('href', '/drums#gridbasics');
+    const use = panel.getByRole('button', { name: 'Use this rhythm: 3-3-2 push' });
+    await use.click();
+    await expect(panel.getByRole('button', { name: 'In the loop: 3-3-2 push' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    const builder = page.getByRole('region', { name: 'Loop builder' });
+    await expect(builder.getByRole('button', { name: 'Push (3-3-2)' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  });
+
+  test('the Drums page no longer has Chords on the grid', async ({ page }) => {
+    await page.goto('/drums');
+    await expect(page.getByRole('region', { name: 'Chords on the grid' })).toHaveCount(0);
+  });
+
+  test('syncopation can be put on the clap row of the sequencer', async ({ page }) => {
+    await page.goto('/drums#gridbasics');
+    const sync = page.getByRole('region', { name: 'Syncopation' });
+    await sync.getByRole('button', { name: '3-3-2' }).click();
+    await sync.getByRole('button', { name: 'Put it on the clap row' }).click();
+    await expect(sync.getByText('Added to the clap row')).toBeVisible();
+    // 3-3-2 hits the 1/16 steps 1.1.1, 1.1.4, 1.2.3, 1.3.1, 1.3.4 and 1.4.3.
+    for (const pos of ['1.1.4', '1.2.3', '1.4.3']) {
+      await expect(
+        page.getByRole('button', {
+          name: new RegExp(`^Snare / clap, ${pos.replace(/\./g, '\\.')}`),
+        }),
+      ).toHaveAttribute('aria-pressed', 'true');
+    }
+    await expect(
+      sync.getByRole('link', { name: 'Hear the same idea with chords on the Chords page' }),
+    ).toHaveAttribute('href', '/chords#chordgrid');
+  });
+});

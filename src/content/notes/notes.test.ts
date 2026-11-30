@@ -1,0 +1,43 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { evaluate } from '@mdx-js/mdx';
+import { createElement } from 'react';
+import * as runtime from 'react/jsx-runtime';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import { noteMdxComponents } from '@/components/notes/noteMdxComponents';
+import { NOTE_GROUPS, parseNoteMeta, type NoteMeta } from './meta';
+
+// Reads the notes straight from the .mdx files, the way a build-time index would.
+const dir = fileURLToPath(new URL('.', import.meta.url));
+const files = readdirSync(dir)
+  .filter((f) => f.endsWith('.mdx'))
+  .sort();
+
+async function load(file: string) {
+  const source = readFileSync(`${dir}/${file}`, 'utf8');
+  const mod = await evaluate(source, { ...runtime, baseUrl: import.meta.url });
+  return { source, meta: parseNoteMeta(mod.meta, file), Content: mod.default };
+}
+
+describe('My notes content', () => {
+  it('has twenty-two notes in the five groups', async () => {
+    expect(files).toHaveLength(22);
+    const metas: NoteMeta[] = [];
+    for (const f of files) metas.push((await load(f)).meta);
+    const counts = NOTE_GROUPS.map((g) => metas.filter((m) => m.group === g.id).length);
+    expect(counts).toEqual([8, 2, 2, 1, 9]);
+    expect(metas.map((m) => m.order).sort((a, b) => a - b)).toEqual(
+      Array.from({ length: 22 }, (_, i) => i + 1),
+    );
+  });
+
+  it.each(files)('%s has a matching id and renders steps', async (file) => {
+    const { source, meta, Content } = await load(file);
+    expect(`${meta.id}.mdx`).toBe(file);
+    expect(source).toMatch(/^## /m);
+    const html = renderToStaticMarkup(createElement(Content, { components: noteMdxComponents }));
+    expect(html).toMatch(/<(ol|ul) role="list"/);
+    expect(html).toContain('<strong');
+  });
+});

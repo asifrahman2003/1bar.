@@ -1,0 +1,115 @@
+/* Arrange page animations. Scoped by CSS modules; all off under prefers-reduced-motion. */
+
+/* Slow playhead across the arrangement timeline. */
+.sweep {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: arr-sweep 18s linear infinite;
+  will-change: transform;
+}
+.sweep::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -1px;
+  width: 2px;
+  background: #ffffff;
+}
+
+/* Build demo overlay. Durations and delays come from inline custom properties. */
+.fill {
+  position: absolute;
+  inset: 0;
+  background: rgb(255 255 255 / 0.07);
+  transform-origin: left center;
+  /* Longhands, so the module's keyframe renaming still applies next to var(). */
+  animation-name: arr-fill;
+  animation-duration: var(--arr-total);
+  animation-timing-function: linear;
+  animation-delay: var(--arr-lead);
+  animation-fill-mode: both;
+  will-change: transform;
+}
+.run {
+  position: absolute;
+  inset: 0;
+  /* Longhands, so the module's keyframe renaming still applies next to var(). */
+  animation-name: arr-run;
+  animation-duration: var(--arr-total);
+  animation-timing-function: linear;
+  animation-delay: var(--arr-lead);
+  animation-fill-mode: both;
+  will-change: transform;
+}
+.run::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -1px;
+  width: 2px;
+  background: #ffffff;
+  box-shadow: 0 0 12px 2px rgb(255 255 255 / 0.55);
+}
+.flash {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 80%;
+  right: 0;
+  background: var(--color-amber);
+  opacity: 0;
+  /* Longhands, so the module's keyframe renaming still applies next to var(). */
+  animation-name: arr-flash;
+  animation-duration: 1.2s;
+  animation-timing-function: ease-out;
+  animation-delay: var(--arr-drop);
+  animation-fill-mode: both;
+}
+
+@keyframes arr-sweep {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes arr-run {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes arr-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes arr-flash {
+  0% {
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sweep,
+  .fill,
+  .run,
+  .flash {
+    display: none;
+  }
+}

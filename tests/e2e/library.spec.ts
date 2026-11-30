@@ -1,0 +1,63 @@
+import { expect, test } from '@playwright/test';
+
+test('picking a browser label shows its details', async ({ page }) => {
+  await page.goto('/library');
+  const labels = page.getByRole('group', { name: 'Browser labels' });
+  const midi = labels.getByRole('button', { name: 'MIDI Effects' });
+  await expect(midi).toHaveAttribute('aria-pressed', 'true');
+
+  const grooves = labels.getByRole('button', { name: 'Grooves' });
+  await grooves.click();
+  await expect(grooves).toHaveAttribute('aria-pressed', 'true');
+  await expect(midi).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByRole('heading', { level: 3, name: 'Grooves' })).toBeVisible();
+});
+
+test('an "I am looking for" shortcut selects its label', async ({ page }) => {
+  await page.goto('/library');
+  await page.getByRole('button', { name: 'A kick, clap or hat' }).click();
+  await expect(
+    page.getByRole('group', { name: 'Browser labels' }).getByRole('button', { name: 'Drums' }),
+  ).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('the detail panel sticks below the header on desktop only', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/library');
+  const detail = page.locator('#lib-detail');
+  await expect(detail).toHaveCSS('position', 'sticky');
+  // The header publishes --header-h after hydration, so poll until the offset matches it.
+  await expect
+    .poll(() =>
+      detail.evaluate(
+        (el) =>
+          parseFloat(getComputedStyle(el).top) -
+          (document.querySelector('header')?.offsetHeight ?? 0),
+      ),
+    )
+    .toBe(16);
+
+  await page.setViewportSize({ width: 375, height: 800 });
+  await expect(detail).toHaveCSS('position', 'static');
+});
+
+test('sample filters toggle and narrow the list', async ({ page }) => {
+  await page.goto('/library');
+  const sources = page.locator('#samples ul a');
+  await expect(sources).toHaveCount(17);
+
+  const filters = page.getByRole('group', { name: 'Filter sources' });
+  const free = filters.getByRole('button', { name: 'Free', exact: true });
+  await free.click();
+  await expect(free).toHaveAttribute('aria-pressed', 'true');
+  await expect(filters.getByRole('button', { name: 'All', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  );
+  await expect(sources).toHaveCount(8);
+
+  await filters.getByRole('button', { name: 'Cleared songs' }).click();
+  await expect(sources).toHaveCount(1);
+  await expect(sources.first()).toHaveAttribute('target', '_blank');
+  await expect(sources.first()).toHaveAttribute('rel', 'noopener noreferrer');
+});

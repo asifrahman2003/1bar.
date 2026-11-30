@@ -1,0 +1,78 @@
+import type { MDXContent } from 'mdx/types';
+import * as makeYourFirstBeat from './make-your-first-beat.mdx';
+import * as houseChords from './house-chords.mdx';
+import * as bassline from './bassline.mdx';
+import * as samplingWithSimpler from './sampling-with-simpler.mdx';
+import * as arrangingLoops from './arranging-loops.mdx';
+import * as vocalsWithEffects from './vocals-with-effects.mdx';
+import * as mixingAndAutomation from './mixing-and-automation.mdx';
+import * as savingExportingPlayingLive from './saving-exporting-playing-live.mdx';
+import * as synthBasics from './synth-basics.mdx';
+import * as audioEffectsByJob from './audio-effects-by-job.mdx';
+import * as phrasingAndProductionOrder from './phrasing-and-production-order.mdx';
+import * as rebuildingAReferenceDrop from './rebuilding-a-reference-drop.mdx';
+import * as robotVocals from './robot-vocals.mdx';
+import * as whatSoundIs from './what-sound-is.mdx';
+import * as harmonicsAndTimbre from './harmonics-and-timbre.mdx';
+import * as decibelsAndHeadroom from './decibels-and-headroom.mdx';
+import * as sampleRateAndBitDepth from './sample-rate-and-bit-depth.mdx';
+import * as audioVsMidi from './audio-vs-midi.mdx';
+import * as monoStereoAndPhase from './mono-stereo-and-phase.mdx';
+import * as latencyAndBufferSize from './latency-and-buffer-size.mdx';
+import * as audioFileFormats from './audio-file-formats.mdx';
+import * as listeningAndMonitoring from './listening-and-monitoring.mdx';
+import { NOTE_GROUPS, parseNoteMeta, type NoteListItem, type NoteMeta } from './meta';
+
+/**
+ * Every note, in side-list order. Server-only in practice: importing this pulls in every
+ * MDX body. Client components should import from `./meta` instead.
+ */
+
+export * from './meta';
+
+export interface Note {
+  meta: NoteMeta;
+  Content: MDXContent;
+}
+
+type MdxModule = { default: MDXContent };
+
+const MODULES: Record<string, MdxModule> = {
+  'make-your-first-beat.mdx': makeYourFirstBeat,
+  'house-chords.mdx': houseChords,
+  'bassline.mdx': bassline,
+  'sampling-with-simpler.mdx': samplingWithSimpler,
+  'arranging-loops.mdx': arrangingLoops,
+  'vocals-with-effects.mdx': vocalsWithEffects,
+  'mixing-and-automation.mdx': mixingAndAutomation,
+  'saving-exporting-playing-live.mdx': savingExportingPlayingLive,
+  'synth-basics.mdx': synthBasics,
+  'audio-effects-by-job.mdx': audioEffectsByJob,
+  'phrasing-and-production-order.mdx': phrasingAndProductionOrder,
+  'rebuilding-a-reference-drop.mdx': rebuildingAReferenceDrop,
+  'robot-vocals.mdx': robotVocals,
+  'what-sound-is.mdx': whatSoundIs,
+  'harmonics-and-timbre.mdx': harmonicsAndTimbre,
+  'decibels-and-headroom.mdx': decibelsAndHeadroom,
+  'sample-rate-and-bit-depth.mdx': sampleRateAndBitDepth,
+  'audio-vs-midi.mdx': audioVsMidi,
+  'mono-stereo-and-phase.mdx': monoStereoAndPhase,
+  'latency-and-buffer-size.mdx': latencyAndBufferSize,
+  'audio-file-formats.mdx': audioFileFormats,
+  'listening-and-monitoring.mdx': listeningAndMonitoring,
+};
+
+const groupRank = (g: NoteMeta['group']) => NOTE_GROUPS.findIndex((x) => x.id === g);
+
+export const NOTES: readonly Note[] = Object.entries(MODULES)
+  .map(([file, mod]) => ({
+    meta: parseNoteMeta((mod as Record<string, unknown>).meta, file),
+    Content: mod.default,
+  }))
+  .sort((a, b) => groupRank(a.meta.group) - groupRank(b.meta.group) || a.meta.order - b.meta.order);
+
+export const NOTE_LIST: readonly NoteListItem[] = NOTES.map(({ meta }) => ({
+  id: meta.id,
+  title: meta.title,
+  group: meta.group,
+}));

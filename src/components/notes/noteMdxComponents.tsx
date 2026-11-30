@@ -1,0 +1,57 @@
+import type { MDXComponents } from 'mdx/types';
+import {
+  HarmonicsDiagram,
+  HeadroomDiagram,
+  PanDiagram,
+  PhaseDiagram,
+  SampleRateDiagram,
+  WaveDiagram,
+} from './AudioDiagrams';
+import { Envelope, EnvelopeStage, SignalPath } from './SynthDiagrams';
+import { VocoderDiagram } from './VocoderDiagram';
+
+/*
+ * How a note's Markdown renders. A numbered list becomes the numbered step panel; a bulleted
+ * list becomes the same panel with bullets. Numbers come from a CSS counter so the Markdown can
+ * stay plain. Class names are prefixed `notes-` to keep them scoped.
+ */
+
+const list =
+  'notes-steps m-0 list-none overflow-hidden rounded-[4px] border border-line bg-panel p-0 [counter-reset:notes-step]';
+
+export const noteMdxComponents: MDXComponents = {
+  h2: ({ children }) => <h2 className="mt-6 text-[24px] first:mt-0">{children}</h2>,
+  p: ({ children }) => <p className="m-0 max-w-[62ch] text-[16px] text-dim">{children}</p>,
+  ol: ({ children }) => (
+    // role="list" keeps list semantics in Safari, which drops them with list-style: none.
+    <ol role="list" className={`${list} [--notes-marker:counter(notes-step)]`}>
+      {children}
+    </ol>
+  ),
+  ul: ({ children }) => (
+    <ul role="list" className={`${list} [--notes-marker:'•']`}>
+      {children}
+    </ul>
+  ),
+  li: ({ children }) => (
+    <li className="flex gap-3.5 border-b border-line px-4 py-3 text-dim [counter-increment:notes-step] last:border-b-0 before:min-w-[2ch] before:flex-none before:font-mono before:font-bold before:text-amber before:content-(--notes-marker)">
+      <span className="min-w-0">{children}</span>
+    </li>
+  ),
+  strong: ({ children }) => <strong className="font-semibold text-ink">{children}</strong>,
+  a: ({ href, children }) => (
+    <a href={href} className="text-amber underline-offset-2 hover:underline">
+      {children}
+    </a>
+  ),
+  SignalPath,
+  VocoderDiagram,
+  Envelope,
+  EnvelopeStage,
+  WaveDiagram,
+  HarmonicsDiagram,
+  HeadroomDiagram,
+  SampleRateDiagram,
+  PanDiagram,
+  PhaseDiagram,
+};

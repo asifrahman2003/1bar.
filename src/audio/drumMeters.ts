@@ -1,0 +1,79 @@
+/**
+ * Meter data for the drum mixer.
+ *
+ * The engine notes each hit with its AudioContext time and strip level. The
+ * mixer's single rAF loop asks for the levels at the current audio time and
+ * writes them to refs, so React never re-renders per frame.
+ */
+
+export type MeterId = 'k' | 's' | 'c' | 'o' | 'ch';
+
+export interface MeterHit {
+  /** AudioContext time the sound starts. */
+  at: number;
+  /** Strip level after mute and solo, 0–1. */
+  gain: number;
+  /** Seconds for the meter to fall back to rest. */
+  len: number;
+}
+
+/** How long a short drum hit keeps the meter up. */
+export const HIT_DECAY = 0.26;
+/** Hits older than this are dropped. */
+const KEEP = 2;
+
+const hits: Record<MeterId, MeterHit[]> = { k: [], s: [], c: [], o: [], ch: [] };
+let clock: (() => number) | null = null;
+
+/** Set the clock the meters read (the engine passes `() => ac.currentTime`). */
+export function setMeterClock(fn: (() => number) | null): void {
+  clock = fn;
+}
+
+/** The current audio time, or null before any sound has played. */
+export const meterNow = (): number | null => (clock ? clock() : null);
+
+/** Note a sound for strip `id`. Silent hits are ignored. */
+export function noteMeterHit(id: MeterId, at: number, gain: number, len = HIT_DECAY): void {
+  if (gain <= 0) return;
+  const list = hits[id];
+  list.push({ at, gain, len: Math.max(0.05, len) });
+  const cutoff = at - KEEP;
+  while (list.length && list[0]!.at + list[0]!.len < cutoff) list.shift();
+}
+
+/** Forget every hit, so the meters fall when playback stops. */
+export function clearMeterHits(): void {
+  for (const id of Object.keys(hits) as MeterId[]) hits[id] = [];
+}
+
+/**
+ * Level of one hit at time `now`: full at the start, falling linearly to 0
+ * after `len` seconds. Hits scheduled in the future do not show yet.
+ */
+export function hitLevel(hit: MeterHit, now: number): number {
+  const age = now - hit.at;
+  if (age < 0 || age >= hit.len) return 0;
+  return hit.gain * (1 - age / hit.len);
+}
+
+/** Loudest current level among `list` at time `now`. */
+export function peakLevel(list: readonly MeterHit[], now: number): number {
+  let peak = 0;
+  for (const h of list) peak = Math.max(peak, hitLevel(h, now));
+  return peak;
+}
+
+/** Current level for each strip, plus Main (the loudest strip times the Main gain). */
+export function meterLevels(now: number, main: number): Record<MeterId | 'm', number> {
+  const k = peakLevel(hits.k, now);
+  const s = peakLevel(hits.s, now);
+  const c = peakLevel(hits.c, now);
+  const o = peakLevel(hits.o, now);
+  const ch = peakLevel(hits.ch, now);
+  return { k, s, c, o, ch, m: Math.max(k, s, c, o, ch) * main };
+}
+
+/** Meter height as a 0–1 scale: a thin line at rest, 20–100% while a sound plays. */
+export const meterScale = (level: number): number =>
+  level > 0.001 ? Math.min(1, 0.2 + 0.8 * level) : 0.03;

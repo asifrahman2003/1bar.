@@ -1,0 +1,13 @@
+node_modules
+.next
+out
+.env*.local
+.env
+*.tsbuildinfo
+next-env.d.ts
+playwright-report
+test-results
+.DS_Store
+
+# Personal source notes: kept locally for Claude Code, not published.
+reference/notes-source/

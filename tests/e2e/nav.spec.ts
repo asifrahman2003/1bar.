@@ -1,0 +1,222 @@
+import { expect, test, type Page } from '@playwright/test';
+
+const mainNav = (page: Page) => page.getByRole('navigation', { name: 'Main' });
+
+test.describe('desktop nav', () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  test('a group opens on click and lists its pages with a line each', async ({ page }) => {
+    await page.goto('/library');
+    const write = mainNav(page).getByRole('button', { name: 'Write' });
+    await expect(write).toHaveAttribute('aria-expanded', 'false');
+    await expect(mainNav(page).getByRole('link', { name: /Drums/ })).toBeHidden();
+    await write.click();
+    await expect(write).toHaveAttribute('aria-expanded', 'true');
+    const panel = page.locator(`#${await write.getAttribute('aria-controls')}`);
+    await expect(panel).toBeVisible();
+    await expect(panel.getByRole('link')).toHaveCount(4);
+    await expect(panel.getByRole('link', { name: /Chords/ })).toContainText(
+      'Keys, chords and loops',
+    );
+    await expect(panel.getByRole('link', { name: /Bass/ })).toContainText('lock to the kick');
+    // Only one menu at a time.
+    await mainNav(page).getByRole('button', { name: 'Finish' }).click();
+    await expect(write).toHaveAttribute('aria-expanded', 'false');
+    await expect(mainNav(page).getByRole('button', { name: 'Finish' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+  });
+
+  test('the current group and page are marked', async ({ page }) => {
+    await page.goto('/drums');
+    const write = mainNav(page).getByRole('button', { name: 'Write' });
+    await expect(write).toHaveAttribute('aria-current', 'true');
+    await expect(mainNav(page).getByRole('button', { name: 'Build' })).not.toHaveAttribute(
+      'aria-current',
+    );
+    await write.click();
+    await expect(mainNav(page).getByRole('link', { name: /Drums/ })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    await page.goto('/notes');
+    await expect(mainNav(page).getByRole('link', { name: 'My notes' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+  });
+
+  test('Escape closes the menu and puts focus back on its button', async ({ page }) => {
+    await page.goto('/');
+    const build = mainNav(page).getByRole('button', { name: 'Build' });
+    await build.click();
+    await expect(build).toHaveAttribute('aria-expanded', 'true');
+    await page.keyboard.press('Escape');
+    await expect(build).toHaveAttribute('aria-expanded', 'false');
+    await expect(build).toBeFocused();
+  });
+
+  test('ArrowDown opens the menu and focuses the first page', async ({ page }) => {
+    await page.goto('/');
+    const finish = mainNav(page).getByRole('button', { name: 'Finish' });
+    await finish.focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(finish).toHaveAttribute('aria-expanded', 'true');
+    await expect(mainNav(page).getByRole('link', { name: /Mix/ })).toBeFocused();
+    // Tab moves on through the links; tabbing past the last one closes the menu.
+    await page.keyboard.press('Tab');
+    await expect(mainNav(page).getByRole('link', { name: /Master/ })).toBeFocused();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    await expect(mainNav(page).getByRole('link', { name: 'Library' })).toBeFocused();
+    await expect(finish).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  test('a click outside closes the menu', async ({ page }) => {
+    await page.goto('/');
+    const write = mainNav(page).getByRole('button', { name: 'Write' });
+    await write.click();
+    await expect(write).toHaveAttribute('aria-expanded', 'true');
+    await page.mouse.click(20, 500);
+    await expect(write).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  test('hovering a group opens it', async ({ page }) => {
+    await page.goto('/');
+    const build = mainNav(page).getByRole('button', { name: 'Build' });
+    await build.hover();
+    await expect(build).toHaveAttribute('aria-expanded', 'true');
+    // A click right after hover keeps it open rather than closing it.
+    await build.click();
+    await expect(build).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  test('following a link navigates and closes the menu', async ({ page }) => {
+    await page.goto('/chords');
+    const finish = mainNav(page).getByRole('button', { name: 'Finish' });
+    await finish.click();
+    await mainNav(page)
+      .getByRole('link', { name: /Master/ })
+      .click();
+    await expect(page).toHaveURL(/\/master$/);
+    await expect(finish).toHaveAttribute('aria-expanded', 'false');
+    await expect(finish).toHaveAttribute('aria-current', 'true');
+  });
+
+  test('the wordmark goes home', async ({ page }) => {
+    await page.goto('/mix');
+    await page.getByRole('banner').getByRole('link', { name: 'Onebar home' }).click();
+    await expect(page).toHaveURL(/\/$/);
+  });
+});
+
+test.describe('mobile nav', () => {
+  test.use({ viewport: { width: 375, height: 812 }, hasTouch: true });
+
+  const menuButton = (page: Page) => page.getByRole('button', { name: 'Menu' });
+
+  test('Menu opens a modal dialog with every page', async ({ page }) => {
+    await page.goto('/drums');
+    await expect(page.locator('header')).toContainText('Drums');
+    await expect(menuButton(page)).toHaveAttribute('aria-expanded', 'false');
+    await menuButton(page).click();
+    const dialog = page.getByRole('dialog', { name: 'Menu' });
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toHaveAttribute('aria-modal', 'true');
+    await expect(menuButton(page)).toHaveAttribute('aria-expanded', 'true');
+    for (const group of ['Write', 'Build', 'Finish']) {
+      await expect(dialog.getByRole('group', { name: group })).toBeVisible();
+    }
+    await expect(dialog.getByRole('link')).toHaveCount(12);
+    await expect(dialog.getByRole('link', { name: /Drums/ })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    // Focus starts inside and Tab can't leave.
+    await expect(dialog.getByRole('button', { name: 'Close' })).toBeFocused();
+    for (let i = 0; i < 16; i++) await page.keyboard.press('Tab');
+    expect(await dialog.evaluate((d) => d.contains(document.activeElement))).toBe(true);
+    await page.keyboard.press('Shift+Tab');
+    expect(await dialog.evaluate((d) => d.contains(document.activeElement))).toBe(true);
+  });
+
+  test('Escape and Close close the menu and focus returns to Menu', async ({ page }) => {
+    await page.goto('/');
+    await menuButton(page).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(menuButton(page)).toBeFocused();
+    await menuButton(page).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(menuButton(page)).toBeFocused();
+  });
+
+  test('the backdrop closes the menu', async ({ page }) => {
+    await page.goto('/');
+    await menuButton(page).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.mouse.click(10, 400);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  });
+
+  test('the page behind does not scroll while the menu is open', async ({ page }) => {
+    await page.goto('/arrange');
+    await menuButton(page).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    expect(await page.evaluate(() => getComputedStyle(document.body).overflow)).toBe('hidden');
+    await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    expect(await page.evaluate(() => getComputedStyle(document.body).overflow)).not.toBe('hidden');
+  });
+
+  test('a link navigates, closes the menu and opens the page at the top', async ({ page }) => {
+    await page.goto('/library');
+    await page.evaluate(() => window.scrollTo({ top: 1500, behavior: 'instant' }));
+    await menuButton(page).click();
+    await page.getByRole('dialog').getByRole('link', { name: /Mix/ }).click();
+    await expect(page).toHaveURL(/\/mix$/);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    await expect(page.locator('header')).toContainText('Mix');
+  });
+
+  test('the header stays at the top while you scroll', async ({ page }) => {
+    await page.goto('/sampling');
+    await page.evaluate(() => window.scrollTo({ top: 2500, behavior: 'instant' }));
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(2000);
+    const box = await page.locator('header').boundingBox();
+    expect(box?.y).toBe(0);
+    expect(box?.height).toBeLessThanOrEqual(60);
+    await expect(menuButton(page)).toBeInViewport();
+    const headerH = await page.evaluate(() =>
+      getComputedStyle(document.documentElement).getPropertyValue('--header-h'),
+    );
+    expect(parseFloat(headerH)).toBe(box?.height);
+  });
+
+  test('the transport is a compact strip and More shows the rest', async ({ page }) => {
+    await page.goto('/chords');
+    const header = page.locator('header');
+    await expect(header.getByRole('button', { name: 'Play' })).toBeVisible();
+    await expect(header.getByRole('button', { name: 'Faster' })).toBeVisible();
+    await expect(header.getByText('BPM')).toBeVisible();
+    const tap = header.getByRole('button', { name: 'Tap' });
+    await expect(tap).toBeHidden();
+    const more = header.getByRole('button', { name: 'More transport controls' });
+    await expect(more).toHaveAttribute('aria-expanded', 'false');
+    await more.click();
+    await expect(more).toHaveAttribute('aria-expanded', 'true');
+    await expect(tap).toBeVisible();
+    await expect(header.getByRole('button', { name: 'Next key' })).toBeVisible();
+    await expect(header.getByRole('button', { name: 'Next scale' })).toBeVisible();
+    await expect(header.getByText('POS')).toBeVisible();
+    // Every transport control is a 44px touch target.
+    for (const b of await header.locator('div.border-t button').all()) {
+      const box = await b.boundingBox();
+      expect(box?.height).toBeGreaterThanOrEqual(44);
+    }
+  });
+});

@@ -1,0 +1,573 @@
+import type { FilterKind, LfoTarget, SynthParams, Wave } from '@/theory/synth';
+
+/** Copy and data for the Synths page, from reference/prototype/Synth.dc.html. */
+
+export interface SynthPreset {
+  name: string;
+  params: Partial<SynthParams>;
+}
+
+export const SYNTH_PRESETS: readonly SynthPreset[] = [
+  {
+    name: 'Pluck',
+    params: {
+      wave: 'sawtooth',
+      ft: 'lowpass',
+      cut: 58,
+      res: 5,
+      a: 0,
+      d: 28,
+      s: 0,
+      r: 26,
+      lfo: 'off',
+      oct: 0,
+    },
+  },
+  {
+    name: 'Pad',
+    params: {
+      wave: 'sawtooth',
+      ft: 'lowpass',
+      cut: 46,
+      res: 2,
+      a: 62,
+      d: 50,
+      s: 80,
+      r: 75,
+      lfo: 'filter',
+      rate: 4,
+      depth: 35,
+      oct: 0,
+    },
+  },
+  {
+    name: 'Bass',
+    params: {
+      wave: 'square',
+      ft: 'lowpass',
+      cut: 38,
+      res: 4,
+      a: 0,
+      d: 30,
+      s: 65,
+      r: 18,
+      lfo: 'off',
+      oct: -1,
+    },
+  },
+  {
+    name: 'Lead',
+    params: {
+      wave: 'sawtooth',
+      ft: 'lowpass',
+      cut: 74,
+      res: 7,
+      a: 4,
+      d: 30,
+      s: 80,
+      r: 28,
+      lfo: 'pitch',
+      rate: 45,
+      depth: 22,
+      oct: 0,
+    },
+  },
+  {
+    name: 'Wobble bass',
+    params: {
+      wave: 'sawtooth',
+      ft: 'lowpass',
+      cut: 36,
+      res: 11,
+      a: 0,
+      d: 30,
+      s: 100,
+      r: 22,
+      lfo: 'filter',
+      rate: 30,
+      depth: 85,
+      oct: -1,
+    },
+  },
+  {
+    name: 'Soft keys',
+    params: {
+      wave: 'triangle',
+      ft: 'lowpass',
+      cut: 70,
+      res: 0,
+      a: 2,
+      d: 45,
+      s: 35,
+      r: 40,
+      lfo: 'vol',
+      rate: 40,
+      depth: 25,
+      oct: 0,
+    },
+  },
+];
+
+/** The note presets and "Hear it" buttons play: MIDI 48, C2 in Live. */
+export const PREVIEW_MIDI = 48;
+
+export const WAVE_OPTIONS: readonly { value: Wave; label: string }[] = [
+  { value: 'sine', label: 'Sine' },
+  { value: 'triangle', label: 'Triangle' },
+  { value: 'square', label: 'Square' },
+  { value: 'sawtooth', label: 'Saw' },
+];
+
+export const OCTAVE_OPTIONS: readonly { value: number; label: string }[] = [
+  { value: -1, label: 'Octave down' },
+  { value: 0, label: 'Normal' },
+  { value: 1, label: 'Octave up' },
+];
+
+export const FILTER_OPTIONS: readonly { value: FilterKind; label: string }[] = [
+  { value: 'lowpass', label: 'Low-pass' },
+  { value: 'highpass', label: 'High-pass' },
+  { value: 'bandpass', label: 'Band-pass' },
+];
+
+export const LFO_OPTIONS: readonly { value: LfoTarget; label: string }[] = [
+  { value: 'off', label: 'Off' },
+  { value: 'vol', label: 'Volume' },
+  { value: 'pitch', label: 'Pitch' },
+  { value: 'filter', label: 'Filter' },
+];
+
+export const LFO_NOTES: Readonly<Record<LfoTarget, string>> = {
+  off: 'Off. Pick a target to hear the LFO.',
+  vol: 'LFO to volume is tremolo.',
+  pitch: 'LFO to pitch is vibrato.',
+  filter: 'LFO to filter cutoff is the wobble.',
+};
+
+/** The "Play it" keys: C minor from MIDI 48 to 60 (C2 to C3 in Live), spelled with flats. */
+export const PLAY_KEYS: readonly { name: string; midi: number }[] = [
+  { name: 'C', midi: 48 },
+  { name: 'D', midi: 50 },
+  { name: 'E♭', midi: 51 },
+  { name: 'F', midi: 53 },
+  { name: 'G', midi: 55 },
+  { name: 'A♭', midi: 56 },
+  { name: 'B♭', midi: 58 },
+  { name: 'C', midi: 60 },
+];
+
+export const WAVES: readonly {
+  wave: Wave;
+  name: string;
+  sound: string;
+  use: string;
+  /** Screen-reader description of the harmonic bars. */
+  harmonicsLabel: string;
+}[] = [
+  {
+    wave: 'sine',
+    name: 'Sine',
+    sound: 'Pure and round. One harmonic only.',
+    use: 'Sub basses, soft tones, and as the LFO shape.',
+    harmonicsLabel: 'Only the first harmonic',
+  },
+  {
+    wave: 'triangle',
+    name: 'Triangle',
+    sound: 'Soft, with a few quiet odd harmonics.',
+    use: 'Flutes, gentle leads, mellow keys.',
+    harmonicsLabel: 'Odd harmonics only, fading fast',
+  },
+  {
+    wave: 'square',
+    name: 'Square',
+    sound: 'Hollow and woody. Odd harmonics only.',
+    use: 'Basses, chiptune leads, clarinet-like tones.',
+    harmonicsLabel: 'Odd harmonics only, fading slowly',
+  },
+  {
+    wave: 'sawtooth',
+    name: 'Sawtooth',
+    sound: 'Bright and buzzy. Every harmonic.',
+    use: 'Pads, leads, strings, supersaws. The most common starting point.',
+    harmonicsLabel: 'Every harmonic, fading slowly',
+  },
+];
+
+export interface SoundRole {
+  name: string;
+  range: string;
+  sound: string;
+  where: string;
+  live: string;
+  /** Settings for "Hear the idea", or null when the synth can't fake it. */
+  preset: Partial<SynthParams> | null;
+  /** The MIDI note that sounds, after the preset's octave shift. */
+  note: number;
+}
+
+export const ROLES: readonly SoundRole[] = [
+  {
+    name: 'Sub bass',
+    range: 'BELOW 80 HZ',
+    sound: 'A pure, deep tone you feel more than hear.',
+    where: 'Under the kick in the drop. One note at a time, kept in mono.',
+    live: 'A sine wave in Drift or Operator',
+    preset: {
+      wave: 'sine',
+      ft: 'lowpass',
+      cut: 40,
+      res: 0,
+      a: 1,
+      d: 30,
+      s: 100,
+      r: 14,
+      lfo: 'off',
+      oct: -1,
+    },
+    note: 36,
+  },
+  {
+    name: 'Mid bass',
+    range: '80 TO 300 HZ',
+    sound: 'The part of the bass you can hum. Buzzy or round.',
+    where: 'Follows the root of each chord. The groove of a house or tech house track lives here.',
+    live: 'Drift, Analog, Wavetable',
+    preset: {
+      wave: 'square',
+      ft: 'lowpass',
+      cut: 38,
+      res: 4,
+      a: 0,
+      d: 30,
+      s: 65,
+      r: 18,
+      lfo: 'off',
+      oct: -1,
+    },
+    note: 48,
+  },
+  {
+    name: 'Pluck',
+    range: 'MID',
+    sound: 'A short note that starts bright and dies quickly.',
+    where: 'Arpeggios and melodic hooks that need rhythm.',
+    live: 'Drift, Wavetable',
+    preset: {
+      wave: 'sawtooth',
+      ft: 'lowpass',
+      cut: 58,
+      res: 5,
+      a: 0,
+      d: 28,
+      s: 0,
+      r: 26,
+      lfo: 'off',
+      oct: 0,
+    },
+    note: 60,
+  },
+  {
+    name: 'Stab',
+    range: 'MID',
+    sound: 'A short, punchy chord.',
+    where: 'Off-beat house chords. See the loop builder on the Chords page.',
+    live: 'Analog, Operator, or a sampled chord in Simpler',
+    preset: null,
+    note: 0,
+  },
+  {
+    name: 'Pad',
+    range: 'MID TO HIGH',
+    sound: 'A long, soft sound that fades in and out slowly.',
+    where: 'Breakdowns and intros, and quietly under a drop to fill space.',
+    live: 'Wavetable, Meld, Analog',
+    preset: {
+      wave: 'sawtooth',
+      ft: 'lowpass',
+      cut: 46,
+      res: 2,
+      a: 62,
+      d: 50,
+      s: 80,
+      r: 75,
+      lfo: 'filter',
+      rate: 4,
+      depth: 35,
+      oct: 0,
+    },
+    note: 55,
+  },
+  {
+    name: 'Lead',
+    range: 'MID TO HIGH',
+    sound: 'A bright single line that sits on top.',
+    where: 'The hook in the drop. Leave it out of the verse so it means something.',
+    live: 'Wavetable, Drift',
+    preset: {
+      wave: 'sawtooth',
+      ft: 'lowpass',
+      cut: 74,
+      res: 7,
+      a: 4,
+      d: 30,
+      s: 80,
+      r: 28,
+      lfo: 'pitch',
+      rate: 45,
+      depth: 22,
+      oct: 0,
+    },
+    note: 67,
+  },
+  {
+    name: 'Keys',
+    range: 'MID',
+    sound: 'Piano or electric piano. Warm, with a clear attack.',
+    where: 'Soulful and deep house chords.',
+    live: 'Electric, or a piano from Sounds',
+    preset: {
+      wave: 'triangle',
+      ft: 'lowpass',
+      cut: 70,
+      res: 0,
+      a: 2,
+      d: 45,
+      s: 35,
+      r: 40,
+      lfo: 'vol',
+      rate: 40,
+      depth: 25,
+      oct: 0,
+    },
+    note: 60,
+  },
+  {
+    name: 'Vocal chop',
+    range: 'MID TO HIGH',
+    sound: 'A slice of a voice played like a note.',
+    where: 'As a hook, or as the answer in a call and response.',
+    live: 'Simpler in Slice mode',
+    preset: null,
+    note: 0,
+  },
+  {
+    name: 'FX and risers',
+    range: 'FULL RANGE',
+    sound: 'Noise sweeps, impacts and swells.',
+    where: 'Around every section change. See the Arrange page.',
+    live: 'Samples, or the noise oscillator in Drift or Operator',
+    preset: null,
+    note: 0,
+  },
+];
+
+export const INSTRUMENTS: readonly { name: string; color: string; what: string; use: string }[] = [
+  {
+    name: 'Drum Rack',
+    color: 'var(--color-pink)',
+    what: 'A grid of pads, each holding its own sound.',
+    use: 'Every drum part. Also vocal chops and one-shots you want on separate pads.',
+  },
+  {
+    name: 'Simpler',
+    color: 'var(--color-yellow)',
+    what: 'Plays one sample across the keyboard, or slices it.',
+    use: 'Chopping loops, playing a vocal or string sample as an instrument.',
+  },
+  {
+    name: 'Sampler',
+    color: 'var(--color-yellow)',
+    what: "Simpler's bigger sibling, with many samples layered across the keys.",
+    use: 'Realistic instruments and detailed sample design. Skip it at first.',
+  },
+  {
+    name: 'Drift',
+    color: 'var(--color-amber)',
+    what: 'A small subtractive synth that sounds warm and slightly unstable.',
+    use: 'Basses, plucks and leads when you want something good fast.',
+  },
+  {
+    name: 'Analog',
+    color: 'var(--color-amber)',
+    what: 'A classic two-oscillator subtractive synth.',
+    use: 'Vintage basses, brass-like stabs, pads.',
+  },
+  {
+    name: 'Operator',
+    color: 'var(--color-green)',
+    what: 'An FM synth with four oscillators that can also do simple additive and subtractive sounds.',
+    use: 'Sub basses, bells, electric-piano tones, sharp house basses.',
+  },
+  {
+    name: 'Wavetable',
+    color: 'var(--color-blue)',
+    what: 'Two oscillators that move through stored wave shapes.',
+    use: 'Modern basses, evolving pads, wide leads.',
+  },
+  {
+    name: 'Meld',
+    color: 'var(--color-blue)',
+    what: 'Two engines blended together, built for textures.',
+    use: 'Atmospheres, drones and unusual tones.',
+  },
+  {
+    name: 'Electric',
+    color: 'var(--color-violet)',
+    what: 'A model of an electric piano.',
+    use: 'Soulful house chords and keys.',
+  },
+  {
+    name: 'Collision',
+    color: 'var(--color-violet)',
+    what: 'Models struck objects: mallets, bars, membranes.',
+    use: 'Marimba and bell tones, tuned percussion.',
+  },
+  {
+    name: 'Tension',
+    color: 'var(--color-violet)',
+    what: 'Models a plucked, bowed or hammered string.',
+    use: 'String-like plucks and odd guitar-ish sounds.',
+  },
+  {
+    name: 'Impulse',
+    color: 'var(--color-pink)',
+    what: 'An older eight-slot drum sampler.',
+    use: 'Quick kits. Drum Rack does more.',
+  },
+];
+
+export const INSTRUMENTS_NOTE =
+  'Cards marked Suite only come with Live Suite; each one names what to use in Live Standard instead. The descriptions are from memory. “Hear the idea” plays a rough version on the synth at the top of this page, not the real instrument.';
+
+export const SYNTH_TYPES: readonly { type: string; how: string; good: string; live: string }[] = [
+  {
+    type: 'Subtractive',
+    how: 'Start with a bright oscillator and filter harmonics away. This is the synth at the top of this page.',
+    good: 'Basses, leads, pads, plucks. Most classic synth sounds.',
+    live: 'Analog, Drift',
+  },
+  {
+    type: 'Additive',
+    how: 'Build the sound up by stacking simple waves, one harmonic at a time.',
+    good: 'Organs, bells, evolving textures.',
+    live: 'Operator (additive mode), or a free synth such as Surge XT',
+  },
+  {
+    type: 'FM',
+    how: 'One oscillator changes the pitch of another very fast, which creates new harmonics.',
+    good: 'Metallic bells, electric pianos, sharp basses.',
+    live: 'Operator, or a free synth such as Surge XT',
+  },
+  {
+    type: 'Wavetable',
+    how: 'An oscillator that moves through a set of stored wave shapes, so the tone changes as it plays.',
+    good: 'Modern basses, moving pads, anything that morphs.',
+    live: 'Wavetable, or the free Vital',
+  },
+  {
+    type: 'Sampling',
+    how: 'Plays back recorded audio and treats it like an oscillator, with a filter and envelope after it.',
+    good: 'Drums, vocal chops, real instruments.',
+    live: 'Simpler, Sampler',
+  },
+];
+
+export const SYNTH_TYPES_NOTE =
+  'Your notes name two basic approaches: shaping a bright sound down, and building one up. This table is added on top of them. Live Standard covers subtractive and sampling; for FM, additive and wavetable in Standard, use a free synth.';
+
+/** EQ bands, in hertz. */
+export const FREQ_BANDS: readonly {
+  name: string;
+  lo: number;
+  hi: number;
+  range: string;
+  color: string;
+}[] = [
+  { name: 'Sub', lo: 20, hi: 60, range: '20–60', color: 'var(--color-amber)' },
+  { name: 'Bass', lo: 60, hi: 250, range: '60–250', color: 'var(--color-orange)' },
+  { name: 'Low mids', lo: 250, hi: 500, range: '250–500', color: 'var(--color-pink)' },
+  { name: 'Mids', lo: 500, hi: 2000, range: '500–2k', color: 'var(--color-violet)' },
+  { name: 'Upper mids', lo: 2000, hi: 4000, range: '2k–4k', color: 'var(--color-blue)' },
+  { name: 'Presence', lo: 4000, hi: 6000, range: '4k–6k', color: 'var(--color-green)' },
+  { name: 'Air', lo: 6000, hi: 20000, range: '6k–20k', color: 'var(--color-yellow)' },
+];
+
+/** Where each part of a track has most of its energy, in hertz. A rough guide. */
+export const FREQ_LANES: readonly { name: string; lo: number; hi: number; color: string }[] = [
+  { name: 'Kick', lo: 40, hi: 120, color: 'var(--color-amber)' },
+  { name: 'Bass', lo: 40, hi: 300, color: 'var(--color-orange)' },
+  { name: 'Chords', lo: 200, hi: 3000, color: 'var(--color-violet)' },
+  { name: 'Vocal', lo: 150, hi: 8000, color: 'var(--color-pink)' },
+  { name: 'Clap', lo: 800, hi: 6000, color: 'var(--color-blue)' },
+  { name: 'Hats', lo: 5000, hi: 16000, color: 'var(--color-yellow)' },
+];
+
+export const FREQ_LANES_LABEL =
+  'Rough frequency ranges: kick and bass sit lowest, chords and vocals in the middle, claps higher, hats at the top';
+
+/** Axis ticks under the lanes. */
+export const FREQ_TICKS: readonly { hz: number; label: string }[] = [
+  { hz: 20, label: '20' },
+  { hz: 50, label: '50' },
+  { hz: 100, label: '100' },
+  { hz: 200, label: '200' },
+  { hz: 500, label: '500' },
+  { hz: 1000, label: '1k' },
+  { hz: 2000, label: '2k' },
+  { hz: 5000, label: '5k' },
+  { hz: 10000, label: '10k' },
+  { hz: 20000, label: '20k' },
+];
+
+export const FREQ_TIPS: readonly { source: 'notes' | 'added'; title: string; body: string }[] = [
+  {
+    source: 'notes',
+    title: 'Hear only the low end',
+    body: 'Low-pass at about 150 Hz and only the kick and bass are left.',
+  },
+  {
+    source: 'notes',
+    title: 'Hear everything else',
+    body: 'Low-cut at about 200 Hz and you hear only hats, vocals and chords.',
+  },
+  {
+    source: 'added',
+    title: 'Two sounds, one range',
+    body: 'Where two lanes overlap, the sounds compete. Cut a little from one of them there, or sidechain it.',
+  },
+];
+
+/** Section copy. */
+export const SYNTH_COPY = {
+  modules: {
+    tag: 'Synths',
+    title: 'One synth, four modules',
+    intro:
+      'Every synth is built from these parts. Change a control, watch the graph move, then press a key to hear it.',
+  },
+  waves: {
+    tag: 'Oscillators',
+    title: 'The four basic waveforms',
+    intro:
+      'The shape decides which harmonics are in the sound, and the harmonics decide how bright it is. Each bar is one harmonic above the note you play.',
+  },
+  roles: {
+    tag: 'Instruments',
+    title: 'Sounds by role: what each one is for',
+    intro:
+      'A track is built from a handful of roles. For each: what it sounds like, where it goes, and which Live instrument to reach for.',
+  },
+  types: {
+    tag: 'Synthesis',
+    title: 'Five kinds of synth',
+    intro:
+      'Different ways of getting to a sound. The last column names instruments in Live that work this way. Which ones you have depends on your edition.',
+  },
+  freq: {
+    tag: 'Frequency map',
+    title: 'Where sounds live, from 20 Hz to 20 kHz',
+    intro:
+      'Use this when you reach for EQ Eight. Band ranges are in hertz. The lanes are a rough guide to where each part of a track has most of its energy.',
+  },
+} as const;

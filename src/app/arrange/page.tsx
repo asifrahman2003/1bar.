@@ -1,0 +1,104 @@
+import type { Metadata } from 'next';
+import type { CSSProperties } from 'react';
+import Link from 'next/link';
+import { Section } from '@/components/ui/Section';
+import { ArrangementTimeline } from '@/components/arrange/ArrangementTimeline';
+import { AutomationShapes } from '@/components/arrange/AutomationShapes';
+import { BuildDemo } from '@/components/arrange/BuildDemo';
+import { BuildRecipes } from '@/components/arrange/BuildRecipes';
+import { CallResponseChart } from '@/components/arrange/CallResponseChart';
+import { CardGrid, LessonBox, SubHeading } from '@/components/arrange/Cards';
+import { TransitionTable } from '@/components/arrange/TransitionTable';
+import {
+  AUTOMATION_SECTION,
+  BUILD_SECTION,
+  CALL_RESPONSE,
+  DRAW_AUTOMATION,
+  ELASTIC,
+  LOOP_TO_TRACK,
+  SHAPES_TITLE,
+  SIX_MOVES,
+  TECHNIQUES,
+  TECHNIQUES_TITLE,
+  TRANSITIONS_TITLE,
+  WHAT_TO_AUTOMATE,
+  WHAT_TO_AUTOMATE_TITLE,
+} from '@/content/arrange';
+
+export const metadata: Metadata = { title: 'Arrangement' };
+
+export default function ArrangePage() {
+  return (
+    <>
+      <section
+        id="arrange"
+        aria-labelledby="arrange-title"
+        className="flex flex-col gap-7 pt-14 pb-14"
+      >
+        <div className="flex flex-col gap-4">
+          <span
+            className="tag self-start"
+            style={{ '--tag': 'var(--color-blue)' } as CSSProperties}
+          >
+            {LOOP_TO_TRACK.tag}
+          </span>
+          <h1 id="arrange-title" className="text-[clamp(34px,5vw,52px)]">
+            {LOOP_TO_TRACK.title}
+          </h1>
+          <p className="max-w-[62ch] text-[17px] text-dim">{LOOP_TO_TRACK.intro}</p>
+        </div>
+        <ArrangementTimeline />
+        <SubHeading>{TECHNIQUES_TITLE}</SubHeading>
+        <CardGrid cards={TECHNIQUES} />
+        <LessonBox lesson={SIX_MOVES} />
+      </section>
+
+      <Section
+        id="sections"
+        tag={BUILD_SECTION.tag}
+        tagColor="var(--color-violet)"
+        title={BUILD_SECTION.title}
+        intro={BUILD_SECTION.intro}
+      >
+        <BuildDemo />
+        <BuildRecipes />
+        <SubHeading>{ELASTIC.title}</SubHeading>
+        <p className="-mt-3 max-w-[62ch] text-dim">{ELASTIC.intro}</p>
+        <CardGrid cards={ELASTIC.cards} min={270} />
+        <SubHeading>{TRANSITIONS_TITLE}</SubHeading>
+        <TransitionTable />
+      </Section>
+
+      <Section
+        id="automation"
+        tag={AUTOMATION_SECTION.tag}
+        tagColor="var(--color-green)"
+        title={AUTOMATION_SECTION.title}
+        intro={AUTOMATION_SECTION.intro}
+      >
+        <LessonBox lesson={DRAW_AUTOMATION} />
+        <SubHeading>{SHAPES_TITLE}</SubHeading>
+        <AutomationShapes />
+        <SubHeading>{WHAT_TO_AUTOMATE_TITLE}</SubHeading>
+        <CardGrid cards={WHAT_TO_AUTOMATE} />
+      </Section>
+
+      <Section
+        id="callresponse"
+        tag={CALL_RESPONSE.tag}
+        tagColor="var(--color-pink)"
+        title={CALL_RESPONSE.title}
+        intro={CALL_RESPONSE.intro}
+      >
+        <CallResponseChart />
+        <CardGrid cards={CALL_RESPONSE.cards} as="h3" />
+        <Link
+          href={CALL_RESPONSE.link.href}
+          className="self-start py-2 text-[15px] font-semibold text-amber underline-offset-4 hover:underline"
+        >
+          {CALL_RESPONSE.link.label}
+        </Link>
+      </Section>
+    </>
+  );
+}

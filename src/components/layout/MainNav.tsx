@@ -1,0 +1,214 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
+import { NAV, isCurrent, type NavGroup } from '@/content/site';
+
+/** How long the pointer rests on a group before it opens, and how long after leaving it closes. */
+const HOVER_OPEN_MS = 120;
+const HOVER_CLOSE_MS = 220;
+
+const pillClass = (active: boolean) =>
+  `relative flex items-center gap-1.5 rounded-[6px] px-3 py-2 text-[13px] font-medium whitespace-nowrap transition-colors duration-200 min-[1280px]:px-3.5 min-[1280px]:text-[14px] ${
+    active ? 'text-bg' : 'text-ink hover:bg-raised'
+  }`;
+
+const buttonOf = (id: string) => document.getElementById(`nav-btn-${id}`);
+const linksOf = (id: string) =>
+  Array.from(document.querySelectorAll<HTMLElement>(`#nav-panel-${id} a`));
+
+/** One amber highlight shared by every entry, so it slides to the current section. */
+function ActivePill() {
+  return (
+    <motion.span
+      layoutId="nav-active"
+      aria-hidden="true"
+      className="absolute inset-0 z-0 rounded-[6px] bg-amber"
+      transition={{ type: 'spring', stiffness: 420, damping: 36 }}
+    />
+  );
+}
+
+/**
+ * The desktop main nav: Write, Build and Finish open small menus of their pages; Library and
+ * My notes are plain links. Hidden below 821px, where MobileMenu takes over.
+ */
+/** The last menu opens leftwards from its right edge, so it stays inside narrow windows. */
+const lastGroup = NAV.filter((e) => e.kind === 'group').at(-1)?.id;
+
+export function MainNav() {
+  const pathname = usePathname();
+  const reduce = useReducedMotion();
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [lastPath, setLastPath] = useState(pathname);
+  const navRef = useRef<HTMLElement>(null);
+  const timer = useRef<number | undefined>(undefined);
+  /** The group that hover opened, so a click soon after keeps it open instead of closing it. */
+  const hoverOpened = useRef<string | null>(null);
+
+  // Following a link closes the menu.
+  if (lastPath !== pathname) {
+    setLastPath(pathname);
+    setOpenId(null);
+  }
+
+  const clearTimer = () => window.clearTimeout(timer.current);
+
+  // Escape closes and returns focus; a click or tap outside the nav closes.
+  useEffect(() => {
+    if (!openId) return;
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setOpenId(null);
+      buttonOf(openId)?.focus();
+    };
+    const onDown = (e: PointerEvent) => {
+      if (!navRef.current?.contains(e.target as Node)) setOpenId(null);
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onDown);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', onDown);
+    };
+  }, [openId]);
+
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  const onButtonKey = (e: KeyboardEvent, id: string) => {
+    if (e.key !== 'ArrowDown') return;
+    e.preventDefault();
+    setOpenId(id);
+    // The panel is in the DOM already; it shows on the next render.
+    requestAnimationFrame(() => linksOf(id)[0]?.focus());
+  };
+
+  const onPanelKey = (e: KeyboardEvent, id: string) => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    const links = linksOf(id);
+    const i = links.indexOf(document.activeElement as HTMLElement);
+    if (i < 0) return;
+    e.preventDefault();
+    if (e.key === 'ArrowUp' && i === 0) buttonOf(id)?.focus();
+    else links[Math.min(links.length - 1, e.key === 'ArrowDown' ? i + 1 : i - 1)]?.focus();
+  };
+
+  const group = (g: NavGroup, alignRight: boolean) => {
+    const open = openId === g.id;
+    const active = g.items.some((item) => isCurrent(item.href, pathname));
+    const hover = (e: React.PointerEvent, next: string | null) => {
+      if (e.pointerType !== 'mouse' || !window.matchMedia('(pointer: fine)').matches) return;
+      clearTimer();
+      timer.current = window.setTimeout(
+        () => {
+          if (next) hoverOpened.current = next;
+          setOpenId((cur) => (next ? next : cur === g.id ? null : cur));
+        },
+        next ? HOVER_OPEN_MS : HOVER_CLOSE_MS,
+      );
+    };
+    return (
+      <li
+        key={g.id}
+        className="relative"
+        onPointerEnter={(e) => hover(e, g.id)}
+        onPointerLeave={(e) => hover(e, null)}
+        onBlur={(e) => {
+          // Tabbing out of the button and its menu closes it.
+          const to = e.relatedTarget as Node | null;
+          if (to && !e.currentTarget.contains(to)) setOpenId((cur) => (cur === g.id ? null : cur));
+        }}
+      >
+        <button
+          id={`nav-btn-${g.id}`}
+          type="button"
+          aria-expanded={open}
+          aria-controls={`nav-panel-${g.id}`}
+          aria-current={active ? 'true' : undefined}
+          onClick={() => {
+            clearTimer();
+            const pinHover = open && hoverOpened.current === g.id;
+            hoverOpened.current = null;
+            if (!pinHover) setOpenId(open ? null : g.id);
+          }}
+          onKeyDown={(e) => onButtonKey(e, g.id)}
+          className={pillClass(active)}
+        >
+          {active ? <ActivePill /> : null}
+          <span className="relative z-10">{g.label}</span>
+          <svg
+            aria-hidden="true"
+            width="10"
+            height="10"
+            viewBox="0 0 10 10"
+            className={`relative z-10 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
+          >
+            <path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.5" />
+          </svg>
+        </button>
+        {/* The transparent top padding bridges the gap, so moving the pointer down keeps it open. */}
+        <div
+          id={`nav-panel-${g.id}`}
+          hidden={!open}
+          className={`absolute top-full z-40 pt-2 ${alignRight ? 'right-0' : 'left-0'}`}
+          onKeyDown={(e) => onPanelKey(e, g.id)}
+        >
+          <motion.ul
+            initial={false}
+            animate={open ? { opacity: 1, y: 0 } : { opacity: 0, y: -4 }}
+            transition={{ duration: open && !reduce ? 0.16 : 0, ease: 'easeOut' }}
+            className="flex w-[264px] flex-col gap-0.5 rounded-[4px] border border-line bg-inset p-1.5 shadow-[0_12px_32px_rgb(0_0_0/0.45)]"
+          >
+            {g.items.map((item) => {
+              const here = isCurrent(item.href, pathname);
+              return (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    aria-current={here ? 'page' : undefined}
+                    onClick={() => setOpenId(null)}
+                    className={`flex flex-col gap-0.5 rounded-[3px] px-3 py-2 transition-colors ${
+                      here ? 'bg-amber/15' : 'hover:bg-raised focus-visible:bg-raised'
+                    }`}
+                  >
+                    <span className={`text-[14px] font-medium ${here ? 'text-amber' : 'text-ink'}`}>
+                      {item.label}
+                    </span>
+                    {item.description ? (
+                      <span className="text-[13px] leading-snug text-dim">{item.description}</span>
+                    ) : null}
+                  </Link>
+                </li>
+              );
+            })}
+          </motion.ul>
+        </div>
+      </li>
+    );
+  };
+
+  return (
+    <nav ref={navRef} aria-label="Main" className="max-[820px]:hidden">
+      <ul className="flex gap-1 rounded-[10px] border border-line bg-inset p-1">
+        {NAV.map((entry) => {
+          if (entry.kind === 'group') return group(entry, entry.id === lastGroup);
+          const active = isCurrent(entry.href, pathname);
+          return (
+            <li key={entry.href}>
+              <Link
+                href={entry.href}
+                aria-current={active ? 'page' : undefined}
+                className={pillClass(active)}
+              >
+                {active ? <ActivePill /> : null}
+                <span className="relative z-10">{entry.label}</span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}

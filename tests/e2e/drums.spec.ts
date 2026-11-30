@@ -1,0 +1,144 @@
+import { expect, test } from '@playwright/test';
+
+test.describe('Drums page', () => {
+  test('shows the build tips and the rhythm basics section', async ({ page }) => {
+    await page.goto('/drums');
+    await expect(page.getByRole('heading', { name: 'Six ways to build the drums' })).toBeVisible();
+    await expect(page.locator('#gridbasics')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Beats, bars and the grid' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Using the grid in Live' })).toBeVisible();
+  });
+
+  test('picking a grid changes the step count', async ({ page }) => {
+    await page.goto('/drums#gridbasics');
+    const grid = page.getByRole('region', { name: 'The grid', exact: true });
+    await expect(grid).toContainText('16 steps');
+    await grid.getByRole('button', { name: '1/8 triplet' }).click();
+    await expect(grid).toContainText('12 steps');
+    await expect(grid.getByRole('button', { name: '1/8 triplet' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  });
+
+  test('the grid demo toggles between play and stop', async ({ page }) => {
+    await page.goto('/drums#gridbasics');
+    const grid = page.getByRole('region', { name: 'The grid', exact: true });
+    await grid.getByRole('button', { name: 'Hear two bars' }).click();
+    await expect(grid.getByRole('button', { name: 'Stop' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  });
+
+  test('syncopation shows how to count the selected rhythm', async ({ page }) => {
+    await page.goto('/drums#gridbasics');
+    const sync = page.getByRole('region', { name: 'Syncopation' });
+    await sync.getByRole('button', { name: 'Off-beat' }).click();
+    await expect(sync).toContainText('· · & · · · & · · · & · · · & ·');
+    await expect(sync).toContainText('Drummers count 16ths as 1 e & a');
+  });
+
+  test('the grid demos label positions with the ruler only', async ({ page }) => {
+    await page.goto('/drums#gridbasics');
+    const grid = page.getByRole('region', { name: 'The grid', exact: true });
+    await expect(grid).toContainText('Count them 1 e and a.');
+    // No per-step count row under the cells: no lone "e" or "&" labels.
+    await expect(grid.getByText('e', { exact: true })).toHaveCount(0);
+    await grid.getByRole('button', { name: '1/8 triplet' }).click();
+    await expect(grid).toContainText('Count them 1 trip let.');
+    await expect(grid.getByText('trip', { exact: true })).toHaveCount(0);
+  });
+
+  test('the sequencer has a swing control', async ({ page }) => {
+    await page.goto('/drums');
+    const swing = page.getByRole('slider', { name: 'Swing' });
+    await expect(swing).toHaveValue('0');
+    // Retry the fill: before hydration the input changes without React seeing it.
+    await expect(async () => {
+      await swing.fill('50');
+      await expect(page.getByText('50%')).toBeVisible({ timeout: 1000 });
+    }).toPass();
+  });
+
+  test('the mixer has six strips with the prototype levels', async ({ page }) => {
+    await page.goto('/drums');
+    const mixer = page.getByRole('region', { name: 'Mixer' });
+    const levels: [string, string][] = [
+      ['Kick', '90'],
+      ['Snare / clap', '80'],
+      ['Closed hat', '60'],
+      ['Open hat', '60'],
+      ['Chords', '80'],
+      ['Main', '90'],
+    ];
+    for (const [name, value] of levels) {
+      await expect(mixer.getByRole('slider', { name: `${name} volume` })).toHaveValue(value);
+      await expect(mixer.getByRole('button', { name: `Mute ${name}` })).toBeVisible();
+    }
+    await expect(mixer.getByRole('button', { name: 'Solo Chords' })).toBeVisible();
+    await expect(mixer.getByRole('button', { name: 'Solo Main' })).toHaveCount(0);
+    await expect(page.getByText('The Chords strip controls the chord finder')).toBeVisible();
+  });
+
+  test('mute and solo toggle on the mixer', async ({ page }) => {
+    await page.goto('/drums');
+    const mixer = page.getByRole('region', { name: 'Mixer' });
+    const mute = mixer.getByRole('button', { name: 'Mute Chords' });
+    await mute.click();
+    await expect(mute).toHaveAttribute('aria-pressed', 'true');
+    const solo = mixer.getByRole('button', { name: 'Solo Kick' });
+    await solo.click();
+    await expect(solo).toHaveAttribute('aria-pressed', 'true');
+    await mixer.getByRole('slider', { name: 'Main volume' }).fill('50');
+    await expect(mixer.getByRole('slider', { name: 'Main volume' })).toHaveValue('50');
+  });
+});
+
+test.describe('Sequencer length and grid', () => {
+  test('lengthening copies bar 1 and names cells bar.beat like Live', async ({ page }) => {
+    await page.goto('/drums');
+    const seq = page.getByRole('region', { name: 'Sequencer', exact: true });
+    await expect(seq.getByRole('button', { name: '1 bar', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await seq.getByRole('button', { name: '2 bars', exact: true }).click();
+    await expect(seq.getByText('2 bars · 32 steps')).toBeVisible();
+    await expect(
+      seq.getByText('New bars start as a copy, like Duplicate Loop in Live.'),
+    ).toBeVisible();
+    // House has a kick on every beat; bar 2 starts as a copy of bar 1.
+    const kick = seq.getByRole('button', { name: 'Kick, 2.2', exact: true });
+    await expect(kick).toHaveAttribute('aria-pressed', 'true');
+    const off = seq.getByRole('button', { name: 'Kick, 2.1.2', exact: true });
+    await off.click();
+    await expect(off).toHaveAttribute('aria-pressed', 'true');
+    await expect(seq.getByRole('button', { name: 'Kick, 1.1.2', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+  });
+
+  test('the 1/8 grid shows 8 cells a bar and marks hidden 16ths', async ({ page }) => {
+    await page.goto('/drums');
+    const seq = page.getByRole('region', { name: 'Sequencer', exact: true });
+    await seq.getByRole('button', { name: 'Tech house' }).click();
+    await seq.getByRole('button', { name: '1/8 grid' }).click();
+    const steps = seq.getByRole('region', { name: 'Drum steps' });
+    await expect(steps.getByRole('button', { name: /^Kick, / })).toHaveCount(8);
+    // Tech house has a closed hat on the second 16th, so beat 1's cell says so.
+    await expect(
+      steps.getByRole('button', {
+        name: 'Closed hat, 1.1, plus a 1/16 note after it',
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(seq.getByText('Dots mark 1/16 notes', { exact: false })).toBeVisible();
+    // Back at 1/16 the hidden hat is still there.
+    await seq.getByRole('button', { name: '1/16 grid' }).click();
+    await expect(
+      steps.getByRole('button', { name: 'Closed hat, 1.1.2', exact: true }),
+    ).toHaveAttribute('aria-pressed', 'true');
+  });
+});

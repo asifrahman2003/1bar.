@@ -1,0 +1,43 @@
+'use client';
+
+import { useMemo } from 'react';
+import { useTransport } from '@/store/transport';
+import { useChords } from '@/store/chords';
+import { SCALES, type Scale } from '@/theory/scales';
+import { ROOT_NAMES, scaleNoteNames } from '@/theory/notes';
+import { diatonicChords, type Chord } from '@/theory/chords';
+import { progressionsFor, type Progression } from '@/theory/progressions';
+
+export interface KeyInfo {
+  root: number;
+  scaleIndex: number;
+  scale: Scale;
+  /** Note names of the scale, spelled for the key. */
+  names: string[];
+  /** e.g. "A Minor" */
+  title: string;
+  chords: Chord[];
+  progressions: readonly Progression[];
+}
+
+/** Everything the Chords page derives from the current key, scale and chord options. */
+export function useKey(): KeyInfo {
+  const root = useTransport((s) => s.root);
+  const scaleIndex = useTransport((s) => s.scaleIndex);
+  const seventh = useChords((s) => s.seventh);
+  const doubleRoot = useChords((s) => s.doubleRoot);
+
+  return useMemo(() => {
+    const scale = SCALES[scaleIndex]!;
+    const names = scaleNoteNames(root, scale.intervals);
+    return {
+      root,
+      scaleIndex,
+      scale,
+      names,
+      title: `${names[0] ?? ROOT_NAMES[root]} ${scale.name}`,
+      chords: diatonicChords(root, scale, { seventh, doubleRoot }),
+      progressions: progressionsFor(scale),
+    };
+  }, [root, scaleIndex, seventh, doubleRoot]);
+}

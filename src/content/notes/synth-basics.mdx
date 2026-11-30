@@ -1,0 +1,46 @@
+export const meta = {
+  id: 'synth-basics',
+  title: 'Synth basics',
+  group: 'sound-design',
+  order: 9,
+  source: 'Music production 2',
+  intro:
+    'A synthesizer is a collection of modules used to create sounds. Some synths lay the modules out in a row. Modular synths let you pick modules and connect them any way you like.',
+  tip: 'Learn what each module does and you can get the sound you want from any synth.',
+  keys: [],
+  video: {
+    label: 'Watch the synthesizer video from your notes',
+    url: 'https://youtu.be/c3udLCvoCC0',
+  },
+};
+
+<SignalPath />
+
+<Envelope>
+  <EnvelopeStage name="Attack">Time from silence to peak after you press a key.</EnvelopeStage>
+  <EnvelopeStage name="Decay">Time to drop from the peak to the sustain level.</EnvelopeStage>
+  <EnvelopeStage name="Sustain">The level it holds while the key stays down.</EnvelopeStage>
+  <EnvelopeStage name="Release">Time to fade to silence after you let go.</EnvelopeStage>
+</Envelope>
+
+## The words, with your metaphors
+
+- **Amplitude.** The height of the waveform, heard as loudness. Think of altitude: the harder the collision, the taller the mountain.
+- **Frequency.** How many times the waveform repeats each second, in Hertz. 20 Hz is a very low pitch, 16,000 Hz a very high one. Think of a car engine: more revs, higher note.
+- **Oscillator.** The part that creates sound. Think of a throat. Each waveform is a voice: sine, square, sawtooth, triangle. Several oscillators are several singers.
+- **Filter.** Lets some frequencies through and turns others down. Think of a kitchen strainer. A low-pass tames a bright oscillator.
+- **Timbre / tone.** What makes two sounds different at the same pitch and loudness: sharp, round, reedy, brassy, bright. Think of flavour: all apples, but Gala is not Honeycrisp.
+- **Envelope.** Wraps around a sound and shapes it from the moment it begins until it ends. The amp envelope shapes volume over time.
+
+## LFO: point the pendulum at a knob
+
+- **What it is.** A low frequency oscillator, usually too slow to hear. You use its swing to control something else.
+- **LFO to volume** gives tremolo.
+- **LFO to pitch** gives vibrato.
+- **LFO to filter cutoff** gives a wobble bass.
+
+## Modulation and key tracking
+
+- **Modulation** means change. In music theory it is a key change mid-song. In a synth it is any parameter changing over time.
+- **Key tracking** links the keyboard to a parameter. Without pitch key tracking, every key would play the same note.
+- **Filter key tracking** opens the filter as you play higher, so high notes do not sound muffled.

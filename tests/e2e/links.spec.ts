@@ -1,0 +1,102 @@
+import { expect, test, type Page } from '@playwright/test';
+
+/**
+ * Every internal link lands where it should: a page link opens at the top, and a
+ * #section link puts its section just below the sticky header (also on direct loads),
+ * even when content above it changes size while the page settles.
+ */
+
+const ROUTES = [
+  '/',
+  '/chords',
+  '/drums',
+  '/bass',
+  '/arrange',
+  '/sampling',
+  '/synths',
+  '/mix',
+  '/master',
+  '/reference',
+  '/library',
+  '/notes',
+];
+
+/** Where the hash target sits relative to the header: 0 means right under it. */
+async function hashLanding(page: Page) {
+  return page.evaluate(() => {
+    const hash = decodeURIComponent(location.hash.slice(1));
+    const el =
+      document.getElementById(hash) ?? document.querySelector<HTMLElement>('[data-hash-landing]');
+    const header = document.querySelector('header')?.getBoundingClientRect().height ?? 0;
+    const maxY = document.documentElement.scrollHeight - innerHeight;
+    if (!el) return { found: false, gap: NaN, atBottom: false };
+    return {
+      found: true,
+      gap: el.getBoundingClientRect().top - header,
+      atBottom: scrollY >= maxY - 2,
+    };
+  });
+}
+
+for (const width of [1440, 390]) {
+  test(`every internal link lands at the top or on its section (${width}px)`, async ({ page }) => {
+    test.setTimeout(240_000);
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+
+    // Collect each distinct internal link once, with a page it appears on.
+    const links = new Map<string, { src: string; href: string }>();
+    for (const route of ROUTES) {
+      await page.goto(route);
+      const hrefs = await page
+        .locator('main a[href], footer a[href]')
+        .evaluateAll((as) => as.map((a) => a.getAttribute('href') ?? ''));
+      for (const href of hrefs) {
+        if (!href.startsWith('/') && !href.startsWith('#')) continue;
+        const key = href.startsWith('#') ? route + href : href;
+        if (!links.has(key)) links.set(key, { src: route, href });
+      }
+    }
+    expect(links.size).toBeGreaterThan(15);
+
+    const problems: string[] = [];
+    for (const [key, { src, href }] of links) {
+      await page.goto(src);
+      await page.evaluate(() => window.scrollTo(0, 400));
+      await page
+        .locator(`main a[href="${href}"], footer a[href="${href}"]`)
+        .first()
+        .evaluate((a: HTMLElement) => a.click());
+      await page.waitForTimeout(1000);
+      if (!key.includes('#')) {
+        const y = await page.evaluate(() => window.scrollY);
+        if (y > 2) problems.push(`${key}: opened at y=${y}, not the top`);
+        continue;
+      }
+      const r = await hashLanding(page);
+      if (!r.found) problems.push(`${key}: no target`);
+      else if (!(r.gap >= -4 && r.gap <= 48) && !(r.atBottom && r.gap >= -4))
+        problems.push(`${key}: section ${Math.round(r.gap)}px from the header`);
+    }
+    expect(problems).toEqual([]);
+  });
+}
+
+test('opening a URL with a #section lands on it after the page settles', async ({ page }) => {
+  for (const url of ['/chords#melody', '/drums#gridbasics', '/notes#decibels-and-headroom']) {
+    await page.goto(url);
+    await page.waitForTimeout(1500);
+    const r = await hashLanding(page);
+    expect(r.found, url).toBe(true);
+    expect(r.gap, url).toBeGreaterThanOrEqual(-4);
+    expect(r.gap, url).toBeLessThanOrEqual(48);
+  }
+});
+
+test('the process stages open on stage 1', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('button', { name: /^1 Idea/ })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+});

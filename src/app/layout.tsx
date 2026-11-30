@@ -1,0 +1,63 @@
+import type { Metadata, Viewport } from 'next';
+import { Bricolage_Grotesque, Inter, JetBrains_Mono } from 'next/font/google';
+import { SiteHeader } from '@/components/layout/SiteHeader';
+import { SiteFooter } from '@/components/layout/SiteFooter';
+import { BackToTop } from '@/components/layout/BackToTop';
+import { ScrollReset } from '@/components/layout/ScrollReset';
+import { MotionProvider } from '@/components/motion/MotionProvider';
+import { SITE } from '@/content/site';
+import { SITE_URL } from '@/lib/siteUrl';
+import './globals.css';
+
+const display = Bricolage_Grotesque({
+  subsets: ['latin'],
+  variable: '--font-bricolage',
+  display: 'swap',
+});
+const sans = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
+const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrains', display: 'swap' });
+
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  title: { default: `${SITE.name}: ${SITE.tagline}`, template: `%s · ${SITE.name}` },
+  description: SITE.description,
+  applicationName: SITE.name,
+  openGraph: {
+    type: 'website',
+    siteName: SITE.name,
+    title: `${SITE.name}: ${SITE.tagline}`,
+    description: SITE.description,
+  },
+  twitter: { card: 'summary_large_image' },
+};
+
+export const viewport: Viewport = { themeColor: '#1A1A1A' };
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html
+      lang="en"
+      // Lets Next.js turn smooth scrolling off while it navigates, so pages open at the top instantly.
+      data-scroll-behavior="smooth"
+      className={`${display.variable} ${sans.variable} ${mono.variable}`}
+    >
+      <body id="top">
+        <MotionProvider>
+          <ScrollReset />
+          <a
+            href="#main"
+            className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 btn-primary"
+          >
+            Skip to content
+          </a>
+          <SiteHeader />
+          <main id="main" className="mx-auto max-w-[1200px] px-5 min-[1240px]:px-0">
+            {children}
+          </main>
+          <BackToTop />
+          <SiteFooter />
+        </MotionProvider>
+      </body>
+    </html>
+  );
+}

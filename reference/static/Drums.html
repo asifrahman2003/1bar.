@@ -1,0 +1,886 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+body{margin:0;background:#1A1A1A}
+html{scroll-behavior:smooth}
+a{color:#FFB32C}a:hover{color:#FFD27A}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid #FFB32C;outline-offset:2px}
+@keyframes lb-wipe{from{background-size:0% 100%}to{background-size:100% 100%}}
+@keyframes lb-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes lb-sweep{from{left:0%}to{left:100%}}
+@keyframes lb-level{from{transform:scaleY(0.15)}to{transform:scaleY(1)}}
+@keyframes lb-eq{from{transform:scaleY(0.18)}to{transform:scaleY(1)}}
+@keyframes lb-drift{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.lb-eq{animation:lb-eq 1.4s ease-in-out infinite alternate;transform-origin:bottom}
+.lb-drift{animation:lb-drift 26s linear infinite}
+.lb-drift2{animation:lb-drift 40s linear infinite reverse}
+@keyframes lb-run{from{transform:translateX(0)}to{transform:translateX(100%)}}
+@keyframes lb-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes lb-dropflash{0%{opacity:0}8%{opacity:.55}100%{opacity:0}}
+.lb-run{animation:lb-run 9.7s linear both;will-change:transform}
+.lb-fill{animation:lb-fill 9.7s linear both;will-change:transform}
+.lb-dropflash{animation:lb-dropflash 1.2s ease-out both}
+@keyframes lb-pad{0%,100%{filter:brightness(.5) saturate(.8)}10%{filter:brightness(1.2) saturate(1.1)}35%{filter:brightness(.62) saturate(.85)}}
+.lb-pad{animation:lb-pad 2.4s ease-out infinite;cursor:pointer;transition:transform .08s ease,background-color .12s ease}
+.lb-pad:hover{filter:brightness(1.15) !important}
+.lb-pad:active{transform:scale(.94)}
+.lb-rise3{animation:lb-rise 0.7s 0.3s cubic-bezier(.2,.7,.2,1) both}
+.lb-tilt{transform:perspective(1400px) rotateY(-10deg) rotateX(5deg);transform-origin:center}
+@media (max-width: 1020px){.lb-tilt{transform:none}}
+@keyframes lb-blink{0%,60%{opacity:1}61%,100%{opacity:0.25}}
+.lb-wipe{animation:lb-wipe 0.9s 0.35s cubic-bezier(.2,.7,.2,1) both}
+.lb-rise{animation:lb-rise 0.7s cubic-bezier(.2,.7,.2,1) both}
+.lb-rise2{animation:lb-rise 0.7s 0.15s cubic-bezier(.2,.7,.2,1) both}
+.lb-sweep{animation:lb-sweep 18s linear infinite}
+.lb-level{animation:lb-level 0.42s ease-in-out infinite alternate;transform-origin:bottom}
+.lb-blink{animation:lb-blink 1s steps(1) infinite}
+.lb-header{position:sticky;top:0}
+.lb-stick{position:sticky;align-self:flex-start}
+@media (max-width: 820px){.lb-toplabel{display:none}.lb-header{position:static}.lb-stick{position:static}.lb-navrow{flex-wrap:nowrap !important;overflow-x:auto;max-width:100%}.lb-navrow a{white-space:nowrap}}
+.lb-nav{transition:background-color .15s ease}
+.lb-nav:hover{background:#2B2B2B}
+.lb-opt{min-height:32px;padding:4px 12px;font-size:13px;line-height:1.2}
+.lb-key{min-width:38px;height:32px;padding:0 6px}
+@media (max-width: 820px){.lb-opt{min-height:44px;padding:6px 14px;font-size:14px}.lb-key{min-width:46px;height:44px}}
+.lb-press{transition:background-color .14s ease,border-color .14s ease,color .14s ease,transform .1s ease}
+.lb-press:active{transform:scale(0.97)}
+.lb-key,.lb-pk{transition:background-color .18s ease}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}.lb-eq,.lb-drift,.lb-drift2,.lb-rise3{animation:none}.lb-pad{animation:none;filter:none}.lb-dropflash{animation:none}.lb-wipe,.lb-rise,.lb-rise2,.lb-sweep,.lb-level,.lb-blink{animation:none}}
+</style>
+</head><body>
+<div style="background: #1A1A1A; color: #EDEDED; font-family: Inter, system-ui, sans-serif; font-size: 16px; line-height: 1.5">
+
+<header class="lb-header" style="z-index: 20; background: rgba(26, 26, 26, 0.84); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom: 1px solid #3D3D3D">
+<div style="max-width: 1200px; margin: 0 auto; padding: 10px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; font-family: 'Bricolage Grotesque', 'Helvetica Neue', Arial, sans-serif; font-weight: 600; font-size: 20px; letter-spacing: -0.02em; color: #EDEDED; text-decoration: none"><span aria-hidden="true" style="height: 22px; display: flex; align-items: flex-end; gap: 2px"><span class="lb-eq" style="display: block; width: 4px; height: 60%; background: #FFB32C; border-radius: 1px; animation-duration: 0.9s; animation-delay: -0.2s"></span><span class="lb-eq" style="display: block; width: 4px; height: 100%; background: #F598B4; border-radius: 1px; animation-duration: 1.3s; animation-delay: -0.6s"></span><span class="lb-eq" style="display: block; width: 4px; height: 75%; background: #7CC4F5; border-radius: 1px; animation-duration: 1.1s; animation-delay: -0.1s"></span><span class="lb-eq" style="display: block; width: 4px; height: 45%; background: #7EE0B0; border-radius: 1px; animation-duration: 1.5s; animation-delay: -0.9s"></span></span><span>1bar<span style="color: #FFB32C">.</span></span></a>
+<nav aria-label="Main" class="lb-navrow" style="display: flex; flex-wrap: wrap; gap: 2px; padding: 4px; background: #141414; border: 1px solid #3D3D3D; border-radius: 11px">
+<a href="Main.dc.html" class="lb-nav" style="padding: 11px 14px; border-radius: 7px; font-size: 14px; font-weight: 500; color: #EDEDED; text-decoration: none">Home</a>
+<a href="Chords.dc.html" class="lb-nav" style="padding: 11px 14px; border-radius: 7px; font-size: 14px; font-weight: 500; color: #EDEDED; text-decoration: none">Chords</a>
+<a href="Drums.dc.html" aria-current="page" style="padding: 11px 14px; border-radius: 7px; background: #FFB32C; font-size: 14px; font-weight: 600; color: #1A1A1A; text-decoration: none">Drums</a>
+<a href="Arrange.dc.html" class="lb-nav" style="padding: 11px 14px; border-radius: 7px; font-size: 14px; font-weight: 500; color: #EDEDED; text-decoration: none">Arrange</a>
+<a href="Record.dc.html" class="lb-nav" style="padding: 11px 14px; border-radius: 7px; font-size: 14px; font-weight: 500; color: #EDEDED; text-decoration: none">Sampling &amp; vocals</a>
+<a href="Synth.dc.html" class="lb-nav" style="padding: 11px 14px; border-radius: 7px; font-size: 14px; font-weight: 500; color: #EDEDED; text-decoration: none">Synths</a>
+<a href="Mix.dc.html" class="lb-nav" style="padding: 11px 14px; border-radius: 7px; font-size: 14px; font-weight: 500; color: #EDEDED; text-decoration: none">Mix</a>
+<a href="Library.dc.html" class="lb-nav" style="padding: 11px 14px; border-radius: 7px; font-size: 14px; font-weight: 500; color: #EDEDED; text-decoration: none">Library</a>
+<a href="Notes.dc.html" class="lb-nav" style="padding: 11px 14px; border-radius: 7px; font-size: 14px; font-weight: 500; color: #EDEDED; text-decoration: none">My notes</a>
+</nav>
+</div>
+<div style="border-top: 1px solid #3D3D3D; background: #202020">
+<div style="max-width: 1200px; margin: 0 auto; padding: 8px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+<button type="button" class="lb-press" aria-pressed="false" style="height: 44px; padding: 0 16px; border-radius: 4px; border: 1px solid #FFB32C; background: #FFB32C; color: #1A1A1A; font-size: 14px; font-weight: 600">Play beat</button>
+<div style="display: flex; align-items: stretch; border-radius: 4px; overflow: hidden; background: #323232">
+<button type="button" aria-label="Slower" class="lb-press" style="width: 40px; height: 44px; padding: 0; border: 0; background: #3A3A3A; color: #EDEDED; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 18px; font-weight: 700">&#8722;</button>
+<div style="height: 44px; padding: 0 12px; display: flex; align-items: center; gap: 8px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 14px"><span style="color: #B0B0B0">BPM</span><span style="font-weight: 700; min-width: 3ch; text-align: right">124</span></div>
+<button type="button" aria-label="Faster" class="lb-press" style="width: 40px; height: 44px; padding: 0; border: 0; background: #3A3A3A; color: #EDEDED; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 18px; font-weight: 700">+</button>
+</div>
+<button type="button" class="lb-press" style="height: 44px; padding: 0 14px; font-size: 14px; border-radius: 4px; border: 1px solid #777777; background: transparent; color: #EDEDED; font-weight: 600">Tap</button>
+<div style="display: flex; align-items: stretch; border-radius: 4px; overflow: hidden; background: #323232">
+<button type="button" aria-label="Key down a semitone" class="lb-press" style="width: 40px; height: 44px; padding: 0; border: 0; background: #3A3A3A; color: #EDEDED; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 18px; font-weight: 700">&#8249;</button>
+<div style="height: 44px; padding: 0 12px; display: flex; align-items: center; gap: 8px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 14px"><span style="color: #B0B0B0">KEY</span><span style="font-weight: 700; color: #FFB32C; min-width: 2ch; text-align: center">A</span></div>
+<button type="button" aria-label="Key up a semitone" class="lb-press" style="width: 40px; height: 44px; padding: 0; border: 0; background: #3A3A3A; color: #EDEDED; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 18px; font-weight: 700">&#8250;</button>
+</div>
+<div style="display: flex; align-items: stretch; border-radius: 4px; overflow: hidden; background: #323232">
+<button type="button" aria-label="Previous scale" class="lb-press" style="width: 40px; height: 44px; padding: 0; border: 0; background: #3A3A3A; color: #EDEDED; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 18px; font-weight: 700">&#8249;</button>
+<div style="height: 44px; padding: 0 12px; display: flex; align-items: center; gap: 8px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 14px"><span style="color: #B0B0B0">SCALE</span><span style="font-weight: 700; color: #FFB32C; min-width: 17ch; text-align: center">Minor</span></div>
+<button type="button" aria-label="Next scale" class="lb-press" style="width: 40px; height: 44px; padding: 0; border: 0; background: #3A3A3A; color: #EDEDED; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 18px; font-weight: 700">&#8250;</button>
+</div>
+<div style="height: 44px; padding: 0 8px; display: flex; align-items: center; gap: 8px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 14px"><span style="color: #B0B0B0">POS</span><span style="font-weight: 700; min-width: 9ch">1 . 1 . 1</span></div>
+<div aria-hidden="true" style="margin-left: auto; height: 44px; padding: 6px 10px; box-sizing: border-box; border-radius: 4px; background: #323232; display: flex; align-items: flex-end; gap: 3px">
+<div class="lb-level" style="width: 5px; height: 100%; background: #7EE0B0; animation-play-state: paused; animation-delay: 0s"></div>
+<div class="lb-level" style="width: 5px; height: 100%; background: #7EE0B0; animation-play-state: paused; animation-delay: -0.2s"></div>
+<div class="lb-level" style="width: 5px; height: 100%; background: #F2E55C; animation-play-state: paused; animation-delay: -0.33s"></div>
+<div class="lb-level" style="width: 5px; height: 100%; background: #7EE0B0; animation-play-state: paused; animation-delay: -0.1s"></div>
+<div class="lb-level" style="width: 5px; height: 100%; background: #FFB32C; animation-play-state: paused; animation-delay: -0.27s"></div>
+<div class="lb-level" style="width: 5px; height: 100%; background: #7EE0B0; animation-play-state: paused; animation-delay: -0.05s"></div>
+</div>
+</div>
+</div>
+</header>
+
+<main id="top" style="max-width: 1200px; margin: 0 auto; padding: 56px 24px 0">
+
+<section id="drums" style="padding-bottom: 96px; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="align-self: flex-start; background: #F598B4; color: #1A1A1A; padding: 4px 10px; border-radius: 3px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 700; letter-spacing: 0.06em">DRUMS</div>
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', 'Helvetica Neue', Arial, sans-serif; font-weight: 600; font-size: clamp(28px, 3.6vw, 40px); line-height: 1.06; letter-spacing: -0.02em">Drum patterns you can play and edit</h2>
+<p style="margin: 0; max-width: 62ch; color: #B0B0B0">Pick a style, press play, then click any step to change it. Set the tempo in the bar at the top and balance the sounds in the mixer.</p>
+</div>
+</div>
+
+<div style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; padding: 20px; overflow: hidden; display: flex; flex-direction: column; gap: 18px">
+<div style="margin: -20px -20px 0; padding: 8px 12px; background: #F598B4; color: #1A1A1A; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 2px; background: #1A1A1A"></span><span>Sequencer</span><span style="margin-left: auto; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; font-weight: 500">16 STEPS</span></div>
+<div style="display: flex; flex-wrap: wrap; gap: 4px">
+
+<button type="button" class="lb-press lb-opt" aria-pressed="true" style="border-radius: 4px; border: 1px solid #FFB32C; background: #FFB32C; color: #1A1A1A; font-weight: 600">House</button>
+
+<button type="button" class="lb-press lb-opt" aria-pressed="false" style="border-radius: 4px; border: 1px solid #3D3D3D; background: #323232; color: #EDEDED; font-weight: 600">Tech house</button>
+
+<button type="button" class="lb-press lb-opt" aria-pressed="false" style="border-radius: 4px; border: 1px solid #3D3D3D; background: #323232; color: #EDEDED; font-weight: 600">Deep house</button>
+
+<button type="button" class="lb-press lb-opt" aria-pressed="false" style="border-radius: 4px; border: 1px solid #3D3D3D; background: #323232; color: #EDEDED; font-weight: 600">Afro house</button>
+
+<button type="button" class="lb-press lb-opt" aria-pressed="false" style="border-radius: 4px; border: 1px solid #3D3D3D; background: #323232; color: #EDEDED; font-weight: 600">Techno</button>
+
+<button type="button" class="lb-press lb-opt" aria-pressed="false" style="border-radius: 4px; border: 1px solid #3D3D3D; background: #323232; color: #EDEDED; font-weight: 600">Speed garage</button>
+
+<button type="button" class="lb-press lb-opt" aria-pressed="false" style="border-radius: 4px; border: 1px solid #3D3D3D; background: #323232; color: #EDEDED; font-weight: 600">UK garage</button>
+
+<button type="button" class="lb-press lb-opt" aria-pressed="false" style="border-radius: 4px; border: 1px solid #3D3D3D; background: #323232; color: #EDEDED; font-weight: 600">Breakbeat</button>
+
+<button type="button" class="lb-press lb-opt" aria-pressed="false" style="border-radius: 4px; border: 1px solid #3D3D3D; background: #323232; color: #EDEDED; font-weight: 600">Drum and bass</button>
+
+<button type="button" class="lb-press lb-opt" aria-pressed="false" style="border-radius: 4px; border: 1px solid #3D3D3D; background: #323232; color: #EDEDED; font-weight: 600">Jersey club</button>
+
+<button type="button" class="lb-press lb-opt" aria-pressed="false" style="border-radius: 4px; border: 1px solid #3D3D3D; background: #323232; color: #EDEDED; font-weight: 600">Dubstep</button>
+
+<button type="button" class="lb-press lb-opt" aria-pressed="false" style="border-radius: 4px; border: 1px solid #3D3D3D; background: #323232; color: #EDEDED; font-weight: 600">Trap</button>
+
+<button type="button" class="lb-press lb-opt" aria-pressed="false" style="border-radius: 4px; border: 1px solid #3D3D3D; background: #323232; color: #EDEDED; font-weight: 600">Dembow</button>
+
+<button type="button" class="lb-press lb-opt" aria-pressed="false" style="border-radius: 4px; border: 1px solid #3D3D3D; background: #323232; color: #EDEDED; font-weight: 600">Boom bap</button>
+
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<div style="font-family: 'Bricolage Grotesque', 'Helvetica Neue', Arial, sans-serif; font-weight: 600; font-size: 24px; letter-spacing: -0.01em">House <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 14px; font-weight: 500; color: #B0B0B0">124 BPM</span></div>
+<div style="font-size: 14px; color: #B0B0B0">Four on the floor, from your notes. Kick on every beat, clap on 2 and 4, open hat at the end.</div>
+</div>
+<button type="button" class="lb-press" aria-pressed="false" style="height: 46px; padding: 0 18px; border-radius: 4px; border: 1px solid #FFB32C; background: #FFB32C; color: #1A1A1A; font-weight: 600; font-size: 15px">Play beat</button>
+</div>
+<div style="overflow-x: auto">
+<div style="min-width: 560px; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; align-items: center; gap: 10px">
+<div style="flex: none; width: 92px"></div>
+<div style="flex: 1 1 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; color: #B0B0B0">
+<span>1</span>
+<span>2</span>
+<span>3</span>
+<span>4</span>
+</div>
+</div>
+
+<div style="display: flex; align-items: center; gap: 10px">
+<div style="flex: none; width: 92px; height: 36px; box-sizing: border-box; padding: 0 8px; border-radius: 3px; background: #7EE0B0; color: #1A1A1A; display: flex; align-items: center; font-size: 13px; font-weight: 600">Open hat</div>
+<div style="flex: 1 1 0; display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 3px">
+
+<button type="button" aria-label="Open hat, step 1" aria-pressed="false" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #424242; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Open hat, step 2" aria-pressed="false" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #323232; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Open hat, step 3" aria-pressed="false" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #323232; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Open hat, step 4" aria-pressed="false" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #323232; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Open hat, step 5" aria-pressed="false" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #424242; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Open hat, step 6" aria-pressed="false" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #323232; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Open hat, step 7" aria-pressed="false" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #323232; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Open hat, step 8" aria-pressed="false" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #323232; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Open hat, step 9" aria-pressed="false" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #424242; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Open hat, step 10" aria-pressed="false" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #323232; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Open hat, step 11" aria-pressed="false" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #323232; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Open hat, step 12" aria-pressed="false" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #323232; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Open hat, step 13" aria-pressed="false" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #424242; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Open hat, step 14" aria-pressed="false" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #323232; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Open hat, step 15" aria-pressed="true" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #7EE0B0; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Open hat, step 16" aria-pressed="false" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #323232; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+</div>
+</div>
+
+<div style="display: flex; align-items: center; gap: 10px">
+<div style="flex: none; width: 92px; height: 36px; box-sizing: border-box; padding: 0 8px; border-radius: 3px; background: #7CC4F5; color: #1A1A1A; display: flex; align-items: center; font-size: 13px; font-weight: 600">Closed hat</div>
+<div style="flex: 1 1 0; display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 3px">
+
+<button type="button" aria-label="Closed hat, step 1" aria-pressed="true" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #7CC4F5; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Closed hat, step 2" aria-pressed="false" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #323232; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Closed hat, step 3" aria-pressed="true" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #7CC4F5; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Closed hat, step 4" aria-pressed="false" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #323232; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Closed hat, step 5" aria-pressed="true" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #7CC4F5; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Closed hat, step 6" aria-pressed="false" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #323232; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Closed hat, step 7" aria-pressed="true" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #7CC4F5; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Closed hat, step 8" aria-pressed="false" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #323232; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Closed hat, step 9" aria-pressed="true" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #7CC4F5; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Closed hat, step 10" aria-pressed="false" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #323232; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Closed hat, step 11" aria-pressed="true" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #7CC4F5; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Closed hat, step 12" aria-pressed="false" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #323232; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Closed hat, step 13" aria-pressed="true" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #7CC4F5; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Closed hat, step 14" aria-pressed="false" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #323232; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Closed hat, step 15" aria-pressed="false" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #323232; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Closed hat, step 16" aria-pressed="false" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #323232; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+</div>
+</div>
+
+<div style="display: flex; align-items: center; gap: 10px">
+<div style="flex: none; width: 92px; height: 36px; box-sizing: border-box; padding: 0 8px; border-radius: 3px; background: #F598B4; color: #1A1A1A; display: flex; align-items: center; font-size: 13px; font-weight: 600">Snare / clap</div>
+<div style="flex: 1 1 0; display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 3px">
+
+<button type="button" aria-label="Snare / clap, step 1" aria-pressed="false" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #424242; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Snare / clap, step 2" aria-pressed="false" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #323232; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Snare / clap, step 3" aria-pressed="false" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #323232; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Snare / clap, step 4" aria-pressed="false" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #323232; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Snare / clap, step 5" aria-pressed="true" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #F598B4; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Snare / clap, step 6" aria-pressed="false" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #323232; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Snare / clap, step 7" aria-pressed="false" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #323232; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Snare / clap, step 8" aria-pressed="false" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #323232; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Snare / clap, step 9" aria-pressed="false" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #424242; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Snare / clap, step 10" aria-pressed="false" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #323232; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Snare / clap, step 11" aria-pressed="false" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #323232; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Snare / clap, step 12" aria-pressed="false" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #323232; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Snare / clap, step 13" aria-pressed="true" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #F598B4; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Snare / clap, step 14" aria-pressed="false" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #323232; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Snare / clap, step 15" aria-pressed="false" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #323232; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Snare / clap, step 16" aria-pressed="false" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #323232; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+</div>
+</div>
+
+<div style="display: flex; align-items: center; gap: 10px">
+<div style="flex: none; width: 92px; height: 36px; box-sizing: border-box; padding: 0 8px; border-radius: 3px; background: #FFB32C; color: #1A1A1A; display: flex; align-items: center; font-size: 13px; font-weight: 600">Kick</div>
+<div style="flex: 1 1 0; display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 3px">
+
+<button type="button" aria-label="Kick, step 1" aria-pressed="true" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #FFB32C; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Kick, step 2" aria-pressed="false" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #323232; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Kick, step 3" aria-pressed="false" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #323232; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Kick, step 4" aria-pressed="false" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #323232; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Kick, step 5" aria-pressed="true" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #FFB32C; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Kick, step 6" aria-pressed="false" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #323232; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Kick, step 7" aria-pressed="false" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #323232; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Kick, step 8" aria-pressed="false" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #323232; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Kick, step 9" aria-pressed="true" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #FFB32C; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Kick, step 10" aria-pressed="false" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #323232; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Kick, step 11" aria-pressed="false" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #323232; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Kick, step 12" aria-pressed="false" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #323232; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Kick, step 13" aria-pressed="true" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #FFB32C; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Kick, step 14" aria-pressed="false" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #323232; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Kick, step 15" aria-pressed="false" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #323232; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+<button type="button" aria-label="Kick, step 16" aria-pressed="false" style="height: 36px; padding: 0; border: 0; border-radius: 3px; background: #323232; box-shadow: inset 0 0 0 2px transparent; transition: background-color .1s ease"></button>
+
+</div>
+</div>
+
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px; padding-top: 16px; border-top: 1px solid #3D3D3D">
+<div style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.14em; color: #B0B0B0">MIXER</div>
+<div style="display: flex; flex-wrap: wrap; gap: 4px">
+
+<div style="flex: 1 1 104px; max-width: 170px; background: #2B2B2B; border: 1px solid #3D3D3D; border-radius: 4px; overflow: hidden; display: flex; flex-direction: column">
+<div style="padding: 6px 8px; background: #FFB32C; color: #1A1A1A; font-size: 13px; font-weight: 700">Kick</div>
+<div style="height: 168px; padding: 14px 8px 8px; display: flex; justify-content: center; gap: 14px">
+<input type="range" min="0" max="100" step="1" value="90" aria-label="Kick volume" style="writing-mode: vertical-lr; direction: rtl; width: 28px; height: 100%; margin: 0; accent-color: #FFB32C; cursor: pointer">
+<div aria-hidden="true" style="width: 10px; height: 100%; background: #1A1A1A; border-radius: 2px; display: flex; align-items: flex-end; overflow: hidden"><div style="width: 100%; height: 3%; background: #7EE0B0; transition: height .26s ease-out"></div></div>
+</div>
+<div style="text-align: center; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; color: #B0B0B0">90</div>
+<div style="display: flex; gap: 4px; padding: 8px">
+<button type="button" class="lb-press" aria-label="Mute Kick" aria-pressed="false" style="flex: 1 1 0; height: 44px; padding: 0; border-radius: 3px; border: 1px solid #777777; background: transparent; color: #EDEDED; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 14px; font-weight: 700">M</button>
+
+<button type="button" class="lb-press" aria-label="Solo Kick" aria-pressed="false" style="flex: 1 1 0; height: 44px; padding: 0; border-radius: 3px; border: 1px solid #777777; background: transparent; color: #EDEDED; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 14px; font-weight: 700">S</button>
+
+</div>
+</div>
+
+<div style="flex: 1 1 104px; max-width: 170px; background: #2B2B2B; border: 1px solid #3D3D3D; border-radius: 4px; overflow: hidden; display: flex; flex-direction: column">
+<div style="padding: 6px 8px; background: #F598B4; color: #1A1A1A; font-size: 13px; font-weight: 700">Snare / clap</div>
+<div style="height: 168px; padding: 14px 8px 8px; display: flex; justify-content: center; gap: 14px">
+<input type="range" min="0" max="100" step="1" value="80" aria-label="Snare / clap volume" style="writing-mode: vertical-lr; direction: rtl; width: 28px; height: 100%; margin: 0; accent-color: #F598B4; cursor: pointer">
+<div aria-hidden="true" style="width: 10px; height: 100%; background: #1A1A1A; border-radius: 2px; display: flex; align-items: flex-end; overflow: hidden"><div style="width: 100%; height: 3%; background: #7EE0B0; transition: height .26s ease-out"></div></div>
+</div>
+<div style="text-align: center; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; color: #B0B0B0">80</div>
+<div style="display: flex; gap: 4px; padding: 8px">
+<button type="button" class="lb-press" aria-label="Mute Snare / clap" aria-pressed="false" style="flex: 1 1 0; height: 44px; padding: 0; border-radius: 3px; border: 1px solid #777777; background: transparent; color: #EDEDED; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 14px; font-weight: 700">M</button>
+
+<button type="button" class="lb-press" aria-label="Solo Snare / clap" aria-pressed="false" style="flex: 1 1 0; height: 44px; padding: 0; border-radius: 3px; border: 1px solid #777777; background: transparent; color: #EDEDED; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 14px; font-weight: 700">S</button>
+
+</div>
+</div>
+
+<div style="flex: 1 1 104px; max-width: 170px; background: #2B2B2B; border: 1px solid #3D3D3D; border-radius: 4px; overflow: hidden; display: flex; flex-direction: column">
+<div style="padding: 6px 8px; background: #7CC4F5; color: #1A1A1A; font-size: 13px; font-weight: 700">Closed hat</div>
+<div style="height: 168px; padding: 14px 8px 8px; display: flex; justify-content: center; gap: 14px">
+<input type="range" min="0" max="100" step="1" value="60" aria-label="Closed hat volume" style="writing-mode: vertical-lr; direction: rtl; width: 28px; height: 100%; margin: 0; accent-color: #7CC4F5; cursor: pointer">
+<div aria-hidden="true" style="width: 10px; height: 100%; background: #1A1A1A; border-radius: 2px; display: flex; align-items: flex-end; overflow: hidden"><div style="width: 100%; height: 3%; background: #7EE0B0; transition: height .26s ease-out"></div></div>
+</div>
+<div style="text-align: center; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; color: #B0B0B0">60</div>
+<div style="display: flex; gap: 4px; padding: 8px">
+<button type="button" class="lb-press" aria-label="Mute Closed hat" aria-pressed="false" style="flex: 1 1 0; height: 44px; padding: 0; border-radius: 3px; border: 1px solid #777777; background: transparent; color: #EDEDED; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 14px; font-weight: 700">M</button>
+
+<button type="button" class="lb-press" aria-label="Solo Closed hat" aria-pressed="false" style="flex: 1 1 0; height: 44px; padding: 0; border-radius: 3px; border: 1px solid #777777; background: transparent; color: #EDEDED; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 14px; font-weight: 700">S</button>
+
+</div>
+</div>
+
+<div style="flex: 1 1 104px; max-width: 170px; background: #2B2B2B; border: 1px solid #3D3D3D; border-radius: 4px; overflow: hidden; display: flex; flex-direction: column">
+<div style="padding: 6px 8px; background: #7EE0B0; color: #1A1A1A; font-size: 13px; font-weight: 700">Open hat</div>
+<div style="height: 168px; padding: 14px 8px 8px; display: flex; justify-content: center; gap: 14px">
+<input type="range" min="0" max="100" step="1" value="60" aria-label="Open hat volume" style="writing-mode: vertical-lr; direction: rtl; width: 28px; height: 100%; margin: 0; accent-color: #7EE0B0; cursor: pointer">
+<div aria-hidden="true" style="width: 10px; height: 100%; background: #1A1A1A; border-radius: 2px; display: flex; align-items: flex-end; overflow: hidden"><div style="width: 100%; height: 3%; background: #7EE0B0; transition: height .26s ease-out"></div></div>
+</div>
+<div style="text-align: center; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; color: #B0B0B0">60</div>
+<div style="display: flex; gap: 4px; padding: 8px">
+<button type="button" class="lb-press" aria-label="Mute Open hat" aria-pressed="false" style="flex: 1 1 0; height: 44px; padding: 0; border-radius: 3px; border: 1px solid #777777; background: transparent; color: #EDEDED; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 14px; font-weight: 700">M</button>
+
+<button type="button" class="lb-press" aria-label="Solo Open hat" aria-pressed="false" style="flex: 1 1 0; height: 44px; padding: 0; border-radius: 3px; border: 1px solid #777777; background: transparent; color: #EDEDED; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 14px; font-weight: 700">S</button>
+
+</div>
+</div>
+
+<div style="flex: 1 1 104px; max-width: 170px; background: #2B2B2B; border: 1px solid #3D3D3D; border-radius: 4px; overflow: hidden; display: flex; flex-direction: column">
+<div style="padding: 6px 8px; background: #FF8A4C; color: #1A1A1A; font-size: 13px; font-weight: 700">Chords</div>
+<div style="height: 168px; padding: 14px 8px 8px; display: flex; justify-content: center; gap: 14px">
+<input type="range" min="0" max="100" step="1" value="80" aria-label="Chords volume" style="writing-mode: vertical-lr; direction: rtl; width: 28px; height: 100%; margin: 0; accent-color: #FF8A4C; cursor: pointer">
+<div aria-hidden="true" style="width: 10px; height: 100%; background: #1A1A1A; border-radius: 2px; display: flex; align-items: flex-end; overflow: hidden"><div style="width: 100%; height: 3%; background: #7EE0B0; transition: height .26s ease-out"></div></div>
+</div>
+<div style="text-align: center; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; color: #B0B0B0">80</div>
+<div style="display: flex; gap: 4px; padding: 8px">
+<button type="button" class="lb-press" aria-label="Mute Chords" aria-pressed="false" style="flex: 1 1 0; height: 44px; padding: 0; border-radius: 3px; border: 1px solid #777777; background: transparent; color: #EDEDED; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 14px; font-weight: 700">M</button>
+
+<button type="button" class="lb-press" aria-label="Solo Chords" aria-pressed="false" style="flex: 1 1 0; height: 44px; padding: 0; border-radius: 3px; border: 1px solid #777777; background: transparent; color: #EDEDED; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 14px; font-weight: 700">S</button>
+
+</div>
+</div>
+
+<div style="flex: 1 1 104px; max-width: 170px; background: #2B2B2B; border: 1px solid #3D3D3D; border-radius: 4px; overflow: hidden; display: flex; flex-direction: column">
+<div style="padding: 6px 8px; background: #EDEDED; color: #1A1A1A; font-size: 13px; font-weight: 700">Main</div>
+<div style="height: 168px; padding: 14px 8px 8px; display: flex; justify-content: center; gap: 14px">
+<input type="range" min="0" max="100" step="1" value="90" aria-label="Main volume" style="writing-mode: vertical-lr; direction: rtl; width: 28px; height: 100%; margin: 0; accent-color: #EDEDED; cursor: pointer">
+<div aria-hidden="true" style="width: 10px; height: 100%; background: #1A1A1A; border-radius: 2px; display: flex; align-items: flex-end; overflow: hidden"><div style="width: 100%; height: 3%; background: #7EE0B0; transition: height .26s ease-out"></div></div>
+</div>
+<div style="text-align: center; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; color: #B0B0B0">90</div>
+<div style="display: flex; gap: 4px; padding: 8px">
+<button type="button" class="lb-press" aria-label="Mute Main" aria-pressed="false" style="flex: 1 1 0; height: 44px; padding: 0; border-radius: 3px; border: 1px solid #777777; background: transparent; color: #EDEDED; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 14px; font-weight: 700">M</button>
+
+</div>
+</div>
+
+</div>
+<p style="margin: 0; font-size: 14px; color: #B0B0B0">Faders set each sound&#39;s level. M mutes it, S solos it. The Chords strip controls the chord finder and progressions.</p>
+</div>
+</div>
+
+<h3 style="margin: 0; font-size: 20px; font-weight: 600">Six ways to build the drums</h3>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 8px">
+<article style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.1em; color: #FFB32C">YOUR NOTES</div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 600">Draw it in a Drum Rack</h3>
+<p style="margin: 0; font-size: 15px; color: #B0B0B0">Insert a 4-bar MIDI clip, press B for draw mode, set the grid to 1/16. Kick first, then clap, then hats.</p>
+</article>
+<article style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.1em; color: #FFB32C">YOUR NOTES</div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 600">Layer an audio loop on top</h3>
+<p style="margin: 0; font-size: 15px; color: #B0B0B0">Drag a top loop from Packs or Splice over your MIDI drums for texture and movement.</p>
+</article>
+<article style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.1em; color: #FFB32C">YOUR NOTES</div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 600">Chop a loop</h3>
+<p style="margin: 0; font-size: 15px; color: #B0B0B0">Select the beats you do not want and press 0 to mute them, or load the loop in Simpler and slice it by beat.</p>
+</article>
+<article style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.1em; color: #FFB32C">YOUR NOTES</div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 600">Rebuild from a reference</h3>
+<p style="margin: 0; font-size: 15px; color: #B0B0B0">Low-pass the reference at about 150 Hz to hear only kick and bass. Match the kick first, then the off-beat hat, then the clap.</p>
+</article>
+<article style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.1em; color: #FFB32C">YOUR NOTES</div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 600">Accent with velocity</h3>
+<p style="margin: 0; font-size: 15px; color: #B0B0B0">Hit the downbeats harder and the notes between softer. The pattern stays the same and the groove appears.</p>
+</article>
+<article style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.1em; color: #FFB32C">YOUR NOTES</div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 600">Swap one sound at a time</h3>
+<p style="margin: 0; font-size: 15px; color: #B0B0B0">Search the browser for a new snare and drop it on the pad. Change one cell, listen, repeat.</p>
+</article>
+</div>
+</section>
+
+<section id="gridbasics" style="padding-bottom: 96px; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="align-self: flex-start; background: #7CC4F5; color: #1A1A1A; padding: 4px 10px; border-radius: 3px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 700; letter-spacing: 0.06em">RHYTHM BASICS</div>
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', 'Helvetica Neue', Arial, sans-serif; font-weight: 600; font-size: clamp(28px, 3.6vw, 40px); line-height: 1.06; letter-spacing: -0.02em">Beats, bars and the grid</h2>
+<p style="margin: 0; max-width: 62ch; color: #B0B0B0">What 1/4, 1/8 and 1/16 mean, how to count them, and what syncopation is. Everything in the drum grid above is built from this.</p>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 8px">
+<div style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; padding: 16px; display: flex; flex-direction: column; gap: 6px"><div style="font-family: 'Bricolage Grotesque', 'Helvetica Neue', Arial, sans-serif; font-weight: 600; font-size: 22px; color: #FFB32C">Beat</div><div style="font-size: 14px; color: #B0B0B0">The pulse you tap your foot to. In house the kick plays every beat.</div></div>
+<div style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; padding: 16px; display: flex; flex-direction: column; gap: 6px"><div style="font-family: 'Bricolage Grotesque', 'Helvetica Neue', Arial, sans-serif; font-weight: 600; font-size: 22px; color: #FFB32C">Bar</div><div style="font-size: 14px; color: #B0B0B0">Four beats. Count 1, 2, 3, 4, then start again. Every grid on this site shows one bar.</div></div>
+<div style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; padding: 16px; display: flex; flex-direction: column; gap: 6px"><div style="font-family: 'Bricolage Grotesque', 'Helvetica Neue', Arial, sans-serif; font-weight: 600; font-size: 22px; color: #FFB32C">Tempo</div><div style="font-size: 14px; color: #B0B0B0">How fast the beats go, in beats per minute. House sits around 120 to 128.</div></div>
+<div style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; padding: 16px; display: flex; flex-direction: column; gap: 6px"><div style="font-family: 'Bricolage Grotesque', 'Helvetica Neue', Arial, sans-serif; font-weight: 600; font-size: 22px; color: #FFB32C">Grid</div><div style="font-size: 14px; color: #B0B0B0">How finely each bar is sliced. A finer grid gives you more places to put a note.</div></div>
+</div>
+
+<div style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; padding: 20px; overflow: hidden; display: flex; flex-direction: column; gap: 16px">
+<div style="margin: -20px -20px 0; padding: 8px 12px; background: #7CC4F5; color: #1A1A1A; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 2px; background: #1A1A1A"></span><span>The grid</span><span style="margin-left: auto; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; font-weight: 500">ONE BAR · 16 STEPS</span></div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+<div style="display: flex; flex-wrap: wrap; gap: 4px">
+
+<button type="button" class="lb-press lb-opt" aria-pressed="false" style="border-radius: 4px; border: 1px solid #3D3D3D; background: #323232; color: #EDEDED; font-weight: 600">1/4</button>
+
+<button type="button" class="lb-press lb-opt" aria-pressed="false" style="border-radius: 4px; border: 1px solid #3D3D3D; background: #323232; color: #EDEDED; font-weight: 600">1/8</button>
+
+<button type="button" class="lb-press lb-opt" aria-pressed="true" style="border-radius: 4px; border: 1px solid #FFB32C; background: #FFB32C; color: #1A1A1A; font-weight: 600">1/16</button>
+
+<button type="button" class="lb-press lb-opt" aria-pressed="false" style="border-radius: 4px; border: 1px solid #3D3D3D; background: #323232; color: #EDEDED; font-weight: 600">1/32</button>
+
+<button type="button" class="lb-press lb-opt" aria-pressed="false" style="border-radius: 4px; border: 1px solid #3D3D3D; background: #323232; color: #EDEDED; font-weight: 600">1/8 triplet</button>
+
+<button type="button" class="lb-press lb-opt" aria-pressed="false" style="border-radius: 4px; border: 1px solid #3D3D3D; background: #323232; color: #EDEDED; font-weight: 600">1/16 triplet</button>
+
+</div>
+<button type="button" class="lb-press" style="height: 44px; padding: 0 16px; border-radius: 4px; border: 1px solid #FFB32C; background: transparent; color: #FFB32C; font-weight: 600; font-size: 14px">Hear two bars</button>
+</div>
+<div style="overflow-x: auto"><div style="min-width: 560px; position: relative; display: flex; flex-direction: column; gap: 4px">
+<div aria-hidden="true" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; color: #B0B0B0"><span>Beat 1</span><span>Beat 2</span><span>Beat 3</span><span>Beat 4</span></div>
+<div style="display: flex; gap: 3px">
+
+<div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px"><div style="height: 40px; border-radius: 3px; background: #7CC4F5"></div><div style="text-align: center; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 700; color: #EDEDED; min-height: 16px">1</div></div>
+
+<div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px"><div style="height: 40px; border-radius: 3px; background: #3E5A6E"></div><div style="text-align: center; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 400; color: #B0B0B0; min-height: 16px">e</div></div>
+
+<div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px"><div style="height: 40px; border-radius: 3px; background: #3E5A6E"></div><div style="text-align: center; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 400; color: #B0B0B0; min-height: 16px">&</div></div>
+
+<div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px"><div style="height: 40px; border-radius: 3px; background: #3E5A6E"></div><div style="text-align: center; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 400; color: #B0B0B0; min-height: 16px">a</div></div>
+
+<div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px"><div style="height: 40px; border-radius: 3px; background: #7CC4F5"></div><div style="text-align: center; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 700; color: #EDEDED; min-height: 16px">2</div></div>
+
+<div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px"><div style="height: 40px; border-radius: 3px; background: #3E5A6E"></div><div style="text-align: center; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 400; color: #B0B0B0; min-height: 16px">e</div></div>
+
+<div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px"><div style="height: 40px; border-radius: 3px; background: #3E5A6E"></div><div style="text-align: center; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 400; color: #B0B0B0; min-height: 16px">&</div></div>
+
+<div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px"><div style="height: 40px; border-radius: 3px; background: #3E5A6E"></div><div style="text-align: center; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 400; color: #B0B0B0; min-height: 16px">a</div></div>
+
+<div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px"><div style="height: 40px; border-radius: 3px; background: #7CC4F5"></div><div style="text-align: center; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 700; color: #EDEDED; min-height: 16px">3</div></div>
+
+<div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px"><div style="height: 40px; border-radius: 3px; background: #3E5A6E"></div><div style="text-align: center; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 400; color: #B0B0B0; min-height: 16px">e</div></div>
+
+<div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px"><div style="height: 40px; border-radius: 3px; background: #3E5A6E"></div><div style="text-align: center; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 400; color: #B0B0B0; min-height: 16px">&</div></div>
+
+<div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px"><div style="height: 40px; border-radius: 3px; background: #3E5A6E"></div><div style="text-align: center; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 400; color: #B0B0B0; min-height: 16px">a</div></div>
+
+<div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px"><div style="height: 40px; border-radius: 3px; background: #7CC4F5"></div><div style="text-align: center; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 700; color: #EDEDED; min-height: 16px">4</div></div>
+
+<div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px"><div style="height: 40px; border-radius: 3px; background: #3E5A6E"></div><div style="text-align: center; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 400; color: #B0B0B0; min-height: 16px">e</div></div>
+
+<div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px"><div style="height: 40px; border-radius: 3px; background: #3E5A6E"></div><div style="text-align: center; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 400; color: #B0B0B0; min-height: 16px">&</div></div>
+
+<div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px"><div style="height: 40px; border-radius: 3px; background: #3E5A6E"></div><div style="text-align: center; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 400; color: #B0B0B0; min-height: 16px">a</div></div>
+
+</div>
+
+</div></div>
+<p style="margin: 0; font-size: 16px">Sixteenth notes. Four steps per beat, sixteen in a bar. Count them 1 e and a.</p>
+<p style="margin: 0; font-size: 14px; color: #B0B0B0">Your notes use this grid for chords and hat variations. Most house and tech house rhythm lives here.</p>
+</div>
+
+<div style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; padding: 20px; overflow: hidden; display: flex; flex-direction: column; gap: 16px">
+<div style="margin: -20px -20px 0; padding: 8px 12px; background: #F598B4; color: #1A1A1A; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 2px; background: #1A1A1A"></span><span>Syncopation</span><span style="margin-left: auto; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; font-weight: 500">COUNTED ON THE 1/16 GRID</span></div>
+<p style="margin: 0; font-size: 16px"><span style="background: rgba(255, 179, 44, 0.24); color: #EDEDED; padding: 2px 6px; border-radius: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone">Syncopation means putting notes where the beat is not.</span> The kick marks beats 1, 2, 3 and 4. A syncopated part lands in between and makes you want to move.</p>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+<div style="display: flex; flex-wrap: wrap; gap: 4px">
+
+<button type="button" class="lb-press lb-opt" aria-pressed="false" style="border-radius: 4px; border: 1px solid #3D3D3D; background: #323232; color: #EDEDED; font-weight: 600">On the beat</button>
+
+<button type="button" class="lb-press lb-opt" aria-pressed="false" style="border-radius: 4px; border: 1px solid #3D3D3D; background: #323232; color: #EDEDED; font-weight: 600">Off-beat</button>
+
+<button type="button" class="lb-press lb-opt" aria-pressed="false" style="border-radius: 4px; border: 1px solid #3D3D3D; background: #323232; color: #EDEDED; font-weight: 600">Pushed</button>
+
+<button type="button" class="lb-press lb-opt" aria-pressed="true" style="border-radius: 4px; border: 1px solid #FFB32C; background: #FFB32C; color: #1A1A1A; font-weight: 600">3-3-2</button>
+
+<button type="button" class="lb-press lb-opt" aria-pressed="false" style="border-radius: 4px; border: 1px solid #3D3D3D; background: #323232; color: #EDEDED; font-weight: 600">Skip the one</button>
+
+<button type="button" class="lb-press lb-opt" aria-pressed="false" style="border-radius: 4px; border: 1px solid #3D3D3D; background: #323232; color: #EDEDED; font-weight: 600">Late</button>
+
+</div>
+<button type="button" class="lb-press" style="height: 44px; padding: 0 16px; border-radius: 4px; border: 1px solid #FFB32C; background: transparent; color: #FFB32C; font-weight: 600; font-size: 14px">Hear it over a kick</button>
+</div>
+<div style="overflow-x: auto"><div style="min-width: 560px; position: relative; display: flex; flex-direction: column; gap: 4px">
+<div aria-hidden="true" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; color: #B0B0B0"><span>Beat 1</span><span>Beat 2</span><span>Beat 3</span><span>Beat 4</span></div>
+<div style="display: flex; gap: 3px">
+
+<div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px"><div style="height: 40px; border-radius: 3px; background: #FFB32C"></div><div style="text-align: center; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 700; color: #EDEDED; min-height: 16px">1</div></div>
+
+<div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px"><div style="height: 40px; border-radius: 3px; background: #2E2E2E"></div><div style="text-align: center; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 400; color: #8C8C8C; min-height: 16px">e</div></div>
+
+<div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px"><div style="height: 40px; border-radius: 3px; background: #2E2E2E"></div><div style="text-align: center; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 400; color: #8C8C8C; min-height: 16px">&</div></div>
+
+<div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px"><div style="height: 40px; border-radius: 3px; background: #F598B4"></div><div style="text-align: center; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 700; color: #EDEDED; min-height: 16px">a</div></div>
+
+<div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px"><div style="height: 40px; border-radius: 3px; background: #424242"></div><div style="text-align: center; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 400; color: #8C8C8C; min-height: 16px">2</div></div>
+
+<div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px"><div style="height: 40px; border-radius: 3px; background: #2E2E2E"></div><div style="text-align: center; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 400; color: #8C8C8C; min-height: 16px">e</div></div>
+
+<div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px"><div style="height: 40px; border-radius: 3px; background: #F598B4"></div><div style="text-align: center; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 700; color: #EDEDED; min-height: 16px">&</div></div>
+
+<div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px"><div style="height: 40px; border-radius: 3px; background: #2E2E2E"></div><div style="text-align: center; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 400; color: #8C8C8C; min-height: 16px">a</div></div>
+
+<div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px"><div style="height: 40px; border-radius: 3px; background: #FFB32C"></div><div style="text-align: center; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 700; color: #EDEDED; min-height: 16px">3</div></div>
+
+<div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px"><div style="height: 40px; border-radius: 3px; background: #2E2E2E"></div><div style="text-align: center; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 400; color: #8C8C8C; min-height: 16px">e</div></div>
+
+<div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px"><div style="height: 40px; border-radius: 3px; background: #2E2E2E"></div><div style="text-align: center; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 400; color: #8C8C8C; min-height: 16px">&</div></div>
+
+<div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px"><div style="height: 40px; border-radius: 3px; background: #F598B4"></div><div style="text-align: center; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 700; color: #EDEDED; min-height: 16px">a</div></div>
+
+<div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px"><div style="height: 40px; border-radius: 3px; background: #424242"></div><div style="text-align: center; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 400; color: #8C8C8C; min-height: 16px">4</div></div>
+
+<div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px"><div style="height: 40px; border-radius: 3px; background: #2E2E2E"></div><div style="text-align: center; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 400; color: #8C8C8C; min-height: 16px">e</div></div>
+
+<div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px"><div style="height: 40px; border-radius: 3px; background: #F598B4"></div><div style="text-align: center; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 700; color: #EDEDED; min-height: 16px">&</div></div>
+
+<div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px"><div style="height: 40px; border-radius: 3px; background: #2E2E2E"></div><div style="text-align: center; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 400; color: #8C8C8C; min-height: 16px">a</div></div>
+
+</div>
+
+</div></div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: #B0B0B0">
+<span style="display: flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 14px; height: 14px; border-radius: 3px; background: #FFB32C"></span>Note on a beat</span>
+<span style="display: flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 14px; height: 14px; border-radius: 3px; background: #F598B4"></span>Note between beats (syncopated)</span>
+<span style="display: flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 14px; height: 14px; border-radius: 3px; background: #424242"></span>Where the kick is</span>
+</div>
+<p style="margin: 0; font-size: 16px">Groups of three, three and two 16ths. It starts with the kick, then drifts away from it and snaps back. Used all over house, tech house and Afro house.</p>
+<p style="margin: 0; font-size: 14px; color: #B0B0B0">Count it out loud: 1 · · A · · & · 3 · · A · · & ·</p>
+<a href="Chords.dc.html" style="font-weight: 600; font-size: 15px; padding: 8px 0; align-self: flex-start">Try this rhythm on your own chords in the loop builder</a>
+</div>
+
+<div style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; padding: 20px; overflow: hidden; display: flex; flex-direction: column; gap: 18px">
+<div style="margin: -20px -20px 0; padding: 8px 12px; background: #FF8A4C; color: #1A1A1A; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 2px; background: #1A1A1A"></span><span>Chords on the grid</span><span style="margin-left: auto; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; font-weight: 500">SAME CHORD, FOUR RHYTHMS</span></div>
+<p style="margin: 0; font-size: 16px">The grid is not only for drums. Here is one chord placed four ways, from the coarsest grid to the finest. <span style="background: rgba(255, 179, 44, 0.24); color: #EDEDED; padding: 2px 6px; border-radius: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone">The notes never change. Only where they land does.</span></p>
+
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px"><span style="font-size: 16px; font-weight: 600">Held</span><span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; color: #FFB32C">ONE NOTE PER BAR</span></div>
+<button type="button" class="lb-press lb-opt" style="border-radius: 4px; border: 1px solid #FFB32C; background: transparent; color: #FFB32C; font-weight: 600">Hear it</button>
+</div>
+<div style="position: relative">
+<div aria-hidden="true" style="display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 3px">
+
+<div style="height: 28px; border-radius: 3px; background: #FF8A4C"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #8A4F30"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #8A4F30"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #8A4F30"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #8A4F30"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #8A4F30"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #8A4F30"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #8A4F30"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #8A4F30"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #8A4F30"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #8A4F30"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #8A4F30"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #8A4F30"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #8A4F30"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #8A4F30"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #2E2E2E"></div>
+
+</div>
+
+</div>
+<div style="font-size: 14px; color: #B0B0B0">One long chord for the whole bar. No rhythm of its own, so the drums do all the moving. Good for breakdowns and pads.</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px"><span style="font-size: 16px; font-weight: 600">On every beat</span><span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; color: #FFB32C">1/4 GRID</span></div>
+<button type="button" class="lb-press lb-opt" style="border-radius: 4px; border: 1px solid #FFB32C; background: transparent; color: #FFB32C; font-weight: 600">Hear it</button>
+</div>
+<div style="position: relative">
+<div aria-hidden="true" style="display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 3px">
+
+<div style="height: 28px; border-radius: 3px; background: #FF8A4C"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #8A4F30"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #8A4F30"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #2E2E2E"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #FF8A4C"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #8A4F30"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #8A4F30"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #2E2E2E"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #FF8A4C"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #8A4F30"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #8A4F30"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #2E2E2E"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #FF8A4C"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #8A4F30"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #8A4F30"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #2E2E2E"></div>
+
+</div>
+
+</div>
+<div style="font-size: 14px; color: #B0B0B0">A chord on each beat, right with the kick. Strong and simple, but it competes with the kick for space.</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px"><span style="font-size: 16px; font-weight: 600">Off-beat stabs</span><span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; color: #FFB32C">1/8 GRID</span></div>
+<button type="button" class="lb-press lb-opt" style="border-radius: 4px; border: 1px solid #FFB32C; background: transparent; color: #FFB32C; font-weight: 600">Hear it</button>
+</div>
+<div style="position: relative">
+<div aria-hidden="true" style="display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 3px">
+
+<div style="height: 28px; border-radius: 3px; background: #424242"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #2E2E2E"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #FF8A4C"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #2E2E2E"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #424242"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #2E2E2E"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #FF8A4C"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #2E2E2E"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #424242"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #2E2E2E"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #FF8A4C"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #2E2E2E"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #424242"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #2E2E2E"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #FF8A4C"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #2E2E2E"></div>
+
+</div>
+
+</div>
+<div style="font-size: 14px; color: #B0B0B0">A short chord on each "and", in the gaps between kicks. Kick and chord take turns. This is the classic house stab.</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px"><span style="font-size: 16px; font-weight: 600">3-3-2 push</span><span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; color: #FFB32C">1/16 GRID</span></div>
+<button type="button" class="lb-press lb-opt" style="border-radius: 4px; border: 1px solid #FFB32C; background: transparent; color: #FFB32C; font-weight: 600">Hear it</button>
+</div>
+<div style="position: relative">
+<div aria-hidden="true" style="display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 3px">
+
+<div style="height: 28px; border-radius: 3px; background: #FF8A4C"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #8A4F30"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #2E2E2E"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #FF8A4C"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #8A4F30"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #2E2E2E"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #FF8A4C"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #8A4F30"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #FF8A4C"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #8A4F30"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #2E2E2E"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #FF8A4C"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #8A4F30"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #2E2E2E"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #FF8A4C"></div>
+
+<div style="height: 28px; border-radius: 3px; background: #8A4F30"></div>
+
+</div>
+
+</div>
+<div style="font-size: 14px; color: #B0B0B0">Only the 1/16 grid can do this one. The hits fall three, three and two steps apart, so they slide against the kick.</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: #B0B0B0">
+<span style="display: flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 14px; height: 14px; border-radius: 3px; background: #FF8A4C"></span>Chord is struck</span>
+<span style="display: flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 14px; height: 14px; border-radius: 3px; background: #8A4F30"></span>Still ringing</span>
+<span style="display: flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 14px; height: 14px; border-radius: 3px; background: #424242"></span>Where the kick is</span>
+</div>
+<a href="Chords.dc.html" style="font-weight: 600; font-size: 15px; padding: 8px 0; align-self: flex-start">Build a full chord loop with these rhythms on the Chords page</a>
+</div>
+
+<h3 style="margin: 0; font-size: 20px; font-weight: 600">Using the grid in Live</h3>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 8px">
+<article style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.1em; color: #FFB32C">YOUR NOTES</div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 600">Set the grid to 1/16</h3>
+<p style="margin: 0; font-size: 15px; color: #B0B0B0">Kick, clap and hats go in on the default grid. Switch to 1/16 when you want hat variations and chopped chords.</p>
+</article>
+<article style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.1em; color: #FFB32C">YOUR NOTES</div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 600">Quantize pulls notes onto the grid</h3>
+<p style="margin: 0; font-size: 15px; color: #B0B0B0">Select the notes and press Cmd Shift U to fix timing. It snaps to whatever grid you have set.</p>
+</article>
+<article style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.1em; color: #FFB32C">YOUR NOTES</div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 600">Make the downbeats stronger</h3>
+<p style="margin: 0; font-size: 15px; color: #B0B0B0">Raise the velocity on the beats and lower it between them. The pattern stays the same and the groove appears.</p>
+</article>
+<article style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.1em; color: #7CC4F5">ADDED</div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 600">Syncopate one part at a time</h3>
+<p style="margin: 0; font-size: 15px; color: #B0B0B0">Keep the kick straight and syncopate the hats, the bass or the chords. If everything is off the beat, nothing is.</p>
+</article>
+<article style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.1em; color: #7CC4F5">ADDED</div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 600">Swing</h3>
+<p style="margin: 0; font-size: 15px; color: #B0B0B0">Swing moves every second 16th note a little late. Drag a groove from the Grooves label in the browser onto a clip.</p>
+</article>
+<article style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.1em; color: #7CC4F5">ADDED</div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 600">Ghost notes</h3>
+<p style="margin: 0; font-size: 15px; color: #B0B0B0">Very quiet extra hits between the main ones. They add movement without adding volume.</p>
+</article>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr)); gap: 4px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; background: #262626; border: 1px solid #3D3D3D; border-radius: 4px"><span style="font-size: 14px">Make the grid finer</span><kbd style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13px; font-weight: 700; color: #FFB32C">Cmd 1</kbd></div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; background: #262626; border: 1px solid #3D3D3D; border-radius: 4px"><span style="font-size: 14px">Make the grid coarser</span><kbd style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13px; font-weight: 700; color: #FFB32C">Cmd 2</kbd></div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; background: #262626; border: 1px solid #3D3D3D; border-radius: 4px"><span style="font-size: 14px">Triplet grid on or off</span><kbd style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13px; font-weight: 700; color: #FFB32C">Cmd 3</kbd></div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; background: #262626; border: 1px solid #3D3D3D; border-radius: 4px"><span style="font-size: 14px">Snap to grid on or off</span><kbd style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13px; font-weight: 700; color: #FFB32C">Cmd 4</kbd></div>
+</div>
+<p style="margin: 0; font-size: 14px; color: #B0B0B0">The four grid shortcuts are from memory, so check them in your version of Live.</p>
+</section>
+<div style="position: sticky; bottom: 20px; z-index: 5; display: flex; justify-content: flex-end; padding-bottom: 24px; pointer-events: none">
+<a href="#top" class="lb-press" style="pointer-events: auto; height: 46px; padding: 0 16px; border-radius: 4px; background: #FFB32C; color: #1A1A1A; font-size: 14px; font-weight: 600; text-decoration: none; display: flex; align-items: center; gap: 8px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5)">
+<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><path d="M6 1l5 6H7.5v4h-3V7H1z" fill="#1A1A1A"/></svg>
+<span class="lb-toplabel">Back to top</span>
+</a>
+</div>
+</main>
+
+<footer style="border-top: 1px solid #3D3D3D; background: #202020">
+<div style="max-width: 1200px; margin: 0 auto; padding: 56px 24px 24px; display: flex; flex-direction: column; gap: 40px">
+<div style="display: flex; flex-wrap: wrap; gap: 40px">
+<div style="flex: 2 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<div style="font-family: 'Bricolage Grotesque', 'Helvetica Neue', Arial, sans-serif; font-weight: 600; font-size: 22px; letter-spacing: -0.01em">1bar<span style="color: #FFB32C">.</span></div>
+<p style="margin: 0; max-width: 36ch; font-size: 14px; color: #B0B0B0">Music theory shortcuts, charts and studio notes for getting ideas into Ableton faster.</p>
+<p style="margin: 0; font-size: 13px; color: #B0B0B0">Start with one bar. Build from there.</p>
+</div>
+<nav aria-label="Tools" style="flex: 1 1 150px; display: flex; flex-direction: column; gap: 2px">
+<div style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.14em; color: #B0B0B0; padding-bottom: 8px">TOOLS</div>
+<a href="Chords.dc.html" style="padding: 8px 0; font-size: 14px; color: #EDEDED; text-decoration: none">Chords and scales</a>
+<a href="Drums.dc.html" style="padding: 8px 0; font-size: 14px; color: #EDEDED; text-decoration: none">Drum patterns</a>
+<a href="Synth.dc.html" style="padding: 8px 0; font-size: 14px; color: #EDEDED; text-decoration: none">Synth playground</a>
+<a href="Library.dc.html" style="padding: 8px 0; font-size: 14px; color: #EDEDED; text-decoration: none">Browser and samples</a>
+<a href="Mix.dc.html" style="padding: 8px 0; font-size: 14px; color: #EDEDED; text-decoration: none">Mix template</a>
+</nav>
+<nav aria-label="Guides" style="flex: 1 1 150px; display: flex; flex-direction: column; gap: 2px">
+<div style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.14em; color: #B0B0B0; padding-bottom: 8px">GUIDES</div>
+<a href="Main.dc.html" style="padding: 8px 0; font-size: 14px; color: #EDEDED; text-decoration: none">Track process</a>
+<a href="Arrange.dc.html" style="padding: 8px 0; font-size: 14px; color: #EDEDED; text-decoration: none">Arrangement</a>
+<a href="Record.dc.html" style="padding: 8px 0; font-size: 14px; color: #EDEDED; text-decoration: none">Sampling and vocals</a>
+<a href="Notes.dc.html" style="padding: 8px 0; font-size: 14px; color: #EDEDED; text-decoration: none">My notes</a>
+</nav>
+<nav aria-label="Learn" style="flex: 1 1 190px; display: flex; flex-direction: column; gap: 2px">
+<div style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.14em; color: #B0B0B0; padding-bottom: 8px">LEARN</div>
+<a href="https://learningmusic.ableton.com/" style="padding: 8px 0; font-size: 14px; color: #EDEDED; text-decoration: none">Ableton Learning Music</a>
+<a href="https://learningsynths.ableton.com/" style="padding: 8px 0; font-size: 14px; color: #EDEDED; text-decoration: none">Ableton Learning Synths</a>
+<a href="https://youtu.be/c3udLCvoCC0" style="padding: 8px 0; font-size: 14px; color: #EDEDED; text-decoration: none">Video: synthesizers</a>
+<a href="https://youtu.be/rLxm4n2rL7I" style="padding: 8px 0; font-size: 14px; color: #EDEDED; text-decoration: none">Video: playing live</a>
+</nav>
+</div>
+<div style="border-top: 1px solid #3D3D3D; padding-top: 20px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 13px; color: #B0B0B0">
+<span>Built by [YOUR NAME]</span>
+<span style="display: flex; flex-wrap: wrap; gap: 20px"><span>[GITHUB LINK]</span><span>[HOW I BUILT THIS]</span></span>
+</div>
+</div>
+</footer>
+</div>
+<script>window.addEventListener('load',function(){setTimeout(function(){var W=document.documentElement.clientWidth,bad=[];document.querySelectorAll('body *').forEach(function(e){var r=e.getBoundingClientRect();if(r.width===0)return;if(r.right>W+1||r.left<-1){var p=e.parentElement,sc=false;while(p){var o=getComputedStyle(p).overflowX;if(o==='auto'||o==='hidden'||o==='scroll'){sc=true;break}p=p.parentElement}if(!sc)bad.push(e.tagName+'|'+Math.round(r.left)+'..'+Math.round(r.right)+'|'+(e.textContent||'').trim().slice(0,40)+'|'+(e.getAttribute('style')||'').slice(0,70))}});var pre=document.createElement('pre');pre.id='probe';pre.textContent=JSON.stringify({W:W,sw:document.documentElement.scrollWidth,h:document.documentElement.scrollHeight,hdr:(document.querySelector('header')||{}).offsetHeight,bad:bad.slice(0,8),n:bad.length});document.body.appendChild(pre)},50)})</script></body></html>

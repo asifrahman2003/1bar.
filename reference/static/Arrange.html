@@ -1,0 +1,608 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+body{margin:0;background:#1A1A1A}
+html{scroll-behavior:smooth}
+a{color:#FFB32C}a:hover{color:#FFD27A}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid #FFB32C;outline-offset:2px}
+@keyframes lb-wipe{from{background-size:0% 100%}to{background-size:100% 100%}}
+@keyframes lb-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes lb-sweep{from{left:0%}to{left:100%}}
+@keyframes lb-level{from{transform:scaleY(0.15)}to{transform:scaleY(1)}}
+@keyframes lb-eq{from{transform:scaleY(0.18)}to{transform:scaleY(1)}}
+@keyframes lb-drift{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.lb-eq{animation:lb-eq 1.4s ease-in-out infinite alternate;transform-origin:bottom}
+.lb-drift{animation:lb-drift 26s linear infinite}
+.lb-drift2{animation:lb-drift 40s linear infinite reverse}
+@keyframes lb-run{from{transform:translateX(0)}to{transform:translateX(100%)}}
+@keyframes lb-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes lb-dropflash{0%{opacity:0}8%{opacity:.55}100%{opacity:0}}
+.lb-run{animation:lb-run 9.7s linear both;will-change:transform}
+.lb-fill{animation:lb-fill 9.7s linear both;will-change:transform}
+.lb-dropflash{animation:lb-dropflash 1.2s ease-out both}
+@keyframes lb-pad{0%,100%{filter:brightness(.5) saturate(.8)}10%{filter:brightness(1.2) saturate(1.1)}35%{filter:brightness(.62) saturate(.85)}}
+.lb-pad{animation:lb-pad 2.4s ease-out infinite;cursor:pointer;transition:transform .08s ease,background-color .12s ease}
+.lb-pad:hover{filter:brightness(1.15) !important}
+.lb-pad:active{transform:scale(.94)}
+.lb-rise3{animation:lb-rise 0.7s 0.3s cubic-bezier(.2,.7,.2,1) both}
+.lb-tilt{transform:perspective(1400px) rotateY(-10deg) rotateX(5deg);transform-origin:center}
+@media (max-width: 1020px){.lb-tilt{transform:none}}
+@keyframes lb-blink{0%,60%{opacity:1}61%,100%{opacity:0.25}}
+.lb-wipe{animation:lb-wipe 0.9s 0.35s cubic-bezier(.2,.7,.2,1) both}
+.lb-rise{animation:lb-rise 0.7s cubic-bezier(.2,.7,.2,1) both}
+.lb-rise2{animation:lb-rise 0.7s 0.15s cubic-bezier(.2,.7,.2,1) both}
+.lb-sweep{animation:lb-sweep 18s linear infinite}
+.lb-level{animation:lb-level 0.42s ease-in-out infinite alternate;transform-origin:bottom}
+.lb-blink{animation:lb-blink 1s steps(1) infinite}
+.lb-header{position:sticky;top:0}
+.lb-stick{position:sticky;align-self:flex-start}
+@media (max-width: 820px){.lb-toplabel{display:none}.lb-header{position:static}.lb-stick{position:static}.lb-navrow{flex-wrap:nowrap !important;overflow-x:auto;max-width:100%}.lb-navrow a{white-space:nowrap}}
+.lb-nav{transition:background-color .15s ease}
+.lb-nav:hover{background:#2B2B2B}
+.lb-opt{min-height:32px;padding:4px 12px;font-size:13px;line-height:1.2}
+.lb-key{min-width:38px;height:32px;padding:0 6px}
+@media (max-width: 820px){.lb-opt{min-height:44px;padding:6px 14px;font-size:14px}.lb-key{min-width:46px;height:44px}}
+.lb-press{transition:background-color .14s ease,border-color .14s ease,color .14s ease,transform .1s ease}
+.lb-press:active{transform:scale(0.97)}
+.lb-key,.lb-pk{transition:background-color .18s ease}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}.lb-eq,.lb-drift,.lb-drift2,.lb-rise3{animation:none}.lb-pad{animation:none;filter:none}.lb-dropflash{animation:none}.lb-wipe,.lb-rise,.lb-rise2,.lb-sweep,.lb-level,.lb-blink{animation:none}}
+</style>
+</head><body>
+<div style="background: #1A1A1A; color: #EDEDED; font-family: Inter, system-ui, sans-serif; font-size: 16px; line-height: 1.5">
+
+<header class="lb-header" style="z-index: 20; background: rgba(26, 26, 26, 0.84); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom: 1px solid #3D3D3D">
+<div style="max-width: 1200px; margin: 0 auto; padding: 10px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; font-family: 'Bricolage Grotesque', 'Helvetica Neue', Arial, sans-serif; font-weight: 600; font-size: 20px; letter-spacing: -0.02em; color: #EDEDED; text-decoration: none"><span aria-hidden="true" style="height: 22px; display: flex; align-items: flex-end; gap: 2px"><span class="lb-eq" style="display: block; width: 4px; height: 60%; background: #FFB32C; border-radius: 1px; animation-duration: 0.9s; animation-delay: -0.2s"></span><span class="lb-eq" style="display: block; width: 4px; height: 100%; background: #F598B4; border-radius: 1px; animation-duration: 1.3s; animation-delay: -0.6s"></span><span class="lb-eq" style="display: block; width: 4px; height: 75%; background: #7CC4F5; border-radius: 1px; animation-duration: 1.1s; animation-delay: -0.1s"></span><span class="lb-eq" style="display: block; width: 4px; height: 45%; background: #7EE0B0; border-radius: 1px; animation-duration: 1.5s; animation-delay: -0.9s"></span></span><span>1bar<span style="color: #FFB32C">.</span></span></a>
+<nav aria-label="Main" class="lb-navrow" style="display: flex; flex-wrap: wrap; gap: 2px; padding: 4px; background: #141414; border: 1px solid #3D3D3D; border-radius: 11px">
+<a href="Main.dc.html" class="lb-nav" style="padding: 11px 14px; border-radius: 7px; font-size: 14px; font-weight: 500; color: #EDEDED; text-decoration: none">Home</a>
+<a href="Chords.dc.html" class="lb-nav" style="padding: 11px 14px; border-radius: 7px; font-size: 14px; font-weight: 500; color: #EDEDED; text-decoration: none">Chords</a>
+<a href="Drums.dc.html" class="lb-nav" style="padding: 11px 14px; border-radius: 7px; font-size: 14px; font-weight: 500; color: #EDEDED; text-decoration: none">Drums</a>
+<a href="Arrange.dc.html" aria-current="page" style="padding: 11px 14px; border-radius: 7px; background: #FFB32C; font-size: 14px; font-weight: 600; color: #1A1A1A; text-decoration: none">Arrange</a>
+<a href="Record.dc.html" class="lb-nav" style="padding: 11px 14px; border-radius: 7px; font-size: 14px; font-weight: 500; color: #EDEDED; text-decoration: none">Sampling &amp; vocals</a>
+<a href="Synth.dc.html" class="lb-nav" style="padding: 11px 14px; border-radius: 7px; font-size: 14px; font-weight: 500; color: #EDEDED; text-decoration: none">Synths</a>
+<a href="Mix.dc.html" class="lb-nav" style="padding: 11px 14px; border-radius: 7px; font-size: 14px; font-weight: 500; color: #EDEDED; text-decoration: none">Mix</a>
+<a href="Library.dc.html" class="lb-nav" style="padding: 11px 14px; border-radius: 7px; font-size: 14px; font-weight: 500; color: #EDEDED; text-decoration: none">Library</a>
+<a href="Notes.dc.html" class="lb-nav" style="padding: 11px 14px; border-radius: 7px; font-size: 14px; font-weight: 500; color: #EDEDED; text-decoration: none">My notes</a>
+</nav>
+</div>
+</header>
+
+<main id="top" style="max-width: 1200px; margin: 0 auto; padding: 56px 24px 0">
+
+<section id="arrange" style="padding-bottom: 96px; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="align-self: flex-start; background: #7CC4F5; color: #1A1A1A; padding: 4px 10px; border-radius: 3px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 700; letter-spacing: 0.06em">ARRANGE</div>
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', 'Helvetica Neue', Arial, sans-serif; font-weight: 600; font-size: clamp(28px, 3.6vw, 40px); line-height: 1.06; letter-spacing: -0.02em">From an 8-bar loop to a full track</h2>
+<p style="margin: 0; max-width: 62ch; color: #B0B0B0">A common club layout. Each lane shows when a layer is in, and the energy lane shows why the drop lands.</p>
+</div>
+</div>
+
+<div style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; padding: 20px; overflow-x: auto">
+<div role="img" aria-label="Arrangement chart: intro, build, drop, breakdown, build, second drop, outro. Kick and hats run through most sections, bass enters at the drops, everything except chords and vocal drops out in the breakdown." style="min-width: 640px; display: flex; gap: 10px">
+<div style="flex: none; width: 92px; display: flex; flex-direction: column; gap: 4px">
+<div style="height: 30px"></div>
+
+<div style="height: 30px; box-sizing: border-box; padding: 0 8px; border-radius: 3px; background: #FFB32C; color: #1A1A1A; display: flex; align-items: center; font-size: 13px; font-weight: 600">Kick</div>
+
+<div style="height: 30px; box-sizing: border-box; padding: 0 8px; border-radius: 3px; background: #7CC4F5; color: #1A1A1A; display: flex; align-items: center; font-size: 13px; font-weight: 600">Hats / perc</div>
+
+<div style="height: 30px; box-sizing: border-box; padding: 0 8px; border-radius: 3px; background: #FF8A4C; color: #1A1A1A; display: flex; align-items: center; font-size: 13px; font-weight: 600">Bass</div>
+
+<div style="height: 30px; box-sizing: border-box; padding: 0 8px; border-radius: 3px; background: #F2E55C; color: #1A1A1A; display: flex; align-items: center; font-size: 13px; font-weight: 600">Chords</div>
+
+<div style="height: 30px; box-sizing: border-box; padding: 0 8px; border-radius: 3px; background: #F598B4; color: #1A1A1A; display: flex; align-items: center; font-size: 13px; font-weight: 600">Lead</div>
+
+<div style="height: 30px; box-sizing: border-box; padding: 0 8px; border-radius: 3px; background: #B79CF5; color: #1A1A1A; display: flex; align-items: center; font-size: 13px; font-weight: 600">Vocal / FX</div>
+
+<div style="height: 64px; display: flex; align-items: flex-end; font-size: 13px; color: #B0B0B0">Energy</div>
+</div>
+<div style="flex: 1 1 0; position: relative; display: flex; flex-direction: column; gap: 4px">
+<div style="height: 30px; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 3px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; color: #B0B0B0; align-items: center">
+<span>Intro</span>
+<span>Build</span>
+<span style="grid-column: span 2; color: #FFB32C; font-weight: 700">Drop</span>
+<span>Breakdown</span>
+<span>Build</span>
+<span style="grid-column: span 2; color: #FFB32C; font-weight: 700">Drop 2</span>
+<span>Outro</span>
+</div>
+
+<div style="height: 30px; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 3px">
+
+<div style="border-radius: 3px; background: #FFB32C"></div>
+
+<div style="border-radius: 3px; background: #FFB32C"></div>
+
+<div style="border-radius: 3px; background: #FFB32C"></div>
+
+<div style="border-radius: 3px; background: #FFB32C"></div>
+
+<div style="border-radius: 3px; background: #303030"></div>
+
+<div style="border-radius: 3px; background: #303030"></div>
+
+<div style="border-radius: 3px; background: #FFB32C"></div>
+
+<div style="border-radius: 3px; background: #FFB32C"></div>
+
+<div style="border-radius: 3px; background: #FFB32C"></div>
+
+</div>
+
+<div style="height: 30px; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 3px">
+
+<div style="border-radius: 3px; background: #303030"></div>
+
+<div style="border-radius: 3px; background: #7CC4F5"></div>
+
+<div style="border-radius: 3px; background: #7CC4F5"></div>
+
+<div style="border-radius: 3px; background: #7CC4F5"></div>
+
+<div style="border-radius: 3px; background: #303030"></div>
+
+<div style="border-radius: 3px; background: #7CC4F5"></div>
+
+<div style="border-radius: 3px; background: #7CC4F5"></div>
+
+<div style="border-radius: 3px; background: #7CC4F5"></div>
+
+<div style="border-radius: 3px; background: #7CC4F5"></div>
+
+</div>
+
+<div style="height: 30px; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 3px">
+
+<div style="border-radius: 3px; background: #303030"></div>
+
+<div style="border-radius: 3px; background: #303030"></div>
+
+<div style="border-radius: 3px; background: #FF8A4C"></div>
+
+<div style="border-radius: 3px; background: #FF8A4C"></div>
+
+<div style="border-radius: 3px; background: #303030"></div>
+
+<div style="border-radius: 3px; background: #303030"></div>
+
+<div style="border-radius: 3px; background: #FF8A4C"></div>
+
+<div style="border-radius: 3px; background: #FF8A4C"></div>
+
+<div style="border-radius: 3px; background: #303030"></div>
+
+</div>
+
+<div style="height: 30px; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 3px">
+
+<div style="border-radius: 3px; background: #303030"></div>
+
+<div style="border-radius: 3px; background: #F2E55C"></div>
+
+<div style="border-radius: 3px; background: #F2E55C"></div>
+
+<div style="border-radius: 3px; background: #F2E55C"></div>
+
+<div style="border-radius: 3px; background: #F2E55C"></div>
+
+<div style="border-radius: 3px; background: #F2E55C"></div>
+
+<div style="border-radius: 3px; background: #F2E55C"></div>
+
+<div style="border-radius: 3px; background: #F2E55C"></div>
+
+<div style="border-radius: 3px; background: #303030"></div>
+
+</div>
+
+<div style="height: 30px; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 3px">
+
+<div style="border-radius: 3px; background: #303030"></div>
+
+<div style="border-radius: 3px; background: #303030"></div>
+
+<div style="border-radius: 3px; background: #303030"></div>
+
+<div style="border-radius: 3px; background: #F598B4"></div>
+
+<div style="border-radius: 3px; background: #303030"></div>
+
+<div style="border-radius: 3px; background: #303030"></div>
+
+<div style="border-radius: 3px; background: #F598B4"></div>
+
+<div style="border-radius: 3px; background: #F598B4"></div>
+
+<div style="border-radius: 3px; background: #303030"></div>
+
+</div>
+
+<div style="height: 30px; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 3px">
+
+<div style="border-radius: 3px; background: #303030"></div>
+
+<div style="border-radius: 3px; background: #B79CF5"></div>
+
+<div style="border-radius: 3px; background: #303030"></div>
+
+<div style="border-radius: 3px; background: #303030"></div>
+
+<div style="border-radius: 3px; background: #B79CF5"></div>
+
+<div style="border-radius: 3px; background: #B79CF5"></div>
+
+<div style="border-radius: 3px; background: #303030"></div>
+
+<div style="border-radius: 3px; background: #B79CF5"></div>
+
+<div style="border-radius: 3px; background: #303030"></div>
+
+</div>
+
+<div style="height: 64px; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 3px; align-items: end">
+
+<div style="height: 20%; border-radius: 3px 3px 0 0; background: #EDEDED"></div>
+
+<div style="height: 40%; border-radius: 3px 3px 0 0; background: #EDEDED"></div>
+
+<div style="height: 80%; border-radius: 3px 3px 0 0; background: #EDEDED"></div>
+
+<div style="height: 88%; border-radius: 3px 3px 0 0; background: #EDEDED"></div>
+
+<div style="height: 28%; border-radius: 3px 3px 0 0; background: #EDEDED"></div>
+
+<div style="height: 52%; border-radius: 3px 3px 0 0; background: #EDEDED"></div>
+
+<div style="height: 92%; border-radius: 3px 3px 0 0; background: #EDEDED"></div>
+
+<div style="height: 100%; border-radius: 3px 3px 0 0; background: #EDEDED"></div>
+
+<div style="height: 24%; border-radius: 3px 3px 0 0; background: #EDEDED"></div>
+
+</div>
+<div class="lb-sweep" style="position: absolute; top: 30px; bottom: 0; left: 0%; width: 2px; background: #FFFFFF"></div>
+</div>
+</div>
+</div>
+
+<h3 style="margin: 0; font-size: 20px; font-weight: 600">Techniques</h3>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 8px">
+<article style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.1em; color: #FFB32C">YOUR NOTES</div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 600">Change one thing every 8 bars</h3>
+<p style="margin: 0; font-size: 15px; color: #B0B0B0">Add percussion, bring in a synth or drop a short fill at the phrase boundary so a repeating loop stays interesting.</p>
+</article>
+<article style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.1em; color: #FFB32C">YOUR NOTES</div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 600">Mark every section change</h3>
+<p style="margin: 0; font-size: 15px; color: #B0B0B0">Add a fill, or mute everything except the chords in the last bar before the next section.</p>
+</article>
+<article style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.1em; color: #FFB32C">YOUR NOTES</div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 600">Strip the breakdown, then rebuild</h3>
+<p style="margin: 0; font-size: 15px; color: #B0B0B0">Take it down to chords only and bring the layers back one at a time.</p>
+</article>
+<article style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.1em; color: #FFB32C">YOUR NOTES</div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 600">Sweep a filter into the drop</h3>
+<p style="margin: 0; font-size: 15px; color: #B0B0B0">Group the drums with Cmd G, add Auto Filter and automate the low-pass opening up over the build.</p>
+</article>
+<article style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.1em; color: #FFB32C">YOUR NOTES</div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 600">Make the second chorus longer</h3>
+<p style="margin: 0; font-size: 15px; color: #B0B0B0">Twice as long as the first gives the track somewhere to go.</p>
+</article>
+<article style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.1em; color: #FFB32C">YOUR NOTES</div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 600">Start with less</h3>
+<p style="margin: 0; font-size: 15px; color: #B0B0B0">Open on the melody alone and hold the drums back. Keep space free for the vocal.</p>
+</article>
+<article style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.1em; color: #FFB32C">YOUR NOTES</div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 600">Repeat it and it sounds intended</h3>
+<p style="margin: 0; font-size: 15px; color: #B0B0B0">Any creative choice you repeat starts to sound deliberate.</p>
+</article>
+<article style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.1em; color: #7CC4F5">ADDED</div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 600">Pull the kick before the drop</h3>
+<p style="margin: 0; font-size: 15px; color: #B0B0B0">A beat or a bar with no kick makes its return hit harder.</p>
+</article>
+<article style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.1em; color: #7CC4F5">ADDED</div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 600">Drums-only intro and outro</h3>
+<p style="margin: 0; font-size: 15px; color: #B0B0B0">Sixteen bars of drums at each end gives a DJ room to mix in and out.</p>
+</article>
+</div>
+
+<div style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; padding: 22px; display: flex; flex-wrap: wrap; gap: 32px">
+<div style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+<div style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.1em; color: #FFB32C">LESSON · YOUR NOTES</div>
+<h3 style="margin: 0; font-family: 'Bricolage Grotesque', 'Helvetica Neue', Arial, sans-serif; font-weight: 600; font-size: 26px; letter-spacing: -0.01em; line-height: 1.1">Turn your loop into a track in six moves</h3>
+<p style="margin: 0; font-size: 15px"><span style="background: rgba(255, 179, 44, 0.24); color: #EDEDED; padding: 2px 6px; border-radius: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone">You can build the whole song from the layers already in your loop.</span></p>
+</div>
+<ol style="flex: 2 1 420px; min-width: 0; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px">
+<li style="display: flex; gap: 12px"><span style="font-family: 'JetBrains Mono', ui-monospace, monospace; color: #FFB32C; font-weight: 700">1</span><span><strong>Consolidate.</strong> <span style="color: #B0B0B0">Select the chops and press Cmd J so every layer is one clean clip</span></span></li>
+<li style="display: flex; gap: 12px"><span style="font-family: 'JetBrains Mono', ui-monospace, monospace; color: #FFB32C; font-weight: 700">2</span><span><strong>Duplicate.</strong> <span style="color: #B0B0B0">Copy the loop along the timeline until it is song length</span></span></li>
+<li style="display: flex; gap: 12px"><span style="font-family: 'JetBrains Mono', ui-monospace, monospace; color: #FFB32C; font-weight: 700">3</span><span><strong>Name the sections.</strong> <span style="color: #B0B0B0">Right-click the ruler and add locators: Intro, Verse, Chorus, Breakdown, Outro</span></span></li>
+<li style="display: flex; gap: 12px"><span style="font-family: 'JetBrains Mono', ui-monospace, monospace; color: #FFB32C; font-weight: 700">4</span><span><strong>Take layers away.</strong> <span style="color: #B0B0B0">Select a clip and press 0 to deactivate it in the sections that should feel smaller</span></span></li>
+<li style="display: flex; gap: 12px"><span style="font-family: 'JetBrains Mono', ui-monospace, monospace; color: #FFB32C; font-weight: 700">5</span><span><strong>Mark the changes.</strong> <span style="color: #B0B0B0">Mute the last bar or add a fill before each new section</span></span></li>
+<li style="display: flex; gap: 12px"><span style="font-family: 'JetBrains Mono', ui-monospace, monospace; color: #FFB32C; font-weight: 700">6</span><span><strong>Automate.</strong> <span style="color: #B0B0B0">Press A, then draw a filter sweep into the drop and a fade on the main track</span></span></li>
+</ol>
+</div>
+</section>
+
+<section id="sections" style="padding-bottom: 96px; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="align-self: flex-start; background: #B79CF5; color: #1A1A1A; padding: 4px 10px; border-radius: 3px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 700; letter-spacing: 0.06em">SECTIONS</div>
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', 'Helvetica Neue', Arial, sans-serif; font-weight: 600; font-size: clamp(28px, 3.6vw, 40px); line-height: 1.06; letter-spacing: -0.02em">How to build a breakdown, a build-up and a drop</h2>
+<p style="margin: 0; max-width: 62ch; color: #B0B0B0">Three recipes, with the moves in order. The chart shows what changes across a four-bar build.</p>
+</div>
+</div>
+
+<div style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; padding: 20px; overflow: hidden; display: flex; flex-direction: column; gap: 16px">
+<div style="margin: -20px -20px 0; padding: 8px 12px; background: #7CC4F5; color: #1A1A1A; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 2px; background: #1A1A1A"></span><span>Build and drop</span><span style="margin-left: auto; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; font-weight: 500">4 BARS + DROP · 124 BPM</span></div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+<p style="margin: 0; flex: 1 1 320px; font-size: 15px; color: #B0B0B0">Each lane is one thing changing over the build. Press play to hear them together.</p>
+<button type="button" class="lb-press" style="height: 46px; padding: 0 18px; border-radius: 4px; border: 0; background: #FFB32C; color: #1A1A1A; font-weight: 600; font-size: 15px">Hear a build and drop</button>
+</div>
+<div style="overflow-x: auto"><div role="img" aria-label="Four bars of build-up followed by the drop. Filter and riser climb, the snare roll doubles in speed each bar, the kick drops out for the last bar, then everything returns." style="min-width: 560px; position: relative; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; gap: 10px"><div style="flex: none; width: 92px"></div><div style="flex: 1 1 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; color: #B0B0B0"><span>Bar 1</span><span>Bar 2</span><span>Bar 3</span><span>Bar 4</span><span style="color: #FFB32C; font-weight: 700">Drop</span></div></div>
+<div style="display: flex; align-items: center; gap: 10px"><div style="flex: none; width: 92px; height: 26px; box-sizing: border-box; padding: 0 8px; border-radius: 3px; background: #FFB32C; color: #1A1A1A; display: flex; align-items: center; font-size: 12px; font-weight: 600">Kick</div><div style="flex: 1 1 0; position: relative; height: 26px; background: #1F1F1F; border-radius: 3px; overflow: hidden"><div style="position: absolute; top: 3px; bottom: 3px; left: 0.0%; width: calc(2.4% - 2px); background: #FFB32C; border-radius: 2px"></div><div style="position: absolute; top: 3px; bottom: 3px; left: 5.0%; width: calc(2.4% - 2px); background: #FFB32C; border-radius: 2px"></div><div style="position: absolute; top: 3px; bottom: 3px; left: 10.0%; width: calc(2.4% - 2px); background: #FFB32C; border-radius: 2px"></div><div style="position: absolute; top: 3px; bottom: 3px; left: 15.0%; width: calc(2.4% - 2px); background: #FFB32C; border-radius: 2px"></div><div style="position: absolute; top: 3px; bottom: 3px; left: 20.0%; width: calc(2.4% - 2px); background: #FFB32C; border-radius: 2px"></div><div style="position: absolute; top: 3px; bottom: 3px; left: 25.0%; width: calc(2.4% - 2px); background: #FFB32C; border-radius: 2px"></div><div style="position: absolute; top: 3px; bottom: 3px; left: 30.0%; width: calc(2.4% - 2px); background: #FFB32C; border-radius: 2px"></div><div style="position: absolute; top: 3px; bottom: 3px; left: 35.0%; width: calc(2.4% - 2px); background: #FFB32C; border-radius: 2px"></div><div style="position: absolute; top: 3px; bottom: 3px; left: 40.0%; width: calc(2.4% - 2px); background: #FFB32C; border-radius: 2px"></div><div style="position: absolute; top: 3px; bottom: 3px; left: 45.0%; width: calc(2.4% - 2px); background: #FFB32C; border-radius: 2px"></div><div style="position: absolute; top: 3px; bottom: 3px; left: 50.0%; width: calc(2.4% - 2px); background: #FFB32C; border-radius: 2px"></div><div style="position: absolute; top: 3px; bottom: 3px; left: 55.0%; width: calc(2.4% - 2px); background: #FFB32C; border-radius: 2px"></div><div style="position: absolute; top: 3px; bottom: 3px; left: 80.0%; width: calc(2.4% - 2px); background: #FFB32C; border-radius: 2px"></div><div style="position: absolute; top: 3px; bottom: 3px; left: 85.0%; width: calc(2.4% - 2px); background: #FFB32C; border-radius: 2px"></div><div style="position: absolute; top: 3px; bottom: 3px; left: 90.0%; width: calc(2.4% - 2px); background: #FFB32C; border-radius: 2px"></div><div style="position: absolute; top: 3px; bottom: 3px; left: 95.0%; width: calc(2.4% - 2px); background: #FFB32C; border-radius: 2px"></div></div></div>
+<div style="display: flex; align-items: center; gap: 10px"><div style="flex: none; width: 92px; height: 26px; box-sizing: border-box; padding: 0 8px; border-radius: 3px; background: #F598B4; color: #1A1A1A; display: flex; align-items: center; font-size: 12px; font-weight: 600">Snare roll</div><div style="flex: 1 1 0; position: relative; height: 26px; background: #1F1F1F; border-radius: 3px; overflow: hidden"><div style="position: absolute; top: 5px; bottom: 5px; left: 0.00%; width: 2px; background: #F598B4"></div><div style="position: absolute; top: 5px; bottom: 5px; left: 5.00%; width: 2px; background: #F598B4"></div><div style="position: absolute; top: 5px; bottom: 5px; left: 10.00%; width: 2px; background: #F598B4"></div><div style="position: absolute; top: 5px; bottom: 5px; left: 15.00%; width: 2px; background: #F598B4"></div><div style="position: absolute; top: 5px; bottom: 5px; left: 20.00%; width: 2px; background: #F598B4"></div><div style="position: absolute; top: 5px; bottom: 5px; left: 22.50%; width: 2px; background: #F598B4"></div><div style="position: absolute; top: 5px; bottom: 5px; left: 25.00%; width: 2px; background: #F598B4"></div><div style="position: absolute; top: 5px; bottom: 5px; left: 27.50%; width: 2px; background: #F598B4"></div><div style="position: absolute; top: 5px; bottom: 5px; left: 30.00%; width: 2px; background: #F598B4"></div><div style="position: absolute; top: 5px; bottom: 5px; left: 32.50%; width: 2px; background: #F598B4"></div><div style="position: absolute; top: 5px; bottom: 5px; left: 35.00%; width: 2px; background: #F598B4"></div><div style="position: absolute; top: 5px; bottom: 5px; left: 37.50%; width: 2px; background: #F598B4"></div><div style="position: absolute; top: 5px; bottom: 5px; left: 40.00%; width: 2px; background: #F598B4"></div><div style="position: absolute; top: 5px; bottom: 5px; left: 41.25%; width: 2px; background: #F598B4"></div><div style="position: absolute; top: 5px; bottom: 5px; left: 42.50%; width: 2px; background: #F598B4"></div><div style="position: absolute; top: 5px; bottom: 5px; left: 43.75%; width: 2px; background: #F598B4"></div><div style="position: absolute; top: 5px; bottom: 5px; left: 45.00%; width: 2px; background: #F598B4"></div><div style="position: absolute; top: 5px; bottom: 5px; left: 46.25%; width: 2px; background: #F598B4"></div><div style="position: absolute; top: 5px; bottom: 5px; left: 47.50%; width: 2px; background: #F598B4"></div><div style="position: absolute; top: 5px; bottom: 5px; left: 48.75%; width: 2px; background: #F598B4"></div><div style="position: absolute; top: 5px; bottom: 5px; left: 50.00%; width: 2px; background: #F598B4"></div><div style="position: absolute; top: 5px; bottom: 5px; left: 51.25%; width: 2px; background: #F598B4"></div><div style="position: absolute; top: 5px; bottom: 5px; left: 52.50%; width: 2px; background: #F598B4"></div><div style="position: absolute; top: 5px; bottom: 5px; left: 53.75%; width: 2px; background: #F598B4"></div><div style="position: absolute; top: 5px; bottom: 5px; left: 55.00%; width: 2px; background: #F598B4"></div><div style="position: absolute; top: 5px; bottom: 5px; left: 56.25%; width: 2px; background: #F598B4"></div><div style="position: absolute; top: 5px; bottom: 5px; left: 57.50%; width: 2px; background: #F598B4"></div><div style="position: absolute; top: 5px; bottom: 5px; left: 58.75%; width: 2px; background: #F598B4"></div><div style="position: absolute; top: 5px; bottom: 5px; left: 60.00%; width: 2px; background: #F598B4"></div><div style="position: absolute; top: 5px; bottom: 5px; left: 60.83%; width: 2px; background: #F598B4"></div><div style="position: absolute; top: 5px; bottom: 5px; left: 61.67%; width: 2px; background: #F598B4"></div><div style="position: absolute; top: 5px; bottom: 5px; left: 62.50%; width: 2px; background: #F598B4"></div><div style="position: absolute; top: 5px; bottom: 5px; left: 63.33%; width: 2px; background: #F598B4"></div><div style="position: absolute; top: 5px; bottom: 5px; left: 64.17%; width: 2px; background: #F598B4"></div><div style="position: absolute; top: 5px; bottom: 5px; left: 65.00%; width: 2px; background: #F598B4"></div><div style="position: absolute; top: 5px; bottom: 5px; left: 65.83%; width: 2px; background: #F598B4"></div><div style="position: absolute; top: 5px; bottom: 5px; left: 66.67%; width: 2px; background: #F598B4"></div><div style="position: absolute; top: 5px; bottom: 5px; left: 67.50%; width: 2px; background: #F598B4"></div><div style="position: absolute; top: 5px; bottom: 5px; left: 68.33%; width: 2px; background: #F598B4"></div><div style="position: absolute; top: 5px; bottom: 5px; left: 69.17%; width: 2px; background: #F598B4"></div><div style="position: absolute; top: 5px; bottom: 5px; left: 70.00%; width: 2px; background: #F598B4"></div><div style="position: absolute; top: 5px; bottom: 5px; left: 70.83%; width: 2px; background: #F598B4"></div><div style="position: absolute; top: 5px; bottom: 5px; left: 71.67%; width: 2px; background: #F598B4"></div><div style="position: absolute; top: 5px; bottom: 5px; left: 72.50%; width: 2px; background: #F598B4"></div><div style="position: absolute; top: 5px; bottom: 5px; left: 73.33%; width: 2px; background: #F598B4"></div><div style="position: absolute; top: 5px; bottom: 5px; left: 74.17%; width: 2px; background: #F598B4"></div><div style="position: absolute; top: 5px; bottom: 5px; left: 75.00%; width: 2px; background: #F598B4"></div><div style="position: absolute; top: 5px; bottom: 5px; left: 75.83%; width: 2px; background: #F598B4"></div><div style="position: absolute; top: 5px; bottom: 5px; left: 76.67%; width: 2px; background: #F598B4"></div><div style="position: absolute; top: 5px; bottom: 5px; left: 77.50%; width: 2px; background: #F598B4"></div><div style="position: absolute; top: 5px; bottom: 5px; left: 78.33%; width: 2px; background: #F598B4"></div><div style="position: absolute; top: 5px; bottom: 5px; left: 79.17%; width: 2px; background: #F598B4"></div></div></div>
+<div style="display: flex; align-items: center; gap: 10px"><div style="flex: none; width: 92px; height: 26px; box-sizing: border-box; padding: 0 8px; border-radius: 3px; background: #7EE0B0; color: #1A1A1A; display: flex; align-items: center; font-size: 12px; font-weight: 600">Filter</div><div style="flex: 1 1 0; position: relative; height: 26px; background: #1F1F1F; border-radius: 3px; overflow: hidden"><svg aria-hidden="true" viewBox="0 0 500 26" preserveAspectRatio="none" style="position: absolute; inset: 0; width: 100%; height: 100%"><path d="M0 22 L400 3 L400 3 L500 3" fill="none" stroke="#7EE0B0" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg></div></div>
+<div style="display: flex; align-items: center; gap: 10px"><div style="flex: none; width: 92px; height: 26px; box-sizing: border-box; padding: 0 8px; border-radius: 3px; background: #7CC4F5; color: #1A1A1A; display: flex; align-items: center; font-size: 12px; font-weight: 600">Riser</div><div style="flex: 1 1 0; position: relative; height: 26px; background: #1F1F1F; border-radius: 3px; overflow: hidden"><svg aria-hidden="true" viewBox="0 0 500 26" preserveAspectRatio="none" style="position: absolute; inset: 0; width: 100%; height: 100%"><path d="M0 24 Q300 22 400 2 L400 25 L500 25" fill="none" stroke="#7CC4F5" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg></div></div>
+<div style="display: flex; align-items: center; gap: 10px"><div style="flex: none; width: 92px; height: 26px; box-sizing: border-box; padding: 0 8px; border-radius: 3px; background: #B79CF5; color: #1A1A1A; display: flex; align-items: center; font-size: 12px; font-weight: 600">Reverb send</div><div style="flex: 1 1 0; position: relative; height: 26px; background: #1F1F1F; border-radius: 3px; overflow: hidden"><svg aria-hidden="true" viewBox="0 0 500 26" preserveAspectRatio="none" style="position: absolute; inset: 0; width: 100%; height: 100%"><path d="M0 22 L300 18 L400 3 L400 24 L500 24" fill="none" stroke="#B79CF5" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg></div></div>
+<div style="display: flex; align-items: center; gap: 10px"><div style="flex: none; width: 92px; height: 26px; box-sizing: border-box; padding: 0 8px; border-radius: 3px; background: #FF8A4C; color: #1A1A1A; display: flex; align-items: center; font-size: 12px; font-weight: 600">Bass + hook</div><div style="flex: 1 1 0; position: relative; height: 26px; background: #1F1F1F; border-radius: 3px; overflow: hidden"><div style="position: absolute; top: 3px; bottom: 3px; left: 80.0%; width: calc(20.0% - 2px); background: #FF8A4C; border-radius: 2px"></div></div></div>
+
+</div></div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 8px; align-items: start">
+<div style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column">
+<div style="padding: 8px 12px; background: #B79CF5; color: #1A1A1A; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 2px; background: #1A1A1A"></span><span>Breakdown</span><span style="margin-left: auto; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; font-weight: 500">TAKE ENERGY AWAY</span></div>
+<div style="padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px">
+<li style="display: flex; gap: 12px"><span style="font-family: 'JetBrains Mono', ui-monospace, monospace; color: #FFB32C; font-weight: 700">1</span><span><strong>Remove the kick and bass.</strong> <span style="color: #B0B0B0">Your notes: strip it down to just the chords.</span></span></li>
+<li style="display: flex; gap: 12px"><span style="font-family: 'JetBrains Mono', ui-monospace, monospace; color: #FFB32C; font-weight: 700">2</span><span><strong>Open up the space.</strong> <span style="color: #B0B0B0">Hold the chords long, and turn up the reverb send.</span></span></li>
+<li style="display: flex; gap: 12px"><span style="font-family: 'JetBrains Mono', ui-monospace, monospace; color: #FFB32C; font-weight: 700">3</span><span><strong>Feature one thing.</strong> <span style="color: #B0B0B0">A vocal line or the melody on its own.</span></span></li>
+<li style="display: flex; gap: 12px"><span style="font-family: 'JetBrains Mono', ui-monospace, monospace; color: #FFB32C; font-weight: 700">4</span><span><strong>Play the chords differently.</strong> <span style="color: #B0B0B0">Your notes: change the rhythm or the harmony here.</span></span></li>
+<li style="display: flex; gap: 12px"><span style="font-family: 'JetBrains Mono', ui-monospace, monospace; color: #FFB32C; font-weight: 700">5</span><span><strong>Rebuild in the second half.</strong> <span style="color: #B0B0B0">Bring layers back one at a time, hats first.</span></span></li>
+<li style="display: flex; gap: 12px"><span style="font-family: 'JetBrains Mono', ui-monospace, monospace; color: #FFB32C; font-weight: 700">6</span><span><strong>Keep it to 8 or 16 bars.</strong> <span style="color: #B0B0B0">It should end on a phrase boundary.</span></span></li>
+</ol>
+</div>
+</div>
+<div style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column">
+<div style="padding: 8px 12px; background: #7CC4F5; color: #1A1A1A; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 2px; background: #1A1A1A"></span><span>Build-up</span><span style="margin-left: auto; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; font-weight: 500">WIND THE SPRING</span></div>
+<div style="padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px">
+<li style="display: flex; gap: 12px"><span style="font-family: 'JetBrains Mono', ui-monospace, monospace; color: #FFB32C; font-weight: 700">1</span><span><strong>Start a snare roll.</strong> <span style="color: #B0B0B0">Quarter notes, then 8ths, 16ths and 32nds, doubling each bar or two.</span></span></li>
+<li style="display: flex; gap: 12px"><span style="font-family: 'JetBrains Mono', ui-monospace, monospace; color: #FFB32C; font-weight: 700">2</span><span><strong>Open a filter.</strong> <span style="color: #B0B0B0">Your notes: Auto Filter on the drum group, cutoff automated upward.</span></span></li>
+<li style="display: flex; gap: 12px"><span style="font-family: 'JetBrains Mono', ui-monospace, monospace; color: #FFB32C; font-weight: 700">3</span><span><strong>Add a riser.</strong> <span style="color: #B0B0B0">Noise or a synth note that climbs in pitch and volume.</span></span></li>
+<li style="display: flex; gap: 12px"><span style="font-family: 'JetBrains Mono', ui-monospace, monospace; color: #FFB32C; font-weight: 700">4</span><span><strong>Raise the sends.</strong> <span style="color: #B0B0B0">More reverb and delay as the build goes on.</span></span></li>
+<li style="display: flex; gap: 12px"><span style="font-family: 'JetBrains Mono', ui-monospace, monospace; color: #FFB32C; font-weight: 700">5</span><span><strong>Empty the last bar.</strong> <span style="color: #B0B0B0">Cut the kick and bass so the low end disappears.</span></span></li>
+<li style="display: flex; gap: 12px"><span style="font-family: 'JetBrains Mono', ui-monospace, monospace; color: #FFB32C; font-weight: 700">6</span><span><strong>Leave a gap.</strong> <span style="color: #B0B0B0">A beat of silence, or one vocal word, right before the drop.</span></span></li>
+</ol>
+</div>
+</div>
+<div style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column">
+<div style="padding: 8px 12px; background: #FFB32C; color: #1A1A1A; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 2px; background: #1A1A1A"></span><span>Drop</span><span style="margin-left: auto; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; font-weight: 500">LET IT GO</span></div>
+<div style="padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px">
+<li style="display: flex; gap: 12px"><span style="font-family: 'JetBrains Mono', ui-monospace, monospace; color: #FFB32C; font-weight: 700">1</span><span><strong>Bring everything back on beat 1.</strong> <span style="color: #B0B0B0">Kick, bass and the main hook together.</span></span></li>
+<li style="display: flex; gap: 12px"><span style="font-family: 'JetBrains Mono', ui-monospace, monospace; color: #FFB32C; font-weight: 700">2</span><span><strong>Cut the wash dead.</strong> <span style="color: #B0B0B0">Riser and reverb stop on the bar line. Dry hits harder.</span></span></li>
+<li style="display: flex; gap: 12px"><span style="font-family: 'JetBrains Mono', ui-monospace, monospace; color: #FFB32C; font-weight: 700">3</span><span><strong>Mark the downbeat.</strong> <span style="color: #B0B0B0">A crash or impact on the first beat.</span></span></li>
+<li style="display: flex; gap: 12px"><span style="font-family: 'JetBrains Mono', ui-monospace, monospace; color: #FFB32C; font-weight: 700">4</span><span><strong>Keep the hook simple.</strong> <span style="color: #B0B0B0">The strongest, plainest version of your idea.</span></span></li>
+<li style="display: flex; gap: 12px"><span style="font-family: 'JetBrains Mono', ui-monospace, monospace; color: #FFB32C; font-weight: 700">5</span><span><strong>Add one new sound.</strong> <span style="color: #B0B0B0">Something the listener has not heard yet.</span></span></li>
+<li style="display: flex; gap: 12px"><span style="font-family: 'JetBrains Mono', ui-monospace, monospace; color: #FFB32C; font-weight: 700">6</span><span><strong>Change something after 8 bars.</strong> <span style="color: #B0B0B0">Your notes: one small change every 8 bars.</span></span></li>
+</ol>
+</div>
+</div>
+</div>
+
+<h3 style="margin: 0; font-size: 20px; font-weight: 600">That elastic feel</h3>
+<p style="margin: 0; max-width: 62ch; color: #B0B0B0">Tension stretching and then snapping back, like a rubber band. I have read your &#8220;elastic effect&#8221; as that. These are four ways to get it.</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr)); gap: 8px">
+<article style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.1em; color: #7CC4F5">ADDED</div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 600">Pitch that stretches</h3>
+<p style="margin: 0; font-size: 15px; color: #B0B0B0">Automate a synth or vocal chop to climb an octave across the build, then snap it back down on the drop.</p>
+</article>
+<article style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.1em; color: #FFB32C">YOUR NOTES</div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 600">The sidechain pump</h3>
+<p style="margin: 0; font-size: 15px; color: #B0B0B0">Compressor on the bass or chords, sidechained to the kick. The sound ducks on every kick and springs back.</p>
+</article>
+<article style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.1em; color: #7CC4F5">ADDED</div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 600">A filter with resonance</h3>
+<p style="margin: 0; font-size: 15px; color: #B0B0B0">Raise the resonance and sweep the cutoff. The peak makes the sweep sound rubbery.</p>
+</article>
+<article style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.1em; color: #7CC4F5">ADDED</div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 600">Stretched audio</h3>
+<p style="margin: 0; font-size: 15px; color: #B0B0B0">Warp a vocal or loop to half speed, or use a tape stop, so the sound drags before it lets go.</p>
+</article>
+</div>
+
+<h3 style="margin: 0; font-size: 20px; font-weight: 600">Transition effects</h3>
+<div style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; overflow-x: auto">
+<div style="min-width: 640px">
+<div style="display: grid; grid-template-columns: 1fr 1.8fr 1.4fr; gap: 14px; padding: 12px 16px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.1em; color: #B0B0B0"><span>EFFECT</span><span>WHAT IT IS</span><span>WHERE IT GOES</span></div>
+<div style="display: grid; grid-template-columns: 1fr 1.8fr 1.4fr; gap: 14px; padding: 12px 16px; border-top: 1px solid #3D3D3D; align-items: start"><span style="font-weight: 600">Riser</span><span style="font-size: 14px; color: #B0B0B0">A sound that climbs in pitch and volume, often filtered noise.</span><span style="font-size: 14px">Through the whole build, cut on the drop.</span></div>
+<div style="display: grid; grid-template-columns: 1fr 1.8fr 1.4fr; gap: 14px; padding: 12px 16px; border-top: 1px solid #3D3D3D; align-items: start"><span style="font-weight: 600">Snare roll</span><span style="font-size: 14px; color: #B0B0B0">Snare hits that double in speed.</span><span style="font-size: 14px">The last 4 or 8 bars of a build.</span></div>
+<div style="display: grid; grid-template-columns: 1fr 1.8fr 1.4fr; gap: 14px; padding: 12px 16px; border-top: 1px solid #3D3D3D; align-items: start"><span style="font-weight: 600">Filter sweep</span><span style="font-size: 14px; color: #B0B0B0">A low-pass or high-pass filter opening or closing.</span><span style="font-size: 14px">Opening into a drop, closing into a breakdown.</span></div>
+<div style="display: grid; grid-template-columns: 1fr 1.8fr 1.4fr; gap: 14px; padding: 12px 16px; border-top: 1px solid #3D3D3D; align-items: start"><span style="font-weight: 600">Impact</span><span style="font-size: 14px; color: #B0B0B0">One big hit with a long tail.</span><span style="font-size: 14px">Beat 1 of the drop or a new section.</span></div>
+<div style="display: grid; grid-template-columns: 1fr 1.8fr 1.4fr; gap: 14px; padding: 12px 16px; border-top: 1px solid #3D3D3D; align-items: start"><span style="font-weight: 600">Downlifter</span><span style="font-size: 14px; color: #B0B0B0">The opposite of a riser: falls in pitch and volume.</span><span style="font-size: 14px">Right after a drop starts, or into a breakdown.</span></div>
+<div style="display: grid; grid-template-columns: 1fr 1.8fr 1.4fr; gap: 14px; padding: 12px 16px; border-top: 1px solid #3D3D3D; align-items: start"><span style="font-weight: 600">Reverse cymbal</span><span style="font-size: 14px; color: #B0B0B0">A cymbal or reverb tail played backwards so it swells.</span><span style="font-size: 14px">The last beat or bar before a change.</span></div>
+<div style="display: grid; grid-template-columns: 1fr 1.8fr 1.4fr; gap: 14px; padding: 12px 16px; border-top: 1px solid #3D3D3D; align-items: start"><span style="font-weight: 600">Delay throw</span><span style="font-size: 14px; color: #B0B0B0">A burst of delay on one word or hit.</span><span style="font-size: 14px">The end of a phrase, to fill the gap.</span></div>
+<div style="display: grid; grid-template-columns: 1fr 1.8fr 1.4fr; gap: 14px; padding: 12px 16px; border-top: 1px solid #3D3D3D; align-items: start"><span style="font-weight: 600">Tape stop</span><span style="font-size: 14px; color: #B0B0B0">The pitch and speed drop to a halt.</span><span style="font-size: 14px">The last beat before a drop, for a sudden stop.</span></div>
+<div style="display: grid; grid-template-columns: 1fr 1.8fr 1.4fr; gap: 14px; padding: 12px 16px; border-top: 1px solid #3D3D3D; align-items: start"><span style="font-weight: 600">Silence</span><span style="font-size: 14px; color: #B0B0B0">Everything out for a beat or a bar.</span><span style="font-size: 14px">Right before the drop. The cheapest and strongest effect.</span></div>
+</div>
+</div>
+</section>
+
+<section id="automation" style="padding-bottom: 96px; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="align-self: flex-start; background: #7EE0B0; color: #1A1A1A; padding: 4px 10px; border-radius: 3px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 700; letter-spacing: 0.06em">AUTOMATION</div>
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', 'Helvetica Neue', Arial, sans-serif; font-weight: 600; font-size: clamp(28px, 3.6vw, 40px); line-height: 1.06; letter-spacing: -0.02em">Automation: make things move</h2>
+<p style="margin: 0; max-width: 62ch; color: #B0B0B0">Every build, fade and sweep on this page is one control changing over time.</p>
+</div>
+</div>
+
+<div style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; padding: 22px; display: flex; flex-wrap: wrap; gap: 32px">
+<div style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+<div style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.1em; color: #FFB32C">YOUR NOTES</div>
+<h3 style="margin: 0; font-family: 'Bricolage Grotesque', 'Helvetica Neue', Arial, sans-serif; font-weight: 600; font-size: 26px; letter-spacing: -0.01em; line-height: 1.1">Draw automation in Live</h3>
+<p style="margin: 0; font-size: 15px"><span style="background: rgba(255, 179, 44, 0.24); color: #EDEDED; padding: 2px 6px; border-radius: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone">Automation is a change in a control over time that you set up in advance.</span></p>
+</div>
+<ol style="flex: 2 1 420px; min-width: 0; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px">
+<li style="display: flex; gap: 12px"><span style="font-family: 'JetBrains Mono', ui-monospace, monospace; color: #FFB32C; font-weight: 700">1</span><span><strong>Press A</strong> <span style="color: #B0B0B0">to open automation view.</span></span></li>
+<li style="display: flex; gap: 12px"><span style="font-family: 'JetBrains Mono', ui-monospace, monospace; color: #FFB32C; font-weight: 700">2</span><span><strong>Pick the device</strong> <span style="color: #B0B0B0">from the first drop-down on the track.</span></span></li>
+<li style="display: flex; gap: 12px"><span style="font-family: 'JetBrains Mono', ui-monospace, monospace; color: #FFB32C; font-weight: 700">3</span><span><strong>Pick the parameter</strong> <span style="color: #B0B0B0">from the second drop-down, such as the filter frequency.</span></span></li>
+<li style="display: flex; gap: 12px"><span style="font-family: 'JetBrains Mono', ui-monospace, monospace; color: #FFB32C; font-weight: 700">4</span><span><strong>Click a start point and an end point</strong> <span style="color: #B0B0B0">on the line, then drag one of them.</span></span></li>
+<li style="display: flex; gap: 12px"><span style="font-family: 'JetBrains Mono', ui-monospace, monospace; color: #FFB32C; font-weight: 700">5</span><span><strong>For a fade-out,</strong> <span style="color: #B0B0B0">do the same on the main track with track volume.</span></span></li>
+</ol>
+</div>
+<h3 style="margin: 0; font-size: 20px; font-weight: 600">Five shapes and what they are for</h3>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 8px">
+<div style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; padding: 14px; display: flex; flex-direction: column; gap: 8px"><div style="background: #141414; border-radius: 3px; padding: 6px"><svg aria-hidden="true" viewBox="0 0 200 60" preserveAspectRatio="none" style="display: block; width: 100%; height: 60px"><path d="M0 54 L200 6" fill="none" stroke="#FFB32C" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg></div><div style="font-size: 16px; font-weight: 600">Ramp</div><div style="font-size: 14px; color: #B0B0B0">A steady rise. Filter opening across a build.</div></div>
+<div style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; padding: 14px; display: flex; flex-direction: column; gap: 8px"><div style="background: #141414; border-radius: 3px; padding: 6px"><svg aria-hidden="true" viewBox="0 0 200 60" preserveAspectRatio="none" style="display: block; width: 100%; height: 60px"><path d="M0 54 Q150 54 200 6" fill="none" stroke="#FFB32C" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg></div><div style="font-size: 16px; font-weight: 600">Late rush</div><div style="font-size: 14px; color: #B0B0B0">Slow, then fast at the end. Risers and reverb sends.</div></div>
+<div style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; padding: 14px; display: flex; flex-direction: column; gap: 8px"><div style="background: #141414; border-radius: 3px; padding: 6px"><svg aria-hidden="true" viewBox="0 0 200 60" preserveAspectRatio="none" style="display: block; width: 100%; height: 60px"><path d="M0 54 L150 6 L150 54 L200 54" fill="none" stroke="#FFB32C" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg></div><div style="font-size: 16px; font-weight: 600">Snap back</div><div style="font-size: 14px; color: #B0B0B0">Rise, then drop to zero on the bar line. The elastic move.</div></div>
+<div style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; padding: 14px; display: flex; flex-direction: column; gap: 8px"><div style="background: #141414; border-radius: 3px; padding: 6px"><svg aria-hidden="true" viewBox="0 0 200 60" preserveAspectRatio="none" style="display: block; width: 100%; height: 60px"><path d="M0 54 H50 V38 H100 V22 H150 V6 H200" fill="none" stroke="#FFB32C" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg></div><div style="font-size: 16px; font-weight: 600">Steps</div><div style="font-size: 14px; color: #B0B0B0">Jumps at each bar. Bringing layers up section by section.</div></div>
+<div style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; padding: 14px; display: flex; flex-direction: column; gap: 8px"><div style="background: #141414; border-radius: 3px; padding: 6px"><svg aria-hidden="true" viewBox="0 0 200 60" preserveAspectRatio="none" style="display: block; width: 100%; height: 60px"><path d="M0 30 Q12 6 25 30 Q37 54 50 30 Q62 6 75 30 Q87 54 100 30 Q112 6 125 30 Q137 54 150 30 Q162 6 175 30 Q187 54 200 30" fill="none" stroke="#FFB32C" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg></div><div style="font-size: 16px; font-weight: 600">Wobble</div><div style="font-size: 14px; color: #B0B0B0">Up and down in time. Filter movement on a bass or pad.</div></div>
+</div>
+<h3 style="margin: 0; font-size: 20px; font-weight: 600">What to automate</h3>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 8px">
+<article style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.1em; color: #FFB32C">YOUR NOTES</div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 600">Filter cutoff</h3>
+<p style="margin: 0; font-size: 15px; color: #B0B0B0">Group the drums with Cmd G, add Auto Filter and open the low-pass across the build.</p>
+</article>
+<article style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.1em; color: #FFB32C">YOUR NOTES</div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 600">Track volume</h3>
+<p style="margin: 0; font-size: 15px; color: #B0B0B0">A start point and an end point on the main track gives you a fade-out.</p>
+</article>
+<article style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.1em; color: #7CC4F5">ADDED</div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 600">Reverb send</h3>
+<p style="margin: 0; font-size: 15px; color: #B0B0B0">Raise it through a build so the sound washes out, then drop it to zero on the bar line.</p>
+</article>
+<article style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.1em; color: #7CC4F5">ADDED</div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 600">Delay send</h3>
+<p style="margin: 0; font-size: 15px; color: #B0B0B0">Leave it at zero and push it up for one word or one hit.</p>
+</article>
+<article style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.1em; color: #7CC4F5">ADDED</div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 600">Pitch</h3>
+<p style="margin: 0; font-size: 15px; color: #B0B0B0">Bend a riser or a vocal chop upward into the drop.</p>
+</article>
+<article style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.1em; color: #7CC4F5">ADDED</div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 600">Stereo width</h3>
+<p style="margin: 0; font-size: 15px; color: #B0B0B0">Use Utility to keep a verse narrow and open the width for the drop.</p>
+</article>
+</div>
+</section>
+
+<section id="callresponse" style="padding-bottom: 96px; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="align-self: flex-start; background: #F598B4; color: #1A1A1A; padding: 4px 10px; border-radius: 3px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 700; letter-spacing: 0.06em">CALL AND RESPONSE</div>
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', 'Helvetica Neue', Arial, sans-serif; font-weight: 600; font-size: clamp(28px, 3.6vw, 40px); line-height: 1.06; letter-spacing: -0.02em">Call and response</h2>
+<p style="margin: 0; max-width: 62ch; color: #B0B0B0">One part asks, another answers. It keeps a loop interesting without adding more notes.</p>
+</div>
+</div>
+
+<div style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; padding: 20px; overflow-x: auto">
+<div role="img" aria-label="Four bars. The call plays in bars one and two, the response answers in bars three and four." style="min-width: 520px; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; gap: 10px"><div style="flex: none; width: 92px"></div><div style="flex: 1 1 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; color: #B0B0B0"><span>Bar 1</span><span>Bar 2</span><span>Bar 3</span><span>Bar 4</span></div></div>
+<div style="display: flex; align-items: center; gap: 10px"><div style="flex: none; width: 92px; height: 34px; box-sizing: border-box; padding: 0 8px; border-radius: 3px; background: #F598B4; color: #1A1A1A; display: flex; align-items: center; font-size: 13px; font-weight: 600">Call</div><div style="flex: 1 1 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px"><div style="grid-column: span 2; height: 34px; border-radius: 3px; background: #F598B4; color: #1A1A1A; display: flex; align-items: center; padding: 0 10px; font-size: 13px; font-weight: 600">Asks the question</div><div style="grid-column: span 2; height: 34px; border-radius: 3px; background: #2B2B2B"></div></div></div>
+<div style="display: flex; align-items: center; gap: 10px"><div style="flex: none; width: 92px; height: 34px; box-sizing: border-box; padding: 0 8px; border-radius: 3px; background: #7CC4F5; color: #1A1A1A; display: flex; align-items: center; font-size: 13px; font-weight: 600">Response</div><div style="flex: 1 1 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px"><div style="grid-column: span 2; height: 34px; border-radius: 3px; background: #2B2B2B"></div><div style="grid-column: span 2; height: 34px; border-radius: 3px; background: #7CC4F5; color: #1A1A1A; display: flex; align-items: center; padding: 0 10px; font-size: 13px; font-weight: 600">Answers it</div></div></div>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 8px">
+<article style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.1em; color: #7CC4F5">ADDED</div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 600">Inside one melody</h3>
+<p style="margin: 0; font-size: 15px; color: #B0B0B0">Play a phrase in the first half of the bar and answer it in the second half, ending on a different note.</p>
+</article>
+<article style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.1em; color: #7CC4F5">ADDED</div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 600">Between two instruments</h3>
+<p style="margin: 0; font-size: 15px; color: #B0B0B0">The lead plays bars 1 and 2. A different sound answers in bars 3 and 4.</p>
+</article>
+<article style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.1em; color: #7CC4F5">ADDED</div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 600">Vocal and synth</h3>
+<p style="margin: 0; font-size: 15px; color: #B0B0B0">Leave a gap after each vocal line and let a synth stab or chop fill it.</p>
+</article>
+<article style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.1em; color: #7CC4F5">ADDED</div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 600">Bass and chords</h3>
+<p style="margin: 0; font-size: 15px; color: #B0B0B0">The chord stab hits, the bass answers in the space after it.</p>
+</article>
+<article style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.1em; color: #7CC4F5">ADDED</div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 600">Drums</h3>
+<p style="margin: 0; font-size: 15px; color: #B0B0B0">Three bars of the same pattern, then a fill in bar 4 that answers them.</p>
+</article>
+<article style="background: #262626; border: 1px solid #3D3D3D; border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.1em; color: #7CC4F5">ADDED</div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 600">Across sections</h3>
+<p style="margin: 0; font-size: 15px; color: #B0B0B0">The breakdown states the idea quietly. The drop answers it at full strength.</p>
+</article>
+</div>
+<a href="Chords.dc.html" style="font-weight: 600; font-size: 15px; padding: 8px 0; align-self: flex-start">Try it in the melody sketcher on the Chords page</a>
+</section>
+<div style="position: sticky; bottom: 20px; z-index: 5; display: flex; justify-content: flex-end; padding-bottom: 24px; pointer-events: none">
+<a href="#top" class="lb-press" style="pointer-events: auto; height: 46px; padding: 0 16px; border-radius: 4px; background: #FFB32C; color: #1A1A1A; font-size: 14px; font-weight: 600; text-decoration: none; display: flex; align-items: center; gap: 8px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5)">
+<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><path d="M6 1l5 6H7.5v4h-3V7H1z" fill="#1A1A1A"/></svg>
+<span class="lb-toplabel">Back to top</span>
+</a>
+</div>
+</main>
+
+<footer style="border-top: 1px solid #3D3D3D; background: #202020">
+<div style="max-width: 1200px; margin: 0 auto; padding: 56px 24px 24px; display: flex; flex-direction: column; gap: 40px">
+<div style="display: flex; flex-wrap: wrap; gap: 40px">
+<div style="flex: 2 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<div style="font-family: 'Bricolage Grotesque', 'Helvetica Neue', Arial, sans-serif; font-weight: 600; font-size: 22px; letter-spacing: -0.01em">1bar<span style="color: #FFB32C">.</span></div>
+<p style="margin: 0; max-width: 36ch; font-size: 14px; color: #B0B0B0">Music theory shortcuts, charts and studio notes for getting ideas into Ableton faster.</p>
+<p style="margin: 0; font-size: 13px; color: #B0B0B0">Start with one bar. Build from there.</p>
+</div>
+<nav aria-label="Tools" style="flex: 1 1 150px; display: flex; flex-direction: column; gap: 2px">
+<div style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.14em; color: #B0B0B0; padding-bottom: 8px">TOOLS</div>
+<a href="Chords.dc.html" style="padding: 8px 0; font-size: 14px; color: #EDEDED; text-decoration: none">Chords and scales</a>
+<a href="Drums.dc.html" style="padding: 8px 0; font-size: 14px; color: #EDEDED; text-decoration: none">Drum patterns</a>
+<a href="Synth.dc.html" style="padding: 8px 0; font-size: 14px; color: #EDEDED; text-decoration: none">Synth playground</a>
+<a href="Library.dc.html" style="padding: 8px 0; font-size: 14px; color: #EDEDED; text-decoration: none">Browser and samples</a>
+<a href="Mix.dc.html" style="padding: 8px 0; font-size: 14px; color: #EDEDED; text-decoration: none">Mix template</a>
+</nav>
+<nav aria-label="Guides" style="flex: 1 1 150px; display: flex; flex-direction: column; gap: 2px">
+<div style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.14em; color: #B0B0B0; padding-bottom: 8px">GUIDES</div>
+<a href="Main.dc.html" style="padding: 8px 0; font-size: 14px; color: #EDEDED; text-decoration: none">Track process</a>
+<a href="Arrange.dc.html" style="padding: 8px 0; font-size: 14px; color: #EDEDED; text-decoration: none">Arrangement</a>
+<a href="Record.dc.html" style="padding: 8px 0; font-size: 14px; color: #EDEDED; text-decoration: none">Sampling and vocals</a>
+<a href="Notes.dc.html" style="padding: 8px 0; font-size: 14px; color: #EDEDED; text-decoration: none">My notes</a>
+</nav>
+<nav aria-label="Learn" style="flex: 1 1 190px; display: flex; flex-direction: column; gap: 2px">
+<div style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.14em; color: #B0B0B0; padding-bottom: 8px">LEARN</div>
+<a href="https://learningmusic.ableton.com/" style="padding: 8px 0; font-size: 14px; color: #EDEDED; text-decoration: none">Ableton Learning Music</a>
+<a href="https://learningsynths.ableton.com/" style="padding: 8px 0; font-size: 14px; color: #EDEDED; text-decoration: none">Ableton Learning Synths</a>
+<a href="https://youtu.be/c3udLCvoCC0" style="padding: 8px 0; font-size: 14px; color: #EDEDED; text-decoration: none">Video: synthesizers</a>
+<a href="https://youtu.be/rLxm4n2rL7I" style="padding: 8px 0; font-size: 14px; color: #EDEDED; text-decoration: none">Video: playing live</a>
+</nav>
+</div>
+<div style="border-top: 1px solid #3D3D3D; padding-top: 20px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 13px; color: #B0B0B0">
+<span>Built by [YOUR NAME]</span>
+<span style="display: flex; flex-wrap: wrap; gap: 20px"><span>[GITHUB LINK]</span><span>[HOW I BUILT THIS]</span></span>
+</div>
+</div>
+</footer>
+</div>
+<script>window.addEventListener('load',function(){setTimeout(function(){var W=document.documentElement.clientWidth,bad=[];document.querySelectorAll('body *').forEach(function(e){var r=e.getBoundingClientRect();if(r.width===0)return;if(r.right>W+1||r.left<-1){var p=e.parentElement,sc=false;while(p){var o=getComputedStyle(p).overflowX;if(o==='auto'||o==='hidden'||o==='scroll'){sc=true;break}p=p.parentElement}if(!sc)bad.push(e.tagName+'|'+Math.round(r.left)+'..'+Math.round(r.right)+'|'+(e.textContent||'').trim().slice(0,40)+'|'+(e.getAttribute('style')||'').slice(0,70))}});var pre=document.createElement('pre');pre.id='probe';pre.textContent=JSON.stringify({W:W,sw:document.documentElement.scrollWidth,h:document.documentElement.scrollHeight,hdr:(document.querySelector('header')||{}).offsetHeight,bad:bad.slice(0,8),n:bad.length});document.body.appendChild(pre)},50)})</script></body></html>

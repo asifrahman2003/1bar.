@@ -1,0 +1,153 @@
+import { expect, test } from '@playwright/test';
+
+test.describe('Mix page', () => {
+  test('shows the four sections and the mixer strips', async ({ page }) => {
+    await page.goto('/mix');
+    for (const name of [
+      'A working mixer, one strip per track',
+      'EQ suggestions, track by track',
+      'Plugins: what to use and when',
+      'Hardware that plugs into the DAW',
+    ]) {
+      await expect(page.getByRole('heading', { level: 2, name })).toBeAttached();
+    }
+    const mixer = page.getByRole('region', { name: 'Mixer', exact: true });
+    await expect(mixer).toContainText(/Demo loop · A minor · 124 BPM · Stopped/i);
+    for (const name of ['Kick', 'Clap', 'Hats', 'Tops', 'Bass', 'Chords', 'Lead', 'Vocal']) {
+      await expect(page.getByRole('slider', { name: `${name} volume` })).toBeAttached();
+      await expect(page.getByRole('button', { name: `Solo ${name}` })).toBeAttached();
+    }
+    for (const name of ['A Reverb', 'B Delay', 'Main']) {
+      await expect(page.getByRole('button', { name: `Mute ${name}` })).toBeAttached();
+    }
+  });
+
+  test('clicking a strip name shows its device chain', async ({ page }) => {
+    await page.goto('/mix');
+    const bass = page.getByRole('button', { name: 'Show the device chain for Bass' });
+    await expect(bass).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByText('Ties the drums to the harmony.')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Show the device chain for Vocal' }).click();
+    await expect(bass).toHaveAttribute('aria-pressed', 'false');
+    const view = page.getByRole('region', { name: 'Vocal', exact: true });
+    await expect(view).toContainText('The top line, harmonies and chops.');
+    await expect(view).toContainText('1. Auto Shift');
+  });
+
+  test('a "try this" move sets the mixer and plays; reset puts it back', async ({ page }) => {
+    await page.goto('/mix');
+    await page.getByRole('button', { name: 'Take the kick out' }).click();
+    await expect(page.getByRole('button', { name: 'Mute Kick' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expect(page.getByText('Everything feels like it is floating.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Stop' })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Reset' }).click();
+    await expect(page.getByRole('button', { name: 'Mute Kick' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+    await expect(
+      page.getByText('Pick one of these to hear a mixing move, or grab a fader yourself.'),
+    ).toBeVisible();
+    await page.getByRole('button', { name: 'Stop' }).click();
+    await expect(page.getByRole('button', { name: 'Play the demo loop' })).toBeVisible();
+  });
+
+  test('picking a track changes the EQ suggestions', async ({ page }) => {
+    await page.goto('/mix');
+    const eq = page.getByRole('region', { name: /^EQ: / });
+    await expect(eq).toHaveAccessibleName('EQ: Kick');
+    await eq.getByRole('button', { name: 'Vocal' }).click();
+    await expect(page.getByRole('region', { name: 'EQ: Vocal' })).toContainText('3 to 5 kHz');
+    await expect(page.getByRole('img', { name: /Suggested EQ curve for Vocal/ })).toBeAttached();
+  });
+  test('plugin filter chips hide a column and update the count', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/mix');
+    const table = page.getByRole('table', { name: /Plugins for each job/ });
+    const picks = page.getByRole('group', { name: 'Show picks' });
+    const jobs = page.getByRole('group', { name: 'Show jobs' });
+    const count = page.locator('#plugins').getByText(/^\d+ jobs?$/);
+    const all = await count.textContent();
+    expect(Number(all?.split(' ')[0])).toBeGreaterThanOrEqual(16);
+
+    await expect(table.getByRole('columnheader', { name: 'Paid, worth it later' })).toBeVisible();
+    await picks.getByRole('button', { name: 'Free only' }).click();
+    await expect(picks.getByRole('button', { name: 'Free only' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expect(table.getByRole('columnheader', { name: 'Paid, worth it later' })).toHaveCount(0);
+    await expect(table.getByRole('columnheader', { name: 'Free to try' })).toBeVisible();
+
+    await picks.getByRole('button', { name: 'Paid only' }).click();
+    await expect(table.getByRole('columnheader', { name: 'Free to try' })).toHaveCount(0);
+    await expect(table.getByRole('link', { name: /Pro-Q 4/ }).first()).toBeVisible();
+
+    await jobs.getByRole('button', { name: 'Vocals' }).click();
+    await expect(count).toHaveText('2 jobs');
+    await expect(table.getByRole('rowheader', { name: 'Pitch correction' })).toBeVisible();
+    await expect(table.getByRole('rowheader', { name: 'EQ' })).toHaveCount(0);
+    await jobs.getByRole('button', { name: 'All jobs' }).click();
+    await expect(count).toHaveText(all ?? '');
+  });
+
+  test('plugin cards replace the table on small screens and follow the filter', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.goto('/mix');
+    await expect(page.getByRole('table', { name: /Plugins for each job/ })).toBeHidden();
+    const synth = page.getByRole('heading', { level: 4, name: 'Synth', exact: true });
+    await expect(synth).toBeVisible();
+    const card = page.getByRole('listitem').filter({ has: synth });
+    await expect(card.getByText('Paid, worth it later')).toBeVisible();
+    await page
+      .getByRole('group', { name: 'Show picks' })
+      .getByRole('button', { name: 'Free only' })
+      .click();
+    await expect(card.getByText('Paid, worth it later')).toBeHidden();
+    await expect(card.getByRole('link', { name: /Surge XT/ })).toBeVisible();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
+  test('plugin links open the maker page safely in a new tab', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/mix');
+    const links = page
+      .getByRole('table', { name: /Plugins for each job/ })
+      .locator('a[href^="http"]');
+    expect(await links.count()).toBeGreaterThan(30);
+    for (const link of await links.all()) {
+      await expect(link).toHaveAttribute('target', '_blank');
+      await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+      await expect(link).toHaveAttribute('href', /^https:\/\//);
+      await expect(link).toContainText('(opens in a new tab)');
+    }
+    // Suite-only devices carry the SUITE tag.
+    const reverb = page
+      .getByRole('row')
+      .filter({ has: page.getByRole('rowheader', { name: 'Reverb' }) });
+    await expect(reverb).toContainText('Hybrid ReverbSUITE');
+  });
+
+  for (const width of [375, 768, 1440]) {
+    test(`the plugin guide does not overflow at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/mix#plugins');
+      const box = await page.locator('#plugins').evaluate((el) => el.scrollWidth - el.clientWidth);
+      expect(box).toBeLessThanOrEqual(0);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
+    });
+  }
+});

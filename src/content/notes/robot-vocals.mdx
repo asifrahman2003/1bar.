@@ -1,0 +1,59 @@
+export const meta = {
+  id: 'robot-vocals',
+  title: 'Robot vocals',
+  group: 'vocals',
+  order: 13,
+  source: 'Added guide',
+  intro:
+    'You do not download robot voices. You record a voice, then process it. The classic robot sound mostly comes from three tools: a vocoder, a talk box, and pitch correction pushed to the extreme. Live has the first and the last built in.',
+  tip: 'Vocoder and Auto Shift come with Live Standard and Suite, not Intro.',
+  keys: [
+    ['New audio track', 'Cmd T'],
+    ['New MIDI track', 'Cmd Shift T'],
+    ['New return track', 'Cmd Option T'],
+    ['Consolidate', 'Cmd J'],
+  ],
+};
+
+<VocoderDiagram />
+
+## The three robot sounds
+
+- **Vocoder.** Your voice gives the words, a synth gives the notes. You speak, it sings your chords.
+- **Hard pitch correction.** The voice snaps from note to note with no glide.
+- **Talk box.** Hardware: the synth plays through a tube into your mouth, for a funky, talking sound. Fake it with a vocoder.
+
+## Vocoder: the singing synth
+
+1. **Record the voice.** Speak or sing a line on an audio track, in time with the beat.
+2. **Add a synth.** New MIDI track with a bright sawtooth in Analog, Drift or Wavetable (Wavetable is Suite only; Analog and Drift work in Standard). Hold your loop's chords, one per bar.
+3. **Add Vocoder** to the vocal track and set Carrier to External. Pick the synth track as the source.
+4. **Hide the dry synth.** Set the synth track's Audio To to Sends Only, so you hear only the robot.
+5. **Make the words clear.** Raise Bands. Turn up Unvoiced so S and T sounds come through.
+6. **Change the size.** Move Formant down for a big robot, up for a small one.
+
+## No synth? Quick robot
+
+- **Pitch Tracking.** Set the Vocoder's Carrier to Pitch Tracking. Its own oscillator follows your voice, so it works on a single track.
+
+## Hard pitch correction
+
+1. **Add Auto Shift** first in the vocal chain and set it to your song's key and scale.
+2. **Make it hard.** Turn correction strength to full and smoothing or glide all the way down.
+3. **Sing a melody.** It works best on sung notes, even rough ones. The jumps between notes are the effect.
+4. **Formant.** Shift it slightly for a less human character.
+
+## Make it more machine
+
+- **Chorus-Ensemble or Phaser-Flanger** for a wide, shimmering robot.
+- **Redux or Roar** for a crunchy, digital edge. Roar is Suite only; Redux works in Standard.
+- **Shifter in Ring mode,** at a low frequency, for the harsh sci-fi voice.
+- **Stack it.** Duplicate the vocoded track and give each synth different chord notes for robot harmonies.
+- **Reverb on a return,** not on the track, so the words stay clear.
+
+## A recipe to try tonight
+
+1. **Speak one line** over your loop.
+2. **Vocode it** with the synth holding your four chords.
+3. **Add Chorus-Ensemble,** then send it to a reverb return.
+4. **Chop the best word** and repeat it as a hook. Consolidate with Cmd J first.

@@ -1,0 +1,140 @@
+import { expect, test, type Page } from '@playwright/test';
+import { clickAndDrone, partsTrack } from './fixtures/wav';
+
+const overflow = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+
+async function analyse(
+  page: Page,
+  slot: 'Reference track' | 'Your bounce',
+  name: string,
+  gain = 1,
+) {
+  await page.getByLabel(`${slot} file`).setInputFiles({
+    name,
+    mimeType: 'audio/wav',
+    buffer: clickAndDrone({ gain }),
+  });
+}
+
+test.describe('Reference page', () => {
+  for (const width of [375, 768, 1440]) {
+    test(`has no horizontal overflow at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/reference');
+      expect(await overflow(page)).toBeLessThanOrEqual(0);
+    });
+  }
+
+  test('shows the drop zones and the privacy note', async ({ page }) => {
+    await page.goto('/reference');
+    await expect(page).toHaveTitle(/Reference track analyser/);
+    for (const name of [
+      'Analyse a reference',
+      'What is in the track',
+      'Compare with your bounce',
+      'How to use a reference',
+    ]) {
+      await expect(page.getByRole('heading', { level: 2, name })).toBeAttached();
+    }
+    await expect(
+      page.getByText('Your file stays on your computer. Nothing is uploaded.'),
+    ).toBeVisible();
+    await expect(page.getByLabel('Reference track file')).toBeAttached();
+    await expect(page.getByLabel('Your bounce file')).toBeAttached();
+  });
+
+  test('analyses a WAV in the browser: tempo, loudness, key and sections', async ({ page }) => {
+    const requests: string[] = [];
+    page.on('request', (r) => {
+      if (r.method() !== 'GET') requests.push(r.url());
+    });
+    await page.goto('/reference');
+    await analyse(page, 'Reference track', 'click-124.wav');
+
+    await expect(page.getByText('Analysed')).toBeVisible({ timeout: 30_000 });
+
+    const tempo = page.getByRole('region', { name: 'Tempo', exact: true });
+    const bpm = Number(
+      await tempo
+        .getByText(/^\d+\.\d$/)
+        .first()
+        .textContent(),
+    );
+    expect(Math.abs(bpm - 124)).toBeLessThanOrEqual(1);
+
+    const loudness = page.getByRole('region', { name: 'Loudness', exact: true });
+    const integrated = loudness.getByRole('row', { name: /Integrated/ });
+    await expect(integrated).toContainText(/−\d+\.\d\s*LUFS/);
+
+    await expect(page.getByRole('region', { name: 'Key', exact: true })).toContainText(
+      /(major|minor)/,
+    );
+    await expect(
+      page.getByRole('region', { name: 'Spectrum', exact: true }).getByRole('img'),
+    ).toHaveAttribute('aria-label', /Average spectrum/);
+    // Ten seconds is only five bars: too short for sections.
+    await expect(page.getByRole('region', { name: 'Sections', exact: true })).toContainText(
+      'Too short to find sections.',
+    );
+
+    // ÷2 halves the tempo, ×2 puts it back.
+    await tempo.getByRole('button', { name: /Halve the tempo/ }).click();
+    await expect(tempo.getByText(/^\d+\.\d$/).first()).toHaveText((bpm / 2).toFixed(1));
+    await tempo.getByRole('button', { name: /Double the tempo/ }).click();
+    await expect(tempo.getByText(/^\d+\.\d$/).first()).toHaveText(bpm.toFixed(1));
+
+    // Nothing was sent anywhere.
+    expect(requests).toEqual([]);
+
+    await page.setViewportSize({ width: 375, height: 900 });
+    expect(await overflow(page)).toBeLessThanOrEqual(0);
+  });
+
+  test('compares a quieter bounce with the reference', async ({ page }) => {
+    await page.goto('/reference');
+    await analyse(page, 'Reference track', 'reference.wav');
+    await analyse(page, 'Your bounce', 'bounce.wav', 0.5);
+    await expect(page.getByText('Analysed')).toHaveCount(2, { timeout: 30_000 });
+
+    const compare = page.locator('#compare');
+    // Half the level is 6 dB quieter; the tone is the same, so the bands are close.
+    await expect(
+      compare.getByText(/Your track is 6\.\d LU quieter than the reference\./),
+    ).toBeVisible();
+    await expect(
+      compare.getByText('Your low end (20–250 Hz) is close to the reference.'),
+    ).toBeVisible();
+    await expect(compare.getByRole('img')).toHaveAttribute('aria-label', /Sub: close/);
+  });
+
+  test('says so when a file cannot be decoded', async ({ page }) => {
+    await page.goto('/reference');
+    await page.getByLabel('Reference track file').setInputFiles({
+      name: 'broken.wav',
+      mimeType: 'audio/wav',
+      buffer: Buffer.from('this is not audio'),
+    });
+    await expect(page.getByRole('alert').filter({ hasText: "couldn't decode" })).toBeVisible();
+  });
+
+  test('finds a breakdown and the drop that follows', async ({ page }) => {
+    await page.goto('/reference');
+    await page.getByLabel('Reference track file').setInputFiles({
+      name: 'parts.wav',
+      mimeType: 'audio/wav',
+      buffer: partsTrack([
+        { bars: 16, full: true },
+        { bars: 8, full: false },
+        { bars: 16, full: true },
+      ]),
+    });
+    await expect(page.getByText('Analysed')).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText(/Mono file/)).toBeVisible();
+    const sections = page.getByRole('region', { name: 'Sections', exact: true });
+    await expect(sections.getByRole('img')).toHaveAttribute(
+      'aria-label',
+      /Breakdown from bar 17 to 24, Drop from bar 25/,
+    );
+  });
+});
