@@ -92,8 +92,8 @@ export const TECHNIQUES_TITLE = 'Techniques';
 export const TECHNIQUES: readonly Card[] = [
   {
     source: 'notes',
-    title: 'Change one thing every 8 bars',
-    body: 'Add percussion, bring in a synth or drop a short fill at the phrase boundary so a repeating loop stays interesting.',
+    title: 'Phrasing: change one thing every 8 bars',
+    body: 'A phrase is a musical idea that unfolds over 8 or 16 bars. Make a small change every 8 bars, such as adding percussion, introducing a synth or a short drum fill, and bring instruments in or take them out at phrase boundaries. It keeps repetitive music interesting.',
   },
   {
     source: 'notes',
@@ -266,6 +266,38 @@ export const RECIPES: readonly Recipe[] = [
       },
     ],
   },
+];
+
+export interface TensionRow {
+  technique: string;
+  what: string;
+  /** The lane of the build-and-drop demo above that plays this technique, if any. */
+  demoLane?: string;
+}
+
+/** From the owner's notes: "What creates tension in electronic music?" */
+export const TENSION = {
+  kicker: SOURCE_LABEL.notes,
+  title: 'What creates tension',
+  head: ['TECHNIQUE', 'WHAT IT DOES'] as const,
+  demoHint: 'Hear it in the demo above',
+} as const;
+
+export const TENSION_ROWS: readonly TensionRow[] = [
+  { technique: 'Riser', what: 'Creates a sense of upward movement', demoLane: 'Riser' },
+  {
+    technique: 'Filter automation',
+    what: 'Gradually makes sounds brighter or darker',
+    demoLane: 'Filter',
+  },
+  { technique: 'Drum rolls', what: 'Increase rhythmic intensity', demoLane: 'Snare roll' },
+  { technique: 'Repeating melody', what: 'Builds anticipation through repetition' },
+  {
+    technique: 'Removing bass/kick',
+    what: 'Creates space before the groove returns',
+    demoLane: 'Kick, bar 4',
+  },
+  { technique: 'Brief silence', what: 'Makes the following impact feel stronger' },
 ];
 
 export const ELASTIC = {

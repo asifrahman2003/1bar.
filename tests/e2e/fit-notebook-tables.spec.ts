@@ -1,0 +1,53 @@
+import { expect, test, type Locator, type Page } from '@playwright/test';
+
+/** True when the element and every ancestor up to <main> fit without scrolling sideways. */
+const fits = (el: Locator) =>
+  el.evaluate((node) => {
+    for (let n: Element | null = node; n && n.tagName !== 'MAIN'; n = n.parentElement) {
+      if (n.scrollWidth > n.clientWidth + 1) return false;
+    }
+    return true;
+  });
+
+const pageOverflow = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+
+for (const width of [375, 390]) {
+  test.describe(`notebook tables fit a ${width}px phone`, () => {
+    test.use({ viewport: { width, height: 844 } });
+
+    test('instrument groups and the Drum Synths list', async ({ page }) => {
+      await page.goto('/synths');
+      const ds = page.getByRole('list', { name: 'Drum Synths in Live 12' });
+      await expect(ds).toBeVisible();
+      expect(await fits(ds)).toBe(true);
+      expect(await fits(page.getByRole('heading', { level: 5, name: 'External Instrument' }))).toBe(
+        true,
+      );
+      expect(await pageOverflow(page)).toBeLessThanOrEqual(0);
+    });
+
+    test('sound categories', async ({ page }) => {
+      await page.goto('/library');
+      const cards = page.getByRole('list', { name: 'Sound categories in Live’s browser' });
+      await expect(cards).toBeVisible();
+      expect(await fits(cards)).toBe(true);
+      expect(await pageOverflow(page)).toBeLessThanOrEqual(0);
+    });
+
+    test('the stock setup', async ({ page }) => {
+      await page.goto('/mix');
+      const cards = page.getByRole('list', { name: /Stock instruments and effects/ });
+      await expect(cards).toBeVisible();
+      expect(await fits(cards)).toBe(true);
+      expect(await pageOverflow(page)).toBeLessThanOrEqual(0);
+    });
+
+    test('the worked example note', async ({ page }) => {
+      await page.goto('/notes#rebuilding-a-reference-drop');
+      const heading = page.getByRole('heading', { name: 'The chords (unconfirmed)' });
+      await expect(heading).toBeVisible();
+      expect(await pageOverflow(page)).toBeLessThanOrEqual(0);
+    });
+  });
+}

@@ -20,6 +20,8 @@ export interface BrowserLabel {
   when: string;
   tip: string;
   examples?: { title: string; items: readonly string[] };
+  /** A link to more on this page, shown under the details. */
+  more?: { label: string; href: string };
 }
 
 export const BROWSER_LABELS = [
@@ -45,8 +47,9 @@ export const BROWSER_LABELS = [
     tip: 'Each one loads a whole instrument, ready to play.',
     examples: {
       title: 'You will see groups like',
-      items: ['Bass', 'Pad', 'Piano and keys', 'Synth lead', 'Strings'],
+      items: ['Bass', 'Pad', 'Piano & Keys', 'Lead', 'Strings'],
     },
+    more: { label: 'See all eleven sound categories', href: '#sound-categories' },
   },
   {
     group: 'Library',
@@ -101,7 +104,7 @@ export const BROWSER_LABELS = [
     name: 'Modulators',
     what: 'Devices that move other controls automatically over time.',
     when: 'You want a knob to wobble, swell or follow the volume of another sound.',
-    tip: 'Your notes mark LFO and Envelope Follower as advanced. Come back to these later. They are Max for Live devices, so they come with Live Suite. In Standard, use the LFO built into Auto Filter or Auto Pan, or draw automation.',
+    tip: 'Your notes mark LFO and Envelope Follower as advanced. Come back to these later. They are Max for Live devices. If your edition does not show them here, use the LFO built into Auto Filter or Auto Pan, or draw automation.',
     examples: { title: 'Examples', items: ['LFO', 'Envelope Follower', 'Shaper'] },
   },
   {
@@ -465,6 +468,33 @@ export const LICENCE_TIPS: readonly Tip[] = [
   },
 ];
 
+/** The categories under Sounds in Live's browser, from the owner's notes (Music production 3). */
+export const SOUND_CATEGORIES: readonly { name: string; sound: string; use: string }[] = [
+  { name: 'Bass', sound: 'Deep, low-frequency sounds', use: 'Basslines and grooves' },
+  { name: 'Brass', sound: 'Trumpets, horns, synth brass', use: 'Powerful accents' },
+  { name: 'Guitar & Plucked', sound: 'Guitars, plucked strings', use: 'Rhythmic melodies' },
+  { name: 'Lead', sound: 'Bright, prominent synth sounds', use: 'Main melodies and hooks' },
+  { name: 'Mallets', sound: 'Bells, marimbas, xylophones', use: 'Soft melodic patterns' },
+  {
+    name: 'Pad',
+    sound: 'Smooth, sustained, atmospheric sounds',
+    use: 'Background chords and harmony',
+  },
+  {
+    name: 'Piano & Keys',
+    sound: 'Pianos, electric pianos, keyboards',
+    use: 'Chords and melodies',
+  },
+  { name: 'Strings', sound: 'Violins, cellos, string ensembles', use: 'Emotional layers' },
+  { name: 'Voice', sound: 'Vocals and choir-like sounds', use: 'Vocal textures' },
+  { name: 'Woodwind', sound: 'Flutes, clarinets, saxophones', use: 'Organic melodies' },
+  {
+    name: 'Ambience & FX',
+    sound: 'Textures, drones, sound effects',
+    use: 'Atmosphere and transitions',
+  },
+];
+
 export const LIBRARY_COPY = {
   browser: {
     tag: 'Browser',
@@ -477,6 +507,13 @@ export const LIBRARY_COPY = {
     whenLabel: 'Go here when',
     tipLabel: 'Tip',
     tipsTitle: 'Getting around faster',
+    categories: {
+      title: 'Sound categories',
+      intro:
+        'What you find under Sounds. Each category holds instrument presets for one kind of sound.',
+      caption: 'Sound categories in Live’s browser',
+      columns: { name: 'Category', sound: 'What it sounds like', use: 'Common use' },
+    },
   },
   samples: {
     tag: 'Samples',

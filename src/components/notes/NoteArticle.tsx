@@ -1,5 +1,6 @@
 import type { Note } from '@/content/notes';
 import { noteMdxComponents } from './noteMdxComponents';
+import { SkimToggle } from './SkimToggle';
 
 interface NoteArticleProps {
   note: Note;
@@ -14,13 +15,16 @@ export function NoteArticle({ note, position, total }: NoteArticleProps) {
   return (
     <>
       <header className="flex flex-col gap-4">
-        <p className="label tracking-[0.14em]">
-          My notes · {meta.source} · {position} of {total}
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+          <p className="label tracking-[0.14em]">
+            My notes · {meta.source} · {position} of {total}
+          </p>
+          <SkimToggle />
+        </div>
         <h1 className="text-[clamp(36px,5vw,60px)] leading-[1.06] tracking-[-0.03em]">
           {meta.title}
         </h1>
-        <p className="max-w-[62ch] text-[18px] text-pretty text-dim">{meta.intro}</p>
+        <p className="notes-intro max-w-[62ch] text-[18px] text-pretty text-dim">{meta.intro}</p>
         <p className="text-[16px]">
           <span className="hl">{meta.tip}</span>
         </p>
@@ -36,7 +40,7 @@ export function NoteArticle({ note, position, total }: NoteArticleProps) {
         ) : null}
       </header>
 
-      <div className="flex flex-col gap-3">
+      <div className="notes-body flex flex-col gap-3">
         <Content components={noteMdxComponents} />
       </div>
 

@@ -16,8 +16,8 @@ export const meta = {
 ## Sample rate
 
 - **Samples per second.** At 44.1 kHz, your interface measures the wave 44,100 times every second.
-- **44.1 or 48 kHz.** 44.1 kHz is the CD standard; 48 kHz is the video standard. Both are fine for music. Pick one per project.
-- **Nyquist.** The highest frequency a sample rate can store is half of it. 44.1 kHz reaches 22,050 Hz, just above the 20 kHz you can hear.
+- **44.1 or 48 kHz.** 44.1 kHz is the CD standard; 48 kHz is the video standard. Both are fine for music. <Hl>Pick one per project.</Hl>
+- **Nyquist.** The highest frequency a sample rate can store <Hl>is half of it</Hl>. 44.1 kHz reaches 22,050 Hz, just above the 20 kHz you can hear.
 - **Higher rates** such as 96 kHz store frequencies you cannot hear and use more CPU and disk. You do not need them to start.
 
 <SampleRateDiagram />
@@ -27,11 +27,11 @@ export const meta = {
 - **How fine each sample is.** More bits mean more steps between silence and the top, so the noise floor sits lower.
 - **About 6 dB per bit.** 16-bit gives about 96 dB of dynamic range. 24-bit gives about 144 dB in theory. Real converters reach less, but still far more than you need.
 - **Why record at 24-bit.** You can record with peaks well below 0 dBFS, and the noise stays far under the music. At 16-bit, recording quietly brings the hiss closer.
-- **32-bit float inside Live.** Live processes audio in 32-bit floating point, so faders and effects do not add noise or clip inside Live. Export 32-bit for a pre-master.
+- **32-bit float inside Live.** Live processes audio in 32-bit floating point, so faders and effects do not add noise or clip inside Live. <Hl>Export 32-bit for a pre-master.</Hl>
 
 ## Where to set it in Live
 
 1. **Sample rate.** Settings > Audio > In/Out Sample Rate. Open Settings with Cmd , (Ctrl , on Windows).
-2. **Recording bit depth.** Settings > Record, Warp & Launch > Bit Depth. Choose 24.
-3. **Export.** File > Export Audio/Video has its own Sample Rate and Bit Depth. Keep the project's sample rate. See [Export it from Live](/master#export).
+2. **Recording bit depth.** Settings > Record, Warp & Launch > Bit Depth. <Hl>Choose 24.</Hl>
+3. **Export.** File > Export Audio/Video has its own Sample Rate and Bit Depth. <Hl>Keep the project's sample rate.</Hl> See [Export it from Live](/master#export).
 4. **Don't mix rates.** Live converts samples at a different rate as they play, which costs a little quality. If it matters, convert them once before you import them.

@@ -8,6 +8,7 @@ import { BuildDemo } from '@/components/arrange/BuildDemo';
 import { BuildRecipes } from '@/components/arrange/BuildRecipes';
 import { CallResponseChart } from '@/components/arrange/CallResponseChart';
 import { CardGrid, LessonBox, SubHeading } from '@/components/arrange/Cards';
+import { TensionTable } from '@/components/arrange/TensionTable';
 import { TransitionTable } from '@/components/arrange/TransitionTable';
 import {
   AUTOMATION_SECTION,
@@ -20,6 +21,7 @@ import {
   SIX_MOVES,
   TECHNIQUES,
   TECHNIQUES_TITLE,
+  TENSION,
   TRANSITIONS_TITLE,
   WHAT_TO_AUTOMATE,
   WHAT_TO_AUTOMATE_TITLE,
@@ -62,6 +64,8 @@ export default function ArrangePage() {
       >
         <BuildDemo />
         <BuildRecipes />
+        <SubHeading>{TENSION.title}</SubHeading>
+        <TensionTable />
         <SubHeading>{ELASTIC.title}</SubHeading>
         <p className="-mt-3 max-w-[62ch] text-dim">{ELASTIC.intro}</p>
         <CardGrid cards={ELASTIC.cards} min={270} />

@@ -344,3 +344,76 @@
     animation: none;
   }
 }
+
+/* === notes skim === */
+/*
+ * Skim mode on My notes: SkimToggle sets data-skim on the note's article. Plain body text drops
+ * to about 40%, so the headings, bold leads, <Hl> highlights, the tip, diagram titles and the
+ * keys list stand out. Text fades by colour, not opacity, so the bold and highlighted parts
+ * inside a faded line stay bright. Visual only: nothing is hidden from screen readers, text
+ * stays selectable, and hovering or focusing a line or diagram brings it back.
+ * The state rules are unlayered so they beat the `text-dim` utilities on the MDX elements.
+ */
+@layer components {
+  .notes-intro,
+  .notes-body > p,
+  .notes-body > :is(ol, ul) > li,
+  .notes-body > :is(ol, ul) > li p {
+    transition: color 0.25s ease;
+  }
+  .notes-body > :is(ol, ul) > li::before,
+  .notes-body > :not(h2, h3, h4, p, ol, ul),
+  .notes-body > :not(h2, h3, h4, p, ol, ul) * {
+    transition: opacity 0.25s ease;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .notes-intro,
+    .notes-body > p,
+    .notes-body > :is(ol, ul) > li,
+    .notes-body > :is(ol, ul) > li p,
+    .notes-body > :is(ol, ul) > li::before,
+    .notes-body > :not(h2, h3, h4, p, ol, ul),
+    .notes-body > :not(h2, h3, h4, p, ol, ul) * {
+      transition: none;
+    }
+  }
+}
+
+/* Plain text and list markers. */
+[data-skim='true'] :is(.notes-intro, .notes-body > p, .notes-body > :is(ol, ul) > li),
+[data-skim='true'] .notes-body > :is(ol, ul) > li p {
+  color: color-mix(in srgb, var(--color-dim) 40%, transparent);
+}
+[data-skim='true'] .notes-body > :is(ol, ul) > li::before {
+  opacity: 0.5;
+}
+[data-skim='true']
+  :is(.notes-intro, .notes-body > p, .notes-body > :is(ol, ul) > li):is(:hover, :focus-within),
+[data-skim='true'] .notes-body > :is(ol, ul) > li:is(:hover, :focus-within) p {
+  color: var(--color-dim);
+}
+[data-skim='true'] .notes-body > :is(ol, ul) > li:is(:hover, :focus-within)::before {
+  opacity: 1;
+}
+
+/*
+ * Diagrams (any component in the note body): fade everything except the title (.label, h3, h4)
+ * and controls (buttons, links), which stay at full strength and usable. Opacity can't be undone
+ * on a child, so the fade lands only on branches that contain neither.
+ */
+[data-skim='true']
+  .notes-body
+  > :not(h2, h3, h4, p, ol, ul):not(:hover, :focus-within):has(:is(.label, h3, h4, button, a))
+  > :not(.label, h3, h4, button, a, :has(:is(.label, h3, h4, button, a))),
+[data-skim='true']
+  .notes-body
+  > :not(h2, h3, h4, p, ol, ul):not(:hover, :focus-within)
+  :has(:is(.label, h3, h4, button, a))
+  > :not(.label, h3, h4, button, a, :has(:is(.label, h3, h4, button, a))),
+[data-skim='true']
+  .notes-body
+  > :not(h2, h3, h4, p, ol, ul):not(:hover, :focus-within):not(
+    :has(:is(.label, h3, h4, button, a))
+  ) {
+  opacity: 0.4;
+}

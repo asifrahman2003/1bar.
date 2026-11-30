@@ -6,6 +6,7 @@ import { useTransport } from '@/store/transport';
 import { useChords } from '@/store/chords';
 import { OptionButton } from '@/components/ui/OptionButton';
 import { previewSequence } from '@/audio/engine';
+import { SCALE_NOTES, SCALE_NOTES_COPY } from '@/content/chords';
 
 const GROUP_COLORS = ['', '#FFB32C', '#F598B4', '#7EE0B0', '#B79CF5'];
 const GROUP_NOTES = [
@@ -23,8 +24,10 @@ export function ScaleChart() {
   const root = useTransport((s) => s.root);
   const scaleIndex = useTransport((s) => s.scaleIndex);
 
+  // A grid, not a flex column, so Reveal fades in each group on its own. As one block the
+  // chart is too tall on a phone ever to be 10% in view, and it would stay hidden.
   return (
-    <div className="flex flex-col gap-10">
+    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-10">
       <div className="flex flex-wrap items-center gap-3">
         <span className="label">Start from</span>
         <div className="flex flex-wrap gap-1">
@@ -40,6 +43,12 @@ export function ScaleChart() {
             </OptionButton>
           ))}
         </div>
+        <p className="w-full text-[14px] text-dim">
+          <span className="mr-2 font-mono text-[11px] tracking-[0.1em] text-amber uppercase">
+            {SCALE_NOTES_COPY.kicker}
+          </span>
+          {SCALE_NOTES_COPY.caveat}
+        </p>
       </div>
 
       {SCALE_GROUPS.map((group, gi) => (
@@ -53,6 +62,7 @@ export function ScaleChart() {
               .filter(({ s }) => s.group === gi)
               .map(({ s, i }) => {
                 const on = i === scaleIndex;
+                const note = SCALE_NOTES[s.name];
                 const names = scaleNoteNames(root, s.intervals);
                 const color = s.color ?? GROUP_COLORS[gi]!;
                 const fg = LIGHT_TEXT.has(color) ? '#FFFFFF' : '#1A1A1A';
@@ -77,7 +87,16 @@ export function ScaleChart() {
                           {count}
                         </span>
                       </span>
-                      <span className="text-[13px] text-dim">{s.vibe}</span>
+                      <span className="text-[13px] text-dim">{note?.vibe ?? s.vibe}</span>
+                      {note?.usefulFor ? (
+                        <span className="text-[12px] text-dim">
+                          <span className="font-semibold">{SCALE_NOTES_COPY.usefulFor}</span>{' '}
+                          {note.usefulFor}
+                        </span>
+                      ) : null}
+                      {note?.family ? (
+                        <span className="text-[12px] text-dim italic">{note.family}</span>
+                      ) : null}
                     </div>
                     <button
                       type="button"

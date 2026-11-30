@@ -13,15 +13,15 @@ export const meta = {
 ## dB is a ratio
 
 - **+6 dB doubles the amplitude.** −6 dB halves it. Two identical sounds played together read about 6 dB higher than one.
-- **+10 dB sounds about twice as loud.** Your ears do not hear level the way a meter reads it. About 1 dB is the smallest change most people notice.
+- **+10 dB sounds about twice as loud.** Your ears do not hear level the way a meter reads it. <Hl>About 1 dB is the smallest change most people notice.</Hl>
 - **0 dB on a fader means no change.** A track's Volume at 0 dB leaves the level as it is. Negative values turn it down.
 
 ## dBFS: the digital scale
 
 - **Full scale.** dBFS counts down from the highest level a digital file can store. 0 dBFS is the top, so levels are negative numbers.
 - **Past the top, it clips.** A file or your audio interface cannot go above 0 dBFS. The tops of the waves are cut flat, and you hear a harsh crackle.
-- **Live has room inside.** Live's mixer runs in 32-bit floating point, so a track meter in the red does not clip inside Live. It clips when audio leaves Live: at your interface's outputs, or in an exported file. That is why the Main track is the one to watch.
-- **Headroom** is the gap between your loudest peak and 0 dBFS. It leaves space for the mix to grow and for mastering.
+- **Live has room inside.** Live's mixer runs in 32-bit floating point, so a track meter in the red does not clip inside Live. It clips when audio leaves Live: at your interface's outputs, or in an exported file. <Hl>That is why the Main track is the one to watch.</Hl>
+- **Headroom** is <Hl>the gap between your loudest peak and 0 dBFS</Hl>. It leaves space for the mix to grow and for mastering.
 
 <HeadroomDiagram />
 
@@ -29,12 +29,12 @@ export const meta = {
 
 - **Peak** is the single highest point. Live's meters show peak and RMS (an average). Drag the top of the Mixer up to see the numbers and a peak level you can click to reset.
 - **LUFS** measures loudness the way you hear it, over time. Streaming services turn tracks up or down to a target. See [loudness targets on the Master page](/master#loudness).
-- **dB true peak (dBTP)** also catches peaks between the samples, which can clip after conversion or MP3 encoding. That is why a master's ceiling sits at −1 dBTP, not 0.
+- **dB true peak (dBTP)** also catches peaks between the samples, which can clip after conversion or MP3 encoding. That is why <Hl>a master's ceiling sits at −1 dBTP</Hl>, not 0.
 - **Same peak, different loudness.** A squashed track and a dynamic one can both peak at −1 dBFS and sit several LUFS apart.
 
 ## Levels to aim for
 
-1. **Record with room.** Peaks around −12 to −6 dBFS on the input. At 24-bit there is plenty of space below.
-2. **Mix with room.** Keep tracks peaking well below 0. If the Main gets hot, select all the tracks and pull their faders down together.
+1. **Record with room.** <Hl>Peaks around −12 to −6 dBFS on the input.</Hl> At 24-bit there is plenty of space below.
+2. **Mix with room.** Keep tracks peaking well below 0. If the Main gets hot, <Hl>select all the tracks and pull their faders down together</Hl>.
 3. **Leave the Main around −6 dBFS** before mastering, with the master chain off.
 4. **Let the Limiter set the final level** at the very end. See [the Master page](/master).

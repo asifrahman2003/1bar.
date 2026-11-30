@@ -14,23 +14,23 @@ export const meta = {
 
 - **The same audio.** Both store every sample exactly. WAV came from Windows and AIFF from Apple; Live reads both.
 - **Big files.** One stereo minute at 44.1 kHz and 24-bit is about 16 MB.
-- **The default** for recordings, samples, stems and masters. Sample packs usually come as 24-bit WAV.
+- **The default** <Hl>for recordings, samples, stems and masters</Hl>. Sample packs usually come as 24-bit WAV.
 
 ## Lossless compressed: FLAC
 
-- **Smaller, nothing lost.** FLAC packs the same samples into roughly half the space, like a zip file, and unpacks to identical audio.
+- **Smaller, nothing lost.** FLAC packs the same samples into roughly half the space, like a zip file, and <Hl>unpacks to identical audio</Hl>.
 - **Good for archives.** Live imports FLAC and can export it under File Type. Check that whoever receives it accepts FLAC.
 
 ## Lossy: MP3 and AAC
 
 - **What is lost.** The encoder removes detail it predicts you will not hear: often the very top end, and quiet sounds hidden behind loud ones. At 320 kbps it is hard to spot on one listen.
-- **Not for samples you will process.** EQ boosts, compression, pitching and stretching bring out the damage: swirly highs and smeared hits. Every new encode loses more.
-- **Not for masters.** Distributors want WAV, and streaming services make their own encoded copies, so an MP3 master gets encoded twice. Live also adds a little silence to the start of an exported MP3.
+- **Not for samples you will process.** EQ boosts, compression, pitching and stretching bring out the damage: swirly highs and smeared hits. <Hl>Every new encode loses more.</Hl>
+- **Not for masters.** <Hl>Distributors want WAV</Hl>, and streaming services make their own encoded copies, so an MP3 master gets encoded twice. Live also adds a little silence to the start of an exported MP3.
 - **AAC** (.m4a) is Apple's lossy format, a little better than MP3 at the same size. Live imports it on Mac only.
 
 ## What to use when
 
 - **Recording:** WAV at 24-bit, set in Settings > Record, Warp & Launch.
 - **Stems and pre-masters:** WAV at 24 or 32-bit, at the project's sample rate.
-- **Final master:** 24-bit WAV for distributors, 16-bit only for CD. See [Export it from Live](/master#export).
+- **Final master:** <Hl>24-bit WAV for distributors</Hl>, 16-bit only for CD. See [Export it from Live](/master#export).
 - **Sharing a demo:** a 320 kbps MP3, from Encode MP3 in the export dialog.

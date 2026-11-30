@@ -20,17 +20,17 @@ export const meta = {
 - **Audio.** A recording: a vocal, a sample, a loop, a bounced synth. It shows a waveform. What you hear is what is stored.
 - **MIDI.** Notes on a grid: pitch, velocity and length. It makes no sound on its own. Put Drift, Simpler or a Drum Rack on the track to hear it.
 - **From your notes: velocity** controls how strongly a MIDI note triggers its instrument, from 1 to 127. With drums, it often affects loudness and sometimes tone.
-- **From your notes: notes vs sounds.** Tell apart the notes you play and the sounds playing them. Over Am → F → C → G in A minor, the chords can be a warm pad, the melody a pluck, the bass a deep synth bass, and an electric piano can add extra harmony. This is called layering. Swap an instrument and the same notes become a new sound.
+- **From your notes: notes vs sounds.** <Hl>Tell apart the notes you play and the sounds playing them.</Hl> Over Am → F → C → G in A minor, the chords can be a warm pad, the melody a pluck, the bass a deep synth bass, and an electric piano can add extra harmony. This is called layering. Swap an instrument and the same notes become a new sound.
 
 ## What you can change later
 
 - **MIDI: almost everything.** Move notes, fix timing, change velocity, transpose and swap the instrument. Nothing degrades.
-- **Audio: with limits.** You can cut, fade, warp to a new tempo and transpose. Big changes add artefacts, a warbly or grainy sound. You cannot change one note inside a recorded chord.
+- **Audio: with limits.** You can cut, fade, warp to a new tempo and transpose. Big changes add artefacts, a warbly or grainy sound. <Hl>You cannot change one note inside a recorded chord.</Hl>
 - **Audio keeps the performance.** The breath in a vocal, the room on a guitar, a bass with its effects baked in.
 
 ## Converting in Live
 
-- **Audio to MIDI.** Select an audio clip, then use the Create menu or right-click the clip: Convert Harmony, Convert Melody or Convert Drums to New MIDI Track. Standard and Suite, not Intro. Expect to tidy up the notes.
+- **Audio to MIDI.** Select an audio clip, then use the Create menu or right-click the clip: <Hl>Convert Harmony, Convert Melody or Convert Drums to New MIDI Track</Hl>. Standard and Suite, not Intro. Expect to tidy up the notes.
 - **MIDI to audio.** In Live 12.2 and later, right-click the track's title bar and choose Bounce Track in Place, or select clips and press Cmd B for Bounce to New Track. In earlier versions, use Freeze Track, then Flatten.
 - **Freeze to save CPU.** Freeze Track renders a track to audio behind the scenes but keeps it editable. Unfreeze it to make changes.
 
@@ -38,4 +38,4 @@ export const meta = {
 
 - **MIDI** for anything you are still writing: programmed drums, chords, basslines and leads.
 - **Audio** for anything recorded: vocals, guitar, field sounds, and samples you chop.
-- **Commit to audio** when a part is finished, when you want to resample and mangle it, or when the CPU struggles.
+- **Commit to audio** <Hl>when a part is finished</Hl>, when you want to resample and mangle it, or when the CPU struggles.

@@ -4,6 +4,7 @@ import { EqSuggestions } from '@/components/mix/EqSuggestions';
 import { HiChord } from '@/components/mix/HiChord';
 import { Mixer } from '@/components/mix/Mixer';
 import { PluginTable } from '@/components/mix/PluginTable';
+import { StockSetup } from '@/components/mix/StockSetup';
 import { TipGrid } from '@/components/sampling/TipGrid';
 import { Section } from '@/components/ui/Section';
 import { BREATHE_TIPS, EQ_INTRO, GEAR, MIX_INTRO, PLUGIN_TIPS, PLUGINS_INTRO } from '@/content/mix';
@@ -52,6 +53,7 @@ export default function MixPage() {
         title={PLUGINS_INTRO.title}
         intro={PLUGINS_INTRO.intro}
       >
+        <StockSetup />
         <TipGrid tips={PLUGIN_TIPS} label="Plugin basics" />
         <PluginTable />
         <p className="text-[14px] text-dim">{PLUGINS_INTRO.footnote}</p>

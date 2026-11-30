@@ -284,6 +284,15 @@ export const REFERENCE_TIPS: readonly InfoCard[] = [
     'Low-pass the reference at about 150 Hz to hear only kick and bass. Match the kick first, then the off-beat hat, then the clap.',
   ),
   n('Hear everything else', 'Low-cut at about 200 Hz and you hear only hats, vocals and chords.'),
+  {
+    source: 'notes',
+    title: 'A worked example',
+    body: 'Your notes take one track, Time by Carlita, from tempo and key to the chords and the sections, using only Live 12 Standard.',
+    link: {
+      label: 'See a worked example in your notes',
+      href: '/notes#rebuilding-a-reference-drop',
+    },
+  },
   a(
     'Keep your main track out of it',
     'Devices on your main track, like a Limiter, also change the reference. Turn them off while you compare.',

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { BrowserMap } from '@/components/library/BrowserMap';
 import { SampleSources } from '@/components/library/SampleSources';
+import { SoundCategories } from '@/components/library/SoundCategories';
 import { TipGrid } from '@/components/library/TipCard';
 import { Section } from '@/components/ui/Section';
 import {
@@ -27,6 +28,7 @@ export default function LibraryPage() {
         intro={browser.intro}
       >
         <BrowserMap />
+        <SoundCategories />
 
         <div className="flex flex-col gap-4">
           <h3 className="font-sans text-[20px] font-semibold tracking-normal">

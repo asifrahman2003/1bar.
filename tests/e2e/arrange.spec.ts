@@ -40,3 +40,22 @@ for (const width of [375, 768, 1440]) {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 }
+
+test('the tension table lists six techniques and marks the ones in the demo', async ({ page }) => {
+  await page.goto('/arrange');
+  await expect(page.getByRole('heading', { name: 'What creates tension' })).toBeVisible();
+  const table = page.getByRole('table', { name: 'What creates tension' });
+  await expect(table.locator('tbody tr')).toHaveCount(6);
+  for (const name of ['Riser', 'Drum rolls', 'Brief silence'])
+    await expect(table.getByRole('rowheader', { name })).toBeVisible();
+  await expect(table.getByText('Hear it in the demo above', { exact: false })).toHaveCount(4);
+});
+
+test('the tension table becomes cards on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto('/arrange');
+  await expect(page.getByRole('table', { name: 'What creates tension' })).toBeHidden();
+  await expect(
+    page.getByRole('list', { name: 'What creates tension' }).getByRole('listitem'),
+  ).toHaveCount(6);
+});

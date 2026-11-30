@@ -2,6 +2,7 @@
 
 import { useCallback, useRef, useSyncExternalStore, type ReactNode } from 'react';
 import { NOTE_GROUPS, type NoteListItem } from '@/content/notes/meta';
+import { useSkim } from './skim';
 
 interface NotesBrowserProps {
   notes: readonly NoteListItem[];
@@ -31,6 +32,8 @@ export function NotesBrowser({ notes, bodies }: NotesBrowserProps) {
   const index = found === -1 ? 0 : found;
   const total = notes.length;
   const noteRef = useRef<HTMLElement>(null);
+  // Skim mode fades plain body text (styles under "notes skim" in globals.css).
+  const skim = useSkim();
 
   const go = useCallback(
     (i: number) => {
@@ -96,6 +99,7 @@ export function NotesBrowser({ notes, bodies }: NotesBrowserProps) {
         ref={noteRef}
         id="note"
         data-hash-landing
+        data-skim={skim}
         className="flex min-w-0 flex-[999_1_560px] flex-col gap-9"
       >
         {bodies[index]}

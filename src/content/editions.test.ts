@@ -18,9 +18,9 @@ describe('editions', () => {
   });
 
   it('matches whole words only', () => {
-    // "Sampler" is Suite-only, "Simpler" is not; "LFO" inside another word must not match.
+    // "Sampler" is Suite-only, "Simpler" is not; a device name inside another word must not match.
     expect(names('Simpler, Sampler')).toEqual(['Simpler, ', '[Sampler]']);
-    expect(names('LFOs and the LFO')).toEqual(['LFOs and the ', '[LFO]']);
+    expect(names('Echoes and the Echo')).toEqual(['Echoes and the ', '[Echo]']);
   });
 
   it('gives every Suite device a Standard alternative', () => {

@@ -47,4 +47,32 @@ test.describe('Synths page', () => {
     );
     expect(overflow).toBeLessThanOrEqual(0);
   });
+
+  test("Live's instruments are grouped, with the Drum Synths as a compact list", async ({
+    page,
+  }) => {
+    await page.goto('/synths');
+    for (const name of ['Synths', 'Sampling', 'Drums and percussion', 'Containers and hardware']) {
+      await expect(page.getByRole('heading', { level: 4, name, exact: true })).toBeAttached();
+    }
+    for (const name of ['Collision', 'Impulse', 'Drum Sampler', 'Instrument Rack']) {
+      await expect(page.getByRole('heading', { level: 5, name, exact: true })).toBeVisible();
+    }
+    const ds = page.getByRole('list', { name: 'Drum Synths in Live 12' });
+    await expect(ds.getByRole('listitem')).toHaveCount(8);
+    for (const name of ['DS Kick', 'DS Clap', 'DS HH', 'DS Clang']) {
+      await expect(ds).toContainText(name);
+    }
+    // Suite instruments keep their tag; the owner's descriptions are marked.
+    const operator = page.getByRole('article').filter({
+      has: page.getByRole('heading', { level: 5, name: 'Operator', exact: true }),
+    });
+    await expect(operator).toContainText('Suite only');
+    await expect(operator).toContainText('In Live Standard:');
+    const collision = page.getByRole('article').filter({
+      has: page.getByRole('heading', { level: 5, name: 'Collision', exact: true }),
+    });
+    await expect(collision).toContainText('Your notes');
+    await expect(collision).toContainText('Models vibrating and resonating objects.');
+  });
 });

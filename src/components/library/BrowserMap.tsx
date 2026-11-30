@@ -140,6 +140,14 @@ export function BrowserMap() {
                 </ul>
               </div>
             ) : null}
+            {cur.more ? (
+              <a
+                href={cur.more.href}
+                className="self-start text-[15px] text-amber underline decoration-amber/50 underline-offset-2 transition-colors hover:decoration-amber"
+              >
+                {cur.more.label}
+              </a>
+            ) : null}
           </div>
         </div>
       </div>

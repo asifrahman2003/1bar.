@@ -1,0 +1,1122 @@
+import type { ReactNode } from 'react';
+import { biquadMagnitude, logPosition, type Wave } from '@/theory/synth';
+
+export { LfoTargets, OscillatorVoices } from './SynthConceptPlayers';
+
+/*
+ * Original diagrams for the "Synth basics" note: one picture per idea in the owner's notes
+ * (amplitude, frequency, oscillators, filter, timbre, envelopes, LFO, modulation, key tracking).
+ * Like AudioDiagrams, each static figure is one `role="img"` with the full description in
+ * `aria-label`; the drawings and captions inside it are for sighted readers. SVG text stays short
+ * and sits in viewBoxes about 260 units wide, so it reads at 375px without growing huge at 1440.
+ * The interactive ones (oscillator voices, LFO targets) live in SynthConceptPlayers.
+ */
+
+const FONT = { fontFamily: 'var(--font-mono)', fontSize: 12 } as const;
+const SMALL = { fontFamily: 'var(--font-mono)', fontSize: 10 } as const;
+const TAU = Math.PI * 2;
+
+/** A path for y = y0 - h·f(t) as t runs 0…1 across `w` from `x0`. */
+function plot(
+  x0: number,
+  w: number,
+  y0: number,
+  h: number,
+  f: (t: number) => number,
+  steps = 160,
+): string {
+  const out: string[] = [];
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    out.push(`${i ? 'L' : 'M'}${(x0 + t * w).toFixed(1)} ${(y0 - h * f(t)).toFixed(1)}`);
+  }
+  return out.join(' ');
+}
+
+const GRID = {
+  one: 'flex flex-col gap-3',
+  two: 'grid grid-cols-[repeat(auto-fit,minmax(min(220px,100%),1fr))] gap-5',
+  three: 'grid grid-cols-[repeat(auto-fit,minmax(min(200px,100%),1fr))] gap-5',
+} as const;
+
+function Figure({
+  title,
+  label,
+  layout = 'two',
+  children,
+}: {
+  title: string;
+  label: string;
+  layout?: keyof typeof GRID;
+  children: ReactNode;
+}) {
+  return (
+    <section
+      aria-label={title}
+      className="flex flex-col gap-3.5 rounded-[4px] border border-line bg-panel p-5"
+    >
+      <p className="label">{title}</p>
+      <div role="img" aria-label={label} className={GRID[layout]}>
+        {children}
+      </div>
+    </section>
+  );
+}
+
+function Pane({
+  viewBox,
+  caption,
+  max = 'max-w-[360px]',
+  children,
+}: {
+  viewBox: string;
+  caption?: ReactNode;
+  max?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="flex min-w-0 flex-col gap-2">
+      <svg viewBox={viewBox} aria-hidden="true" className={`h-auto w-full ${max}`}>
+        {children}
+      </svg>
+      {caption ? <p className="m-0 text-[14px] text-dim">{caption}</p> : null}
+    </div>
+  );
+}
+
+const Name = ({ children }: { children: ReactNode }) => (
+  <strong className="font-semibold text-ink">{children}</strong>
+);
+
+const Line = ({
+  d,
+  dashed,
+  color = 'var(--color-line)',
+}: {
+  d: string;
+  dashed?: boolean;
+  color?: string;
+}) => (
+  <path
+    d={d}
+    fill="none"
+    stroke={color}
+    strokeWidth="1.5"
+    strokeDasharray={dashed ? '3 4' : undefined}
+  />
+);
+
+/** A text label rotated to run up the left edge. */
+const UpLabel = ({ x, y, children }: { x: number; y: number; children: string }) => (
+  <text
+    x={x}
+    y={y}
+    textAnchor="middle"
+    fill="var(--color-dim)"
+    transform={`rotate(-90 ${x} ${y})`}
+    {...SMALL}
+  >
+    {children}
+  </text>
+);
+
+/* ------------------------------------------------------------------ amplitude and altitude */
+
+/** A rough, real-world-looking wave, scaled to peak at about ±1. */
+const rough = (t: number) =>
+  0.62 * Math.sin(TAU * 5 * t) +
+  0.26 * Math.sin(TAU * 13 * t + 0.9) +
+  0.12 * Math.sin(TAU * 29 * t + 2.2);
+
+function AmplitudePane() {
+  const cy = 78;
+  return (
+    <Pane
+      viewBox="0 0 260 150"
+      caption={
+        <>
+          <Name>Amplitude</Name> is the height of the wave, heard as loudness. A whisper makes small
+          waves; a jet engine makes tall ones.
+        </>
+      }
+    >
+      <Line d={`M30 ${cy} H252`} />
+      <path
+        d={plot(34, 96, cy, 12, rough)}
+        fill="none"
+        stroke="var(--color-blue)"
+        strokeWidth="2.5"
+        strokeLinejoin="round"
+      />
+      <path
+        d={plot(146, 104, cy, 54, rough)}
+        fill="none"
+        stroke="var(--color-amber)"
+        strokeWidth="2.5"
+        strokeLinejoin="round"
+      />
+      {/* The dotted amplitude axis, from the centre line up to the loud wave's peak. */}
+      <Line d={`M20 ${cy - 56} V${cy} M20 ${cy - 56} H252`} dashed color="var(--color-faint)" />
+      <path d={`M15 ${cy - 56} H25 M15 ${cy} H25`} stroke="var(--color-ink)" strokeWidth="1.5" />
+      <UpLabel x={10} y={cy - 28}>
+        amplitude
+      </UpLabel>
+      <g fill="var(--color-ink)" {...FONT} textAnchor="middle">
+        <text x={82} y={cy + 66}>
+          whisper
+        </text>
+        <text x={198} y={cy + 66}>
+          jet engine
+        </text>
+      </g>
+    </Pane>
+  );
+}
+
+function AltitudePane() {
+  const water = 80;
+  const peak = { x: 112, y: 24 };
+  const mountain = `M36 140 L60 112 L74 104 L${peak.x} ${peak.y} L146 66 L158 58 L172 74 L204 140 Z`;
+  return (
+    <Pane
+      viewBox="0 0 260 150"
+      caption={
+        <>
+          <Name>Like altitude.</Name> Sound and mountains both come from a collision. The harder it
+          hits, the taller the mountain and the louder the sound.
+        </>
+      }
+    >
+      <path d="M0 140 H260" stroke="var(--color-line)" strokeWidth="1.5" />
+      <path
+        d={plot(0, 260, water, 2, (t) => Math.sin(TAU * 14 * t))}
+        fill="none"
+        stroke="var(--color-blue)"
+        strokeWidth="1.5"
+      />
+      <path
+        d={mountain}
+        fill="var(--color-raised)"
+        stroke="var(--color-ink)"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+      {/* Snow line and a flag on the summit. */}
+      <path
+        d="M103 44 L109 51 L115 45 L121 52 L127 44"
+        fill="none"
+        stroke="var(--color-ink)"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+      <path
+        d={`M${peak.x} ${peak.y} V${peak.y - 18}`}
+        stroke="var(--color-ink)"
+        strokeWidth="1.5"
+      />
+      <path d={`M${peak.x} ${peak.y - 18} l13 4 l-13 4 Z`} fill="var(--color-amber)" />
+      {/* Height above the water line, depth below it. */}
+      <Line d={`M24 ${water - 3} V${peak.y}`} dashed color="var(--color-amber)" />
+      <path d={`M19 ${peak.y} H29`} stroke="var(--color-amber)" strokeWidth="1.5" />
+      <text x={30} y={peak.y + 26} fill="var(--color-ink)" {...FONT}>
+        height
+      </text>
+      <Line d={`M244 ${water + 4} V138`} dashed color="var(--color-blue)" />
+      <text x={239} y={128} textAnchor="end" fill="var(--color-ink)" {...FONT}>
+        depth
+      </text>
+    </Pane>
+  );
+}
+
+/** Amplitude as wave height (whisper vs jet engine), next to the owner's altitude metaphor. */
+export function AmplitudeDiagram() {
+  return (
+    <Figure
+      title="Amplitude"
+      label="Amplitude is the height of a waveform, measured up from its centre line, and it is heard as loudness. A whisper draws a small, low wave; a jet engine draws a tall one. Like altitude: a mountain's height above the water line, set by how hard the collision that made it was."
+    >
+      <AmplitudePane />
+      <AltitudePane />
+    </Figure>
+  );
+}
+
+/** The altitude metaphor on its own: a mountain's height above the water line and depth below. */
+export function AltitudeDiagram() {
+  return (
+    <Figure
+      title="Amplitude is like altitude"
+      layout="one"
+      label="A mountain rising out of the water. Its height above the water line is like a sound's amplitude; the depth below the line is the other half of the swing. The harder the collision that formed it, the taller the mountain, and the louder the sound."
+    >
+      <AltitudePane />
+    </Figure>
+  );
+}
+
+/* ------------------------------------------------------------------ frequency */
+
+const FREQ_ROWS = [
+  { hz: 1, name: '1 Hz', sub: '1 cycle', color: 'var(--color-green)' },
+  { hz: 20, name: '20 Hz', sub: '20 cycles', color: 'var(--color-amber)' },
+] as const;
+
+/** One second of a 1 Hz wave over one second of a 20 Hz wave. */
+export function FrequencyDiagram() {
+  return (
+    <section
+      aria-label="Frequency"
+      className="flex flex-col gap-3.5 rounded-[4px] border border-line bg-panel p-5"
+    >
+      <p className="label">Frequency · cycles per second</p>
+      <div
+        role="img"
+        aria-label="Frequency is how many times a wave repeats each second, in hertz. In the same one-second window, a 1 Hz wave makes one cycle and a 20 Hz wave makes twenty cycles. 20 Hz is a very low pitch; faster waves are higher notes."
+        className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-2"
+      >
+        {FREQ_ROWS.map((r) => (
+          <div key={r.hz} className="contents">
+            <div className="flex min-w-[68px] flex-col">
+              <span className="font-mono text-[15px] font-bold" style={{ color: r.color }}>
+                {r.name}
+              </span>
+              <span className="font-mono text-[12px] text-dim">{r.sub}</span>
+            </div>
+            <div className="rounded-[3px] bg-well">
+              <svg
+                viewBox="0 0 400 60"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+                className="block h-16 w-full"
+              >
+                <path
+                  d="M0 30 H400"
+                  stroke="var(--color-line)"
+                  strokeWidth="1"
+                  vectorEffect="non-scaling-stroke"
+                />
+                <path
+                  d={plot(0, 400, 30, 22, (t) => Math.sin(TAU * r.hz * t), r.hz * 24)}
+                  fill="none"
+                  stroke={r.color}
+                  strokeWidth="2.5"
+                  strokeLinejoin="round"
+                  vectorEffect="non-scaling-stroke"
+                />
+              </svg>
+            </div>
+          </div>
+        ))}
+        <span />
+        <div className="flex flex-col items-stretch gap-1">
+          <span className="h-2 border-x-2 border-b-2 border-ink" />
+          <span className="text-center font-mono text-[12px] text-ink">1 second</span>
+        </div>
+      </div>
+      <p className="m-0 text-[14px] text-dim">
+        Same second, same height. 1 Hz repeats once; 20 Hz repeats twenty times and is already a
+        note, a very low one. At 16,000 Hz it would be a very high one.
+      </p>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ filter and strainer */
+
+const LP_CUT = 900;
+const HP_CUT = 250;
+const PLOT = { x0: 12, x1: 248, top: 14, zero: 40, bottom: 112 } as const;
+const fx = (f: number) => PLOT.x0 + logPosition(f) * (PLOT.x1 - PLOT.x0);
+/** dB to y: +6 dB at the top, -36 dB at the bottom. */
+const dbY = (db: number) =>
+  Math.min(PLOT.bottom, Math.max(PLOT.top, PLOT.zero - (db / 36) * (PLOT.bottom - PLOT.zero)));
+
+function responsePath(kind: 'lowpass' | 'highpass', cut: number): string {
+  const out: string[] = [];
+  for (let i = 0; i <= 120; i++) {
+    const f = 20 * Math.pow(1000, i / 120);
+    const db = 20 * Math.log10(Math.max(biquadMagnitude(kind, cut, 0.9, f), 1e-6));
+    out.push(`${i ? 'L' : 'M'}${fx(f).toFixed(1)} ${dbY(db).toFixed(1)}`);
+  }
+  return out.join(' ');
+}
+
+const HZ_TICKS = [
+  { f: 20, text: '20 Hz', anchor: 'start' },
+  { f: 250, text: '250', anchor: 'middle' },
+  { f: 2000, text: '2k', anchor: 'middle' },
+  { f: 20000, text: '20k', anchor: 'end' },
+] as const;
+
+/** A low-pass (and a high-pass) on a log Hz axis, next to a line-drawn kitchen strainer. */
+export function FilterStrainer() {
+  const lp = responsePath('lowpass', LP_CUT);
+  return (
+    <Figure
+      title="Filter · a kitchen strainer"
+      label="A filter lets some frequencies through and turns others down, like a kitchen strainer. On a frequency axis from 20 hertz through 250 and 2 kilohertz to 20 kilohertz, a low-pass filter passes everything below about 900 hertz and slopes down above it, taming a bright oscillator. A high-pass does the opposite, turning down the lows below about 250 hertz. The strainer lets the slow, low wave fall through and keeps the fast, bright wiggles back."
+    >
+      <Pane
+        viewBox="0 0 260 150"
+        caption={
+          <>
+            <span className="font-semibold text-amber">Low-pass:</span> the lows pass, the highs are
+            turned down. <span className="font-semibold text-blue">High-pass</span> (dashed) does
+            the opposite.
+          </>
+        }
+      >
+        <rect
+          x={PLOT.x0}
+          y={PLOT.top - 6}
+          width={PLOT.x1 - PLOT.x0}
+          height={PLOT.bottom - PLOT.top + 6}
+          rx="3"
+          fill="var(--color-well)"
+        />
+        {HZ_TICKS.map((t) => (
+          <g key={t.f}>
+            <path
+              d={`M${fx(t.f)} ${PLOT.top - 6} V${PLOT.bottom}`}
+              stroke="var(--color-line)"
+              strokeWidth="1"
+            />
+            <text
+              x={fx(t.f)}
+              y={PLOT.bottom + 16}
+              textAnchor={t.anchor}
+              fill="var(--color-dim)"
+              {...SMALL}
+            >
+              {t.text}
+            </text>
+          </g>
+        ))}
+        <path
+          d={`M${PLOT.x0} ${PLOT.zero} H${PLOT.x1}`}
+          stroke="var(--color-faint)"
+          strokeWidth="1"
+          strokeDasharray="3 4"
+        />
+        <path
+          d={`${lp} L${PLOT.x1} ${PLOT.bottom} L${PLOT.x0} ${PLOT.bottom} Z`}
+          fill="var(--color-amber)"
+          fillOpacity="0.16"
+        />
+        <path
+          d={responsePath('highpass', HP_CUT)}
+          fill="none"
+          stroke="var(--color-blue)"
+          strokeWidth="2"
+          strokeDasharray="5 4"
+        />
+        <path
+          d={lp}
+          fill="none"
+          stroke="var(--color-amber)"
+          strokeWidth="3"
+          strokeLinejoin="round"
+        />
+        <text x={fx(340)} y={PLOT.bottom - 12} fill="var(--color-ink)" {...SMALL}>
+          passes
+        </text>
+        <text
+          x={fx(5000)}
+          y={PLOT.zero + 22}
+          textAnchor="middle"
+          fill="var(--color-ink)"
+          {...SMALL}
+        >
+          turned down
+        </text>
+        <text x={PLOT.x1} y={PLOT.bottom + 32} textAnchor="end" fill="var(--color-dim)" {...SMALL}>
+          frequency →
+        </text>
+      </Pane>
+      <Pane
+        viewBox="0 0 260 150"
+        caption={
+          <>
+            <Name>Like a strainer.</Name> Pour the sound in: the slow, low wave falls through, the
+            fast, bright wiggles stay behind.
+          </>
+        }
+      >
+        {/* In: a low wave with bright wiggles riding on it. */}
+        <path
+          d={plot(40, 150, 20, 1, (t) => 8 * Math.sin(TAU * 1.5 * t) + 4 * Math.sin(TAU * 16 * t))}
+          fill="none"
+          stroke="var(--color-amber)"
+          strokeWidth="2"
+        />
+        <text x={36} y={24} textAnchor="end" fill="var(--color-dim)" {...SMALL}>
+          in
+        </text>
+        {/* The bowl, its holes and its handle. */}
+        <path
+          d="M34 50 H196 Q192 104 115 110 Q38 104 34 50 Z"
+          fill="var(--color-well)"
+          stroke="var(--color-ink)"
+          strokeWidth="2"
+          strokeLinejoin="round"
+        />
+        <path d="M28 50 H202" stroke="var(--color-ink)" strokeWidth="3" strokeLinecap="round" />
+        <path d="M202 50 L250 36" stroke="var(--color-ink)" strokeWidth="5" strokeLinecap="round" />
+        <path
+          d="M202 50 L250 36"
+          stroke="var(--color-panel)"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+        />
+        <g fill="var(--color-faint)">
+          {[60, 78, 96, 114, 132, 150, 168].map((x) => (
+            <circle key={x} cx={x} cy={64} r={1.6} />
+          ))}
+          {[70, 88, 106, 124, 142, 160].map((x) => (
+            <circle key={x} cx={x} cy={78} r={1.6} />
+          ))}
+          {[84, 102, 120, 138].map((x) => (
+            <circle key={x} cx={x} cy={92} r={1.6} />
+          ))}
+        </g>
+        {/* Kept back: the bright wiggles, inside the bowl. */}
+        <path
+          d={plot(60, 108, 70, 4, (t) => Math.sin(TAU * 9 * t))}
+          fill="none"
+          stroke="var(--color-amber)"
+          strokeWidth="2"
+        />
+        {/* Out: only the slow wave. */}
+        <path
+          d={plot(40, 150, 132, 8, (t) => Math.sin(TAU * 1.5 * t))}
+          fill="none"
+          stroke="var(--color-green)"
+          strokeWidth="2.5"
+        />
+        <text x={36} y={136} textAnchor="end" fill="var(--color-dim)" {...SMALL}>
+          out
+        </text>
+      </Pane>
+    </Figure>
+  );
+}
+
+/* ------------------------------------------------------------------ timbre */
+
+/** A richer wave: a few harmonics on top of the fundamental, scaled back to a ±1 peak. */
+const richRaw = (t: number) =>
+  Math.sin(TAU * t) +
+  0.45 * Math.sin(TAU * 2 * t + 0.6) +
+  0.3 * Math.sin(TAU * 3 * t) +
+  0.18 * Math.sin(TAU * 5 * t + 1.1);
+const RICH_PEAK = Math.max(...Array.from({ length: 400 }, (_, i) => Math.abs(richRaw(i / 400))));
+const rich = (t: number) => richRaw(t) / RICH_PEAK;
+
+function TimbrePane({ name, color, f }: { name: string; color: string; f: (t: number) => number }) {
+  const cy = 62;
+  const amp = 38;
+  return (
+    <Pane viewBox="0 0 260 132">
+      <text x={10} y={16} fill="var(--color-ink)" {...FONT} fontWeight="700">
+        {name}
+      </text>
+      <Line d={`M10 ${cy - amp} H250 M10 ${cy + amp} H250`} dashed color="var(--color-faint)" />
+      <Line d={`M10 ${cy} H250`} />
+      <path
+        d={plot(10, 240, cy, amp, (t) => f(2 * t), 240)}
+        fill="none"
+        stroke={color}
+        strokeWidth="3"
+        strokeLinejoin="round"
+      />
+      {/* One period, marked under the wave. */}
+      <path
+        d={`M10 ${cy + amp + 14} H130 M10 ${cy + amp + 9} V${cy + amp + 19} M130 ${cy + amp + 9} V${cy + amp + 19}`}
+        stroke="var(--color-dim)"
+        strokeWidth="1.5"
+      />
+      <text x={70} y={cy + amp + 30} textAnchor="middle" fill="var(--color-dim)" {...SMALL}>
+        one cycle
+      </text>
+    </Pane>
+  );
+}
+
+/** Two sounds with the same pitch and loudness but a different shape. */
+export function TimbreDiagram() {
+  return (
+    <Figure
+      title="Timbre · same note, different flavour"
+      label="Two sounds with the same frequency and the same amplitude: their cycles are the same length and reach the same height. Sound 1 is a smooth sine; Sound 2 has extra harmonics that bend its shape. The different shape is a different timbre, like two kinds of apple."
+    >
+      <TimbrePane name="Sound 1" color="var(--color-pink)" f={(t) => Math.sin(TAU * t)} />
+      <TimbrePane name="Sound 2" color="var(--color-blue)" f={rich} />
+      <p className="m-0 text-[14px] text-dim [grid-column:1/-1]">
+        Same cycle length (pitch), same height (loudness), different shape. That shape is the
+        timbre: all apples, but Gala is not Honeycrisp.
+      </p>
+    </Figure>
+  );
+}
+
+/* ------------------------------------------------------------------ envelopes */
+
+/** The basic wrap: rise, hold, fall. */
+const trapezoid = (t: number) => (t < 0.18 ? t / 0.18 : t < 0.7 ? 1 : Math.max(0, (1 - t) / 0.3));
+
+const SHAPES: readonly { name: string; color: string; f: (t: number) => number }[] = [
+  // Slow swell that cuts off at the top.
+  {
+    name: 'swell',
+    color: 'var(--color-pink)',
+    f: (t) => (t < 0.8 ? Math.pow(t / 0.8, 3) : Math.max(0, 1 - (t - 0.8) / 0.06)),
+  },
+  // Builds all the way to the end.
+  {
+    name: 'build',
+    color: 'var(--color-blue)',
+    f: (t) => (Math.exp(4 * t) - 1) / (Math.exp(4) - 1),
+  },
+  // Curved fade in, then holds until it stops.
+  {
+    name: 'pad',
+    color: 'var(--color-green)',
+    f: (t) => (t < 0.4 ? 1 - Math.pow(1 - t / 0.4, 2) : t < 0.97 ? 1 : 0) * 0.8,
+  },
+  // Instant hit, decay to a level, then a straight release.
+  {
+    name: 'pluck',
+    color: 'var(--color-violet)',
+    f: (t) =>
+      t < 0.03
+        ? t / 0.03
+        : t < 0.6
+          ? 0.45 + 0.55 * Math.exp(-(t - 0.03) * 10)
+          : 0.45 * Math.max(0, (1 - t) / 0.4),
+  },
+];
+
+const MINI = [
+  { x: 14, y: 8 },
+  { x: 140, y: 8 },
+  { x: 14, y: 80 },
+  { x: 140, y: 80 },
+] as const;
+
+/** The envelope as a wrap around a sound, four other shapes, and a brightness envelope. */
+export function EnvelopeShapes() {
+  const cy = 66;
+  const amp = 50;
+  return (
+    <Figure
+      title="Envelopes · start to end"
+      layout="three"
+      label="An envelope wraps around a sound from the moment it starts until it ends. The amp envelope shapes the amplitude over time: here it rises, holds, then falls, and the wave inside grows and shrinks with it. Many other shapes are possible: a slow swell that cuts off, a build to the end, a pad that fades in and holds, and a pluck that hits, decays and releases. An envelope can also shape brightness: the sound starts dark and gets brighter over time."
+    >
+      <Pane
+        viewBox="0 0 260 150"
+        caption={
+          <>
+            <Name>Amp envelope.</Name> It wraps the sound and shapes its amplitude from start to
+            end.
+          </>
+        }
+      >
+        <Line d={`M24 ${cy} H250`} />
+        <path
+          d={plot(24, 226, cy, amp, (t) => trapezoid(t) * Math.sin(TAU * 22 * t), 440)}
+          fill="none"
+          stroke="var(--color-blue)"
+          strokeWidth="1.5"
+          strokeOpacity="0.8"
+        />
+        <path
+          d={plot(24, 226, cy, -amp, trapezoid)}
+          fill="none"
+          stroke="var(--color-amber)"
+          strokeWidth="2"
+          strokeDasharray="4 4"
+        />
+        <path
+          d={plot(24, 226, cy, amp, trapezoid)}
+          fill="none"
+          stroke="var(--color-amber)"
+          strokeWidth="3"
+          strokeLinejoin="round"
+        />
+        <UpLabel x={12} y={cy}>
+          amplitude
+        </UpLabel>
+        <g fill="var(--color-dim)" {...SMALL}>
+          <text x={24} y={cy + amp + 22}>
+            start
+          </text>
+          <text x={250} y={cy + amp + 22} textAnchor="end">
+            end
+          </text>
+        </g>
+      </Pane>
+      <Pane
+        viewBox="0 0 260 150"
+        caption={
+          <>
+            <Name>Many other shapes.</Name> Swell, build, pad, pluck: same idea, different journey.
+          </>
+        }
+      >
+        {SHAPES.map((s, i) => {
+          const m = MINI[i] ?? MINI[0];
+          const w = 106;
+          const h = 46;
+          return (
+            <g key={s.name}>
+              <path
+                d={`M${m.x} ${m.y} V${m.y + h} H${m.x + w}`}
+                fill="none"
+                stroke="var(--color-line)"
+                strokeWidth="1.5"
+              />
+              <path
+                d={plot(m.x, w, m.y + h, h - 4, s.f, 120)}
+                fill="none"
+                stroke={s.color}
+                strokeWidth="2.5"
+                strokeLinejoin="round"
+              />
+              <text
+                x={m.x + w / 2}
+                y={m.y + h + 15}
+                textAnchor="middle"
+                fill="var(--color-dim)"
+                {...SMALL}
+              >
+                {s.name}
+              </text>
+            </g>
+          );
+        })}
+      </Pane>
+      <Pane
+        viewBox="0 0 260 150"
+        caption={
+          <>
+            <Name>Brightness envelope.</Name> It can wrap brightness instead: dark at the start,
+            bright by the end.
+          </>
+        }
+      >
+        <path d="M24 10 V112 H250" fill="none" stroke="var(--color-line)" strokeWidth="1.5" />
+        <path
+          d={`${plot(24, 226, 112, 98, (t) => (Math.exp(4.5 * t) - 1) / (Math.exp(4.5) - 1))} L250 112 Z`}
+          fill="var(--color-amber)"
+          fillOpacity="0.14"
+        />
+        <path
+          d={plot(24, 226, 112, 98, (t) => (Math.exp(4.5 * t) - 1) / (Math.exp(4.5) - 1))}
+          fill="none"
+          stroke="var(--color-amber)"
+          strokeWidth="3"
+        />
+        <UpLabel x={12} y={62}>
+          brightness
+        </UpLabel>
+        {/* Little waves under the axis: round and dark, then sharper and brighter. */}
+        {(['sine', 'triangle', 'sawtooth'] as const satisfies readonly Wave[]).map((w, i) => {
+          const x = 40 + i * 82;
+          const f = (t: number) =>
+            w === 'sine'
+              ? Math.sin(TAU * 2 * t)
+              : w === 'triangle'
+                ? (2 / Math.PI) * Math.asin(Math.sin(TAU * 2 * t))
+                : 2 * ((2 * t) % 1) - 1;
+          const color = ['var(--color-faint)', 'var(--color-dim)', 'var(--color-amber)'][i];
+          return (
+            <path
+              key={w}
+              d={plot(x, 44, 130, 8, f, 120)}
+              fill="none"
+              stroke={color}
+              strokeWidth="2"
+              strokeLinejoin="round"
+            />
+          );
+        })}
+      </Pane>
+    </Figure>
+  );
+}
+
+/* ------------------------------------------------------------------ LFO */
+
+/** A box with a pendulum in it, swinging a slow wave across to a knob. */
+export function LfoDiagram() {
+  return (
+    <Figure
+      title="LFO · low frequency oscillator"
+      label="An ordinary oscillator swings hundreds of times a second, which you hear as a note. An LFO swings about once a second, too slow to hear. Like a pendulum, its slow swing is sent to a knob, and moves that knob back and forth."
+    >
+      <Pane
+        viewBox="0 0 260 132"
+        caption={
+          <>
+            <Name>Too slow to hear.</Name> An oscillator swings hundreds of times a second; an LFO
+            about once.
+          </>
+        }
+      >
+        <text x={8} y={14} fill="var(--color-dim)" {...SMALL}>
+          oscillator · you hear it
+        </text>
+        <path
+          d={plot(8, 244, 40, 16, (t) => Math.sin(TAU * 38 * t), 760)}
+          fill="none"
+          stroke="var(--color-amber)"
+          strokeWidth="1.5"
+        />
+        <text x={8} y={80} fill="var(--color-dim)" {...SMALL}>
+          LFO · too slow to hear
+        </text>
+        <path
+          d={plot(8, 244, 106, 18, (t) => Math.sin(TAU * t))}
+          fill="none"
+          stroke="var(--color-violet)"
+          strokeWidth="3"
+        />
+      </Pane>
+      <Pane
+        viewBox="0 0 260 132"
+        caption={
+          <>
+            <Name>A pendulum on a knob.</Name> Its swing turns something else up and down.
+          </>
+        }
+      >
+        <rect
+          x={6}
+          y={14}
+          width={86}
+          height={104}
+          rx="4"
+          fill="var(--color-well)"
+          stroke="var(--color-violet)"
+          strokeWidth="1.5"
+          strokeDasharray="5 4"
+        />
+        <text
+          x={49}
+          y={110}
+          textAnchor="middle"
+          fill="var(--color-violet)"
+          {...FONT}
+          fontWeight="700"
+        >
+          LFO
+        </text>
+        {/* The pendulum, with its swing marked. */}
+        <path
+          d="M24 82 Q49 96 74 82"
+          fill="none"
+          stroke="var(--color-faint)"
+          strokeWidth="1.5"
+          strokeDasharray="3 4"
+        />
+        <path d="M49 26 L66 84" stroke="var(--color-ink)" strokeWidth="2" />
+        <circle cx={49} cy={26} r={3} fill="var(--color-ink)" />
+        <circle cx={66} cy={84} r={8} fill="var(--color-violet)" />
+        {/* The slow wave travelling to the knob. */}
+        <path
+          d={plot(100, 84, 66, 12, (t) => Math.sin(TAU * t))}
+          fill="none"
+          stroke="var(--color-violet)"
+          strokeWidth="2.5"
+        />
+        <path d="M184 66 l-7 -5 v10 Z" fill="var(--color-violet)" />
+        <circle
+          cx={218}
+          cy={66}
+          r={24}
+          fill="var(--color-raised)"
+          stroke="var(--color-ink)"
+          strokeWidth="2"
+        />
+        <path
+          d="M218 66 L230 48"
+          stroke="var(--color-amber)"
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
+        <path
+          d="M196 40 A34 34 0 0 1 240 40"
+          fill="none"
+          stroke="var(--color-faint)"
+          strokeWidth="1.5"
+          strokeDasharray="3 4"
+        />
+        <text x={218} y={110} textAnchor="middle" fill="var(--color-dim)" {...SMALL}>
+          any knob
+        </text>
+      </Pane>
+    </Figure>
+  );
+}
+
+/* ------------------------------------------------------------------ modulation */
+
+const ICON_STROKE = {
+  fill: 'none',
+  strokeWidth: 3,
+  strokeLinecap: 'round',
+  strokeLinejoin: 'round',
+} as const;
+
+const ICONS: readonly { name: string; color: string; draw: ReactNode }[] = [
+  {
+    name: 'LFO',
+    color: 'var(--color-violet)',
+    draw: <path d={plot(8, 32, 24, 11, (t) => Math.sin(TAU * t))} {...ICON_STROKE} />,
+  },
+  {
+    name: 'Envelope',
+    color: 'var(--color-amber)',
+    draw: (
+      <>
+        <path d="M7 38 L22 20 L41 13" {...ICON_STROKE} />
+        <circle cx={22} cy={20} r={3.5} fill="var(--color-well)" strokeWidth={2.5} />
+      </>
+    ),
+  },
+  {
+    name: 'ADSR',
+    color: 'var(--color-blue)',
+    draw: <path d="M6 38 L15 10 L22 22 H33 L42 38" {...ICON_STROKE} />,
+  },
+  {
+    name: 'Random',
+    color: 'var(--color-pink)',
+    draw: <path d="M6 30 H12 V14 H18 V34 H24 V20 H30 V27 H36 V12 H42" {...ICON_STROKE} />,
+  },
+  {
+    name: 'Filter',
+    color: 'var(--color-green)',
+    draw: <path d="M6 26 H24 Q30 26 32 16 Q34 26 36 32 L42 40" {...ICON_STROKE} />,
+  },
+  {
+    name: 'Keyboard',
+    color: 'var(--color-ink)',
+    draw: (
+      <>
+        <rect x={7} y={10} width={34} height={28} rx={2} strokeWidth={2} fill="none" />
+        <path d="M15.5 10 V38 M24 10 V38 M32.5 10 V38" strokeWidth={1.5} />
+        <path d="M15.5 10 V26 M24 10 V26 M32.5 10 V26" strokeWidth={5} />
+      </>
+    ),
+  },
+  {
+    name: 'Fader',
+    color: 'var(--color-orange)',
+    draw: (
+      <>
+        <path d="M24 7 V41" strokeWidth={2} />
+        <rect
+          x={15}
+          y={19}
+          width={18}
+          height={8}
+          rx={1.5}
+          fill="var(--color-orange)"
+          strokeWidth={0}
+        />
+      </>
+    ),
+  },
+  {
+    name: 'Meter',
+    color: 'var(--color-lime)',
+    draw: (
+      <>
+        <rect x={9} y={14} width={7} height={26} rx={1} fill="var(--color-lime)" strokeWidth={0} />
+        <rect
+          x={20.5}
+          y={24}
+          width={7}
+          height={16}
+          rx={1}
+          fill="var(--color-lime)"
+          strokeWidth={0}
+        />
+        <rect x={32} y={31} width={7} height={9} rx={1} fill="var(--color-lime)" strokeWidth={0} />
+      </>
+    ),
+  },
+];
+
+/** Eight small icons for things that change, or are changed, in a synth. */
+export function ModulationIcons() {
+  return (
+    <section
+      aria-label="Modulation"
+      className="flex flex-col gap-3.5 rounded-[4px] border border-line bg-panel p-5"
+    >
+      <p className="label">Modulation · anything that moves</p>
+      <div
+        role="img"
+        aria-label="Modulation is change. Eight things that move or get moved in a synth: an LFO, an envelope, an ADSR, a random source, a filter, a keyboard, a fader and a meter. Any parameter can be changed over time."
+        className="grid max-w-[560px] grid-cols-4 gap-2"
+      >
+        {ICONS.map((icon) => (
+          <div key={icon.name} className="flex min-w-0 flex-col items-center gap-1.5">
+            <svg
+              viewBox="0 0 48 48"
+              aria-hidden="true"
+              className="aspect-square h-auto w-full max-w-[72px] rounded-[3px] border border-line bg-well"
+              stroke={icon.color}
+            >
+              {icon.draw}
+            </svg>
+            <span className="max-w-full truncate font-mono text-[12px] text-dim">{icon.name}</span>
+          </div>
+        ))}
+      </div>
+      <p className="m-0 text-[14px] text-dim">
+        Sources on one side, knobs on the other. Point any of them at a parameter and it changes
+        over time.
+      </p>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ key tracking */
+
+const WHITE = [
+  { name: 'C', semi: 0 },
+  { name: 'D', semi: 2 },
+  { name: 'E', semi: 4 },
+  { name: 'F', semi: 5 },
+  { name: 'G', semi: 7 },
+  { name: 'A', semi: 9 },
+  { name: 'B', semi: 11 },
+  { name: 'C', semi: 12 },
+] as const;
+/** Black keys, by the white key they sit after. */
+const BLACK = [
+  { after: 0, semi: 1 },
+  { after: 1, semi: 3 },
+  { after: 3, semi: 6 },
+  { after: 4, semi: 8 },
+  { after: 5, semi: 10 },
+] as const;
+const PRESSED = 4;
+
+/** One octave of keys, each a half-step above the last, with a pitch staircase above. */
+export function KeyTrackingDiagram() {
+  const x0 = 6;
+  const kw = 36;
+  const top = 92;
+  const bottom = 164;
+  const bw = 22;
+  const centre = new Map<number, number>();
+  WHITE.forEach((k, i) => centre.set(k.semi, x0 + i * kw + kw / 2));
+  BLACK.forEach((k) => centre.set(k.semi, x0 + (k.after + 1) * kw));
+  const stepY = (semi: number) => 80 - semi * 5;
+  return (
+    <Figure
+      title="Key tracking · half-steps"
+      layout="one"
+      label="One octave of a keyboard, from C up to the next C. Each key, black or white, is one half-step above the one before, numbered 0 to 12. Key tracking turns that into pitch: the staircase above the keys climbs one step per key. The pressed key, E, plays four half-steps above C. Filter key tracking uses the same steps to open the filter for higher notes."
+    >
+      <Pane viewBox="0 0 300 172" max="max-w-[520px]">
+        {/* The staircase: one step of pitch per key. */}
+        {Array.from({ length: 13 }, (_, semi) => {
+          const x = centre.get(semi) ?? 0;
+          const y = stepY(semi);
+          const on = semi === PRESSED;
+          return (
+            <rect
+              key={semi}
+              x={x - 5}
+              y={y}
+              width={10}
+              height={84 - y}
+              rx={1.5}
+              fill={on ? 'var(--color-amber)' : 'var(--color-step)'}
+            />
+          );
+        })}
+        <text
+          x={(centre.get(PRESSED) ?? 0) + 8}
+          y={stepY(PRESSED) + 14}
+          fill="var(--color-amber)"
+          {...FONT}
+          fontWeight="700"
+        >
+          +4
+        </text>
+        <text x={6} y={14} fill="var(--color-dim)" {...SMALL}>
+          pitch ↑ · E is 4 half-steps above C
+        </text>
+        {WHITE.map((k, i) => {
+          const on = k.semi === PRESSED;
+          const x = x0 + i * kw;
+          return (
+            <g key={`${k.name}${k.semi}`}>
+              <rect
+                x={x}
+                y={top}
+                width={kw}
+                height={bottom - top}
+                rx={2}
+                fill={on ? 'var(--color-amber)' : 'var(--color-ink)'}
+                stroke="var(--color-bg)"
+                strokeWidth="1.5"
+              />
+              <text
+                x={x + kw / 2}
+                y={bottom - 20}
+                textAnchor="middle"
+                fill="var(--color-bg)"
+                {...FONT}
+                fontWeight="700"
+              >
+                {k.name}
+              </text>
+              <text
+                x={x + kw / 2}
+                y={bottom - 7}
+                textAnchor="middle"
+                fill="var(--color-bg)"
+                {...SMALL}
+              >
+                {k.semi}
+              </text>
+            </g>
+          );
+        })}
+        {BLACK.map((k) => {
+          const cx = x0 + (k.after + 1) * kw;
+          return (
+            <g key={k.semi}>
+              <rect
+                x={cx - bw / 2}
+                y={top}
+                width={bw}
+                height={42}
+                rx={2}
+                fill="var(--color-well)"
+                stroke="var(--color-bg)"
+                strokeWidth="1"
+              />
+              <text x={cx} y={top + 35} textAnchor="middle" fill="var(--color-dim)" {...SMALL}>
+                {k.semi}
+              </text>
+            </g>
+          );
+        })}
+      </Pane>
+      <p className="m-0 text-[14px] text-dim">
+        Every key, black or white, is one half-step up. With pitch key tracking each key moves the
+        oscillator up a step; with filter key tracking it opens the filter a little more too.
+      </p>
+    </Figure>
+  );
+}

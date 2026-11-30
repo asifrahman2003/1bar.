@@ -61,3 +61,31 @@ test('sample filters toggle and narrow the list', async ({ page }) => {
   await expect(sources.first()).toHaveAttribute('target', '_blank');
   await expect(sources.first()).toHaveAttribute('rel', 'noopener noreferrer');
 });
+
+test('the sound categories show as a table on desktop and cards on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/library');
+  const table = page.getByRole('table', { name: 'Sound categories in Live’s browser' });
+  await expect(table).toBeVisible();
+  await expect(table.getByRole('rowheader')).toHaveCount(11);
+  await expect(table.getByRole('rowheader', { name: 'Ambience & FX' })).toBeVisible();
+
+  // The Sounds label links to them.
+  await page
+    .getByRole('group', { name: 'Browser labels' })
+    .getByRole('button', { name: 'Sounds', exact: true })
+    .click();
+  await page.getByRole('link', { name: 'See all eleven sound categories' }).click();
+  await expect(page).toHaveURL(/#sound-categories$/);
+  await expect(page.getByRole('heading', { level: 3, name: 'Sound categories' })).toBeInViewport();
+
+  await page.setViewportSize({ width: 375, height: 800 });
+  await expect(table).toBeHidden();
+  const cards = page.getByRole('list', { name: 'Sound categories in Live’s browser' });
+  await expect(cards.getByRole('listitem')).toHaveCount(11);
+  await expect(cards.getByRole('heading', { level: 4, name: 'Piano & Keys' })).toBeVisible();
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+});

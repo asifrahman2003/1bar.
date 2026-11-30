@@ -16,6 +16,14 @@ export function InfoCards({ cards }: { cards: readonly InfoCard[] }) {
           </span>
           <h3 className="font-sans text-[18px] font-semibold tracking-normal">{c.title}</h3>
           <p className="text-[15px] text-dim">{c.body}</p>
+          {c.link ? (
+            <a
+              href={c.link.href}
+              className="self-start text-[15px] text-amber underline decoration-amber/50 underline-offset-2 transition-colors hover:decoration-amber"
+            >
+              {c.link.label}
+            </a>
+          ) : null}
         </article>
       ))}
     </div>

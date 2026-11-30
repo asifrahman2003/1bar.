@@ -110,6 +110,61 @@ export const MELODY_TIPS: readonly Tip[] = [
   },
 ];
 
+export interface Principle {
+  title: string;
+  /** Takes what this principle follows: the key, the progression, or nothing. */
+  body: (fill: string) => string;
+}
+
+/** The owner's "Remember these 3 principles", with the key and progression filled in. */
+export const MELODY_PRINCIPLES = {
+  kicker: 'Your notes',
+  title: 'Remember these 3 principles',
+  /** Shown when the scale has no seven-note chords, so there is no progression. */
+  noProgression: 'the chords of your loop (pick a seven-note scale to see them)',
+  items: [
+    {
+      title: 'Same key',
+      body: (key: string) => `Keep your melodic instruments mainly within ${key} for now.`,
+    },
+    {
+      title: 'Same chord progression',
+      body: (progression: string) => `Your bass and harmonic layers should support ${progression}.`,
+    },
+    {
+      title: 'Different sounds and rhythms',
+      body: () => "Your melody, chords, and bass don't need to play identical notes or rhythms.",
+    },
+  ] satisfies readonly Principle[],
+} as const;
+
+export interface LayerRow {
+  part: string;
+  sound: string;
+  role: string;
+}
+
+/** The owner's "notes vs sounds" layering table. */
+export const LAYERING = {
+  kicker: 'Your notes',
+  title: 'Notes vs sounds',
+  intro:
+    "The key is to distinguish between the notes you're playing and the sounds playing those notes. Example: our melodic house track.",
+  head: ['PART', 'SOUND', 'MUSICAL ROLE'] as const,
+  /** Takes the progression, the first chord, its notes and the key. */
+  example: (progression: string, chord: string, notes: string, key: string) =>
+    `Suppose our chord progression is ${progression}. When the ${chord} chord is playing, our melody could play ${notes}, or other notes from ${key}, depending on the musical effect we want.`,
+  outro: "This is called layering, and it's a fundamental part of electronic music production.",
+} as const;
+
+export const LAYER_ROWS: readonly LayerRow[] = [
+  { part: 'Chords', sound: 'Warm Pad', role: 'Creates emotion and atmosphere' },
+  { part: 'Melody', sound: 'Synth Lead or Pluck', role: 'Creates a memorable hook' },
+  { part: 'Bass', sound: 'Deep Synth Bass', role: 'Creates groove and energy' },
+  { part: 'Extra harmony', sound: 'Electric Piano', role: 'Adds rhythmic movement' },
+  { part: 'Drums', sound: 'Drum Rack', role: 'Provides the beat' },
+];
+
 export interface MelodyTest {
   name: string;
   body: string;
@@ -248,6 +303,128 @@ export const MIDI_FX_COPY = {
   chainNote: 'MIDI effects go before the instrument. They change the notes, not the sound.',
 } as const;
 
+/** One of Live's other MIDI effects, as a single plain-English line. */
+export interface MidiEffectBrief {
+  /** Device name exactly as Live shows it. */
+  name: string;
+  source: TipSource;
+  meaning: string;
+}
+
+/**
+ * The rest of Live's MIDI effects, the ones without a card above. All of them come with
+ * Live 12 Standard (several are built-in Max for Live devices), so none is tagged SUITE.
+ */
+export const MIDI_FX_REST_COPY = {
+  title: "The rest of Live's MIDI effects",
+  /** The owner's line, highlighted. */
+  useful:
+    'For your song, the useful ones are Note Length, Scale, Chord, Velocity and Arpeggiator. The rest can wait.',
+  mpeTitle: 'For MPE controllers',
+  mpe: 'MPE (MIDI Polyphonic Expression) instruments let you independently bend pitch, slide, and modulate pressure or timbre for each note in a chord, rather than applying changes globally across all notes. Unlike standard MIDI controllers that mostly capture initial velocity and global controls, MPE maps continuous finger movements across multiple axes per note.',
+} as const;
+
+export const MIDI_FX_REST: readonly MidiEffectBrief[] = [
+  {
+    name: 'Envelope MIDI',
+    source: 'added',
+    meaning:
+      'A modulator. Each note you play starts an envelope that moves any control you map it to, such as a filter cutoff.',
+  },
+  {
+    name: 'Expression Control',
+    source: 'added',
+    meaning:
+      'A modulator. Turns velocity, the mod wheel, pitch bend or pressure into movement on any control you map.',
+  },
+  {
+    name: 'MIDI Effect Rack',
+    source: 'added',
+    meaning:
+      'A container that holds several MIDI effects together, so you can save a chain as one device.',
+  },
+  {
+    name: 'MIDI Monitor',
+    source: 'added',
+    meaning:
+      'Shows the MIDI coming in. Use it to check what a controller or clip is actually sending.',
+  },
+  {
+    name: 'Note Echo',
+    source: 'added',
+    meaning: 'An echo for notes: it repeats each note you play in time, each repeat quieter.',
+  },
+  {
+    name: 'Rotating Rhythm Generator',
+    source: 'notes',
+    meaning:
+      'Makes rhythmic patterns by rotating a circular set of steps. A creative tool for drum and percussion ideas.',
+  },
+  {
+    name: 'Shaper MIDI',
+    source: 'added',
+    meaning:
+      'A modulator. Draw a shape with breakpoints and it moves any control you map, over and over.',
+  },
+];
+
+/** Shown under the MPE paragraph. */
+export const MIDI_FX_MPE: readonly MidiEffectBrief[] = [
+  {
+    name: 'MPE Control',
+    source: 'added',
+    meaning:
+      'Reshapes the per-note pressure, slide and pitch bend from an MPE controller before it reaches the instrument.',
+  },
+  {
+    name: 'Expressive Chords',
+    source: 'notes',
+    meaning:
+      'A chord tool built for MPE instruments, where each note in a chord can be bent or shaped separately. A free Pack for Live 12.2 or later. Skip it for now.',
+  },
+];
+
+export interface FxComparison {
+  title: string;
+  items: readonly { name: string; body: string; example?: string }[];
+  /** The owner's one-line summary, highlighted. */
+  summary?: string;
+}
+
+/** The owner's two little comparison tables. The Chord example uses Live's octave numbering. */
+export const FX_COMPARISONS: readonly FxComparison[] = [
+  {
+    title: 'Scale vs Chord',
+    items: [
+      {
+        name: 'Scale',
+        body: 'Keeps incoming MIDI notes within a selected musical scale. Notes outside the scale are mapped to notes within it. Useful when experimenting with melodies.',
+        example: 'Set it to A Minor.',
+      },
+      {
+        name: 'Chord',
+        body: 'Automatically adds extra notes to the ones you play.',
+        example:
+          "Play A2 with shifts of +3 and +7 semitones. Result: A2 + C3 + E3, an A minor chord (Live's numbering).",
+      },
+    ],
+    summary: 'Scale controls which notes are played; Chord adds notes to create harmony.',
+  },
+  {
+    title: 'Piano Roll Scale vs the Scale effect',
+    items: [
+      {
+        name: 'Piano Roll Scale',
+        body: 'Highlights or shows the notes belonging to your chosen scale.',
+      },
+      {
+        name: 'Scale MIDI Effect',
+        body: 'Actually changes incoming MIDI notes to fit the configured scale.',
+      },
+    ],
+  },
+];
+
 export interface ChainStep {
   name: string;
   body: string;
@@ -371,3 +548,106 @@ export function chordRowCells(
     return row.hits.some((h) => q > h && q < h + row.len) ? 'held' : null;
   });
 }
+
+// The owner's notes on the scales, for the scale chart.
+
+/** What the owner's notes say about one of Live's scales. */
+export interface ScaleNote {
+  /** Replaces the chart's vibe line: the owner's character or meaning first. */
+  vibe?: string;
+  /** The owner's "Useful for" column. */
+  usefulFor?: string;
+  /** The owner's meaning for a family of specialised scales, shown under the existing vibe line. */
+  family?: string;
+}
+
+export const SCALE_NOTES_COPY = {
+  kicker: 'Your notes',
+  caveat:
+    'The character lines, the “Useful for” lines and the meanings of the specialised scales come from your notes. These are associations, not guarantees.',
+  usefulFor: 'Useful for:',
+} as const;
+
+const DIMINISHED = 'Symmetrical scales used for tension and unusual harmonies';
+const LYDIAN_ALTERED = 'Bright or jazzy scales with altered notes';
+const JAPANESE = 'Pentatonic scales associated with Japanese musical traditions';
+const BALINESE = 'Scales adapted from Balinese musical traditions';
+const MESSIAEN = 'Symmetrical scales used in experimental and 20th-century composition';
+
+/**
+ * Keyed by Live's scale names exactly as in src/theory/scales.ts. The notes say
+ * "Hirojoshi" and "Natural Minor"; Live calls them Hirajoshi and Minor.
+ */
+export const SCALE_NOTES: Readonly<Record<string, ScaleNote>> = {
+  Major: {
+    vibe: 'Bright, happy, uplifting. Also called Ionian',
+    usefulFor: 'Uplifting house, pop',
+  },
+  Minor: {
+    vibe: 'Emotional, melancholic, dark. Also called Aeolian',
+    usefulFor: 'Melodic house, techno',
+  },
+  Dorian: {
+    vibe: 'Minor but warmer, funky. A house favourite',
+    usefulFor: 'Groovy, soulful house',
+  },
+  Mixolydian: {
+    vibe: 'Bright, playful, bluesy. Major with a flat 7th',
+    usefulFor: 'Funky, disco house',
+  },
+  Lydian: {
+    vibe: 'Dreamy, floating, magical. Major with a raised 4th',
+    usefulFor: 'Atmospheric melodies',
+  },
+  Phrygian: { vibe: 'Dark, mysterious, tense, with a flat 2nd', usefulFor: 'Dark techno' },
+  Locrian: {
+    vibe: 'Unstable, dissonant. Rarely used as a home key',
+    usefulFor: 'Experimental music',
+  },
+  'Minor Pentatonic': {
+    vibe: 'Simple, soulful, expressive. Five safe notes of minor',
+    usefulFor: 'Catchy melodies',
+  },
+  'Major Pentatonic': {
+    vibe: 'Bright, open, simple. Five safe notes of major',
+    usefulFor: 'Playful melodies',
+  },
+  'Minor Blues': {
+    vibe: 'Bluesy, gritty, expressive. Minor pentatonic plus one passing note',
+    usefulFor: 'Funk, blues-inspired house',
+  },
+  'Harmonic Minor': {
+    vibe: 'Dramatic, tense. Minor with a raised 7th',
+    usefulFor: 'Cinematic electronic music',
+  },
+  'Melodic Minor': {
+    vibe: 'Sophisticated minor sound. Minor with a raised 6th and 7th',
+    usefulFor: 'Jazz-influenced house',
+  },
+
+  'Whole Tone': { vibe: 'Evenly spaced notes creating a floating, unresolved sound' },
+  'Half-whole Dim.': { family: DIMINISHED },
+  'Whole-half Dim.': { family: DIMINISHED },
+  'Harmonic Major': { vibe: 'Major scale with a darker harmonic twist: a flat 6th' },
+  'Dorian #4': { vibe: 'Dorian with a raised fourth, adding tension' },
+  'Phrygian Dominant': {
+    vibe: 'Dramatic, with a distinctive Middle Eastern-influenced character. Flat 2nd against a major 3rd',
+  },
+  'Lydian Augmented': { family: LYDIAN_ALTERED },
+  'Lydian Dominant': { family: LYDIAN_ALTERED },
+  'Super Locrian': { vibe: 'Highly tense altered scale often used in jazz' },
+  '8-Tone Spanish': { vibe: 'An eight-note scale with distinctive chromatic colours' },
+  Bhairav: { family: 'Associated with Indian classical musical traditions' },
+  'Hungarian Minor': { family: 'Associated with Eastern European musical traditions' },
+  Hirajoshi: { family: JAPANESE },
+  'In-Sen': { family: JAPANESE },
+  Iwato: { family: JAPANESE },
+  Kumoi: { family: JAPANESE },
+  'Pelog Selisir': { family: BALINESE },
+  'Pelog Tembung': { family: BALINESE },
+  'Messiaen 3': { family: MESSIAEN },
+  'Messiaen 4': { family: MESSIAEN },
+  'Messiaen 5': { family: MESSIAEN },
+  'Messiaen 6': { family: MESSIAEN },
+  'Messiaen 7': { family: MESSIAEN },
+};

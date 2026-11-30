@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { Analytics } from '@vercel/analytics/next';
 import { Bricolage_Grotesque, Inter, JetBrains_Mono } from 'next/font/google';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
@@ -57,6 +58,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <BackToTop />
           <SiteFooter />
         </MotionProvider>
+        {/* Vercel Web Analytics: page views only, no cookies. Inactive until enabled in the Vercel project. */}
+        <Analytics />
       </body>
     </html>
   );

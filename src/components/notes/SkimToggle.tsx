@@ -1,0 +1,25 @@
+'use client';
+
+import { setSkim, useSkim } from './skim';
+
+/** "Skim" button for a note. Visual only: screen readers still get the whole note. */
+export function SkimToggle() {
+  const skim = useSkim();
+  return (
+    <div className="flex items-center gap-3">
+      <p id="notes-skim-help" className="m-0 text-[13px] text-dim">
+        Highlights mark the lines to remember.
+      </p>
+      <button
+        type="button"
+        className="opt opt-ghost flex-none"
+        aria-pressed={skim}
+        aria-label="Skim: show highlights only"
+        aria-describedby="notes-skim-help"
+        onClick={() => setSkim(!skim)}
+      >
+        Skim
+      </button>
+    </div>
+  );
+}

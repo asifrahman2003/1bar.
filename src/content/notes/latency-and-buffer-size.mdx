@@ -14,25 +14,25 @@ export const meta = {
 
 - **The buffer.** Live hands audio to your interface in blocks of samples. A block has to fill before you hear it.
 - **The maths.** Buffer size divided by sample rate gives the delay of one block. 128 samples at 48 kHz is about 2.7 ms; 1024 samples is about 21 ms. Input and output each add their share.
-- **What you notice.** Under about 10 ms feels instant to most players. Past 20 ms, playing and singing feel late. Sound travels about 34 cm in 1 ms, so 10 ms is like standing 3.4 m from your speakers.
+- **What you notice.** <Hl>Under about 10 ms feels instant to most players.</Hl> Past 20 ms, playing and singing feel late. Sound travels about 34 cm in 1 ms, so 10 ms is like standing 3.4 m from your speakers.
 - **Some devices add more.** Look-ahead limiters and some plug-ins delay the sound. Delay Compensation in the Options menu keeps tracks in time, but you hear the extra delay while you play.
 
 ## Buffer size vs CPU
 
 - **Smaller buffer:** lower latency, more CPU. Too small and you hear clicks and dropouts.
 - **Bigger buffer:** more latency, less CPU, room for heavy plug-ins.
-- **Recording:** 64 to 128 samples, so you play in time.
-- **Mixing:** 512 to 1024 or more. Nobody is playing live, so the delay does not matter.
+- **Recording:** <Hl>64 to 128 samples</Hl>, so you play in time.
+- **Mixing:** <Hl>512 to 1024 or more</Hl>. Nobody is playing live, so the delay does not matter.
 
 ## Set it in Live
 
 1. **Open Settings > Audio** with Cmd , (Ctrl , on Windows).
 2. **Buffer Size.** Set it in samples. Overall Latency shows the result in milliseconds. On Windows, some ASIO interfaces set it in their own control panel: click Hardware Setup.
 3. **Driver Error Compensation.** Leave it at 0 unless you have measured an offset. It lines up recordings when an interface reports the wrong latency; it does not shorten the delay you hear.
-4. **Switch with the job.** Lower it before a recording session and raise it again to mix.
+4. **Switch with the job.** <Hl>Lower it before a recording session and raise it again to mix.</Hl>
 
 ## Hear yourself without the delay
 
 - **Reduced Latency When Monitoring.** If you hear yourself late, turn on Reduced Latency When Monitoring in the Options menu. It skips Delay Compensation for the tracks you are monitoring. Ableton built it for playing live, so check that your recording lines up afterwards.
-- **Direct monitoring.** Most interfaces have a direct monitor switch or knob that sends your input straight to your headphones with no delay. Then set the track's Monitor to Off so you do not hear yourself twice.
+- **Direct monitoring.** Most interfaces have a direct monitor switch or knob that sends your input straight to your headphones with no delay. <Hl>Then set the track's Monitor to Off so you do not hear yourself twice.</Hl>
 - **Fewer devices while tracking.** Switch off heavy plug-ins, or freeze heavy tracks, until the take is done.

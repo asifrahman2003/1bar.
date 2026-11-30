@@ -7,6 +7,7 @@ import { StartingLoops } from '@/components/chords/StartingLoops';
 import { TipCards } from '@/components/chords/TipCards';
 import { MelodySketcher } from '@/components/chords/MelodySketcher';
 import { MelodyTests } from '@/components/chords/MelodyTests';
+import { MelodyPrinciples } from '@/components/chords/MelodyPrinciples';
 import { MidiEffects } from '@/components/chords/MidiEffects';
 import { ScaleChart } from '@/components/chords/ScaleChart';
 import { ChordsSection } from '@/components/chords/ChordsSection';
@@ -77,6 +78,7 @@ export default function ChordsPage() {
         intro={s.melody.intro}
       >
         <MelodySketcher />
+        <MelodyPrinciples />
         <TipCards title={s.melody.tipsTitle} tips={MELODY_TIPS} />
         <MelodyTests />
       </Section>

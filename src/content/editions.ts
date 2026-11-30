@@ -3,8 +3,11 @@
  *
  * Source: Ableton's edition comparison. It now shows Live 13, but Ableton only ever moves
  * devices down from Suite into Standard, never up, so everything Suite-only in Live 13 was
- * Suite-only in Live 12 too. LFO, Envelope Follower and Shaper are Max for Live devices in
- * Live 12, and Max for Live comes with Suite.
+ * Suite-only in Live 12 too.
+ *
+ * Not listed on purpose: LFO, Envelope Follower and Shaper. They are Max for Live devices
+ * made by Ableton, and sources disagree on whether Live 12 Standard includes them, so the
+ * site does not call them Suite-only. Copy that mentions them gives a fallback instead.
  */
 
 export interface SuiteOnly {
@@ -29,9 +32,6 @@ export const SUITE_ONLY: readonly SuiteOnly[] = [
   { name: 'Pedal', standard: 'Overdrive or Saturator' },
   { name: 'Spectral Resonator', standard: 'Resonators or Corpus' },
   { name: 'Spectral Time', standard: 'Delay or Grain Delay' },
-  { name: 'Envelope Follower', standard: 'draw automation by hand' },
-  { name: 'LFO', standard: "Auto Filter's or Auto Pan's own LFO, or drawn automation" },
-  { name: 'Shaper', standard: 'drawn automation' },
 ];
 
 export const SUITE_NOTE =

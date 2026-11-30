@@ -3,6 +3,8 @@ export interface InfoCard {
   source: 'notes' | 'added';
   title: string;
   body: string;
+  /** An optional link under the body, to another page of the site. */
+  link?: { label: string; href: string };
 }
 
 export interface Step {

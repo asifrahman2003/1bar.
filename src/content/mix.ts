@@ -523,6 +523,46 @@ export const PLUGIN_LIVE_DEVICES = [
 
 export type PluginLiveDevice = (typeof PLUGIN_LIVE_DEVICES)[number];
 
+/** A Live 12 Standard device the stock setup names. */
+export type StockDevice = PluginLiveDevice | 'Auto Filter';
+
+export interface StockRow {
+  /** The musical element, or the job for the effect rows. */
+  element: string;
+  devices: readonly StockDevice[];
+  /** A Core Library preset to load into the device, when the notes name one. */
+  preset?: string;
+  purpose: string;
+}
+
+/** From the owner's notes (Music production 3): a whole track with Live 12 Standard's stock devices. */
+export const STOCK_SETUP = {
+  title: 'A whole track with Live 12 Standard only',
+  intro:
+    "You can make a whole track with Live 12 Standard's stock instruments and effects. No paid plugins.",
+  caption: 'Stock instruments and effects for each part of a track, in Live 12 Standard',
+  columns: { element: 'Musical element', device: 'Ableton device', purpose: 'Purpose' },
+} as const;
+
+export const STOCK_ROWS: readonly StockRow[] = [
+  {
+    element: 'Drums',
+    devices: ['Drum Rack'],
+    preset: '909 Core Kit',
+    purpose: 'Kick, clap, hi-hats',
+  },
+  { element: 'Chords', devices: ['Drift'], purpose: 'Warm synth chords' },
+  { element: 'Melody', devices: ['Drift', 'Simpler'], purpose: 'Plucks, leads, sampled sounds' },
+  { element: 'Bassline', devices: ['Drift'], purpose: 'Deep, groovy bass' },
+  { element: 'Percussion', devices: ['Drum Rack'], purpose: 'Shakers, congas, bongos' },
+  { element: 'Atmosphere', devices: ['Simpler'], purpose: 'Textures and ambient samples' },
+  { element: 'EQ', devices: ['EQ Eight'], purpose: 'Shape frequencies' },
+  { element: 'Warmth', devices: ['Saturator'], purpose: 'Add character and harmonics' },
+  { element: 'Movement', devices: ['Auto Filter'], purpose: 'Build tension and movement' },
+  { element: 'Dynamics', devices: ['Compressor'], purpose: 'Control dynamics and sidechain' },
+  { element: 'Space', devices: ['Reverb', 'Delay'], purpose: 'Add depth and atmosphere' },
+];
+
 export type PluginGroup = 'sources' | 'tone' | 'space' | 'vocals' | 'finishing';
 
 export const PLUGIN_GROUPS: Readonly<Record<PluginGroup, string>> = {

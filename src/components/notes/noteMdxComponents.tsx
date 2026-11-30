@@ -1,4 +1,5 @@
 import type { MDXComponents } from 'mdx/types';
+import type { ReactNode } from 'react';
 import {
   HarmonicsDiagram,
   HeadroomDiagram,
@@ -7,6 +8,19 @@ import {
   SampleRateDiagram,
   WaveDiagram,
 } from './AudioDiagrams';
+import {
+  AltitudeDiagram,
+  AmplitudeDiagram,
+  EnvelopeShapes,
+  FilterStrainer,
+  FrequencyDiagram,
+  KeyTrackingDiagram,
+  LfoDiagram,
+  LfoTargets,
+  ModulationIcons,
+  OscillatorVoices,
+  TimbreDiagram,
+} from './SynthConceptDiagrams';
 import { Envelope, EnvelopeStage, SignalPath } from './SynthDiagrams';
 import { VocoderDiagram } from './VocoderDiagram';
 
@@ -44,6 +58,8 @@ export const noteMdxComponents: MDXComponents = {
       {children}
     </a>
   ),
+  // `<Hl>key phrase</Hl>`: the line to remember. `.hl` sets the mark's background and colour.
+  Hl: ({ children }: { children?: ReactNode }) => <mark className="hl">{children}</mark>,
   SignalPath,
   VocoderDiagram,
   Envelope,
@@ -54,4 +70,15 @@ export const noteMdxComponents: MDXComponents = {
   SampleRateDiagram,
   PanDiagram,
   PhaseDiagram,
+  AmplitudeDiagram,
+  AltitudeDiagram,
+  FrequencyDiagram,
+  OscillatorVoices,
+  FilterStrainer,
+  TimbreDiagram,
+  EnvelopeShapes,
+  LfoDiagram,
+  LfoTargets,
+  ModulationIcons,
+  KeyTrackingDiagram,
 };

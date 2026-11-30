@@ -150,4 +150,32 @@ test.describe('Mix page', () => {
       expect(overflow).toBeLessThanOrEqual(0);
     });
   }
+
+  test('the Live 12 Standard setup comes before the plugin table', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/mix');
+    const stock = page.getByRole('table', { name: /Stock instruments and effects/ });
+    await expect(stock).toBeVisible();
+    await expect(stock.getByRole('rowheader')).toHaveCount(11);
+    await expect(stock.getByRole('row', { name: /Chords/ })).toContainText('Drift');
+    await expect(stock.getByRole('row', { name: /^EQ/ })).toContainText('EQ Eight');
+    await expect(stock).toContainText('909 Core Kit');
+    await expect(stock).not.toContainText('SUITE');
+    await expect(page.locator('#plugins')).toContainText('No paid plugins.');
+
+    const plugins = page.getByRole('table', { name: /Plugins for each job/ });
+    const [stockY, pluginsY] = await Promise.all([
+      stock.evaluate((el) => el.getBoundingClientRect().top),
+      plugins.evaluate((el) => el.getBoundingClientRect().top),
+    ]);
+    expect(stockY).toBeLessThan(pluginsY);
+
+    await page.setViewportSize({ width: 375, height: 800 });
+    await expect(stock).toBeHidden();
+    const cards = page.getByRole('list', { name: /Stock instruments and effects/ });
+    await expect(cards.getByRole('listitem')).toHaveCount(11);
+    await expect(cards.getByRole('listitem').filter({ hasText: 'Bassline' })).toContainText(
+      'Drift',
+    );
+  });
 });

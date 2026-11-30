@@ -64,3 +64,49 @@ test('the melody sketch can be two bars long on a 1/8 grid', async ({ page }) =>
   await mel.getByRole('button', { name: 'Arpeggio' }).click();
   await expect(notes.getByRole('button', { pressed: true })).not.toHaveCount(0);
 });
+
+test('the MIDI effects section lists the rest of the effects and the useful ones', async ({
+  page,
+}) => {
+  await page.goto('/chords');
+  const fx = page.locator('#midifx');
+  await expect(fx.getByRole('heading', { name: "The rest of Live's MIDI effects" })).toBeVisible();
+  await expect(fx.getByText('Rotating Rhythm Generator', { exact: true })).toBeVisible();
+  await expect(
+    fx.getByText(
+      'For your song, the useful ones are Note Length, Scale, Chord, Velocity and Arpeggiator. The rest can wait.',
+    ),
+  ).toBeVisible();
+  await expect(fx.getByText('A2 + C3 + E3', { exact: false })).toBeVisible();
+});
+
+test('the three melody principles follow the key and the loop', async ({ page }) => {
+  await page.goto('/chords');
+  const principles = page.getByRole('list', { name: 'Remember these 3 principles' });
+  await expect(principles.getByText('mainly within A Minor for now')).toBeVisible();
+  await expect(principles.getByText('should support Am → F → C → G')).toBeVisible();
+  await expect(
+    page.getByText('When the Am chord is playing, our melody could play A, C, E,', {
+      exact: false,
+    }),
+  ).toBeVisible();
+  // Retry the first click until the transport moves on: before hydration it does nothing.
+  const key = page.getByText('KEY').locator('b');
+  await expect(async () => {
+    await page.getByRole('button', { name: 'Next key' }).click({ timeout: 1000 });
+    await expect(key).not.toHaveText('A', { timeout: 1000 });
+  }).toPass();
+  const root = (await key.textContent())?.trim() ?? '';
+  await expect(principles.getByText(`mainly within ${root} Minor for now`)).toBeVisible();
+  await expect(principles.getByText(`should support ${root}m → `)).toBeVisible();
+});
+
+test('a scale row shows what the scale is useful for', async ({ page }) => {
+  await page.goto('/chords');
+  const scales = page.locator('#scales');
+  await expect(
+    scales.getByText('These are associations, not guarantees.', { exact: false }),
+  ).toHaveCount(1);
+  await expect(scales.getByText('Useful for:').first()).toBeVisible();
+  await expect(scales.getByText('Dark techno')).toBeVisible();
+});

@@ -16,6 +16,32 @@ export const meta = {
 
 <SignalPath />
 
+## The words, with your metaphors
+
+- **Amplitude.** The height of the waveform, heard as loudness. Think of altitude: the harder the collision, the taller the mountain.
+
+<AmplitudeDiagram />
+
+- **Frequency.** How many times the waveform repeats each second, in Hertz. <Hl>20 Hz is a very low pitch, 16,000 Hz a very high one.</Hl> Think of a car engine: more revs, higher note.
+
+<FrequencyDiagram />
+
+- **Oscillator.** The part that creates sound. Think of a throat. Each waveform is a voice: sine, square, sawtooth, triangle. Several oscillators are several singers.
+
+<OscillatorVoices />
+
+- **Filter.** Lets some frequencies through and turns others down. Think of a kitchen strainer. <Hl>A low-pass tames a bright oscillator.</Hl>
+
+<FilterStrainer />
+
+- **Timbre / tone.** What makes two sounds different at the same pitch and loudness: sharp, round, reedy, brassy, bright. Think of flavour: all apples, but Gala is not Honeycrisp.
+
+<TimbreDiagram />
+
+- **Envelope.** Wraps around a sound and shapes it from the moment it begins until it ends. The amp envelope shapes volume over time.
+
+<EnvelopeShapes />
+
 <Envelope>
   <EnvelopeStage name="Attack">Time from silence to peak after you press a key.</EnvelopeStage>
   <EnvelopeStage name="Decay">Time to drop from the peak to the sustain level.</EnvelopeStage>
@@ -23,24 +49,25 @@ export const meta = {
   <EnvelopeStage name="Release">Time to fade to silence after you let go.</EnvelopeStage>
 </Envelope>
 
-## The words, with your metaphors
-
-- **Amplitude.** The height of the waveform, heard as loudness. Think of altitude: the harder the collision, the taller the mountain.
-- **Frequency.** How many times the waveform repeats each second, in Hertz. 20 Hz is a very low pitch, 16,000 Hz a very high one. Think of a car engine: more revs, higher note.
-- **Oscillator.** The part that creates sound. Think of a throat. Each waveform is a voice: sine, square, sawtooth, triangle. Several oscillators are several singers.
-- **Filter.** Lets some frequencies through and turns others down. Think of a kitchen strainer. A low-pass tames a bright oscillator.
-- **Timbre / tone.** What makes two sounds different at the same pitch and loudness: sharp, round, reedy, brassy, bright. Think of flavour: all apples, but Gala is not Honeycrisp.
-- **Envelope.** Wraps around a sound and shapes it from the moment it begins until it ends. The amp envelope shapes volume over time.
-
 ## LFO: point the pendulum at a knob
 
-- **What it is.** A low frequency oscillator, usually too slow to hear. You use its swing to control something else.
+- **What it is.** A low frequency oscillator, usually too slow to hear. <Hl>You use its swing to control something else.</Hl>
+
+<LfoDiagram />
+
 - **LFO to volume** gives tremolo.
 - **LFO to pitch** gives vibrato.
 - **LFO to filter cutoff** gives a wobble bass.
 
+<LfoTargets />
+
 ## Modulation and key tracking
 
-- **Modulation** means change. In music theory it is a key change mid-song. In a synth it is any parameter changing over time.
-- **Key tracking** links the keyboard to a parameter. Without pitch key tracking, every key would play the same note.
+- **Modulation** means change. <Hl>In music theory it is a key change mid-song. In a synth it is any parameter changing over time.</Hl>
+
+<ModulationIcons />
+
+- **Key tracking** <Hl>links the keyboard to a parameter</Hl>. Without pitch key tracking, every key would play the same note.
 - **Filter key tracking** opens the filter as you play higher, so high notes do not sound muffled.
+
+<KeyTrackingDiagram />

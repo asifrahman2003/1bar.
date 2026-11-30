@@ -362,83 +362,182 @@ export const ROLES: readonly SoundRole[] = [
   },
 ];
 
-export const INSTRUMENTS: readonly { name: string; color: string; what: string; use: string }[] = [
-  {
-    name: 'Drum Rack',
-    color: 'var(--color-pink)',
-    what: 'A grid of pads, each holding its own sound.',
-    use: 'Every drum part. Also vocal chops and one-shots you want on separate pads.',
-  },
-  {
-    name: 'Simpler',
-    color: 'var(--color-yellow)',
-    what: 'Plays one sample across the keyboard, or slices it.',
-    use: 'Chopping loops, playing a vocal or string sample as an instrument.',
-  },
-  {
-    name: 'Sampler',
-    color: 'var(--color-yellow)',
-    what: "Simpler's bigger sibling, with many samples layered across the keys.",
-    use: 'Realistic instruments and detailed sample design. Skip it at first.',
-  },
+export type InstrumentGroup = 'synths' | 'sampling' | 'drums' | 'containers';
+
+/** The small headings the instrument cards sit under, in page order. */
+export const INSTRUMENT_GROUPS: readonly { id: InstrumentGroup; title: string }[] = [
+  { id: 'synths', title: 'Synths' },
+  { id: 'sampling', title: 'Sampling' },
+  { id: 'drums', title: 'Drums and percussion' },
+  { id: 'containers', title: 'Containers and hardware' },
+];
+
+export interface Instrument {
+  /** Device name as Live shows it. Two devices that share a card are joined with " / ". */
+  name: string;
+  group: InstrumentGroup;
+  color: string;
+  what: string;
+  use: string;
+  /** "notes" when the description comes from the owner's notes (Music production 3). */
+  source: 'notes' | 'added';
+}
+
+export const INSTRUMENTS: readonly Instrument[] = [
+  // Synths
   {
     name: 'Drift',
+    group: 'synths',
     color: 'var(--color-amber)',
-    what: 'A small subtractive synth that sounds warm and slightly unstable.',
-    use: 'Basses, plucks and leads when you want something good fast.',
+    what: 'Modern, easy-to-use analog-style synth.',
+    use: 'House chords, bass, melodies.',
+    source: 'notes',
   },
   {
     name: 'Analog',
+    group: 'synths',
     color: 'var(--color-amber)',
-    what: 'A classic two-oscillator subtractive synth.',
-    use: 'Vintage basses, brass-like stabs, pads.',
+    what: 'Simulates classic analog synthesizers.',
+    use: 'Warm bass, pads, leads.',
+    source: 'notes',
   },
   {
     name: 'Operator',
+    group: 'synths',
     color: 'var(--color-green)',
     what: 'An FM synth with four oscillators that can also do simple additive and subtractive sounds.',
     use: 'Sub basses, bells, electric-piano tones, sharp house basses.',
+    source: 'added',
   },
   {
     name: 'Wavetable',
+    group: 'synths',
     color: 'var(--color-blue)',
     what: 'Two oscillators that move through stored wave shapes.',
     use: 'Modern basses, evolving pads, wide leads.',
+    source: 'added',
   },
   {
     name: 'Meld',
+    group: 'synths',
     color: 'var(--color-blue)',
     what: 'Two engines blended together, built for textures.',
     use: 'Atmospheres, drones and unusual tones.',
+    source: 'added',
   },
   {
     name: 'Electric',
+    group: 'synths',
     color: 'var(--color-violet)',
-    what: 'A model of an electric piano.',
-    use: 'Soulful house chords and keys.',
+    what: 'Models electric pianos.',
+    use: 'Rhodes-style house chords.',
+    source: 'notes',
   },
   {
     name: 'Collision',
+    group: 'synths',
     color: 'var(--color-violet)',
-    what: 'Models struck objects: mallets, bars, membranes.',
-    use: 'Marimba and bell tones, tuned percussion.',
+    what: 'Models vibrating and resonating objects.',
+    use: 'Bells, mallets, metallic sounds.',
+    source: 'notes',
   },
   {
     name: 'Tension',
+    group: 'synths',
     color: 'var(--color-violet)',
-    what: 'Models a plucked, bowed or hammered string.',
-    use: 'String-like plucks and odd guitar-ish sounds.',
+    what: 'Models vibrating strings.',
+    use: 'Plucked strings, unusual textures.',
+    source: 'notes',
+  },
+  // Sampling: these play audio recordings instead of synthesizing from scratch.
+  {
+    name: 'Simpler',
+    group: 'sampling',
+    color: 'var(--color-yellow)',
+    what: 'Turns an audio sample into something you can play melodically or rhythmically.',
+    use: 'Chopping loops, playing a vocal or string sample as an instrument.',
+    source: 'notes',
+  },
+  {
+    name: 'Sampler',
+    group: 'sampling',
+    color: 'var(--color-yellow)',
+    what: "Simpler's bigger sibling, with many samples layered across the keys.",
+    use: 'Realistic instruments and detailed sample design. Skip it at first.',
+    source: 'added',
+  },
+  {
+    name: 'Drum Sampler',
+    group: 'sampling',
+    color: 'var(--color-yellow)',
+    what: 'Plays and shapes individual drum samples.',
+    use: 'One drum hit per Drum Rack pad, with its own pitch, envelope and effects.',
+    source: 'notes',
   },
   {
     name: 'Impulse',
+    group: 'sampling',
     color: 'var(--color-pink)',
-    what: 'An older eight-slot drum sampler.',
+    what: 'Plays drum and percussion samples across 8 slots.',
     use: 'Quick kits. Drum Rack does more.',
+    source: 'notes',
+  },
+  // Containers and hardware
+  {
+    name: 'Drum Rack',
+    group: 'containers',
+    color: 'var(--color-pink)',
+    what: 'Holds multiple drum sounds on different MIDI pads.',
+    use: 'Every drum part. Also vocal chops and one-shots you want on separate pads.',
+    source: 'notes',
+  },
+  {
+    name: 'Instrument Rack',
+    group: 'containers',
+    color: 'var(--color-lime)',
+    what: 'Combines multiple instruments, allowing layering, splits, and effects.',
+    use: 'Layering two synths into one sound, or a bass and a lead split across the keyboard.',
+    source: 'notes',
+  },
+  {
+    name: 'External Instrument',
+    group: 'containers',
+    color: 'var(--color-orange)',
+    what: 'Connects Ableton to external hardware instruments.',
+    use: 'Playing a hardware synth from a MIDI clip and hearing it back in Live.',
+    source: 'notes',
+  },
+  {
+    name: 'CV Instrument / CV Triggers',
+    group: 'containers',
+    color: 'var(--color-orange)',
+    what: 'Controls compatible modular synthesizer hardware through control voltage.',
+    use: 'Modular gear, through an audio interface that can send control voltage. Skip it until you have some.',
+    source: 'notes',
   },
 ];
 
+/** Live 12's Drum Synths: one synthesized drum sound each. Listed in the owner's notes. */
+export const DRUM_SYNTHS: readonly { name: string; sound: string }[] = [
+  { name: 'DS Kick', sound: 'Kick drum' },
+  { name: 'DS Clap', sound: 'Handclap' },
+  { name: 'DS Snare', sound: 'Snare drum' },
+  { name: 'DS HH', sound: 'Hi-hats' },
+  { name: 'DS Cymbal', sound: 'Cymbals' },
+  { name: 'DS Tom', sound: 'Tom drums' },
+  { name: 'DS FM', sound: 'FM-synthesized percussion' },
+  { name: 'DS Clang', sound: 'Metallic percussion' },
+];
+
+export const DRUM_SYNTHS_COPY = {
+  title: 'Drum Synths',
+  intro: 'The DS instruments are individual synthesized percussion sounds.',
+  listLabel: 'Drum Synths in Live 12',
+  note: 'Each one makes a single drum sound from scratch, with no samples. Drop one on a Drum Rack pad to shape that hit on its own. Live 12 Standard includes all eight.',
+} as const;
+
 export const INSTRUMENTS_NOTE =
-  'Cards marked Suite only come with Live Suite; each one names what to use in Live Standard instead. The descriptions are from memory. “Hear the idea” plays a rough version on the synth at the top of this page, not the real instrument.';
+  'Cards marked Your notes use the descriptions from your notes; the others are from memory. Cards marked Suite only come with Live Suite, and each one names what to use in Live Standard instead. Everything else here comes with Live 12 Standard. “Hear the idea” plays a rough version on the synth at the top of this page, not the real instrument.';
 
 export const SYNTH_TYPES: readonly { type: string; how: string; good: string; live: string }[] = [
   {
