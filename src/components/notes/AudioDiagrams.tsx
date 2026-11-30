@@ -11,7 +11,7 @@ const FONT = { fontFamily: 'var(--font-mono)', fontSize: 12 } as const;
 
 /** A sine path: `cycles` cycles across `w` from `x0`, centred on `cy`. Negative `amp` flips it. */
 function sinePath(x0: number, w: number, cy: number, amp: number, cycles: number): string {
-  const steps = Math.max(120, Math.round(cycles * 48));
+  const steps = Math.max(96, Math.round(cycles * 48));
   const out: string[] = [];
   for (let i = 0; i <= steps; i++) {
     const t = i / steps;
@@ -176,13 +176,15 @@ export function HarmonicsDiagram() {
             </>
           }
         >
-          <g transform="scale(0.6)">
+          {/* Inset a little, so the stroke is never cut off at the edge of the drawing. */}
+          <g transform="translate(4 0) scale(0.58)">
             <path
               d={wavePath(wave)}
               fill="none"
               stroke="var(--color-ink)"
               strokeWidth="2.5"
               strokeLinejoin="round"
+              strokeLinecap="round"
               vectorEffect="non-scaling-stroke"
             />
           </g>

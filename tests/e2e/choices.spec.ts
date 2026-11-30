@@ -46,3 +46,97 @@ test('desktop keeps the chips', async ({ page }) => {
   await group.getByRole('button', { name: 'Trap' }).click();
   await expect(group.getByRole('button', { name: 'Trap' })).toHaveAttribute('aria-pressed', 'true');
 });
+
+test.describe('drum styles are grouped by family', () => {
+  const FAMILIES = {
+    'House and techno': ['House', 'Tech house', 'Deep house', 'Afro house', 'Techno', 'Trance'],
+    'Garage and breaks': ['Speed garage', 'UK garage', 'Breakbeat', 'Drum and bass', 'Jersey club'],
+    'Slow and half-time': ['Dubstep', 'Trap', 'Dembow', 'Boom bap'],
+  } as const;
+
+  test('desktop shows one labelled row of chips per family', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/drums');
+    const styles = page.getByRole('group', { name: 'Drum style' });
+    const tops: number[] = [];
+    for (const [family, names] of Object.entries(FAMILIES)) {
+      const row = styles.getByRole('group', { name: family });
+      await expect(row.getByRole('button')).toHaveText([...names]);
+      await expect(styles.getByText(family, { exact: true })).toBeVisible();
+      // Each family sits on one line: all its chips share a top edge.
+      const ys = await row
+        .getByRole('button')
+        .evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
+      expect(new Set(ys).size, family).toBe(1);
+      tops.push(ys[0]!);
+    }
+    expect(tops).toEqual([...tops].sort((a, b) => a - b));
+    expect(new Set(tops).size).toBe(3);
+    // Picking a style in another family still loads it.
+    // Trance: its tempo goes to the transport and its off-beat open hats to the grid.
+    await styles.getByRole('button', { name: 'Trance' }).click();
+    await expect(page.locator('header output')).toContainText('138');
+    await expect(page.getByRole('region', { name: 'Sequencer' })).toContainText(
+      'open hat on every off-beat',
+    );
+    await styles.getByRole('button', { name: 'Dembow' }).click();
+    await expect(styles.getByRole('button', { name: 'Dembow' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expect(styles.getByRole('button', { name: 'House', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+  });
+
+  test('the phone dropdown has the same families', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.goto('/drums');
+    const style = page.getByRole('combobox', { name: 'Drum style' });
+    const groups = await style
+      .locator('optgroup')
+      .evaluateAll((els) =>
+        els.map((el) => [
+          el.getAttribute('label'),
+          [...el.querySelectorAll('option')].map((o) => o.textContent),
+        ]),
+      );
+    expect(groups).toEqual(Object.entries(FAMILIES).map(([k, v]) => [k, [...v]]));
+    await style.selectOption({ label: 'UK garage' });
+    await expect(style).toHaveValue('7');
+  });
+});
+
+test.describe('the play button is the right-most control of its panel', () => {
+  const PLAY = [
+    ['/chords', 'Play loop'],
+    ['/drums', 'Play beat'],
+    ['/bass', 'Play bassline'],
+    ['/mix', 'Play the demo loop'],
+  ] as const;
+  for (const width of [390, 1024, 1440]) {
+    test(`at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      for (const [route, name] of PLAY) {
+        await page.goto(route);
+        const buttons = page.locator('main').getByRole('button', { name, exact: true });
+        await expect(buttons.first()).toBeVisible();
+        const gaps = await buttons.evaluateAll((els) =>
+          els.map((el) => {
+            const panel = el.closest('section')!;
+            const style = getComputedStyle(panel.lastElementChild ?? panel);
+            const inner =
+              panel.getBoundingClientRect().right - parseFloat(style.paddingRight || '0');
+            return Math.round(inner - el.getBoundingClientRect().right);
+          }),
+        );
+        // Flush with the right edge of the panel's content, give or take a border.
+        for (const gap of gaps) {
+          expect(gap, `${name} on ${route}`).toBeGreaterThanOrEqual(-1);
+          expect(gap, `${name} on ${route}`).toBeLessThanOrEqual(2);
+        }
+      }
+    });
+  }
+});

@@ -1,0 +1,79 @@
+export const meta = {
+  id: 'masterbar-meters',
+  title: 'MasterBar: reading the meter bar',
+  group: 'audio-basics',
+  order: 23,
+  source: 'Added guide',
+  intro:
+    "MasterBar is a Mac app that puts a row of meters above Live's window and listens to your main output. This note goes through the bar left to right: what each meter shows, what the numbers mean, and what to do about them. The facts about the app come from its own site, masterbar.app.",
+  tip: 'Read the loudness on the loudest part of the track, and keep True Peak under your limit.',
+  keys: [
+    ['Settings', 'Cmd ,'],
+    ['Reset the meter', 'Option Cmd R'],
+    ['Duplicate a module', 'Cmd D'],
+    ['Remove the selected module', 'Delete'],
+  ],
+};
+
+## What it is
+
+- **A bar above Live.** MasterBar is its own app, not a plug-in. <Hl>Nothing goes on the main track and there is nothing to route.</Hl> It hears what Live sends to your outputs, after every device on the main track.
+- **Not part of Live.** It is made by SYIRD, an independent developer, and is a separate one-time purchase. Its Loudness Meter stays free; the other modules run free for 7 days.
+- **What it needs.** macOS 14.2 or later, and Live 12 for the features that follow Live. macOS asks you to allow audio recording so it can hear Live, and Accessibility so it can fit Live's window under the bar. Restart Live once after installing.
+- **Without Live.** Under Listen To you can point it at another app, at all the sound on your Mac, or at your interface's inputs and outputs.
+
+<MeterBarDiagram />
+
+## The bar, left to right
+
+1. **Spectrum analyzer.** Level against frequency, from 10 Hz on the left to 22 kHz on the right. Point at it to read the level, the frequency and the note. <Hl>Compare with a track you know</Hl>: it shows at once whether you have too much low end or too little air.
+2. **Spectrogram.** Frequency from bottom to top, time from left to right, loudness as brightness. Use it to find a resonance that rings on, or a bass and a kick that fight.
+3. **Oscilloscope.** The waveform of the main output. It can follow Live's beat, from 1 beat to 64 bars, so the kick stays in the same place.
+4. **Stereo imager.** Where the mix sits between left and right. Mono stands on the middle line.
+5. **Loudness meter.** Momentary, Short-term, Integrated, LRA, PSR, True Peak and Peak.
+6. **The plus** at the end of the row adds a module. The other three are a VU meter, a loudness history and a recorder.
+
+## The loudness numbers
+
+- **Momentary** is the last 400 ms. It jumps around. Use it to spot the loudest hits.
+- **Short-term** is the last 3 seconds. <Hl>Read it on the loudest section</Hl>, such as the drop.
+- **Integrated** is everything since the last reset. It is the number streaming services measure, so reset it and play the whole track.
+- **LRA,** loudness range, is how much the loudness changes through the track, in LU. 1 LU is 1 dB of loudness. A loop reads close to 0. A track with a quiet breakdown reads higher.
+- **PSR,** peak to short-term ratio, is how far the peaks rise above the loudness. <Hl>A low PSR means a squashed mix with little punch left.</Hl>
+- **True Peak** is the highest peak, including the peaks between samples that can clip once the file becomes an MP3 or AAC. **Peak** is the plain sample peak of left and right.
+- **Red** means over: True Peak above your limit, or a sample peak at 0 dBFS.
+
+<LoudnessWindowsDiagram />
+
+## The stereo numbers
+
+- **Correlation** runs from +1 to −1. +1 is mono. 0 means left and right have nothing in common. <Hl>Below 0 cancels in mono.</Hl>
+- **Lo, Mid, Hi and Air** are the same number for four bands: lows below 200 Hz, mids up to 2.5 kHz, highs up to 7 kHz, and air above. Click one to hear only that band.
+- **Keep the lows narrow.** Lows under 200 Hz that spread out lose power in mono and on club systems, so Lo should stay near +1. In Live, Utility's Bass Mono does this.
+- **Balance** is the line under the picture. It turns red when one side is 1.5 dB louder than the other.
+
+<CorrelationDiagram />
+
+## Reading your bar: an example
+
+These are the numbers from a screenshot of your own bar.
+
+- **Integrated −8.5, Short-term −8.3.** Loud. MasterBar's site says half of pop, hip-hop and country tracks sit between −7 and −9.5 LUFS, so this is the level of a finished loud master.
+- **True Peak 1.5, in red.** The peaks go 1.5 dB over full scale. <Hl>Lower the Limiter's Ceiling to −1 dB</Hl> and the red goes away.
+- **LRA 0.7.** Almost no change in loudness. That is normal for a loop or one section. A whole track with a breakdown reads higher.
+- **PSR 9.7.** The peaks sit about 10 dB above the loudness. That is not a squashed reading.
+- **Correlation +0.74, with Lo +1.0, Mid +0.3, Hi +0.8 and Air +1.0.** The lows are mono, which is what you want. The mids are the wide part: <Hl>listen in mono</Hl> to hear what they lose.
+
+## Set it up for a master
+
+1. **Load a preset.** The Presets menu has Mixing, Mastering and Minimal.
+2. **Set a target.** In the loudness meter's menu, LUFS Target offers −16 (Apple Music), −14 (Spotify, Tidal, Amazon Music), −13 (YouTube), −10, −8, −6 or a value of your own. vs Target turns red when you are more than 1 LU above it.
+3. **Set True Peak Limit to −1 dBTP.** <Hl>That is what the streaming services ask for.</Hl>
+4. **Turn on Reset on Play,** so Integrated starts fresh each time you press play. Or click a value to reset only that one.
+5. **Play the whole track** and read Integrated at the end.
+6. **Arrange the bar.** Drag a module's title bar to move it, drag its right edge to resize it, and select it and press Delete to remove it.
+
+## How loud should it be
+
+- **−14 LUFS is where Spotify plays tracks, not where they are mastered.** A louder master is turned down to it.
+- **Master to what sounds good,** then check True Peak. The limiter and export steps are in [Finishing and mastering](/master).

@@ -1,20 +1,42 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('My notes', () => {
-  test('lists twenty-two notes and opens the first one', async ({ page }) => {
+  test('lists twenty-six notes in five folding groups and opens the first one', async ({
+    page,
+  }) => {
     await page.goto('/notes');
     const list = page.getByRole('navigation', { name: 'Notes' });
-    await expect(list.getByRole('button')).toHaveCount(22);
+    const groups = list.locator('button[aria-expanded]');
+    const notes = list.locator('button[aria-pressed]');
+    await expect(groups).toHaveCount(5);
+    // Only the open note's group is unfolded at first.
+    await expect(list.locator('button[aria-expanded="true"]')).toHaveCount(1);
+    await expect(list.getByRole('button', { name: /^Make a track/ })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+    await expect(notes.filter({ visible: true })).toHaveCount(8);
+    // Unfold the rest by hand: all twenty-six are there.
+    // Open one folded group at a time: the set of folded groups shrinks as each one opens.
+    while ((await list.locator('button[aria-expanded="false"]').count()) > 0) {
+      await list.locator('button[aria-expanded="false"]').first().click();
+    }
+    await expect(notes.filter({ visible: true })).toHaveCount(26);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Make your first beat');
     await expect(page.getByRole('heading', { name: 'Keys used in this note' })).toBeVisible();
   });
 
   test('picking a note shows it and updates the hash', async ({ page }) => {
     await page.goto('/notes');
-    const item = page
-      .getByRole('navigation', { name: 'Notes' })
-      .getByRole('button', { name: 'Synth basics' });
+    const list = page.getByRole('navigation', { name: 'Notes' });
+    await list.getByRole('button', { name: /^Sound design/ }).click();
+    const item = list.getByRole('button', { name: 'Synth basics' });
     await item.click();
+    // Opening a note in another group folds the one you came from.
+    await expect(list.getByRole('button', { name: /^Make a track/ })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
     await expect(item).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Synth basics');
     await expect(page.getByRole('img', { name: /ADSR envelope/ })).toBeVisible();
@@ -23,8 +45,12 @@ test.describe('My notes', () => {
 
   test('Prev and Next wrap around the list', async ({ page }) => {
     await page.goto('/notes');
-    await page.getByRole('button', { name: 'Previous note: Listening and monitoring' }).click();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Listening and monitoring');
+    await page
+      .getByRole('button', { name: 'Previous note: MasterBar: reading the meter bar' })
+      .click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      'MasterBar: reading the meter bar',
+    );
     await page.getByRole('button', { name: 'Next note: Make your first beat' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Make your first beat');
   });
@@ -43,7 +69,7 @@ test.describe('My notes', () => {
     const group = page
       .getByRole('navigation', { name: 'Notes' })
       .getByRole('list', { name: 'Audio basics' });
-    await expect(group.getByRole('button')).toHaveCount(9);
+    await expect(group.getByRole('button')).toHaveCount(10);
     await expect(group.getByRole('button').first()).toHaveText('What sound is');
     await expect(group.getByRole('button', { name: 'Decibels and headroom' })).toHaveAttribute(
       'aria-pressed',
@@ -167,7 +193,7 @@ test.describe('My notes: Synth basics diagrams', () => {
     /same frequency and the same amplitude.*different timbre/,
     /An envelope wraps around a sound.*brightness/,
     /An LFO swings about once a second, too slow to hear/,
-    /Eight things that move or get moved in a synth/,
+    /Sources make movement.*Destinations are the knobs that get moved/,
     /Each key, black or white, is one half-step above/,
     /^Sine wave, two cycles/,
   ] as const;
@@ -260,4 +286,335 @@ test.describe('My notes: Skim keeps diagram titles and buttons', () => {
     await page.getByRole('button', { name: 'Skim: show highlights only' }).click();
     await expect(page.locator('article#note')).toHaveAttribute('data-skim', 'false');
   });
+});
+
+test.describe('My notes: the side list follows you down the page', () => {
+  type Page = import('@playwright/test').Page;
+  /** Where the list sits in the window. */
+  const measure = (page: Page) =>
+    page.evaluate(() => {
+      const nav = document.querySelector<HTMLElement>('nav[aria-label="Notes"]')!;
+      const header = document.querySelector('header')!.getBoundingClientRect();
+      const list = nav.getBoundingClientRect();
+      return {
+        underHeader: Math.round(list.top - header.bottom),
+        bottom: Math.round(list.bottom),
+        ownScroll: nav.scrollHeight > nav.clientHeight + 1,
+        overflowY: getComputedStyle(nav).overflowY,
+      };
+    });
+  const scrollTo = async (page: Page, y: number) => {
+    await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), y);
+    await expect.poll(() => page.evaluate(() => Math.round(window.scrollY))).toBe(y);
+    // Let the page handle this step before the next one. Real scrolling cannot jump down and
+    // back up inside one frame, and the list only looks at where the page is once per frame.
+    await page.evaluate(
+      () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+    );
+  };
+  /** Open a long note from the list (not by URL, so nothing re-scrolls the page afterwards). */
+  const openSynthBasics = async (page: Page) => {
+    await page.goto('/notes');
+    const list = page.getByRole('navigation', { name: 'Notes' });
+    await list.getByRole('button', { name: /^Sound design/ }).click();
+    await list.getByRole('button', { name: 'Synth basics' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Synth basics');
+  };
+  const unfoldAll = async (page: Page) => {
+    const list = page.getByRole('navigation', { name: 'Notes' });
+    // Open one folded group at a time: the set of folded groups shrinks as each one opens.
+    while ((await list.locator('button[aria-expanded="false"]').count()) > 0) {
+      await list.locator('button[aria-expanded="false"]').first().click();
+    }
+    await expect(list.locator('button[aria-expanded="false"]')).toHaveCount(0);
+  };
+
+  test('folded, it fits under the header and does not move at all', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 700 });
+    await openSynthBasics(page);
+    for (const y of [800, 2400, 1200, 3000]) {
+      await scrollTo(page, y);
+      await expect.poll(async () => (await measure(page)).underHeader).toBe(16);
+      expect((await measure(page)).bottom).toBeLessThanOrEqual(700);
+    }
+  });
+
+  test('rides the page scroll and never needs a scrollbar of its own', async ({ page }) => {
+    // Short enough that the list, with every group unfolded, cannot fit under the header.
+    await page.setViewportSize({ width: 1440, height: 700 });
+    await openSynthBasics(page);
+    await unfoldAll(page);
+    await scrollTo(page, 0);
+    const start = await measure(page);
+    expect(start.ownScroll).toBe(false);
+    expect(start.overflowY).toBe('visible');
+    expect(start.bottom).toBeGreaterThan(700);
+
+    // Down the page: the list goes up with it until its last note shows, then holds there.
+    await scrollTo(page, 2400);
+    await expect.poll(async () => (await measure(page)).bottom).toBe(700 - 16);
+    await scrollTo(page, 3000);
+    await expect.poll(async () => (await measure(page)).bottom).toBe(700 - 16);
+
+    // A little way back up, it comes down by the same distance, and goes back with the page.
+    await scrollTo(page, 2900);
+    await expect.poll(async () => (await measure(page)).bottom).toBe(700 - 16 + 100);
+    await scrollTo(page, 2950);
+    await expect.poll(async () => (await measure(page)).bottom).toBe(700 - 16 + 50);
+
+    // Further up, it holds with its top just under the header.
+    await scrollTo(page, 2000);
+    await expect.poll(async () => (await measure(page)).underHeader).toBe(16);
+    await scrollTo(page, 1200);
+    await expect.poll(async () => (await measure(page)).underHeader).toBe(16);
+    expect((await measure(page)).ownScroll).toBe(false);
+  });
+
+  test('stays put under the header when the whole list fits', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1300 });
+    await openSynthBasics(page);
+    await unfoldAll(page);
+    for (const y of [1500, 2600, 1200]) {
+      await scrollTo(page, y);
+      await expect.poll(async () => (await measure(page)).underHeader).toBe(16);
+      const m = await measure(page);
+      expect(m.bottom).toBeLessThanOrEqual(1300);
+      expect(m.ownScroll).toBe(false);
+    }
+  });
+
+  test('sits above the note, not stuck, on a phone', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.goto('/notes');
+    const nav = page.getByRole('navigation', { name: 'Notes' });
+    expect(await nav.evaluate((el) => getComputedStyle(el).position)).not.toBe('sticky');
+    expect(await nav.evaluate((el) => el.style.top)).toBe('');
+    await page.evaluate(() => window.scrollTo({ top: 600, behavior: 'instant' }));
+    await expect.poll(() => nav.evaluate((el) => el.style.top)).toBe('');
+  });
+});
+
+test.describe('My notes: drawings are exact', () => {
+  test('square and saw waves have truly vertical edges and no stray edge', async ({ page }) => {
+    await page.goto('/notes#synth-basics');
+    const square = await page
+      .getByRole('img', { name: /^Square wave, two cycles/ })
+      .locator('path')
+      .nth(1)
+      .getAttribute('d');
+    expect(square).toBe('M0 14 L100 14 L100 106 L200 106 L200 14 L300 14 L300 106 L400 106');
+    const saw = await page
+      .getByRole('img', { name: /^Sawtooth wave, two cycles/ })
+      .locator('path')
+      .nth(1)
+      .getAttribute('d');
+    expect(saw).toBe('M0 106 L200 14 L200 106 L400 14');
+  });
+
+  test('the Hear it buttons line up along the bottom of their cards', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/notes#synth-basics');
+    for (const names of [
+      ['Sine', 'Square', 'Sawtooth', 'Triangle'],
+      ['Tremolo', 'Vibrato', 'Wobble'],
+    ]) {
+      const bottoms: number[] = [];
+      for (const n of names) {
+        const box = await page.getByRole('button', { name: `Hear it: ${n}` }).boundingBox();
+        bottoms.push(Math.round((box?.y ?? 0) + (box?.height ?? 0)));
+      }
+      expect(new Set(bottoms).size, names.join(', ')).toBe(1);
+    }
+  });
+});
+
+test.describe('My notes: every note has a drawing', () => {
+  /** One phrase from the description of the drawing in each note that used to be text only. */
+  const DRAWINGS: Record<string, RegExp> = {
+    'make-your-first-beat': /kick is on every beat.*open hat/,
+    'house-chords': /root C3 at the bottom.*octave up at C4/,
+    bassline: /bass plays the same rhythm in both bars.*velocity/,
+    'sampling-with-simpler': /Classic maps the sample.*1-Shot.*Slice/,
+    'arranging-loops': /intro is the melody alone.*breakdown is stripped down/,
+    'vocals-with-effects': /Auto Shift is the first device/,
+    'mixing-and-automation': /high-pass filter.*threshold.*start point to an end point/,
+    'saving-exporting-playing-live': /Collect All and Save.*each become their own audio file/,
+    'audio-effects-by-job': /drops sharply each time the kick hits.*sidechain input/,
+    'phrasing-and-production-order': /four phrases of eight.*build-up/,
+    'rebuilding-a-reference-drop': /low-pass at about 150 hertz.*low-cut at about 200 hertz/,
+    'audio-file-formats': /about 16 megabytes.*about 7\.9 megabytes.*about 2\.4 megabytes/,
+    'audio-vs-midi': /audio clip shows a waveform.*MIDI clip shows notes on a grid/,
+    'latency-and-buffer-size':
+      /64 samples is about 1\.3 milliseconds.*1024 samples is about 21\.3 milliseconds/,
+    'listening-and-monitoring': /triangle with equal sides.*tweeter is level with your ear/,
+  };
+
+  test('each of the fifteen has one, described for screen readers', async ({ page }) => {
+    for (const [id, name] of Object.entries(DRAWINGS)) {
+      await page.goto(`/notes#${id}`);
+      await expect(page.locator('#note').getByRole('img', { name }), id).toBeVisible();
+    }
+  });
+
+  test('all twenty-six notes have at least one drawing', async ({ page }) => {
+    await page.goto('/notes');
+    const seen = new Set<string>();
+    for (let i = 0; i < 26; i++) {
+      const title = (await page.getByRole('heading', { level: 1 }).textContent()) ?? '';
+      seen.add(title);
+      const drawings = page.locator('#note .notes-body > section');
+      expect(await drawings.count(), title).toBeGreaterThan(0);
+      await page.getByRole('button', { name: /^Next note:/ }).click();
+      await expect(page.getByRole('heading', { level: 1 })).not.toHaveText(title);
+    }
+    expect(seen.size).toBe(26);
+  });
+
+  for (const width of [375, 390]) {
+    test(`the new drawings fit a ${width}px phone`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      for (const id of Object.keys(DRAWINGS)) {
+        await page.goto(`/notes#${id}`);
+        await expect(page.locator('#note .notes-body > section').first()).toBeVisible();
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - window.innerWidth,
+        );
+        expect(overflow, id).toBeLessThanOrEqual(0);
+        const wide = await page
+          .locator('#note section')
+          .evaluateAll((els) => els.filter((el) => el.scrollWidth > el.clientWidth + 1).length);
+        expect(wide, id).toBe(0);
+      }
+    });
+  }
+});
+
+test.describe('My notes: the added guides', () => {
+  test('MasterBar: the meters, the loudness windows and correlation are drawn', async ({
+    page,
+  }) => {
+    await page.goto('/notes#masterbar-meters');
+    const note = page.locator('#note');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      'MasterBar: reading the meter bar',
+    );
+    await expect(note.getByRole('img', { name: /Five meters in a row/ })).toBeVisible();
+    await expect(
+      note.getByRole('img', { name: /Momentary looks at the last 400 milliseconds.*PSR/ }),
+    ).toBeVisible();
+    await expect(
+      note.getByRole('img', { name: /correlation plus one.*cancels in mono/ }),
+    ).toBeVisible();
+    // The five meters are listed in the order they sit on the bar.
+    await expect(note.getByRole('listitem').filter({ hasText: /^[1-5] · / })).toHaveText([
+      /Spectrum analyzer/,
+      /Spectrogram/,
+      /Oscilloscope/,
+      /Stereo imager/,
+      /Loudness meter/,
+    ]);
+    await expect(note.getByRole('link', { name: 'Finishing and mastering' })).toHaveAttribute(
+      'href',
+      '/master',
+    );
+  });
+
+  test('your own drums: each drum can be heard, and the rack is drawn', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto('/notes#make-your-own-drums');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Make your own drum sounds');
+    for (const drum of ['Kick', 'Snare', 'Closed hat', 'Open hat']) {
+      await expect(page.getByRole('img', { name: new RegExp(`^${drum}: `) })).toBeVisible();
+      await page.getByRole('button', { name: `Hear it: ${drum}` }).click();
+    }
+    // The drawing states the numbers the sound is made from.
+    await expect(
+      page.getByRole('img', { name: /^Kick: sine, 150 falling to 45 hz/ }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('img', { name: /closed hat and the open hat are in the same choke group/ }),
+    ).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test('EDM genres: the tempo chart and the six drum patterns are drawn', async ({ page }) => {
+    await page.goto('/notes#edm-genres');
+    const note = page.locator('#note');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('EDM genres');
+    await expect(
+      note.getByRole('img', { name: /House 115 to 130.*Drum and bass 160 to 180/ }),
+    ).toBeVisible();
+    await expect(
+      note.getByRole('img', { name: /Trance, 138 BPM: kick on steps 1, 5, 9, 13/ }),
+    ).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Notes' })).toContainText('House and genres');
+  });
+
+  test('arranging: song shapes for six genres, pop marked as from the notes', async ({ page }) => {
+    await page.goto('/notes#arranging-loops');
+    const shapes = page
+      .locator('#note')
+      .getByRole('img', { name: /Pop, 64 bars.*House and tech house, 208 bars.*Trance, 176 bars/ });
+    await expect(shapes).toBeVisible();
+    await expect(shapes.getByText('your notes')).toHaveCount(1);
+  });
+
+  for (const width of [375, 390]) {
+    test(`the added guides fit a ${width}px phone`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      for (const id of [
+        'masterbar-meters',
+        'make-your-own-drums',
+        'edm-genres',
+        'arranging-loops',
+      ]) {
+        await page.goto(`/notes#${id}`);
+        await expect(page.locator('#note .notes-body > section').first()).toBeVisible();
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - window.innerWidth,
+        );
+        expect(overflow, id).toBeLessThanOrEqual(0);
+        const wide = await page
+          .locator('#note section')
+          .evaluateAll((els) => els.filter((el) => el.scrollWidth > el.clientWidth + 1).length);
+        expect(wide, id).toBe(0);
+      }
+    });
+  }
+});
+
+test.describe('My notes: When you get Live Suite', () => {
+  test('maps and explains every Suite device, with the Standard route', async ({ page }) => {
+    await page.goto('/notes#when-you-get-suite');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('When you get Live Suite');
+    const note = page.locator('#note');
+    await expect(
+      note.getByRole('img', { name: /grouped by job.*Roar, in Standard use/ }),
+    ).toBeVisible();
+    for (const device of ['Roar', 'Meld', 'Wavetable', 'Operator', 'Granulator III', 'Echo']) {
+      const card = note
+        .getByRole('listitem')
+        .filter({ has: page.getByText(device, { exact: true }) })
+        .last();
+      await expect(card).toContainText('Try first.');
+      await expect(card).toContainText('In Standard now');
+    }
+    await expect(note.getByRole('listitem').filter({ hasText: 'Try first.' })).toHaveCount(11);
+  });
+});
+
+test.describe('Synths page: the four panels are the same size', () => {
+  for (const width of [1440, 1024]) {
+    test(`at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/synths');
+      const heights = await Promise.all(
+        ['Oscillator', 'Filter', 'Envelope', 'LFO'].map(async (n) =>
+          Math.round((await page.locator(`section[aria-label="${n}"]`).boundingBox())!.height),
+        ),
+      );
+      expect(new Set(heights).size, heights.join(', ')).toBe(1);
+    });
+  }
 });

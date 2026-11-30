@@ -1,9 +1,10 @@
 import { SYNTH_TYPES } from '@/content/synths';
 import { WithSuiteTags } from '@/components/ui/SuiteTag';
+import { SynthTypeArt } from './SynthTypeArt';
 
 const HEAD = 'px-4 py-3 font-normal';
 
-/** Subtractive, additive, FM, wavetable and sampling. A table from 768px, cards below. */
+/** Subtractive, additive, FM, wavetable and sampling, each with a small drawing of the idea. A table from 768px, cards below. */
 export function SynthTypesTable() {
   return (
     <>
@@ -37,6 +38,7 @@ export function SynthTypesTable() {
               <tr key={t.type} className="border-t border-line align-top">
                 <th scope="row" className="px-4 py-3.5 text-[16px] font-semibold">
                   {t.type}
+                  <SynthTypeArt type={t.type} className="mt-2.5" />
                 </th>
                 <td className="px-4 py-3.5 text-[14px] text-dim">{t.how}</td>
                 <td className="px-4 py-3.5 text-[14px]">{t.good}</td>
@@ -56,6 +58,7 @@ export function SynthTypesTable() {
             className="flex flex-col gap-2.5 rounded-[4px] border border-line bg-panel p-4"
           >
             <h3 className="font-sans text-[17px] font-semibold tracking-normal">{t.type}</h3>
+            <SynthTypeArt type={t.type} />
             <p className="text-[14px] text-dim">{t.how}</p>
             <dl className="flex flex-col gap-2.5">
               <div className="flex flex-col gap-1">

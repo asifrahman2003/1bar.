@@ -1,0 +1,48 @@
+export const meta = {
+  id: 'make-your-own-drums',
+  title: 'Make your own drum sounds',
+  group: 'sound-design',
+  order: 24,
+  source: 'Added guide',
+  intro:
+    'A ready-made kit or a drum machine is one way to get drums. You can also build the kit yourself, from single samples or from nothing but a synth. This note shows what each drum sound is made of and how to put your own kit together in a Drum Rack.',
+  tip: 'A kick is a sine wave with a fast pitch drop. Snares, claps and hats are shaped noise.',
+  keys: [
+    ['New MIDI track', 'Cmd Shift T'],
+    ['Draw mode', 'B'],
+  ],
+};
+
+## What each drum is made of
+
+- **Kick.** A sine wave whose pitch drops very fast, from a click down to a thump, under a short volume envelope.
+- **Snare.** A burst of noise. Classic drum machines add a short tone under it: your notes on the TR-909 describe <Hl>a white noise burst with a tonal oscillator</Hl>.
+- **Clap.** Several noise bursts very close together, then a short tail. Your notes on the TR-808 call it a multi-stage noise burst.
+- **Closed hat.** Bright noise, cut off almost at once.
+- **Open hat.** The same noise, left to ring. <Hl>The only difference between the two hats is the length.</Hl>
+
+<DrumRecipes />
+
+## Build the kit in a Drum Rack
+
+1. **Start empty.** Drag an empty Drum Rack onto a MIDI track.
+2. **Fill the pads.** Drag a one-shot sample onto a pad: a kick, a snare, a clap, the hats. Live wraps each one in a Simpler.
+3. **Or use no sample.** Drop a Drum Synth such as DS Kick, DS Snare or DS HH on a pad and shape the hit from scratch. Live 12 Standard includes them.
+4. **Choke the hats.** Put the closed and the open hat in the same choke group, <Hl>so the closed hat cuts the open one off</Hl>. Show the rack's chain list and its I/O section to find Choke.
+5. **Name the pads** so the clip is easy to read later.
+
+<DrumRackDiagram />
+
+## Shape each sound
+
+- **Tune it.** Transpose the kick until its thump sits well with the bass. Many producers tune it to the root note of the track.
+- **Shorten it.** Pull the end of the sample in, or shorten its volume envelope, so the tail does not smear into the next hit.
+- **Layer it.** Two pads played together make one bigger hit: a short click for the attack and a low thump for the body. <Hl>Turn one down until they sound like one drum.</Hl>
+- **Filter it.** High-pass the hats and claps so they stay out of the kick's way.
+- **Glue the kit.** Drum Buss on the whole rack adds punch and weight.
+
+## When to do it
+
+- **Start with a machine.** A ready kit such as the 808 Core Kit gets a beat going in a minute.
+- **Then swap one sound at a time.** Replace the snare, then the kick, with your own. <Hl>The pattern stays; the kit becomes yours.</Hl>
+- **Program it on the [Drums page](/drums)** and export the MIDI to play your new kit.

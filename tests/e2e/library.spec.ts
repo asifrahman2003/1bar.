@@ -44,7 +44,7 @@ test('the detail panel sticks below the header on desktop only', async ({ page }
 test('sample filters toggle and narrow the list', async ({ page }) => {
   await page.goto('/library');
   const sources = page.locator('#samples ul a');
-  await expect(sources).toHaveCount(17);
+  await expect(sources).toHaveCount(18);
 
   const filters = page.getByRole('group', { name: 'Filter sources' });
   const free = filters.getByRole('button', { name: 'Free', exact: true });
@@ -54,7 +54,11 @@ test('sample filters toggle and narrow the list', async ({ page }) => {
     'aria-pressed',
     'false',
   );
-  await expect(sources).toHaveCount(8);
+  await expect(sources).toHaveCount(9);
+  await expect(page.getByRole('link', { name: /Samplette/ })).toHaveAttribute(
+    'href',
+    'https://samplette.io/',
+  );
 
   await filters.getByRole('button', { name: 'Cleared songs' }).click();
   await expect(sources).toHaveCount(1);

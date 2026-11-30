@@ -77,13 +77,29 @@ const pathOf = (pts: readonly (readonly [number, number])[]): string =>
 
 const round = (n: number): number => Math.round(n * 10) / 10;
 
-/** Two cycles of a waveform in a 400×120 box, centred on y = 60. */
+/**
+ * Two cycles of a waveform in a 400×120 box, centred on y = 60.
+ * Sine is sampled; triangle, square and saw are drawn from their exact corners, so their
+ * edges stay truly vertical at any size and the path ends without a stray edge.
+ */
 export function wavePoints(type: Wave): [number, number][] {
+  const top = 14;
+  const bottom = 106;
+  if (type === 'sine') {
+    const pts: [number, number][] = [];
+    for (let i = 0; i <= 200; i++) pts.push([i * 2, 60 - 46 * Math.sin((2 * Math.PI * i) / 100)]);
+    return pts;
+  }
   const pts: [number, number][] = [];
-  for (let i = 0; i <= 200; i++) {
-    // A tiny phase nudge draws the vertical edges of square and saw waves.
-    const ph = (((i / 100) % 1) + 0.0001) % 1;
-    pts.push([i * 2, 60 - 46 * sampleWave(type, ph)]);
+  for (const x of [0, 200]) {
+    if (type === 'square') {
+      pts.push([x, top], [x + 100, top], [x + 100, bottom], [x + 200, bottom]);
+    } else if (type === 'sawtooth') {
+      pts.push([x, bottom], [x + 200, top]);
+    } else {
+      if (x === 0) pts.push([0, 60]);
+      pts.push([x + 50, top], [x + 150, bottom], [x + 200, 60]);
+    }
   }
   return pts;
 }

@@ -21,6 +21,10 @@ import * as monoStereoAndPhase from './mono-stereo-and-phase.mdx';
 import * as latencyAndBufferSize from './latency-and-buffer-size.mdx';
 import * as audioFileFormats from './audio-file-formats.mdx';
 import * as listeningAndMonitoring from './listening-and-monitoring.mdx';
+import * as masterbarMeters from './masterbar-meters.mdx';
+import * as makeYourOwnDrums from './make-your-own-drums.mdx';
+import * as edmGenres from './edm-genres.mdx';
+import * as whenYouGetSuite from './when-you-get-suite.mdx';
 import { NOTE_GROUPS, parseNoteMeta, type NoteListItem, type NoteMeta } from './meta';
 
 /**
@@ -60,6 +64,10 @@ const MODULES: Record<string, MdxModule> = {
   'latency-and-buffer-size.mdx': latencyAndBufferSize,
   'audio-file-formats.mdx': audioFileFormats,
   'listening-and-monitoring.mdx': listeningAndMonitoring,
+  'masterbar-meters.mdx': masterbarMeters,
+  'make-your-own-drums.mdx': makeYourOwnDrums,
+  'edm-genres.mdx': edmGenres,
+  'when-you-get-suite.mdx': whenYouGetSuite,
 };
 
 const groupRank = (g: NoteMeta['group']) => NOTE_GROUPS.findIndex((x) => x.id === g);

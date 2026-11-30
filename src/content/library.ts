@@ -448,6 +448,14 @@ export const SAMPLE_SOURCES: readonly SampleSource[] = [
     what: 'Sample real released songs, with the licence handled on the site.',
     note: 'This is for sampling records, which a normal sample pack does not cover.',
   },
+  {
+    kind: 'free',
+    name: 'Samplette',
+    host: 'samplette.io',
+    url: 'https://samplette.io/',
+    what: 'Finds random songs to sample, like digging through records, filtered by genre and decade.',
+    note: 'It finds songs, it does not license them. Clear a sample before you release it, or use Tracklib.',
+  },
 ];
 
 export const LICENCE_TIPS: readonly Tip[] = [

@@ -306,7 +306,8 @@ export function SynthModules() {
   return (
     <div className="flex flex-col gap-7">
       <Presets />
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(270px,100%),1fr))] items-start gap-2">
+      {/* The panels share one height, also when they wrap, like a row of devices in Live. */}
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(270px,100%),1fr))] items-stretch gap-2 min-[600px]:auto-rows-fr">
         <Oscillator />
         <Filter />
         <Envelope />

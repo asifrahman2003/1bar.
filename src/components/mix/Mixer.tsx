@@ -158,7 +158,8 @@ export function Mixer() {
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="min-w-0 flex-[1_1_360px] text-[15px] text-dim">{MIX_INTRO.mixer}</p>
-        <div className="flex flex-wrap gap-1.5">
+        {/* Play is always the right-most control, also when this row wraps under the text. */}
+        <div className="ml-auto flex flex-wrap justify-end gap-1.5">
           <button
             type="button"
             className="opt opt-ghost h-11 px-3.5 text-[14px] font-semibold"

@@ -21,7 +21,37 @@ import {
   OscillatorVoices,
   TimbreDiagram,
 } from './SynthConceptDiagrams';
+import { DrumRecipes } from './DrumRecipes';
+import {
+  CorrelationDiagram,
+  DrumRackDiagram,
+  GenreGroovesDiagram,
+  GenreStructuresDiagram,
+  GenreTempoDiagram,
+  LoudnessWindowsDiagram,
+  MeterBarDiagram,
+} from './GuideDiagrams';
+import { SuiteDeviceCards, SuiteMap } from './SuiteDiagrams';
 import { Envelope, EnvelopeStage, SignalPath } from './SynthDiagrams';
+import {
+  AudioVsMidiDiagram,
+  BufferSizeDiagram,
+  FileSizeDiagram,
+  IsolateWithEqDiagram,
+  PhraseDiagram,
+  SidechainDiagram,
+  SpeakerTriangleDiagram,
+} from './StudioDiagrams';
+import {
+  ArrangementDiagram,
+  BassDiagram,
+  BeatGridDiagram,
+  HouseStackDiagram,
+  MixMovesDiagram,
+  SaveAndStemsDiagram,
+  SimplerModesDiagram,
+  VocalChainDiagram,
+} from './TrackDiagrams';
 import { VocoderDiagram } from './VocoderDiagram';
 
 /*
@@ -81,4 +111,29 @@ export const noteMdxComponents: MDXComponents = {
   LfoTargets,
   ModulationIcons,
   KeyTrackingDiagram,
+  BeatGridDiagram,
+  HouseStackDiagram,
+  BassDiagram,
+  SimplerModesDiagram,
+  ArrangementDiagram,
+  VocalChainDiagram,
+  MixMovesDiagram,
+  SaveAndStemsDiagram,
+  SidechainDiagram,
+  PhraseDiagram,
+  IsolateWithEqDiagram,
+  FileSizeDiagram,
+  AudioVsMidiDiagram,
+  BufferSizeDiagram,
+  SpeakerTriangleDiagram,
+  MeterBarDiagram,
+  LoudnessWindowsDiagram,
+  CorrelationDiagram,
+  DrumRecipes,
+  DrumRackDiagram,
+  GenreTempoDiagram,
+  GenreGroovesDiagram,
+  GenreStructuresDiagram,
+  SuiteMap,
+  SuiteDeviceCards,
 };

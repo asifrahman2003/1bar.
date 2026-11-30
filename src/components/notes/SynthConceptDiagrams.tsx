@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { biquadMagnitude, logPosition, type Wave } from '@/theory/synth';
+import { biquadMagnitude, logPosition, wavePoints } from '@/theory/synth';
 
 export { LfoTargets, OscillatorVoices } from './SynthConceptPlayers';
 
@@ -33,6 +33,21 @@ function plot(
   return out.join(' ');
 }
 
+/**
+ * A sine carrier under an envelope. It draws 24 points per cycle, so every peak and trough
+ * lands exactly on the envelope instead of shimmering between samples.
+ */
+function carrier(
+  x0: number,
+  w: number,
+  y0: number,
+  h: number,
+  cycles: number,
+  env: (t: number) => number = () => 1,
+): string {
+  return plot(x0, w, y0, h, (t) => env(t) * Math.sin(TAU * cycles * t), Math.round(cycles * 24));
+}
+
 const GRID = {
   one: 'flex flex-col gap-3',
   two: 'grid grid-cols-[repeat(auto-fit,minmax(min(220px,100%),1fr))] gap-5',
@@ -43,22 +58,26 @@ function Figure({
   title,
   label,
   layout = 'two',
+  note,
   children,
 }: {
   title: string;
   label: string;
   layout?: keyof typeof GRID;
+  /** A line under the whole figure. It sits outside the grid so it never adds a column. */
+  note?: ReactNode;
   children: ReactNode;
 }) {
   return (
     <section
       aria-label={title}
-      className="flex flex-col gap-3.5 rounded-[4px] border border-line bg-panel p-5"
+      className="@container flex flex-col gap-3.5 rounded-[4px] border border-line bg-panel p-5"
     >
       <p className="label">{title}</p>
       <div role="img" aria-label={label} className={GRID[layout]}>
         {children}
       </div>
+      {note ? <p className="m-0 text-[14px] text-dim">{note}</p> : null}
     </section>
   );
 }
@@ -122,11 +141,14 @@ const UpLabel = ({ x, y, children }: { x: number; y: number; children: string })
 
 /* ------------------------------------------------------------------ amplitude and altitude */
 
+/** Fades the first and last tenth, so a wave starts and ends on its centre line. */
+const taper = (t: number) => Math.min(1, 10 * t, 10 * (1 - t));
 /** A rough, real-world-looking wave, scaled to peak at about ±1. */
 const rough = (t: number) =>
-  0.62 * Math.sin(TAU * 5 * t) +
-  0.26 * Math.sin(TAU * 13 * t + 0.9) +
-  0.12 * Math.sin(TAU * 29 * t + 2.2);
+  taper(t) *
+  (0.62 * Math.sin(TAU * 5 * t) +
+    0.26 * Math.sin(TAU * 13 * t + 0.9) +
+    0.12 * Math.sin(TAU * 21 * t + 2.2));
 
 function AmplitudePane() {
   const cy = 78;
@@ -142,14 +164,14 @@ function AmplitudePane() {
     >
       <Line d={`M30 ${cy} H252`} />
       <path
-        d={plot(34, 96, cy, 12, rough)}
+        d={plot(34, 96, cy, 12, rough, 320)}
         fill="none"
         stroke="var(--color-blue)"
         strokeWidth="2.5"
         strokeLinejoin="round"
       />
       <path
-        d={plot(146, 104, cy, 54, rough)}
+        d={plot(146, 104, cy, 54, rough, 320)}
         fill="none"
         stroke="var(--color-amber)"
         strokeWidth="2.5"
@@ -173,27 +195,24 @@ function AmplitudePane() {
   );
 }
 
-function AltitudePane() {
-  const water = 80;
-  const peak = { x: 112, y: 24 };
-  const mountain = `M36 140 L60 112 L74 104 L${peak.x} ${peak.y} L146 66 L158 58 L172 74 L204 140 Z`;
+/** Sea level for the mountain, and the centre line for the wave beside it. */
+const SEA = 84;
+
+/**
+ * A mountain and a wave measured from the same line: the peak's height above sea level is the
+ * wave's height above its centre line.
+ */
+function MountainPane({ tall, caption }: { tall: boolean; caption: ReactNode }) {
+  const peak = { x: 88, y: tall ? 20 : 64 };
+  const mountain = tall
+    ? `M22 ${SEA} L46 60 L58 64 L${peak.x} ${peak.y} L108 46 L120 40 L152 ${SEA} Z`
+    : `M30 ${SEA} L58 72 L${peak.x} ${peak.y} L116 73 L146 ${SEA} Z`;
+  const color = tall ? 'var(--color-amber)' : 'var(--color-blue)';
   return (
-    <Pane
-      viewBox="0 0 260 150"
-      caption={
-        <>
-          <Name>Like altitude.</Name> Sound and mountains both come from a collision. The harder it
-          hits, the taller the mountain and the louder the sound.
-        </>
-      }
-    >
-      <path d="M0 140 H260" stroke="var(--color-line)" strokeWidth="1.5" />
-      <path
-        d={plot(0, 260, water, 2, (t) => Math.sin(TAU * 14 * t))}
-        fill="none"
-        stroke="var(--color-blue)"
-        strokeWidth="1.5"
-      />
+    <Pane viewBox="0 0 260 150" caption={caption}>
+      <Line d={`M14 ${SEA} H252`} />
+      {/* The peak carried across to the top of the wave. */}
+      <Line d={`M${peak.x} ${peak.y} H252`} dashed color="var(--color-faint)" />
       <path
         d={mountain}
         fill="var(--color-raised)"
@@ -201,29 +220,36 @@ function AltitudePane() {
         strokeWidth="2"
         strokeLinejoin="round"
       />
-      {/* Snow line and a flag on the summit. */}
+      {tall ? (
+        <>
+          {/* Snow line and a flag on the summit. */}
+          <path
+            d="M76 38 L82 44 L88 38 L94 45 L101 38"
+            fill="none"
+            stroke="var(--color-ink)"
+            strokeWidth="1.5"
+            strokeLinejoin="round"
+          />
+          <path d={`M${peak.x} ${peak.y} V4`} stroke="var(--color-ink)" strokeWidth="1.5" />
+          <path d={`M${peak.x} 4 l12 4 l-12 4 Z`} fill="var(--color-amber)" />
+        </>
+      ) : null}
       <path
-        d="M103 44 L109 51 L115 45 L121 52 L127 44"
+        d={carrier(166, 86, SEA, SEA - peak.y, 2)}
         fill="none"
-        stroke="var(--color-ink)"
-        strokeWidth="1.5"
+        stroke={color}
+        strokeWidth="2.5"
         strokeLinejoin="round"
       />
+      {/* Height, measured up from the line. */}
       <path
-        d={`M${peak.x} ${peak.y} V${peak.y - 18}`}
-        stroke="var(--color-ink)"
+        d={`M10 ${SEA} V${peak.y} M5 ${peak.y} H15 M5 ${SEA} H15`}
+        fill="none"
+        stroke={color}
         strokeWidth="1.5"
       />
-      <path d={`M${peak.x} ${peak.y - 18} l13 4 l-13 4 Z`} fill="var(--color-amber)" />
-      {/* Height above the water line, depth below it. */}
-      <Line d={`M24 ${water - 3} V${peak.y}`} dashed color="var(--color-amber)" />
-      <path d={`M19 ${peak.y} H29`} stroke="var(--color-amber)" strokeWidth="1.5" />
-      <text x={30} y={peak.y + 26} fill="var(--color-ink)" {...FONT}>
+      <text x={5} y={peak.y - 7} fill="var(--color-ink)" {...SMALL}>
         height
-      </text>
-      <Line d={`M244 ${water + 4} V138`} dashed color="var(--color-blue)" />
-      <text x={239} y={128} textAnchor="end" fill="var(--color-ink)" {...FONT}>
-        depth
       </text>
     </Pane>
   );
@@ -234,23 +260,46 @@ export function AmplitudeDiagram() {
   return (
     <Figure
       title="Amplitude"
-      label="Amplitude is the height of a waveform, measured up from its centre line, and it is heard as loudness. A whisper draws a small, low wave; a jet engine draws a tall one. Like altitude: a mountain's height above the water line, set by how hard the collision that made it was."
+      label="Amplitude is the height of a waveform, measured up from its centre line, and it is heard as loudness. A whisper draws a small, low wave; a jet engine draws a tall one. Like altitude: a mountain's height above sea level matches the height of the wave beside it, and both are set by how hard the collision that made them was."
     >
       <AmplitudePane />
-      <AltitudePane />
+      <MountainPane
+        tall
+        caption={
+          <>
+            <Name>Like altitude.</Name> Sound and mountains both come from a collision. The harder
+            it hits, the taller the mountain and the louder the sound.
+          </>
+        }
+      />
     </Figure>
   );
 }
 
-/** The altitude metaphor on its own: a mountain's height above the water line and depth below. */
+/** The altitude metaphor on its own: a soft hit and a hard hit, each as a mountain and a wave. */
 export function AltitudeDiagram() {
   return (
     <Figure
       title="Amplitude is like altitude"
-      layout="one"
-      label="A mountain rising out of the water. Its height above the water line is like a sound's amplitude; the depth below the line is the other half of the swing. The harder the collision that formed it, the taller the mountain, and the louder the sound."
+      label="Two mountains, each with a wave beside it measured from the same line. A soft collision makes a low hill and a small wave: a quiet sound. A hard collision makes a tall mountain and a tall wave: a loud sound. Height above the line is the amplitude."
+      note="Sound and mountains both come from a collision. Height above the line is the amplitude: the harder the hit, the taller the mountain and the louder the sound."
     >
-      <AltitudePane />
+      <MountainPane
+        tall={false}
+        caption={
+          <>
+            <Name>A soft hit.</Name> A low hill and a small wave: a quiet sound.
+          </>
+        }
+      />
+      <MountainPane
+        tall
+        caption={
+          <>
+            <Name>A hard hit.</Name> A tall mountain and a tall wave: a loud sound.
+          </>
+        }
+      />
     </Figure>
   );
 }
@@ -297,7 +346,7 @@ export function FrequencyDiagram() {
                   vectorEffect="non-scaling-stroke"
                 />
                 <path
-                  d={plot(0, 400, 30, 22, (t) => Math.sin(TAU * r.hz * t), r.hz * 24)}
+                  d={carrier(0, 400, 30, 22, r.hz)}
                   fill="none"
                   stroke={r.color}
                   strokeWidth="2.5"
@@ -326,17 +375,25 @@ export function FrequencyDiagram() {
 
 const LP_CUT = 900;
 const HP_CUT = 250;
-const PLOT = { x0: 12, x1: 248, top: 14, zero: 40, bottom: 112 } as const;
+const PLOT = { x0: 12, x1: 248, top: 14, zero: 34, bottom: 112 } as const;
+/** The plot's own area, used to clip the curves. */
+const PLOT_BOX = {
+  x: PLOT.x0,
+  y: PLOT.top - 6,
+  width: PLOT.x1 - PLOT.x0,
+  height: PLOT.bottom - PLOT.top + 6,
+};
+/** A high drawing sample rate keeps the digital filter's dive near 22 kHz out of the picture. */
+const DRAW_RATE = 192000;
 const fx = (f: number) => PLOT.x0 + logPosition(f) * (PLOT.x1 - PLOT.x0);
-/** dB to y: +6 dB at the top, -36 dB at the bottom. */
-const dbY = (db: number) =>
-  Math.min(PLOT.bottom, Math.max(PLOT.top, PLOT.zero - (db / 36) * (PLOT.bottom - PLOT.zero)));
+/** dB to y: 0 dB near the top and -60 dB at the bottom, so both slopes stay on the plot. */
+const dbY = (db: number) => PLOT.zero - (db / 60) * (PLOT.bottom - PLOT.zero);
 
 function responsePath(kind: 'lowpass' | 'highpass', cut: number): string {
   const out: string[] = [];
   for (let i = 0; i <= 120; i++) {
     const f = 20 * Math.pow(1000, i / 120);
-    const db = 20 * Math.log10(Math.max(biquadMagnitude(kind, cut, 0.9, f), 1e-6));
+    const db = 20 * Math.log10(Math.max(biquadMagnitude(kind, cut, 0.9, f, DRAW_RATE), 1e-6));
     out.push(`${i ? 'L' : 'M'}${fx(f).toFixed(1)} ${dbY(db).toFixed(1)}`);
   }
   return out.join(' ');
@@ -367,14 +424,10 @@ export function FilterStrainer() {
           </>
         }
       >
-        <rect
-          x={PLOT.x0}
-          y={PLOT.top - 6}
-          width={PLOT.x1 - PLOT.x0}
-          height={PLOT.bottom - PLOT.top + 6}
-          rx="3"
-          fill="var(--color-well)"
-        />
+        <clipPath id="notes-filter-plot">
+          <rect {...PLOT_BOX} rx="3" />
+        </clipPath>
+        <rect {...PLOT_BOX} rx="3" fill="var(--color-well)" />
         {HZ_TICKS.map((t) => (
           <g key={t.f}>
             <path
@@ -399,32 +452,34 @@ export function FilterStrainer() {
           strokeWidth="1"
           strokeDasharray="3 4"
         />
-        <path
-          d={`${lp} L${PLOT.x1} ${PLOT.bottom} L${PLOT.x0} ${PLOT.bottom} Z`}
-          fill="var(--color-amber)"
-          fillOpacity="0.16"
-        />
-        <path
-          d={responsePath('highpass', HP_CUT)}
-          fill="none"
-          stroke="var(--color-blue)"
-          strokeWidth="2"
-          strokeDasharray="5 4"
-        />
-        <path
-          d={lp}
-          fill="none"
-          stroke="var(--color-amber)"
-          strokeWidth="3"
-          strokeLinejoin="round"
-        />
-        <text x={fx(340)} y={PLOT.bottom - 12} fill="var(--color-ink)" {...SMALL}>
+        <g clipPath="url(#notes-filter-plot)">
+          <path
+            d={`${lp} L${PLOT.x1} ${PLOT.bottom} L${PLOT.x0} ${PLOT.bottom} Z`}
+            fill="var(--color-amber)"
+            fillOpacity="0.16"
+          />
+          <path
+            d={responsePath('highpass', HP_CUT)}
+            fill="none"
+            stroke="var(--color-blue)"
+            strokeWidth="2"
+            strokeDasharray="5 4"
+          />
+          <path
+            d={lp}
+            fill="none"
+            stroke="var(--color-amber)"
+            strokeWidth="3"
+            strokeLinejoin="round"
+          />
+        </g>
+        <text x={fx(300)} y={PLOT.bottom - 18} fill="var(--color-ink)" {...SMALL}>
           passes
         </text>
         <text
-          x={fx(5000)}
-          y={PLOT.zero + 22}
-          textAnchor="middle"
+          x={PLOT.x1 - 6}
+          y={PLOT.zero + 16}
+          textAnchor="end"
           fill="var(--color-ink)"
           {...SMALL}
         >
@@ -445,7 +500,14 @@ export function FilterStrainer() {
       >
         {/* In: a low wave with bright wiggles riding on it. */}
         <path
-          d={plot(40, 150, 20, 1, (t) => 8 * Math.sin(TAU * 1.5 * t) + 4 * Math.sin(TAU * 16 * t))}
+          d={plot(
+            40,
+            150,
+            20,
+            1,
+            (t) => 8 * Math.sin(TAU * 1.5 * t) + 4 * Math.sin(TAU * 16 * t),
+            384,
+          )}
           fill="none"
           stroke="var(--color-amber)"
           strokeWidth="2"
@@ -462,13 +524,7 @@ export function FilterStrainer() {
           strokeLinejoin="round"
         />
         <path d="M28 50 H202" stroke="var(--color-ink)" strokeWidth="3" strokeLinecap="round" />
-        <path d="M202 50 L250 36" stroke="var(--color-ink)" strokeWidth="5" strokeLinecap="round" />
-        <path
-          d="M202 50 L250 36"
-          stroke="var(--color-panel)"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-        />
+        <path d="M202 50 L250 38" stroke="var(--color-ink)" strokeWidth="4" strokeLinecap="round" />
         <g fill="var(--color-faint)">
           {[60, 78, 96, 114, 132, 150, 168].map((x) => (
             <circle key={x} cx={x} cy={64} r={1.6} />
@@ -482,14 +538,14 @@ export function FilterStrainer() {
         </g>
         {/* Kept back: the bright wiggles, inside the bowl. */}
         <path
-          d={plot(60, 108, 70, 4, (t) => Math.sin(TAU * 9 * t))}
+          d={carrier(60, 108, 70, 4, 9)}
           fill="none"
           stroke="var(--color-amber)"
           strokeWidth="2"
         />
         {/* Out: only the slow wave. */}
         <path
-          d={plot(40, 150, 132, 8, (t) => Math.sin(TAU * 1.5 * t))}
+          d={carrier(40, 150, 132, 8, 1.5)}
           fill="none"
           stroke="var(--color-green)"
           strokeWidth="2.5"
@@ -549,13 +605,10 @@ export function TimbreDiagram() {
     <Figure
       title="Timbre · same note, different flavour"
       label="Two sounds with the same frequency and the same amplitude: their cycles are the same length and reach the same height. Sound 1 is a smooth sine; Sound 2 has extra harmonics that bend its shape. The different shape is a different timbre, like two kinds of apple."
+      note="Same cycle length (pitch), same height (loudness), different shape. That shape is the timbre: all apples, but Gala is not Honeycrisp."
     >
       <TimbrePane name="Sound 1" color="var(--color-pink)" f={(t) => Math.sin(TAU * t)} />
       <TimbrePane name="Sound 2" color="var(--color-blue)" f={rich} />
-      <p className="m-0 text-[14px] text-dim [grid-column:1/-1]">
-        Same cycle length (pitch), same height (loudness), different shape. That shape is the
-        timbre: all apples, but Gala is not Honeycrisp.
-      </p>
     </Figure>
   );
 }
@@ -565,37 +618,64 @@ export function TimbreDiagram() {
 /** The basic wrap: rise, hold, fall. */
 const trapezoid = (t: number) => (t < 0.18 ? t / 0.18 : t < 0.7 ? 1 : Math.max(0, (1 - t) / 0.3));
 
-const SHAPES: readonly { name: string; color: string; f: (t: number) => number }[] = [
+/**
+ * Envelope outlines in a unit box: x is time 0…1 and y is level 0…1. They are written as path
+ * commands, not sampled, so a sudden stop is a true vertical line.
+ */
+type Cmd = readonly [string, ...number[]];
+const SHAPES: readonly { name: string; color: string; cmds: readonly Cmd[] }[] = [
   // Slow swell that cuts off at the top.
   {
     name: 'swell',
     color: 'var(--color-pink)',
-    f: (t) => (t < 0.8 ? Math.pow(t / 0.8, 3) : Math.max(0, 1 - (t - 0.8) / 0.06)),
+    cmds: [
+      ['M', 0, 0],
+      ['C', 0.42, 0, 0.7, 0.4, 0.8, 1],
+      ['L', 0.8, 0],
+      ['L', 1, 0],
+    ],
   },
   // Builds all the way to the end.
   {
     name: 'build',
     color: 'var(--color-blue)',
-    f: (t) => (Math.exp(4 * t) - 1) / (Math.exp(4) - 1),
+    cmds: [
+      ['M', 0, 0],
+      ['C', 0.5, 0.04, 0.86, 0.4, 1, 1],
+    ],
   },
   // Curved fade in, then holds until it stops.
   {
     name: 'pad',
     color: 'var(--color-green)',
-    f: (t) => (t < 0.4 ? 1 - Math.pow(1 - t / 0.4, 2) : t < 0.97 ? 1 : 0) * 0.8,
+    cmds: [
+      ['M', 0, 0],
+      ['C', 0.12, 0.55, 0.24, 0.8, 0.4, 0.8],
+      ['L', 0.92, 0.8],
+      ['L', 0.92, 0],
+      ['L', 1, 0],
+    ],
   },
   // Instant hit, decay to a level, then a straight release.
   {
     name: 'pluck',
     color: 'var(--color-violet)',
-    f: (t) =>
-      t < 0.03
-        ? t / 0.03
-        : t < 0.6
-          ? 0.45 + 0.55 * Math.exp(-(t - 0.03) * 10)
-          : 0.45 * Math.max(0, (1 - t) / 0.4),
+    cmds: [
+      ['M', 0.04, 0],
+      ['L', 0.04, 1],
+      ['C', 0.12, 0.5, 0.24, 0.45, 0.6, 0.45],
+      ['L', 1, 0],
+    ],
   },
 ];
+/** A shape's commands, placed in a box `w` wide and `h` tall whose floor is at `base`. */
+const shapePath = (cmds: readonly Cmd[], x0: number, w: number, base: number, h: number): string =>
+  cmds
+    .map(
+      ([c, ...n]) =>
+        c + n.map((v, i) => (i % 2 === 0 ? x0 + v * w : base - v * h).toFixed(1)).join(' '),
+    )
+    .join(' ');
 
 const MINI = [
   { x: 14, y: 8 },
@@ -625,11 +705,11 @@ export function EnvelopeShapes() {
       >
         <Line d={`M24 ${cy} H250`} />
         <path
-          d={plot(24, 226, cy, amp, (t) => trapezoid(t) * Math.sin(TAU * 22 * t), 440)}
+          d={carrier(24, 226, cy, amp, 16, trapezoid)}
           fill="none"
           stroke="var(--color-blue)"
           strokeWidth="1.5"
-          strokeOpacity="0.8"
+          strokeLinejoin="round"
         />
         <path
           d={plot(24, 226, cy, -amp, trapezoid)}
@@ -678,7 +758,7 @@ export function EnvelopeShapes() {
                 strokeWidth="1.5"
               />
               <path
-                d={plot(m.x, w, m.y + h, h - 4, s.f, 120)}
+                d={shapePath(s.cmds, m.x, w, m.y + h, h - 4)}
                 fill="none"
                 stroke={s.color}
                 strokeWidth="2.5"
@@ -721,27 +801,28 @@ export function EnvelopeShapes() {
         <UpLabel x={12} y={62}>
           brightness
         </UpLabel>
-        {/* Little waves under the axis: round and dark, then sharper and brighter. */}
-        {(['sine', 'triangle', 'sawtooth'] as const satisfies readonly Wave[]).map((w, i) => {
-          const x = 40 + i * 82;
-          const f = (t: number) =>
-            w === 'sine'
-              ? Math.sin(TAU * 2 * t)
-              : w === 'triangle'
-                ? (2 / Math.PI) * Math.asin(Math.sin(TAU * 2 * t))
-                : 2 * ((2 * t) % 1) - 1;
+        {/* Under the axis: the same note, round and dark at first, sharp and bright by the end. */}
+        {(['sine', 'triangle', 'sawtooth'] as const).map((w, i) => {
+          const x = 39.7 + i * 75.3;
+          const d = wavePoints(w)
+            .map(
+              ([px, py], j) =>
+                `${j ? 'L' : 'M'}${(x + px * 0.11).toFixed(1)} ${(129 + (py - 60) * 0.17).toFixed(1)}`,
+            )
+            .join(' ');
           const color = ['var(--color-faint)', 'var(--color-dim)', 'var(--color-amber)'][i];
           return (
-            <path
-              key={w}
-              d={plot(x, 44, 130, 8, f, 120)}
-              fill="none"
-              stroke={color}
-              strokeWidth="2"
-              strokeLinejoin="round"
-            />
+            <path key={w} d={d} fill="none" stroke={color} strokeWidth="2" strokeLinejoin="round" />
           );
         })}
+        <g fill="var(--color-dim)" {...SMALL}>
+          <text x={24} y={148}>
+            dark
+          </text>
+          <text x={250} y={148} textAnchor="end">
+            bright
+          </text>
+        </g>
       </Pane>
     </Figure>
   );
@@ -769,16 +850,17 @@ export function LfoDiagram() {
           oscillator · you hear it
         </text>
         <path
-          d={plot(8, 244, 40, 16, (t) => Math.sin(TAU * 38 * t), 760)}
+          d={carrier(8, 244, 40, 16, 30)}
           fill="none"
           stroke="var(--color-amber)"
           strokeWidth="1.5"
+          strokeLinejoin="round"
         />
         <text x={8} y={80} fill="var(--color-dim)" {...SMALL}>
           LFO · too slow to hear
         </text>
         <path
-          d={plot(8, 244, 106, 18, (t) => Math.sin(TAU * t))}
+          d={carrier(8, 244, 106, 18, 1)}
           fill="none"
           stroke="var(--color-violet)"
           strokeWidth="3"
@@ -826,7 +908,7 @@ export function LfoDiagram() {
         <circle cx={66} cy={84} r={8} fill="var(--color-violet)" />
         {/* The slow wave travelling to the knob. */}
         <path
-          d={plot(100, 84, 66, 12, (t) => Math.sin(TAU * t))}
+          d={carrier(100, 78, 66, 12, 1)}
           fill="none"
           stroke="var(--color-violet)"
           strokeWidth="2.5"
@@ -870,36 +952,28 @@ const ICON_STROKE = {
   strokeLinejoin: 'round',
 } as const;
 
-const ICONS: readonly { name: string; color: string; draw: ReactNode }[] = [
+interface Icon {
+  name: string;
+  color: string;
+  draw: ReactNode;
+}
+
+/** Things that produce movement. */
+const SOURCES: readonly Icon[] = [
   {
     name: 'LFO',
     color: 'var(--color-violet)',
-    draw: <path d={plot(8, 32, 24, 11, (t) => Math.sin(TAU * t))} {...ICON_STROKE} />,
+    draw: <path d={carrier(8, 32, 24, 11, 1)} {...ICON_STROKE} />,
   },
   {
     name: 'Envelope',
     color: 'var(--color-amber)',
-    draw: (
-      <>
-        <path d="M7 38 L22 20 L41 13" {...ICON_STROKE} />
-        <circle cx={22} cy={20} r={3.5} fill="var(--color-well)" strokeWidth={2.5} />
-      </>
-    ),
-  },
-  {
-    name: 'ADSR',
-    color: 'var(--color-blue)',
     draw: <path d="M6 38 L15 10 L22 22 H33 L42 38" {...ICON_STROKE} />,
   },
   {
     name: 'Random',
     color: 'var(--color-pink)',
     draw: <path d="M6 30 H12 V14 H18 V34 H24 V20 H30 V27 H36 V12 H42" {...ICON_STROKE} />,
-  },
-  {
-    name: 'Filter',
-    color: 'var(--color-green)',
-    draw: <path d="M6 26 H24 Q30 26 32 16 Q34 26 36 32 L42 40" {...ICON_STROKE} />,
   },
   {
     name: 'Keyboard',
@@ -912,12 +986,31 @@ const ICONS: readonly { name: string; color: string; draw: ReactNode }[] = [
       </>
     ),
   },
+];
+
+/** Knobs that get moved. */
+const DESTINATIONS: readonly Icon[] = [
   {
-    name: 'Fader',
+    name: 'Pitch',
+    color: 'var(--color-blue)',
+    draw: (
+      <>
+        <ellipse cx={16} cy={33} rx={5.5} ry={4.5} fill="var(--color-blue)" strokeWidth={0} />
+        <path d="M21.5 33 V12" strokeWidth={2.5} strokeLinecap="round" />
+        <path
+          d="M35 14 V34 M30.5 18.5 L35 13 L39.5 18.5 M30.5 29.5 L35 35 L39.5 29.5"
+          {...ICON_STROKE}
+          strokeWidth={2.5}
+        />
+      </>
+    ),
+  },
+  {
+    name: 'Volume',
     color: 'var(--color-orange)',
     draw: (
       <>
-        <path d="M24 7 V41" strokeWidth={2} />
+        <path d="M24 7 V41" strokeWidth={2} strokeLinecap="round" />
         <rect
           x={15}
           y={19}
@@ -931,40 +1024,39 @@ const ICONS: readonly { name: string; color: string; draw: ReactNode }[] = [
     ),
   },
   {
-    name: 'Meter',
+    name: 'Cutoff',
+    color: 'var(--color-green)',
+    draw: <path d="M6 24 H22 Q29 24 31 14 Q33 24 36 31 L42 40" {...ICON_STROKE} />,
+  },
+  {
+    name: 'Pan',
     color: 'var(--color-lime)',
     draw: (
       <>
-        <rect x={9} y={14} width={7} height={26} rx={1} fill="var(--color-lime)" strokeWidth={0} />
-        <rect
-          x={20.5}
-          y={24}
-          width={7}
-          height={16}
-          rx={1}
-          fill="var(--color-lime)"
-          strokeWidth={0}
+        <path
+          d="M8 24 H40 M13 18.5 L7.5 24 L13 29.5 M35 18.5 L40.5 24 L35 29.5"
+          {...ICON_STROKE}
+          strokeWidth={2.5}
         />
-        <rect x={32} y={31} width={7} height={9} rx={1} fill="var(--color-lime)" strokeWidth={0} />
+        <circle
+          cx={24}
+          cy={24}
+          r={4}
+          fill="var(--color-lime)"
+          stroke="var(--color-well)"
+          strokeWidth={2}
+        />
       </>
     ),
   },
 ];
 
-/** Eight small icons for things that change, or are changed, in a synth. */
-export function ModulationIcons() {
+function IconGroup({ title, icons }: { title: string; icons: readonly Icon[] }) {
   return (
-    <section
-      aria-label="Modulation"
-      className="flex flex-col gap-3.5 rounded-[4px] border border-line bg-panel p-5"
-    >
-      <p className="label">Modulation · anything that moves</p>
-      <div
-        role="img"
-        aria-label="Modulation is change. Eight things that move or get moved in a synth: an LFO, an envelope, an ADSR, a random source, a filter, a keyboard, a fader and a meter. Any parameter can be changed over time."
-        className="grid max-w-[560px] grid-cols-4 gap-2"
-      >
-        {ICONS.map((icon) => (
+    <div className="flex min-w-0 flex-col gap-2.5 rounded-[3px] bg-inset p-3">
+      <span className="font-mono text-[12px] text-dim">{title}</span>
+      <div className="grid grid-cols-4 gap-2">
+        {icons.map((icon) => (
           <div key={icon.name} className="flex min-w-0 flex-col items-center gap-1.5">
             <svg
               viewBox="0 0 48 48"
@@ -978,9 +1070,32 @@ export function ModulationIcons() {
           </div>
         ))}
       </div>
+    </div>
+  );
+}
+
+/** Modulation as routing: four sources that move, pointed at four knobs that get moved. */
+export function ModulationIcons() {
+  return (
+    <section
+      aria-label="Modulation"
+      className="@container flex flex-col gap-3.5 rounded-[4px] border border-line bg-panel p-5"
+    >
+      <p className="label">Modulation · anything that moves</p>
+      <div
+        role="img"
+        aria-label="Modulation is change. Sources make movement: an LFO, an envelope, a random source and the keyboard. Destinations are the knobs that get moved: pitch, volume, filter cutoff and pan. Point a source at a destination and that knob changes over time."
+        className="grid items-center gap-x-4 gap-y-2 @[560px]:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
+      >
+        <IconGroup title="Sources · they move" icons={SOURCES} />
+        <span className="rotate-90 justify-self-center font-mono text-[20px] leading-none text-violet @[560px]:rotate-0">
+          →
+        </span>
+        <IconGroup title="Destinations · they get moved" icons={DESTINATIONS} />
+      </div>
       <p className="m-0 text-[14px] text-dim">
-        Sources on one side, knobs on the other. Point any of them at a parameter and it changes
-        over time.
+        Point any source at any knob and that knob changes over time. An LFO on volume is tremolo;
+        the keyboard on pitch is key tracking.
       </p>
     </section>
   );
@@ -1015,108 +1130,122 @@ export function KeyTrackingDiagram() {
   const top = 92;
   const bottom = 164;
   const bw = 22;
-  const centre = new Map<number, number>();
-  WHITE.forEach((k, i) => centre.set(k.semi, x0 + i * kw + kw / 2));
-  BLACK.forEach((k) => centre.set(k.semi, x0 + (k.after + 1) * kw));
+  const floor = 84;
+  const centre: number[] = [];
+  WHITE.forEach((k, i) => (centre[k.semi] = x0 + i * kw + kw / 2));
+  BLACK.forEach((k) => (centre[k.semi] = x0 + (k.after + 1) * kw));
   const stepY = (semi: number) => 80 - semi * 5;
+  // Each tread runs from halfway to the key before to halfway to the key after, so the
+  // staircase has no gaps where the keyboard has no black key (E to F, B to C).
+  const at = (semi: number) => centre[semi] ?? 0;
+  const treads = Array.from({ length: 13 }, (_, semi) => ({
+    semi,
+    left: semi === 0 ? at(0) - 9 : (at(semi - 1) + at(semi)) / 2,
+    right: semi === 12 ? at(12) + 9 : (at(semi) + at(semi + 1)) / 2,
+    y: stepY(semi),
+  }));
   return (
     <Figure
       title="Key tracking · half-steps"
       layout="one"
       label="One octave of a keyboard, from C up to the next C. Each key, black or white, is one half-step above the one before, numbered 0 to 12. Key tracking turns that into pitch: the staircase above the keys climbs one step per key. The pressed key, E, plays four half-steps above C. Filter key tracking uses the same steps to open the filter for higher notes."
     >
-      <Pane viewBox="0 0 300 172" max="max-w-[520px]">
-        {/* The staircase: one step of pitch per key. */}
-        {Array.from({ length: 13 }, (_, semi) => {
-          const x = centre.get(semi) ?? 0;
-          const y = stepY(semi);
-          const on = semi === PRESSED;
-          return (
+      <div className="grid items-center gap-x-6 gap-y-3 @[640px]:grid-cols-[minmax(0,520px)_minmax(0,1fr)]">
+        <Pane viewBox="0 0 300 172" max="max-w-[520px]">
+          {/* The staircase: one step of pitch per key. */}
+          {treads.map((t) => (
             <rect
-              key={semi}
-              x={x - 5}
-              y={y}
-              width={10}
-              height={84 - y}
-              rx={1.5}
-              fill={on ? 'var(--color-amber)' : 'var(--color-step)'}
+              key={t.semi}
+              x={t.left + 0.75}
+              y={t.y}
+              width={t.right - t.left - 1.5}
+              height={floor - t.y}
+              rx={1}
+              fill={t.semi === PRESSED ? 'var(--color-amber)' : 'var(--color-step)'}
             />
-          );
-        })}
-        <text
-          x={(centre.get(PRESSED) ?? 0) + 8}
-          y={stepY(PRESSED) + 14}
-          fill="var(--color-amber)"
-          {...FONT}
-          fontWeight="700"
-        >
-          +4
-        </text>
-        <text x={6} y={14} fill="var(--color-dim)" {...SMALL}>
-          pitch ↑ · E is 4 half-steps above C
-        </text>
-        {WHITE.map((k, i) => {
-          const on = k.semi === PRESSED;
-          const x = x0 + i * kw;
-          return (
-            <g key={`${k.name}${k.semi}`}>
-              <rect
-                x={x}
-                y={top}
-                width={kw}
-                height={bottom - top}
-                rx={2}
-                fill={on ? 'var(--color-amber)' : 'var(--color-ink)'}
-                stroke="var(--color-bg)"
-                strokeWidth="1.5"
-              />
-              <text
-                x={x + kw / 2}
-                y={bottom - 20}
-                textAnchor="middle"
-                fill="var(--color-bg)"
-                {...FONT}
-                fontWeight="700"
-              >
-                {k.name}
-              </text>
-              <text
-                x={x + kw / 2}
-                y={bottom - 7}
-                textAnchor="middle"
-                fill="var(--color-bg)"
-                {...SMALL}
-              >
-                {k.semi}
-              </text>
-            </g>
-          );
-        })}
-        {BLACK.map((k) => {
-          const cx = x0 + (k.after + 1) * kw;
-          return (
-            <g key={k.semi}>
-              <rect
-                x={cx - bw / 2}
-                y={top}
-                width={bw}
-                height={42}
-                rx={2}
-                fill="var(--color-well)"
-                stroke="var(--color-bg)"
-                strokeWidth="1"
-              />
-              <text x={cx} y={top + 35} textAnchor="middle" fill="var(--color-dim)" {...SMALL}>
-                {k.semi}
-              </text>
-            </g>
-          );
-        })}
-      </Pane>
-      <p className="m-0 text-[14px] text-dim">
-        Every key, black or white, is one half-step up. With pitch key tracking each key moves the
-        oscillator up a step; with filter key tracking it opens the filter a little more too.
-      </p>
+          ))}
+          <text
+            x={at(PRESSED)}
+            y={stepY(PRESSED) - 5}
+            textAnchor="middle"
+            fill="var(--color-amber)"
+            {...FONT}
+            fontWeight="700"
+          >
+            +4
+          </text>
+          <text x={6} y={14} fill="var(--color-dim)" {...SMALL}>
+            pitch ↑ · E is 4 half-steps above C
+          </text>
+          {WHITE.map((k, i) => {
+            const on = k.semi === PRESSED;
+            const x = x0 + i * kw;
+            return (
+              <g key={`${k.name}${k.semi}`}>
+                <rect
+                  x={x}
+                  y={top}
+                  width={kw}
+                  height={bottom - top}
+                  rx={2}
+                  fill={on ? 'var(--color-amber)' : 'var(--color-ink)'}
+                  stroke="var(--color-bg)"
+                  strokeWidth="1.5"
+                />
+                <text
+                  x={x + kw / 2}
+                  y={bottom - 20}
+                  textAnchor="middle"
+                  fill="var(--color-bg)"
+                  {...FONT}
+                  fontWeight="700"
+                >
+                  {k.name}
+                </text>
+                <text
+                  x={x + kw / 2}
+                  y={bottom - 7}
+                  textAnchor="middle"
+                  fill="var(--color-bg)"
+                  {...SMALL}
+                >
+                  {k.semi}
+                </text>
+              </g>
+            );
+          })}
+          {BLACK.map((k) => {
+            const cx = x0 + (k.after + 1) * kw;
+            return (
+              <g key={k.semi}>
+                <rect
+                  x={cx - bw / 2}
+                  y={top}
+                  width={bw}
+                  height={42}
+                  rx={2}
+                  fill="var(--color-well)"
+                  stroke="var(--color-bg)"
+                  strokeWidth="1"
+                />
+                <text x={cx} y={top + 35} textAnchor="middle" fill="var(--color-dim)" {...SMALL}>
+                  {k.semi}
+                </text>
+              </g>
+            );
+          })}
+        </Pane>
+        <div className="flex flex-col gap-2.5 text-[14px] text-dim">
+          <p className="m-0">
+            <Name>Pitch key tracking.</Name> Every key, black or white, is one half-step up, so each
+            key moves the oscillator up one step. Without it, every key would play the same note.
+          </p>
+          <p className="m-0">
+            <Name>Filter key tracking.</Name> The same steps can open the filter a little as you
+            play higher, so high notes do not sound muffled next to low ones.
+          </p>
+        </div>
+      </div>
     </Figure>
   );
 }

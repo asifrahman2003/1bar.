@@ -86,8 +86,9 @@ export function MelodySketcher() {
       }
       bodyClassName="flex flex-col gap-[18px] p-4 sm:p-5"
     >
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="flex min-w-0 flex-col gap-2 max-[820px]:w-full">
+      {/* The ideas on top; under them the options on the left and Play on the right, above the grid. */}
+      <div className="flex flex-col gap-3">
+        <div className="flex min-w-0 flex-col gap-2">
           <ChoiceGroup
             label="Write a new idea"
             labelClassName="label"
@@ -111,25 +112,29 @@ export function MelodySketcher() {
             placeholder="Pick a method"
           />
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {status ? (
-            <span
-              className="tag"
-              title={OPTIONS.statusHint}
-              style={{ '--tag': 'var(--color-faint)' } as CSSProperties}
-            >
-              {status}
-            </span>
-          ) : null}
-          <RevealToggle
-            open={open}
-            onToggle={() => setOpen((o) => !o)}
-            controls={OPTIONS_ID}
-            openLabel={OPTIONS.open}
-            closeLabel={OPTIONS.close}
-            color="var(--color-lime)"
-          />
-          <LoopButton running={running} />
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <RevealToggle
+              open={open}
+              onToggle={() => setOpen((o) => !o)}
+              controls={OPTIONS_ID}
+              openLabel={OPTIONS.open}
+              closeLabel={OPTIONS.close}
+              color="var(--color-lime)"
+            />
+            {status ? (
+              <span
+                className="tag"
+                title={OPTIONS.statusHint}
+                style={{ '--tag': 'var(--color-faint)' } as CSSProperties}
+              >
+                {status}
+              </span>
+            ) : null}
+          </div>
+          <div className="ml-auto">
+            <LoopButton running={running} />
+          </div>
         </div>
       </div>
 

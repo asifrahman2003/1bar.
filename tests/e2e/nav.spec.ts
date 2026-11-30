@@ -220,3 +220,75 @@ test.describe('mobile nav', () => {
     }
   });
 });
+
+test.describe('the highlight in the main nav', () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  /** Sample the highlight every frame for a while; report where it went relative to the nav. */
+  const track = (page: import('@playwright/test').Page) =>
+    page.evaluate(() => {
+      const w = window as unknown as { __nav: { dy: number; left: number }[] };
+      w.__nav = [];
+      const t0 = performance.now();
+      const tick = () => {
+        const list = document.querySelector('nav[aria-label="Main"] ul');
+        const pill = [
+          ...(list?.querySelectorAll<HTMLElement>('span[aria-hidden="true"]') ?? []),
+        ].find((el) => el.classList.contains('bg-amber') && el.getClientRects().length > 0);
+        if (list && pill) {
+          const a = list.getBoundingClientRect();
+          const b = pill.getBoundingClientRect();
+          w.__nav.push({ dy: Math.round(b.top - a.top), left: Math.round(b.left - a.left) });
+        }
+        if (performance.now() - t0 < 1500) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+  const samples = (page: import('@playwright/test').Page) =>
+    page.evaluate(() => (window as unknown as { __nav: { dy: number; left: number }[] }).__nav);
+
+  test('slides sideways inside the nav when a link is followed from a scrolled page', async ({
+    page,
+  }) => {
+    await page.goto('/library');
+    const nav = page.getByRole('navigation', { name: 'Main' });
+    await expect(nav.getByRole('link', { name: 'Library' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    await page.evaluate(() => window.scrollTo({ top: 1800, behavior: 'instant' }));
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(1500);
+    await track(page);
+    await nav.getByRole('link', { name: 'My notes' }).click();
+    await expect(page).toHaveURL(/\/notes$/);
+    await page.waitForTimeout(1600);
+    const seen = await samples(page);
+    expect(seen.length).toBeGreaterThan(20);
+    // It never leaves its row: the page resetting to the top must not carry it off.
+    expect(new Set(seen.map((s) => s.dy))).toEqual(new Set([seen[0]!.dy]));
+    // It moves right, from Library to My notes, through places in between.
+    const lefts = seen.map((s) => s.left);
+    expect(lefts.at(-1)!).toBeGreaterThan(lefts[0]! + 40);
+    expect([...lefts].sort((a, b) => a - b)).toEqual(lefts);
+    expect(new Set(lefts).size).toBeGreaterThan(4);
+  });
+
+  test('is in place on first load and sits under the current entry', async ({ page }) => {
+    await page.goto('/drums');
+    const write = page.getByRole('button', { name: 'Write' });
+    await expect(write).toHaveAttribute('aria-current', 'true');
+    const box = await write.boundingBox();
+    await expect
+      .poll(async () => {
+        const pill = await page.locator('nav[aria-label="Main"] ul > span').boundingBox();
+        return pill && box
+          ? Math.round(Math.abs(pill.x - box.x) + Math.abs(pill.width - box.width))
+          : -1;
+      })
+      .toBe(0);
+    // The home page has no entry, so nothing is highlighted.
+    await page.getByRole('link', { name: 'Onebar home' }).first().click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator('nav[aria-label="Main"] ul > span')).toHaveCSS('opacity', '0');
+  });
+});

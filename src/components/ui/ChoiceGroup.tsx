@@ -5,6 +5,11 @@ import { useId, type CSSProperties } from 'react';
 export interface Choice<T> {
   value: T;
   label: string;
+  /**
+   * A family this option belongs to. When options have groups, the chips are laid out as one
+   * labelled row per group and the dropdown uses `<optgroup>`. Keep each group's options together.
+   */
+  group?: string;
 }
 
 interface ChoiceGroupProps<T> {
@@ -65,25 +70,57 @@ export function ChoiceGroup<T>({
   const shown = resetSelect ? -1 : selected;
   const style = color ? ({ '--on': color } as CSSProperties) : undefined;
 
-  const chips = (
+  // Options in their groups, in the order the groups first appear. One unnamed group if none.
+  const groups: { name: string; items: { o: Choice<T>; i: number }[] }[] = [];
+  options.forEach((o, i) => {
+    const name = o.group ?? '';
+    const last = groups.at(-1);
+    if (last && last.name === name) last.items.push({ o, i });
+    else groups.push({ name, items: [{ o, i }] });
+  });
+  const grouped = groups.some((g) => g.name !== '');
+
+  const chip = ({ o, i }: { o: Choice<T>; i: number }) => (
+    <button
+      key={o.label}
+      type="button"
+      aria-pressed={action ? undefined : i === selected}
+      onClick={() => onChange(o.value)}
+      className={`opt ${ghost ? 'opt-ghost' : ''} ${chipClassName}`}
+      style={style}
+    >
+      {o.label}
+    </button>
+  );
+
+  const chips = grouped ? (
+    // One row per family: its name in a narrow left column, its chips beside it.
+    <div
+      role="group"
+      aria-label={labelClassName ? undefined : label}
+      aria-labelledby={labelClassName ? labelId : undefined}
+      className={`grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-1.5 ${useSelect ? 'hidden min-[821px]:grid' : 'grid'}`}
+    >
+      {groups.map((g) => (
+        <div key={g.name} role="group" aria-label={g.name} className="contents">
+          <span
+            aria-hidden="true"
+            className="font-mono text-[11px] tracking-[0.1em] whitespace-nowrap text-dim uppercase"
+          >
+            {g.name}
+          </span>
+          <div className="flex flex-wrap gap-1">{g.items.map(chip)}</div>
+        </div>
+      ))}
+    </div>
+  ) : (
     <div
       role="group"
       aria-label={labelClassName ? undefined : label}
       aria-labelledby={labelClassName ? labelId : undefined}
       className={`flex-wrap gap-1 ${useSelect ? 'hidden min-[821px]:flex' : 'flex'}`}
     >
-      {options.map((o, i) => (
-        <button
-          key={o.label}
-          type="button"
-          aria-pressed={action ? undefined : i === selected}
-          onClick={() => onChange(o.value)}
-          className={`opt ${ghost ? 'opt-ghost' : ''} ${chipClassName}`}
-          style={style}
-        >
-          {o.label}
-        </button>
-      ))}
+      {options.map((o, i) => chip({ o, i }))}
     </div>
   );
 
@@ -109,11 +146,21 @@ export function ChoiceGroup<T>({
             {placeholder}
           </option>
         ) : null}
-        {options.map((o, i) => (
-          <option key={o.label} value={String(i)}>
-            {o.label}
-          </option>
-        ))}
+        {grouped
+          ? groups.map((g) => (
+              <optgroup key={g.name} label={g.name}>
+                {g.items.map(({ o, i }) => (
+                  <option key={o.label} value={String(i)}>
+                    {o.label}
+                  </option>
+                ))}
+              </optgroup>
+            ))
+          : options.map((o, i) => (
+              <option key={o.label} value={String(i)}>
+                {o.label}
+              </option>
+            ))}
       </select>
       <svg
         aria-hidden="true"

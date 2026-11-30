@@ -196,6 +196,7 @@ export function OscillatorVoices() {
                     stroke={v.color}
                     strokeWidth="2.5"
                     strokeLinejoin="round"
+                    strokeLinecap="round"
                     vectorEffect="non-scaling-stroke"
                   />
                 </svg>
@@ -204,7 +205,7 @@ export function OscillatorVoices() {
               <button
                 type="button"
                 aria-label={`Hear it: ${v.name}`}
-                className={HEAR_BUTTON}
+                className={`${HEAR_BUTTON} mt-auto`}
                 data-playing={playing === id || undefined}
                 onClick={() =>
                   startDemo(id, { ...BASE, wave: v.wave, cut: 92, s: 60 }, VOICE_MIDI, false)
@@ -317,11 +318,12 @@ function TremoloArt({ moving }: { moving: number | null }) {
   const wave: string[] = [];
   const top: string[] = [];
   const bottom: string[] = [];
-  for (let i = 0; i <= 300; i++) {
-    const t = i / 300;
+  // 12 carrier cycles at 32 points each, so the peaks are drawn and follow the envelope.
+  for (let i = 0; i <= 384; i++) {
+    const t = i / 384;
     const x = (96 + t * 98).toFixed(1);
     wave.push(
-      `${i ? 'L' : 'M'}${x} ${(60 - 40 * env(t) * Math.sin(Math.PI * 2 * 11 * t)).toFixed(1)}`,
+      `${i ? 'L' : 'M'}${x} ${(60 - 40 * env(t) * Math.sin(Math.PI * 2 * 12 * t)).toFixed(1)}`,
     );
     top.push(`${i ? 'L' : 'M'}${x} ${(60 - 40 * env(t)).toFixed(1)}`);
     bottom.push(`${i ? 'L' : 'M'}${x} ${(60 + 40 * env(t)).toFixed(1)}`);
@@ -337,7 +339,13 @@ function TremoloArt({ moving }: { moving: number | null }) {
       ) : (
         cap
       )}
-      <path d={wave.join(' ')} fill="none" stroke="var(--color-blue)" strokeWidth="1.5" />
+      <path
+        d={wave.join(' ')}
+        fill="none"
+        stroke="var(--color-blue)"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
       <path d={top.join(' ')} fill="none" stroke="var(--color-violet)" strokeWidth="2.5" />
       <path
         d={bottom.join(' ')}
@@ -410,13 +418,16 @@ function VibratoArt({ moving }: { moving: number | null }) {
   );
 }
 
-/** A resonant low-pass in a 200×120 box, from 20 Hz to 20 kHz. */
+/**
+ * A resonant low-pass in a 200×120 box, from 20 Hz to 20 kHz. The slope is not clamped to the
+ * floor: the plot's clip path cuts it off, so the line leaves the box instead of running along it.
+ */
 function resonantPath(cut: number): string {
   const out: string[] = [];
   for (let i = 0; i <= 120; i++) {
     const f = 20 * Math.pow(1000, i / 120);
-    const db = 20 * Math.log10(Math.max(biquadMagnitude('lowpass', cut, 5, f), 1e-6));
-    const y = Math.min(112, Math.max(8, 52 - db * 2.2));
+    const db = 20 * Math.log10(Math.max(biquadMagnitude('lowpass', cut, 5, f, 192000), 1e-6));
+    const y = 56 - db * 2.2;
     out.push(`${i ? 'L' : 'M'}${(8 + logPosition(f) * 184).toFixed(1)} ${y.toFixed(1)}`);
   }
   return out.join(' ');
@@ -437,30 +448,36 @@ function WobbleArt({ moving }: { moving: number | null }) {
   );
   return (
     <>
+      <clipPath id="notes-wobble-plot">
+        <rect x={8} y={4} width={184} height={110} rx={3} />
+      </clipPath>
       <rect x={8} y={4} width={184} height={110} rx={3} fill="var(--color-well)" />
+      <g clipPath="url(#notes-wobble-plot)">
+        <path
+          d={WOBBLE_LOW}
+          fill="none"
+          stroke="var(--color-faint)"
+          strokeWidth="1.5"
+          strokeDasharray="3 4"
+        />
+        <path
+          d={WOBBLE_HIGH}
+          fill="none"
+          stroke="var(--color-faint)"
+          strokeWidth="1.5"
+          strokeDasharray="3 4"
+        />
+        {moving ? (
+          <Swing values="-26 0;26 0;-26 0" hz={moving}>
+            {curve}
+          </Swing>
+        ) : (
+          curve
+        )}
+      </g>
+      {/* The cutoff's travel, above the three peaks. */}
       <path
-        d={WOBBLE_LOW}
-        fill="none"
-        stroke="var(--color-faint)"
-        strokeWidth="1.5"
-        strokeDasharray="3 4"
-      />
-      <path
-        d={WOBBLE_HIGH}
-        fill="none"
-        stroke="var(--color-faint)"
-        strokeWidth="1.5"
-        strokeDasharray="3 4"
-      />
-      {moving ? (
-        <Swing values="-26 0;26 0;-26 0" hz={moving}>
-          {curve}
-        </Swing>
-      ) : (
-        curve
-      )}
-      <path
-        d="M78 106 H138 M78 106 l7 -4 v8 Z M138 106 l-7 -4 v8 Z"
+        d="M78 14 H128 M78 14 l7 -4 v8 Z M128 14 l-7 -4 v8 Z"
         stroke="var(--color-violet)"
         strokeWidth="2"
         fill="var(--color-violet)"
@@ -505,7 +522,7 @@ export function LfoTargets() {
                 type="button"
                 aria-label={`Hear it: ${t.name}`}
                 aria-pressed={on}
-                className={`${HEAR_BUTTON} aria-pressed:bg-amber aria-pressed:text-bg`}
+                className={`${HEAR_BUTTON} mt-auto aria-pressed:bg-amber aria-pressed:text-bg`}
                 onClick={() => (on ? stopDemo() : startDemo(t.id, t.params, t.midi, true))}
               >
                 Hear it

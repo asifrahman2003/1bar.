@@ -54,10 +54,10 @@ export function DrumMachine() {
       meta={bars === 1 ? '16 steps' : `${bars} bars · ${bars * 16} steps`}
       bodyClassName="flex flex-col gap-[18px] p-4 sm:p-5"
     >
-      {/* Pattern names are semi-bold in the design. A dropdown on phones. */}
+      {/* Styles in their families, one row each. A grouped dropdown on phones. */}
       <ChoiceGroup
         label="Drum style"
-        options={DRUM_PATTERNS.map((p, i) => ({ value: i, label: p.name }))}
+        options={DRUM_PATTERNS.map((p, i) => ({ value: i, label: p.name, group: p.family }))}
         value={patternIndex}
         onChange={choose}
         chipClassName="font-semibold"
@@ -73,7 +73,8 @@ export function DrumMachine() {
           </span>
           <p className="text-[14px] text-dim">{pat.note}</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        {/* Play is always the right-most control, also when these wrap under the style name. */}
+        <div className="ml-auto flex flex-wrap items-center gap-2">
           <LengthGridControls
             bars={bars}
             grid={grid}
@@ -107,7 +108,7 @@ export function DrumMachine() {
           </label>
           <button
             type="button"
-            className="btn-primary h-[46px]"
+            className="btn-primary ml-auto h-[46px]"
             aria-pressed={playing}
             onClick={() => togglePlayback('drums')}
           >

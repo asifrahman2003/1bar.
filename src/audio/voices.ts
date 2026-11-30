@@ -18,18 +18,33 @@ function noiseBuffer(ac: BaseAudioContext): AudioBuffer {
   return b;
 }
 
+/**
+ * The recipe for each drum voice: times in seconds, frequencies in hertz. The voices below are
+ * built from these, and the "what each drum is made of" drawing in My notes reads them too, so
+ * the picture always matches the sound.
+ */
+export const DRUM_RECIPES = {
+  /** A sine whose pitch falls from `from` to `to` in `sweep`, fading over `length`. */
+  kick: { from: 150, to: 45, sweep: 0.12, length: 0.35 },
+  /** Noise through a filter, fading over `length`. */
+  snare: { filter: 'bandpass', freq: 1800, length: 0.18 },
+  closedHat: { filter: 'highpass', freq: 7000, length: 0.05 },
+  openHat: { filter: 'highpass', freq: 6000, length: 0.3 },
+} as const;
+
 /** Sine kick with a fast pitch drop. */
 export function kick(ac: BaseAudioContext, t: number, velocity: number, dest: AudioNode): void {
   if (velocity <= 0) return;
   const o = ac.createOscillator();
   const g = ac.createGain();
-  o.frequency.setValueAtTime(150, t);
-  o.frequency.exponentialRampToValueAtTime(45, t + 0.12);
+  const k = DRUM_RECIPES.kick;
+  o.frequency.setValueAtTime(k.from, t);
+  o.frequency.exponentialRampToValueAtTime(k.to, t + k.sweep);
   g.gain.setValueAtTime(0.9 * velocity, t);
-  g.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+  g.gain.exponentialRampToValueAtTime(0.001, t + k.length);
   o.connect(g).connect(dest);
   o.start(t);
-  o.stop(t + 0.4);
+  o.stop(t + k.length + 0.05);
 }
 
 /** Filtered noise burst: snares, claps and hats. */
@@ -56,12 +71,13 @@ export function noiseHit(
   s.stop(t + dur + 0.02);
 }
 
+const { snare: SNARE, closedHat: CLOSED, openHat: OPEN } = DRUM_RECIPES;
 export const snare = (ac: BaseAudioContext, t: number, v: number, d: AudioNode) =>
-  noiseHit(ac, t, 'bandpass', 1800, 0.18, 0.6 * v, d);
+  noiseHit(ac, t, SNARE.filter, SNARE.freq, SNARE.length, 0.6 * v, d);
 export const closedHat = (ac: BaseAudioContext, t: number, v: number, d: AudioNode) =>
-  noiseHit(ac, t, 'highpass', 7000, 0.05, 0.4 * v, d);
+  noiseHit(ac, t, CLOSED.filter, CLOSED.freq, CLOSED.length, 0.4 * v, d);
 export const openHat = (ac: BaseAudioContext, t: number, v: number, d: AudioNode) =>
-  noiseHit(ac, t, 'highpass', 6000, 0.3, 0.4 * v, d);
+  noiseHit(ac, t, OPEN.filter, OPEN.freq, OPEN.length, 0.4 * v, d);
 
 /** A soft sawtooth chord with a closing low-pass, used for every chord preview. */
 export function chordStab(

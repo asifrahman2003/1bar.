@@ -262,7 +262,8 @@ export function BassBuilder() {
             </div>
           ))}
         </div>
-        <div className="flex flex-wrap gap-1.5">
+        {/* Play is always the right-most control, also when these wrap under the chord blocks. */}
+        <div className="ml-auto flex flex-wrap gap-1.5">
           <OptionButton on={drumsOn} onClick={() => setChords({ drumsInLoop: !drumsOn })}>
             Drums
           </OptionButton>
@@ -274,7 +275,7 @@ export function BassBuilder() {
           </OptionButton>
           <button
             type="button"
-            className="btn-primary"
+            className="btn-primary ml-auto"
             aria-pressed={playing}
             onClick={() => togglePlayback('bass')}
           >

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { NAV, isCurrent, type NavGroup } from '@/content/site';
 
@@ -19,17 +19,25 @@ const buttonOf = (id: string) => document.getElementById(`nav-btn-${id}`);
 const linksOf = (id: string) =>
   Array.from(document.querySelectorAll<HTMLElement>(`#nav-panel-${id} a`));
 
-/** One amber highlight shared by every entry, so it slides to the current section. */
+/**
+ * The amber highlight behind the current entry. Each entry draws its own (`ActivePill`), which
+ * is what the server sends and what shows before the page is interactive. Once mounted, a
+ * single `SLIDER` inside the list takes over and slides to the current entry.
+ *
+ * The slider is placed from the entry's position inside the list, so page scroll cannot affect
+ * it. (A shared-layout animation measured against the page did: following a link from a
+ * scrolled page, which then resets to the top, made the highlight fly in from far below.)
+ */
 function ActivePill() {
   return (
-    <motion.span
-      layoutId="nav-active"
+    <span
       aria-hidden="true"
-      className="absolute inset-0 z-0 rounded-[6px] bg-amber"
-      transition={{ type: 'spring', stiffness: 420, damping: 36 }}
+      className="absolute inset-0 z-0 rounded-[6px] bg-amber group-data-[slider=on]/nav:hidden"
     />
   );
 }
+const SLIDE =
+  'transform 320ms cubic-bezier(0.22, 1, 0.36, 1), width 320ms cubic-bezier(0.22, 1, 0.36, 1)';
 
 /**
  * The desktop main nav: Write, Build and Finish open small menus of their pages; Library and
@@ -44,6 +52,12 @@ export function MainNav() {
   const [openId, setOpenId] = useState<string | null>(null);
   const [lastPath, setLastPath] = useState(pathname);
   const navRef = useRef<HTMLElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const sliderRef = useRef<HTMLSpanElement>(null);
+  /** Whether the slider is showing, so it never slides in from a stale place. */
+  const sliderShown = useRef(false);
+  /** Where the slider was last put, inside the list. */
+  const sliderAt = useRef<{ x: number; y: number; w: number } | null>(null);
   const timer = useRef<number | undefined>(undefined);
   /** The group that hover opened, so a click soon after keeps it open instead of closing it. */
   const hoverOpened = useRef<string | null>(null);
@@ -76,6 +90,45 @@ export function MainNav() {
   }, [openId]);
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  // Put the slider behind the current entry: on every page change, and when the list changes
+  // size (fonts loading, the window crossing 1280px). It writes to the element, not to state.
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    const slider = sliderRef.current;
+    if (!list || !slider) return;
+    const place = (slide: boolean) => {
+      const current = list.querySelector<HTMLElement>('[data-nav-current]');
+      if (!current) {
+        // The home page has no entry: no highlight.
+        slider.style.opacity = '0';
+        sliderShown.current = false;
+        list.dataset.slider = 'on';
+        return;
+      }
+      const box = list.getBoundingClientRect();
+      const r = current.getBoundingClientRect();
+      const x = Math.round((r.left - box.left - list.clientLeft) * 100) / 100;
+      const y = Math.round((r.top - box.top - list.clientTop) * 100) / 100;
+      const w = Math.round(r.width * 100) / 100;
+      const at = sliderAt.current;
+      // Already there (a size callback with nothing to do): leave a slide in progress alone.
+      if (sliderShown.current && at && at.x === x && at.y === y && at.w === w) return;
+      const still = !slide || !sliderShown.current || reduce;
+      slider.style.transition = still ? 'none' : SLIDE;
+      slider.style.transform = `translate(${x}px, ${y}px)`;
+      slider.style.width = `${w}px`;
+      slider.style.height = `${r.height}px`;
+      sliderAt.current = { x, y, w };
+      slider.style.opacity = '1';
+      sliderShown.current = true;
+      list.dataset.slider = 'on';
+    };
+    place(true);
+    const sizes = new ResizeObserver(() => place(false));
+    sizes.observe(list);
+    return () => sizes.disconnect();
+  }, [pathname, reduce]);
 
   const onButtonKey = (e: KeyboardEvent, id: string) => {
     if (e.key !== 'ArrowDown') return;
@@ -127,6 +180,7 @@ export function MainNav() {
           aria-expanded={open}
           aria-controls={`nav-panel-${g.id}`}
           aria-current={active ? 'true' : undefined}
+          data-nav-current={active || undefined}
           onClick={() => {
             clearTimer();
             const pinHover = open && hoverOpened.current === g.id;
@@ -191,7 +245,15 @@ export function MainNav() {
 
   return (
     <nav ref={navRef} aria-label="Main" className="max-[820px]:hidden">
-      <ul className="flex gap-1 rounded-[10px] border border-line bg-inset p-1">
+      <ul
+        ref={listRef}
+        className="group/nav relative flex gap-1 rounded-[10px] border border-line bg-inset p-1"
+      >
+        <span
+          ref={sliderRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0 left-0 z-0 hidden rounded-[6px] bg-amber group-data-[slider=on]/nav:block"
+        />
         {NAV.map((entry) => {
           if (entry.kind === 'group') return group(entry, entry.id === lastGroup);
           const active = isCurrent(entry.href, pathname);
@@ -200,6 +262,7 @@ export function MainNav() {
               <Link
                 href={entry.href}
                 aria-current={active ? 'page' : undefined}
+                data-nav-current={active || undefined}
                 className={pillClass(active)}
               >
                 {active ? <ActivePill /> : null}

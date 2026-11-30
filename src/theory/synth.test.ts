@@ -54,7 +54,6 @@ describe('waveforms', () => {
   it('draws two cycles inside the 400×120 box', () => {
     for (const w of ['sine', 'triangle', 'square', 'sawtooth'] as const) {
       const pts = wavePoints(w);
-      expect(pts).toHaveLength(201);
       expect(pts[0]![0]).toBe(0);
       expect(pts.at(-1)![0]).toBe(400);
       for (const [, y] of pts) {
@@ -63,6 +62,19 @@ describe('waveforms', () => {
       }
     }
     expect(wavePath('sine').startsWith('M0 ')).toBe(true);
+  });
+
+  it('draws square and saw edges exactly vertical, with no stray edge at the end', () => {
+    for (const w of ['square', 'sawtooth'] as const) {
+      const pts = wavePoints(w);
+      // The last segment is not a vertical edge.
+      expect(pts.at(-1)![0]).not.toBe(pts.at(-2)![0]);
+    }
+    expect(wavePath('square')).toBe(
+      'M0 14 L100 14 L100 106 L200 106 L200 14 L300 14 L300 106 L400 106',
+    );
+    expect(wavePath('sawtooth')).toBe('M0 106 L200 14 L200 106 L400 14');
+    expect(wavePath('triangle')).toBe('M0 60 L50 14 L150 106 L200 60 L250 14 L350 106 L400 60');
   });
 
   it('gives each wave its harmonic recipe', () => {

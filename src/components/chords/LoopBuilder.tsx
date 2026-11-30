@@ -127,7 +127,7 @@ export function LoopBuilder() {
               ))
             )}
           </div>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="ml-auto flex flex-wrap justify-end gap-1.5">
             <button
               type="button"
               aria-pressed={drumsInLoop}
