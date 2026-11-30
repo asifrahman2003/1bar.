@@ -4,7 +4,7 @@ export const HERO = {
   kicker: 'FROM FIRST LOOP TO FINISHED TRACK',
   headline: ['Everything', 'you need to', 'finish a track.'] as const,
   intro:
-    'Chords, drums, arrangement, recording, mixing and your own studio notes, laid out in the order you build a track in Ableton.',
+    'Chords, drums, arrangement, recording, mixing and your own studio notes, laid out in the order you build a track in Ableton Live.',
   primary: { label: 'Start with a key and some chords', href: '/chords' },
   playLabel: 'Play a beat',
   stopLabel: 'Stop the beat',
@@ -180,7 +180,7 @@ export const DIGEST_LINK_LABEL = 'Read the note';
 /** The row under the cards that links to every group of notes. */
 export const NOTE_GROUPS_LABEL = 'All notes by group';
 
-export const SHORTCUTS_TITLE = 'Ableton keys from your notes';
+export const SHORTCUTS_TITLE = 'Ableton Live keys from your notes';
 
 /** Live shortcuts from the owner's notes (macOS). */
 export const SHORTCUTS: readonly { label: string; keys: string }[] = [

@@ -2,8 +2,14 @@ export const SITE = {
   name: 'Onebar',
   tagline: 'Start with one bar. Build from there.',
   description:
-    'Music theory shortcuts, charts and studio notes for getting ideas into Ableton faster.',
+    'Music theory shortcuts, charts and studio notes for getting ideas into Ableton Live faster.',
   author: 'Asifur Rahman',
+  /** The owner's portfolio, linked from their name in the footer. */
+  portfolio: 'https://iamasiff.com',
+  /** The version, shown beside the wordmark and in the footer. Keep in step with package.json. */
+  version: '0.1.0',
+  /** Release stage, said in the footer and to screen readers. */
+  stage: 'beta',
   github: 'https://github.com/asifrahman2003/1bar.',
 } as const;
 

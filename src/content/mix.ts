@@ -541,7 +541,7 @@ export const STOCK_SETUP = {
   intro:
     "You can make a whole track with Live 12 Standard's stock instruments and effects. No paid plugins.",
   caption: 'Stock instruments and effects for each part of a track, in Live 12 Standard',
-  columns: { element: 'Musical element', device: 'Ableton device', purpose: 'Purpose' },
+  columns: { element: 'Musical element', device: 'Ableton Live device', purpose: 'Purpose' },
 } as const;
 
 export const STOCK_ROWS: readonly StockRow[] = [

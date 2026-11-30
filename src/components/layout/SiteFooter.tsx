@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { FOOTER_COLUMNS, SITE } from '@/content/site';
+import { VersionBadge } from './VersionBadge';
 
 const external = (href: string) => /^https?:\/\//.test(href);
 
@@ -52,7 +53,24 @@ export function SiteFooter() {
           ))}
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line py-5 text-[13px] text-dim">
-          <span>Built by {SITE.author}</span>
+          <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+            <span>
+              Built by{' '}
+              <a
+                href={SITE.portfolio}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-ink underline decoration-faint underline-offset-2 transition-colors hover:text-amber hover:decoration-amber"
+              >
+                {SITE.author}
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </span>
+            <span className="sr-only">
+              Version {SITE.version} {SITE.stage}
+            </span>
+            <VersionBadge />
+          </span>
           <a
             href={SITE.github}
             target="_blank"

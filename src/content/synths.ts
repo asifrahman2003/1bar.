@@ -503,7 +503,7 @@ export const INSTRUMENTS: readonly Instrument[] = [
     name: 'External Instrument',
     group: 'containers',
     color: 'var(--color-orange)',
-    what: 'Connects Ableton to external hardware instruments.',
+    what: 'Connects Ableton Live to external hardware instruments.',
     use: 'Playing a hardware synth from a MIDI clip and hearing it back in Live.',
     source: 'notes',
   },

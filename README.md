@@ -2,6 +2,8 @@
 
 ![Onebar home](docs/screenshots/home.png)
 
+**Version 0.1.0, beta.** It works end to end, but pages and content are still changing.
+
 Music theory shortcuts, playable charts and studio notes for Ableton Live producers. Everything that can make a sound does, right in the browser. **Start with one bar. Build from there.**
 
 ## Run it

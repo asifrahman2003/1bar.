@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { SITE } from '@/content/site';
+import { VersionBadge } from './VersionBadge';
 
 const BARS = [
   { h: 8, c: 'var(--color-pink)', d: '0s' },
@@ -7,12 +9,12 @@ const BARS = [
   { h: 11, c: 'var(--color-green)', d: '0.45s' },
 ];
 
-/** The "1bar." wordmark with the small animated level meter. */
+/** The "1bar." wordmark with the small animated level meter and the version. */
 export function Wordmark() {
   return (
     <Link
       href="/"
-      aria-label="Onebar home"
+      aria-label={`${SITE.name} home, version ${SITE.version} ${SITE.stage}`}
       className="flex min-h-11 items-center gap-2.5 font-display text-xl font-semibold tracking-tight text-ink"
     >
       <span aria-hidden="true" className="flex h-[22px] items-end gap-[2px]">
@@ -27,6 +29,7 @@ export function Wordmark() {
       <span>
         1bar<span className="text-amber">.</span>
       </span>
+      <VersionBadge compact />
     </Link>
   );
 }

@@ -292,3 +292,17 @@ test.describe('the highlight in the main nav', () => {
     await expect(page.locator('nav[aria-label="Main"] ul > span')).toHaveCSS('opacity', '0');
   });
 });
+
+test('the site shows its version beside the wordmark and in the footer', async ({ page }) => {
+  await page.goto('/');
+  const home = page.getByRole('banner').getByRole('link', { name: /Onebar home/ });
+  await expect(home).toHaveAccessibleName('Onebar home, version 0.1.0 beta');
+  await expect(home).toContainText('v0.1.0');
+  await expect(home).toContainText('beta');
+  const footer = page.getByRole('contentinfo');
+  await expect(footer).toContainText('Version 0.1.0 beta');
+  // The owner's name links to their portfolio, in a new tab.
+  const name = footer.getByRole('link', { name: /Asifur Rahman/ });
+  await expect(name).toHaveAttribute('href', 'https://iamasiff.com');
+  await expect(name).toHaveAttribute('target', '_blank');
+});
