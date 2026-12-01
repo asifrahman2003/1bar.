@@ -2,6 +2,7 @@
 
 import { useSynth } from '@/store/synth';
 import { playSynthNote } from '@/audio/synth';
+import { SYNTH_EXTRAS_OFF } from '@/theory/synth';
 import { ROLES } from '@/content/synths';
 import { HEAR_BUTTON } from './WaveCards';
 import { WithSuiteTags } from '@/components/ui/SuiteTag';
@@ -36,7 +37,9 @@ export function RoleCards() {
               aria-label={`Hear the idea: ${r.name}`}
               onClick={() => {
                 const p = r.preset!;
-                useSynth.getState().apply(p);
+                // The roles only name the basic controls: switch the rest off, so a detune or
+                // sub left on in the playground does not colour the example.
+                useSynth.getState().apply({ ...SYNTH_EXTRAS_OFF, ...p });
                 // `note` is the pitch that sounds; the synth adds the preset's octave back.
                 playSynthNote(r.note - 12 * (p.oct ?? 0));
               }}

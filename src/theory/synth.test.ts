@@ -1,7 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_SYNTH,
+  DETUNE_MIX,
+  KEY_TRACK_PIVOT,
+  LFO_DIVISIONS,
+  SYNTH_EXTRAS_OFF,
   adsrPoints,
+  detuneVoices,
+  filterEnvCents,
+  keyTrackCents,
+  lfoDivision,
+  lfoRateHz,
+  subGain,
+  syncedLfoHz,
   biquadMagnitude,
   cutoffHz,
   envSeconds,
@@ -147,9 +158,128 @@ describe('envelope and LFO', () => {
   });
 
   it('flattens the LFO when it is off', () => {
-    expect(lfoPoints({ lfo: 'off', rate: 50, depth: 100 }).every(([, y]) => y === 60)).toBe(true);
-    const on = lfoPoints({ lfo: 'filter', rate: 50, depth: 100 });
+    const lfo = { ...DEFAULT_SYNTH, rate: 50, depth: 100 };
+    expect(lfoPoints({ ...lfo, lfo: 'off' }).every(([, y]) => y === 60)).toBe(true);
+    const on = lfoPoints({ ...lfo, lfo: 'filter' });
     expect(Math.min(...on.map(([, y]) => y))).toBeLessThan(20);
+  });
+});
+
+describe('the extra controls', () => {
+  it('are all off by default', () => {
+    expect(DEFAULT_SYNTH).toMatchObject(SYNTH_EXTRAS_OFF);
+    expect(
+      DEFAULT_SYNTH.detune + DEFAULT_SYNTH.sub + DEFAULT_SYNTH.fenv + DEFAULT_SYNTH.ktrack,
+    ).toBe(0);
+    expect(DEFAULT_SYNTH.shape).toBe('sine');
+    expect(DEFAULT_SYNTH.sync).toBe(false);
+  });
+
+  it('detune leaves one oscillator alone at 0 and spreads two around the pitch', () => {
+    expect(detuneVoices(0)).toEqual({ main: 0, copy: 0, mainGain: 1, copyGain: 0 });
+    expect(detuneVoices(20)).toEqual({
+      main: -10,
+      copy: 10,
+      mainGain: DETUNE_MIX,
+      copyGain: DETUNE_MIX,
+    });
+    // Never wider than half a semitone.
+    expect(detuneVoices(500).copy).toBe(25);
+    expect(detuneVoices(-5).copyGain).toBe(0);
+  });
+
+  it('maps the sub and the envelope amount', () => {
+    expect(subGain(0)).toBe(0);
+    expect(subGain(50)).toBeCloseTo(0.5);
+    expect(subGain(100)).toBe(1);
+    expect(filterEnvCents(0)).toBe(0);
+    // Half way is two octaves; all the way is four.
+    expect(filterEnvCents(50)).toBe(2400);
+    expect(filterEnvCents(100)).toBe(4800);
+  });
+
+  it('key tracking opens the filter for higher notes, around C2', () => {
+    expect(keyTrackCents(72, 0)).toBe(0);
+    expect(keyTrackCents(KEY_TRACK_PIVOT, 100)).toBe(0);
+    // At 100 % an octave up moves the cutoff an octave up; at 50 %, half of that.
+    expect(keyTrackCents(KEY_TRACK_PIVOT + 12, 100)).toBe(1200);
+    expect(keyTrackCents(KEY_TRACK_PIVOT + 12, 50)).toBe(600);
+    expect(keyTrackCents(KEY_TRACK_PIVOT - 12, 100)).toBe(-1200);
+  });
+
+  it('syncs the LFO to the tempo as a note value', () => {
+    // At 120 BPM a beat is half a second: a quarter note is 2 Hz, a bar is 0.5 Hz.
+    expect(syncedLfoHz(120, 1)).toBeCloseTo(2);
+    expect(syncedLfoHz(120, 4)).toBeCloseTo(0.5);
+    expect(LFO_DIVISIONS.map((d) => d.label)).toEqual(['1/1', '1/2', '1/4', '1/8', '1/8T', '1/16']);
+    // An eighth triplet: three in a beat.
+    expect(syncedLfoHz(120, lfoDivision(4).beats)).toBeCloseTo(6);
+    expect(lfoDivision(99).label).toBe('1/16');
+    expect(lfoDivision(-1).label).toBe('1/1');
+  });
+
+  it('uses the knob when free and the tempo when synced', () => {
+    const p = { rate: 50, sync: false, div: 3 };
+    expect(lfoRateHz(p, 120)).toBeCloseTo(lfoHz(50));
+    expect(lfoRateHz({ ...p, sync: true }, 120)).toBeCloseTo(4);
+    expect(lfoRateHz({ ...p, sync: true }, 60)).toBeCloseTo(2);
+  });
+});
+
+describe('LFO shapes on the graph', () => {
+  // 1/4 at 120 BPM is 2 Hz: four cycles in the graph's two seconds, 100 px each.
+  const base = { ...DEFAULT_SYNTH, lfo: 'filter', depth: 100, sync: true, div: 2 } as const;
+  const TOP = 14;
+  const BOTTOM = 106;
+
+  it('draws a sine by default, as before', () => {
+    const pts = lfoPoints({ ...base, shape: 'sine' }, 120);
+    expect(pts).toHaveLength(201);
+    expect(pts[0]).toEqual([0, 60]);
+    // A quarter of a cycle in, it is at the top.
+    expect(pts[12]?.[1]).toBeLessThan(15.5);
+  });
+
+  it('draws a square with vertical edges, starting high', () => {
+    const pts = lfoPoints({ ...base, shape: 'square' }, 120);
+    expect(pts.slice(0, 4)).toEqual([
+      [0, TOP],
+      [50, TOP],
+      [50, BOTTOM],
+      [100, BOTTOM],
+    ]);
+    expect(new Set(pts.map(([, y]) => y))).toEqual(new Set([TOP, BOTTOM]));
+  });
+
+  it('draws a saw that rises and drops, and a triangle with straight sides', () => {
+    expect(lfoPoints({ ...base, shape: 'sawtooth' }, 120).slice(0, 4)).toEqual([
+      [0, 60],
+      [50, TOP],
+      [50, BOTTOM],
+      [100, 60],
+    ]);
+    expect(lfoPoints({ ...base, shape: 'triangle' }, 120).slice(0, 4)).toEqual([
+      [0, 60],
+      [25, TOP],
+      [75, BOTTOM],
+      [100, 60],
+    ]);
+  });
+
+  it('stays inside the box when the last cycle does not fit, and scales with depth', () => {
+    for (const shape of ['triangle', 'square', 'sawtooth'] as const) {
+      const pts = lfoPoints({ ...base, shape, sync: false, rate: 37 });
+      expect(pts.every(([x]) => x >= 0 && x <= 400)).toBe(true);
+      expect(pts[pts.length - 1]?.[0]).toBeCloseTo(400);
+    }
+    const half = lfoPoints({ ...base, shape: 'square', depth: 50 }, 120);
+    expect(half[0]).toEqual([0, 37]);
+  });
+
+  it('draws faster when the tempo goes up', () => {
+    const slow = lfoPoints({ ...base, shape: 'square' }, 60);
+    const fast = lfoPoints({ ...base, shape: 'square' }, 120);
+    expect(fast.length).toBeGreaterThan(slow.length);
   });
 });
 

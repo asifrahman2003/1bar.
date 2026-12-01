@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import { Panel } from '@/components/ui/Panel';
 import { OptionButton } from '@/components/ui/OptionButton';
 import { useSynth } from '@/store/synth';
+import { useTransport } from '@/store/transport';
 import { playSynthNote } from '@/audio/synth';
 import {
   FILTER_ZERO_DB_Y,
@@ -15,6 +16,9 @@ import {
   filteredHarmonics,
   formatHz,
   formatSeconds,
+  LFO_DIVISIONS,
+  DETUNE_MAX,
+  lfoDivision,
   lfoHz,
   lfoPath,
   wavePath,
@@ -24,8 +28,10 @@ import {
   FILTER_OPTIONS,
   LFO_NOTES,
   LFO_OPTIONS,
+  LFO_SHAPE_OPTIONS,
   OCTAVE_OPTIONS,
   PREVIEW_MIDI,
+  SYNTH_CONTROL_COPY as COPY,
   SYNTH_PRESETS,
   WAVE_OPTIONS,
 } from '@/content/synths';
@@ -38,6 +44,11 @@ const BLUE = 'var(--color-blue)';
 const VIOLET = 'var(--color-violet)';
 
 const s = useSynth.getState;
+
+/** Two sliders side by side, so a panel gains two controls for the height of one. */
+const SLIDER_PAIR = 'grid grid-cols-2 gap-3';
+/** The line under a panel's controls that says what they do. */
+const NOTE = 'm-0 text-[14px] text-dim';
 
 function Presets() {
   return (
@@ -68,6 +79,8 @@ function Oscillator() {
   const ft = useSynth((x) => x.ft);
   const cut = useSynth((x) => x.cut);
   const res = useSynth((x) => x.res);
+  const detune = useSynth((x) => x.detune);
+  const sub = useSynth((x) => x.sub);
   const levels = useMemo(
     () => filteredHarmonics({ wave, oct, ft, cut, res }),
     [wave, oct, ft, cut, res],
@@ -119,6 +132,25 @@ function Oscillator() {
           </OptionButton>
         ))}
       </div>
+      <div className={SLIDER_PAIR}>
+        <Slider
+          label={COPY.detune}
+          value={detune}
+          max={DETUNE_MAX}
+          readout={detune === 0 ? 'Off' : `${detune} ct`}
+          color={AMBER}
+          onChange={(v) => s().setKnob('detune', v)}
+        />
+        <Slider
+          label={COPY.sub}
+          value={sub}
+          max={100}
+          readout={sub === 0 ? 'Off' : `${sub} %`}
+          color={AMBER}
+          onChange={(v) => s().setKnob('sub', v)}
+        />
+      </div>
+      <p className={NOTE}>{COPY.oscNote}</p>
     </Panel>
   );
 }
@@ -127,6 +159,8 @@ function Filter() {
   const ft = useSynth((x) => x.ft);
   const cut = useSynth((x) => x.cut);
   const res = useSynth((x) => x.res);
+  const fenv = useSynth((x) => x.fenv);
+  const ktrack = useSynth((x) => x.ktrack);
   const name = FILTER_OPTIONS.find((o) => o.value === ft)?.label ?? ft;
   const cutTxt = formatHz(cutoffHz(cut));
 
@@ -180,6 +214,25 @@ function Filter() {
         color={GREEN}
         onChange={(v) => s().setKnob('res', v)}
       />
+      <div className={SLIDER_PAIR}>
+        <Slider
+          label={COPY.fenv}
+          value={fenv}
+          max={100}
+          readout={fenv === 0 ? 'Off' : `${fenv} %`}
+          color={GREEN}
+          onChange={(v) => s().setKnob('fenv', v)}
+        />
+        <Slider
+          label={COPY.ktrack}
+          value={ktrack}
+          max={100}
+          readout={ktrack === 0 ? 'Off' : `${ktrack} %`}
+          color={GREEN}
+          onChange={(v) => s().setKnob('ktrack', v)}
+        />
+      </div>
+      <p className={NOTE}>{COPY.filterNote}</p>
     </Panel>
   );
 }
@@ -238,6 +291,7 @@ function Envelope() {
         color={BLUE}
         onChange={(v) => s().setKnob('r', v)}
       />
+      <p className={NOTE}>{COPY.envNote}</p>
     </Panel>
   );
 }
@@ -246,7 +300,14 @@ function Lfo() {
   const lfo = useSynth((x) => x.lfo);
   const rate = useSynth((x) => x.rate);
   const depth = useSynth((x) => x.depth);
-  const rateTxt = `${lfoHz(rate).toFixed(1)} Hz`;
+  const shape = useSynth((x) => x.shape);
+  const sync = useSynth((x) => x.sync);
+  const div = useSynth((x) => x.div);
+  const bpm = useTransport((x) => x.bpm);
+  const note = lfoDivision(div).label;
+  const rateTxt = sync ? note : `${lfoHz(rate).toFixed(1)} Hz`;
+  const rateSaid = sync ? `${note} notes at ${bpm} BPM` : rateTxt;
+  const shapeName = LFO_SHAPE_OPTIONS.find((o) => o.value === shape)?.label ?? shape;
   const target = LFO_OPTIONS.find((o) => o.value === lfo)?.label.toLowerCase() ?? lfo;
 
   return (
@@ -257,13 +318,13 @@ function Lfo() {
       bodyClassName="flex flex-col gap-3 p-3.5"
     >
       <Graph
-        path={lfoPath({ lfo, rate, depth })}
+        path={lfoPath({ lfo, rate, depth, shape, sync, div }, bpm)}
         color={VIOLET}
         baseline={60}
         label={
           lfo === 'off'
             ? 'LFO off, a flat line'
-            : `LFO wave over two seconds: ${rateTxt} to ${target}, depth ${depth}%`
+            : `${shapeName} LFO wave over two seconds: ${rateSaid} to ${target}, depth ${depth}%`
         }
       />
       <div className={OPTION_ROW}>
@@ -278,13 +339,45 @@ function Lfo() {
           </OptionButton>
         ))}
       </div>
+      <div role="group" aria-label={COPY.shapeGroup} className={OPTION_ROW}>
+        {LFO_SHAPE_OPTIONS.map((o) => (
+          <OptionButton
+            key={o.value}
+            on={shape === o.value}
+            color={VIOLET}
+            label={o.aria}
+            onClick={() => s().apply({ shape: o.value })}
+          >
+            {o.label}
+          </OptionButton>
+        ))}
+      </div>
+      <div role="group" aria-label={COPY.rateGroup} className={OPTION_ROW}>
+        <OptionButton
+          on={!sync}
+          color={VIOLET}
+          label={COPY.freeLabel}
+          onClick={() => s().apply({ sync: false })}
+        >
+          {COPY.free}
+        </OptionButton>
+        <OptionButton
+          on={sync}
+          color={VIOLET}
+          label={COPY.syncLabel}
+          onClick={() => s().apply({ sync: true })}
+        >
+          {COPY.sync}
+        </OptionButton>
+      </div>
+      {/* Synced, the same slider steps through note values instead of hertz. */}
       <Slider
         label="RATE"
-        value={rate}
-        max={100}
+        value={sync ? div : rate}
+        max={sync ? LFO_DIVISIONS.length - 1 : 100}
         readout={rateTxt}
         color={VIOLET}
-        onChange={(v) => s().setKnob('rate', v)}
+        onChange={(v) => s().setKnob(sync ? 'div' : 'rate', v)}
       />
       <Slider
         label="DEPTH"
@@ -294,8 +387,8 @@ function Lfo() {
         color={VIOLET}
         onChange={(v) => s().setKnob('depth', v)}
       />
-      <p className="text-[14px] text-dim" aria-live="polite">
-        {LFO_NOTES[lfo]}
+      <p className={NOTE} aria-live="polite">
+        {LFO_NOTES[lfo]} {sync ? COPY.syncOn : COPY.syncOff}
       </p>
     </Panel>
   );

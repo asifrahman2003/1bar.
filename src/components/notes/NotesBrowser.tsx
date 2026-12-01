@@ -109,7 +109,8 @@ export function NotesBrowser({ notes, bodies }: NotesBrowserProps) {
       const y = window.scrollY;
       const header =
         parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 0;
-      const height = nav.offsetHeight;
+      // The exact height: offsetHeight rounds, and the list is rarely a whole number of pixels.
+      const height = nav.getBoundingClientRect().height;
       const highest = header + MARGIN; // Top of the list just under the header.
       const lowest = window.innerHeight - height - MARGIN; // Bottom of the list just in view.
       if (!side.matches || lowest >= highest) {

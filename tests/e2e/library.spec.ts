@@ -36,11 +36,12 @@ test('the detail panel sticks below the header on desktop only', async ({ page }
     .poll(() =>
       detail.evaluate(
         (el) =>
+          // The exact header height: the offset is not rounded to whole pixels.
           parseFloat(getComputedStyle(el).top) -
-          (document.querySelector('header')?.offsetHeight ?? 0),
+          (document.querySelector('header')?.getBoundingClientRect().height ?? 0),
       ),
     )
-    .toBe(16);
+    .toBeCloseTo(16, 2);
 
   await page.setViewportSize({ width: 375, height: 800 });
   await expect(detail).toHaveCSS('position', 'static');

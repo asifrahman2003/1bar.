@@ -583,10 +583,10 @@ test.describe('My notes: the study guides', () => {
   }
 });
 
-test.describe('My notes: When you get Live Suite', () => {
+test.describe('My notes: What Live Suite adds', () => {
   test('maps and explains every Suite device, with the Standard route', async ({ page }) => {
     await page.goto('/notes#when-you-get-suite');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('When you get Live Suite');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('What Live Suite adds');
     const note = page.locator('#note');
     await expect(
       note.getByRole('img', { name: /grouped by job.*Roar, in Standard use/ }),
@@ -597,7 +597,7 @@ test.describe('My notes: When you get Live Suite', () => {
         .filter({ has: page.getByText(device, { exact: true }) })
         .last();
       await expect(card).toContainText('Try first.');
-      await expect(card).toContainText('In Standard now');
+      await expect(card).toContainText('In Standard');
     }
     await expect(note.getByRole('listitem').filter({ hasText: 'Try first.' })).toHaveCount(11);
   });

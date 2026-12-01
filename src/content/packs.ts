@@ -278,7 +278,7 @@ export const PACKS: readonly Pack[] = [
     mb: null,
     job: 'Suite devices',
     what: 'A synth with two engines you can layer or blend. It responds to MPE and can lock to a scale.',
-    use: 'Leads and pads that move as you play. See When you get Live Suite.',
+    use: 'Leads and pads that move as you play. See What Live Suite adds.',
   },
   {
     name: 'Granulator III',

@@ -29,6 +29,339 @@ test.describe('Synths page', () => {
     );
   });
 
+  test('the loop plays the synth, lights its keys and stops', async ({ page }) => {
+    await page.goto('/synths');
+    const play = page.getByRole('button', { name: 'Play loop' });
+    await expect(play).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.getByRole('group', { name: /^Arp loop, one bar/ })).toBeVisible();
+
+    // Pick a pattern first: the piano roll redraws and says where its notes are.
+    const patterns = page.getByRole('group', { name: 'Loop pattern' });
+    await patterns.getByRole('button', { name: 'Long note' }).click();
+    const roll = page.getByRole('group', { name: /^Long note loop, one bar/ });
+    await expect(roll).toHaveAccessibleName(/C2 at 1\.1\.1/);
+    // The note covers its cells: the first is named by its place, the rest say where it began.
+    await expect(roll.getByRole('button', { name: 'C2 at 1.1.1', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expect(
+      roll.getByRole('button', { name: 'C2 at 1.2.1, held from 1.1.1' }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    await expect(roll.getByRole('button', { name: 'C2 at 1.4.3', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+
+    await play.click();
+    const stop = page.getByRole('button', { name: 'Stop', exact: true });
+    await expect(stop).toHaveAttribute('aria-pressed', 'true');
+    // The long note holds the low C, so its key lights up.
+    await expect(page.getByRole('button', { name: 'Play C2' })).toHaveAttribute('data-loop', '');
+
+    // The octave switch moves the loop too.
+    await page.getByRole('button', { name: 'Octave up' }).click();
+    await expect(page.getByRole('group', { name: /^Long note loop/ })).toHaveAccessibleName(
+      /C3 at 1\.1\.1/,
+    );
+    await expect(roll.getByRole('button', { name: 'C3 at 1.1.1', exact: true })).toBeVisible();
+
+    await stop.click();
+    await expect(page.getByRole('button', { name: 'Play loop' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+    await expect(page.locator('[data-loop]')).toHaveCount(0);
+  });
+
+  test('the piano roll is editable: add and remove a note', async ({ page }) => {
+    await page.goto('/synths');
+    const patterns = page.getByRole('group', { name: 'Loop pattern' });
+    const arp = patterns.getByRole('button', { name: 'Arp', exact: true });
+    await expect(arp).toHaveAttribute('aria-pressed', 'true');
+    await expect(patterns.getByRole('button', { name: 'Custom' })).toHaveCount(0);
+    const roll = page.getByRole('group', { name: /loop, one bar of sixteenth notes/ });
+    await expect(roll.getByRole('button')).toHaveCount(8 * 16);
+
+    // Remove the arp's first note.
+    const first = roll.getByRole('button', { name: 'C2 at 1.1.1', exact: true });
+    await expect(first).toHaveAttribute('aria-pressed', 'true');
+    await first.click();
+    await expect(first).toHaveAttribute('aria-pressed', 'false');
+    // The loop is now your own: the chip row says so and no pattern is chosen.
+    await expect(patterns.getByRole('button', { name: 'Custom' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expect(arp).toHaveAttribute('aria-pressed', 'false');
+    await expect(roll).toHaveAccessibleName(/^Custom loop/);
+    await expect(roll).not.toHaveAccessibleName(/C2 at 1\.1\.1,/);
+
+    // Add a note on another row, with the keyboard.
+    const cell = roll.getByRole('button', { name: 'E♭2 at 1.1.1', exact: true });
+    await expect(cell).toHaveAttribute('aria-pressed', 'false');
+    await cell.focus();
+    await page.keyboard.press('Enter');
+    await expect(cell).toHaveAttribute('aria-pressed', 'true');
+    await expect(roll).toHaveAccessibleName(/E♭2 at 1\.1\.1/);
+  });
+
+  test('note length resizes the notes already in the loop', async ({ page }) => {
+    await page.goto('/synths');
+    const roll = page.getByRole('group', { name: /^Arp loop/ });
+    await expect(roll.locator('[aria-pressed="true"]')).toHaveCount(16);
+    await page
+      .getByRole('group', { name: 'Note length' })
+      .getByRole('button', { name: '1/8' })
+      .click();
+    // Every sixteenth becomes an eighth, except the last, which stops at the end of the bar.
+    const custom = page.getByRole('group', { name: /^Custom loop/ });
+    await expect(custom.locator('[aria-pressed="true"]')).toHaveCount(31);
+    await page
+      .getByRole('group', { name: 'Note length' })
+      .getByRole('button', { name: '1/16' })
+      .click();
+    await expect(custom.locator('[aria-pressed="true"]')).toHaveCount(16);
+  });
+
+  test('note length sets how long a new note is, cut short where it has to be', async ({
+    page,
+  }) => {
+    await page.goto('/synths');
+    const lengths = page.getByRole('group', { name: 'Note length' });
+    await expect(lengths.getByRole('button', { name: '1/16' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await page.getByRole('button', { name: 'Clear', exact: true }).click();
+    const roll = page.getByRole('group', { name: /^Custom loop/ });
+    await expect(roll).toHaveAccessibleName(/no notes yet/);
+    await expect(roll.locator('[aria-pressed="true"]')).toHaveCount(0);
+
+    await lengths.getByRole('button', { name: '1/4' }).click();
+    await expect(lengths.getByRole('button', { name: '1/4' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    // A quarter note covers four cells.
+    await roll.getByRole('button', { name: 'G2 at 1.2.1', exact: true }).click();
+    await expect(roll.locator('[aria-pressed="true"]')).toHaveCount(4);
+    await expect(roll.getByRole('button', { name: 'G2 at 1.2.4, held from 1.2.1' })).toBeVisible();
+    // It stops at the end of the bar: two cells are left from 1.4.3.
+    await roll.getByRole('button', { name: 'C2 at 1.4.3', exact: true }).click();
+    await expect(roll.locator('[aria-pressed="true"]')).toHaveCount(6);
+    // And before the next note on its row: one cell is free before 1.2.1.
+    await roll.getByRole('button', { name: 'G2 at 1.1.4', exact: true }).click();
+    await expect(roll.locator('[data-note="start"]')).toHaveCount(3);
+    await expect(roll.locator('[aria-pressed="true"]')).toHaveCount(7);
+    // Clicking any part of a note removes all of it.
+    await roll.getByRole('button', { name: 'G2 at 1.2.3, held from 1.2.1' }).click();
+    await expect(roll.locator('[aria-pressed="true"]')).toHaveCount(3);
+  });
+
+  test('choosing a pattern again replaces the edited notes', async ({ page }) => {
+    await page.goto('/synths');
+    const patterns = page.getByRole('group', { name: 'Loop pattern' });
+    await page.getByRole('button', { name: 'Clear', exact: true }).click();
+    await expect(patterns.getByRole('button', { name: 'Custom' })).toBeVisible();
+    await patterns.getByRole('button', { name: 'Arp', exact: true }).click();
+    await expect(patterns.getByRole('button', { name: 'Custom' })).toHaveCount(0);
+    await expect(patterns.getByRole('button', { name: 'Arp', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    const roll = page.getByRole('group', { name: /^Arp loop, one bar/ });
+    await expect(roll.locator('[aria-pressed="true"]')).toHaveCount(16);
+  });
+
+  test('an edit made while the loop plays lights the new key', async ({ page }) => {
+    await page.goto('/synths');
+    await page.getByRole('button', { name: 'Clear', exact: true }).click();
+    await page.getByRole('button', { name: 'Play loop' }).click();
+    const roll = page.getByRole('group', { name: /^Custom loop/ });
+    const key = page.getByRole('button', { name: 'Play G2' });
+    // Fill the G row with quarter notes: the G key is then held all bar.
+    await page
+      .getByRole('group', { name: 'Note length' })
+      .getByRole('button', { name: '1/4' })
+      .click();
+    for (const at of ['1.1.1', '1.2.1', '1.3.1', '1.4.1'])
+      await roll.getByRole('button', { name: `G2 at ${at}`, exact: true }).click();
+    await expect(key).toHaveAttribute('data-loop', '');
+    await page.getByRole('button', { name: 'Stop', exact: true }).click();
+    await expect(page.locator('[data-loop]')).toHaveCount(0);
+  });
+
+  test('Drums and Bass play along: off by default, toggled, named', async ({ page }) => {
+    await page.goto('/synths');
+    // The presets have a Bass button too, so look inside the group.
+    const along = page.getByRole('group', { name: 'Play along' });
+    const drums = along.getByRole('button', { name: 'Drums', exact: true });
+    const bass = along.getByRole('button', { name: 'Bass', exact: true });
+    await expect(drums).toHaveAttribute('aria-pressed', 'false');
+    await expect(bass).toHaveAttribute('aria-pressed', 'false');
+    // The copy says what each one plays.
+    await expect(page.getByText('House, from the Drums page.')).toBeVisible();
+    await expect(page.getByText('A low C between the beats.')).toBeVisible();
+
+    await drums.click();
+    await bass.click();
+    await expect(drums).toHaveAttribute('aria-pressed', 'true');
+    await expect(bass).toHaveAttribute('aria-pressed', 'true');
+
+    // They play from the loop's own player, and switch while it runs.
+    await page.getByRole('button', { name: 'Play loop' }).click();
+    const stop = page.getByRole('button', { name: 'Stop', exact: true });
+    await expect(stop).toHaveAttribute('aria-pressed', 'true');
+    await drums.click();
+    await expect(drums).toHaveAttribute('aria-pressed', 'false');
+    await expect(stop).toHaveAttribute('aria-pressed', 'true');
+    await stop.click();
+    await expect(page.getByRole('button', { name: 'Play loop' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+  });
+
+  test('the editable roll fits a phone without sideways scrolling', async ({ page }) => {
+    for (const width of [375, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/synths');
+      const roll = page.getByRole('group', { name: /^Arp loop, one bar/ });
+      await roll.scrollIntoViewIfNeeded();
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
+      // Cells are tall enough for a finger and all 16 fit the row.
+      const box = await roll
+        .getByRole('button', { name: 'C3 at 1.4.4', exact: true })
+        .boundingBox();
+      expect(box!.height).toBeGreaterThanOrEqual(32);
+      expect(box!.x + box!.width).toBeLessThanOrEqual(width);
+    }
+  });
+
+  test('detune, sub, envelope amount and key tracking are labelled sliders, off by default', async ({
+    page,
+  }) => {
+    await page.goto('/synths');
+    for (const [name, max] of [
+      ['DETUNE', '50'],
+      ['SUB', '100'],
+      ['ENV AMOUNT', '100'],
+      ['KEY TRACK', '100'],
+    ] as const) {
+      const slider = page.getByRole('slider', { name: new RegExp(`^${name}`) });
+      await expect(slider).toHaveCount(1);
+      await expect(slider).toHaveValue('0');
+      await expect(slider).toHaveAttribute('max', max);
+      await expect(slider).toHaveAttribute('aria-valuetext', 'Off');
+    }
+    const detune = page.getByRole('slider', { name: /^DETUNE/ });
+    await detune.fill('12');
+    await expect(detune).toHaveAttribute('aria-valuetext', '12 ct');
+    const track = page.getByRole('slider', { name: /^KEY TRACK/ });
+    await track.fill('50');
+    await expect(track).toHaveAttribute('aria-valuetext', '50 %');
+  });
+
+  test('the LFO shape buttons toggle and the graph draws the shape', async ({ page }) => {
+    await page.goto('/synths');
+    // The graph is flat until the LFO has a target.
+    await page.getByRole('button', { name: 'Filter', exact: true }).click();
+    await expect(page.getByRole('img', { name: /^Sine LFO wave over two seconds/ })).toBeVisible();
+
+    const shapes = page.getByRole('group', { name: 'LFO shape' });
+    await expect(shapes.getByRole('button')).toHaveCount(4);
+    const sine = shapes.getByRole('button', { name: 'Sine LFO' });
+    const square = shapes.getByRole('button', { name: 'Square LFO' });
+    await expect(sine).toHaveAttribute('aria-pressed', 'true');
+    await expect(square).toHaveAttribute('aria-pressed', 'false');
+    const before = await page
+      .getByRole('img', { name: /LFO wave over two seconds/ })
+      .locator('path')
+      .last()
+      .getAttribute('d');
+
+    await square.click();
+    await expect(square).toHaveAttribute('aria-pressed', 'true');
+    await expect(sine).toHaveAttribute('aria-pressed', 'false');
+    const graph = page.getByRole('img', { name: /^Square LFO wave over two seconds/ });
+    await expect(graph).toBeVisible();
+    expect(await graph.locator('path').last().getAttribute('d')).not.toBe(before);
+    // The oscillator's own Square button is a different control, and still off.
+    await expect(page.getByRole('button', { name: 'Square', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+  });
+
+  test('Sync swaps the LFO rate from hertz to a note value', async ({ page }) => {
+    await page.goto('/synths');
+    await page.getByRole('button', { name: 'Filter', exact: true }).click();
+    const mode = page.getByRole('group', { name: 'LFO rate' });
+    const free = mode.getByRole('button', { name: 'Free rate, in hertz' });
+    const sync = mode.getByRole('button', { name: 'Sync rate to the tempo' });
+    const rate = page.getByRole('slider', { name: /^RATE/ });
+    await expect(free).toHaveAttribute('aria-pressed', 'true');
+    await expect(sync).toHaveAttribute('aria-pressed', 'false');
+    await expect(rate).toHaveAttribute('aria-valuetext', /Hz$/);
+
+    await sync.click();
+    await expect(sync).toHaveAttribute('aria-pressed', 'true');
+    await expect(free).toHaveAttribute('aria-pressed', 'false');
+    await expect(rate).toHaveAttribute('aria-valuetext', '1/8');
+    await expect(rate).toHaveAttribute('max', '5');
+    await expect(
+      page.getByRole('img', { name: /LFO wave over two seconds: 1\/8 notes at 124 BPM/ }),
+    ).toBeVisible();
+    await rate.fill('4');
+    await expect(rate).toHaveAttribute('aria-valuetext', '1/8T');
+
+    await free.click();
+    await expect(rate).toHaveAttribute('aria-valuetext', /Hz$/);
+  });
+
+  test('the tempo buttons change the loop tempo', async ({ page }) => {
+    await page.goto('/synths');
+    await expect(page.getByText('1 bar · 124 BPM')).toBeVisible();
+    await page.getByRole('button', { name: 'Tempo up' }).click();
+    await page.getByRole('button', { name: 'Tempo up' }).click();
+    await expect(page.getByText('1 bar · 126 BPM')).toBeVisible();
+    await page.getByRole('button', { name: 'Tempo down' }).click();
+    await expect(page.getByText('1 bar · 125 BPM')).toBeVisible();
+  });
+
+  test('a preset sets the new controls too', async ({ page }) => {
+    await page.goto('/synths');
+    await page.getByRole('button', { name: 'Pad', exact: true }).click();
+    await expect(page.getByRole('slider', { name: /^DETUNE/ })).not.toHaveValue('0');
+    await expect(page.getByRole('button', { name: 'Triangle LFO' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await page.getByRole('button', { name: 'Wobble bass' }).click();
+    await expect(page.getByRole('slider', { name: /^DETUNE/ })).toHaveValue('0');
+    await expect(page.getByRole('slider', { name: /^SUB/ })).not.toHaveValue('0');
+    await expect(page.getByRole('button', { name: 'Sync rate to the tempo' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  });
+
+  test('the synth panels fit a phone without sideways scrolling', async ({ page }) => {
+    for (const width of [375, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/synths');
+      await expect(page.getByRole('slider', { name: /^KEY TRACK/ })).toBeVisible();
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
+    }
+  });
+
   test('keys use Live octave numbers and follow the octave switch', async ({ page }) => {
     await page.goto('/synths');
     await expect(page.getByRole('button', { name: 'Play C2' })).toBeVisible();

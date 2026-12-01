@@ -13,12 +13,17 @@ export function SiteHeader() {
   const ref = useRef<HTMLElement>(null);
   const page = currentPage(pathname);
 
-  // Publish the real header height so sticky panels and anchor jumps clear it.
+  // Publish the real header height so sticky panels and anchor jumps clear it. The exact
+  // height, not offsetHeight: that rounds to whole pixels, and the header is often a fraction
+  // taller or shorter, which left sticky panels up to half a pixel off.
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     const update = () =>
-      document.documentElement.style.setProperty('--header-h', `${el.offsetHeight}px`);
+      document.documentElement.style.setProperty(
+        '--header-h',
+        `${el.getBoundingClientRect().height}px`,
+      );
     update();
     const ro = new ResizeObserver(update);
     ro.observe(el);

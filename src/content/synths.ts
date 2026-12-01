@@ -4,27 +4,42 @@ import type { FilterKind, LfoTarget, SynthParams, Wave } from '@/theory/synth';
 
 export interface SynthPreset {
   name: string;
-  params: Partial<SynthParams>;
+  params: SynthParams;
 }
 
+/**
+ * Every preset names every control, so choosing one fully defines the sound,
+ * whatever was set before.
+ */
 export const SYNTH_PRESETS: readonly SynthPreset[] = [
   {
     name: 'Pluck',
+    // The envelope opens the filter on each note and lets it fall: that is the pluck.
     params: {
       wave: 'sawtooth',
       ft: 'lowpass',
-      cut: 58,
+      cut: 40,
       res: 5,
       a: 0,
       d: 28,
       s: 0,
       r: 26,
       lfo: 'off',
+      rate: 38,
+      depth: 50,
       oct: 0,
+      detune: 0,
+      sub: 0,
+      fenv: 45,
+      ktrack: 50,
+      shape: 'sine',
+      sync: false,
+      div: 3,
     },
   },
   {
     name: 'Pad',
+    // Two detuned saws for width, and a slow triangle on the filter, one cycle every two bars.
     params: {
       wave: 'sawtooth',
       ft: 'lowpass',
@@ -38,10 +53,18 @@ export const SYNTH_PRESETS: readonly SynthPreset[] = [
       rate: 4,
       depth: 35,
       oct: 0,
+      detune: 16,
+      sub: 0,
+      fenv: 0,
+      ktrack: 30,
+      shape: 'triangle',
+      sync: false,
+      div: 0,
     },
   },
   {
     name: 'Bass',
+    // A sine an octave below gives the square its weight.
     params: {
       wave: 'square',
       ft: 'lowpass',
@@ -52,11 +75,21 @@ export const SYNTH_PRESETS: readonly SynthPreset[] = [
       s: 65,
       r: 18,
       lfo: 'off',
+      rate: 38,
+      depth: 50,
       oct: -1,
+      detune: 0,
+      sub: 45,
+      fenv: 15,
+      ktrack: 0,
+      shape: 'sine',
+      sync: false,
+      div: 3,
     },
   },
   {
     name: 'Lead',
+    // A little detune to thicken it, and key tracking so the top notes stay bright.
     params: {
       wave: 'sawtooth',
       ft: 'lowpass',
@@ -70,10 +103,18 @@ export const SYNTH_PRESETS: readonly SynthPreset[] = [
       rate: 45,
       depth: 22,
       oct: 0,
+      detune: 10,
+      sub: 0,
+      fenv: 0,
+      ktrack: 60,
+      shape: 'sine',
+      sync: false,
+      div: 3,
     },
   },
   {
     name: 'Wobble bass',
+    // The wobble is locked to the tempo: one sweep every eighth note.
     params: {
       wave: 'sawtooth',
       ft: 'lowpass',
@@ -87,10 +128,18 @@ export const SYNTH_PRESETS: readonly SynthPreset[] = [
       rate: 30,
       depth: 85,
       oct: -1,
+      detune: 0,
+      sub: 40,
+      fenv: 0,
+      ktrack: 0,
+      shape: 'sine',
+      sync: true,
+      div: 3,
     },
   },
   {
     name: 'Soft keys',
+    // A touch of filter envelope gives each note a soft edge.
     params: {
       wave: 'triangle',
       ft: 'lowpass',
@@ -104,6 +153,13 @@ export const SYNTH_PRESETS: readonly SynthPreset[] = [
       rate: 40,
       depth: 25,
       oct: 0,
+      detune: 0,
+      sub: 0,
+      fenv: 20,
+      ktrack: 40,
+      shape: 'sine',
+      sync: false,
+      div: 3,
     },
   },
 ];
@@ -137,12 +193,44 @@ export const LFO_OPTIONS: readonly { value: LfoTarget; label: string }[] = [
   { value: 'filter', label: 'Filter' },
 ];
 
+/** The LFO's shapes. The oscillator has buttons with the same names, so these say "LFO". */
+export const LFO_SHAPE_OPTIONS: readonly { value: Wave; label: string; aria: string }[] = [
+  { value: 'sine', label: 'Sine', aria: 'Sine LFO' },
+  { value: 'triangle', label: 'Triangle', aria: 'Triangle LFO' },
+  { value: 'square', label: 'Square', aria: 'Square LFO' },
+  { value: 'sawtooth', label: 'Saw', aria: 'Saw LFO' },
+];
+
 export const LFO_NOTES: Readonly<Record<LfoTarget, string>> = {
   off: 'Off. Pick a target to hear the LFO.',
   vol: 'LFO to volume is tremolo.',
   pitch: 'LFO to pitch is vibrato.',
   filter: 'LFO to filter cutoff is the wobble.',
 };
+
+/** Labels and one-line explanations for the synth's controls. */
+export const SYNTH_CONTROL_COPY = {
+  detune: 'DETUNE',
+  sub: 'SUB',
+  fenv: 'ENV AMOUNT',
+  ktrack: 'KEY TRACK',
+  shapeGroup: 'LFO shape',
+  rateGroup: 'LFO rate',
+  free: 'Free',
+  freeLabel: 'Free rate, in hertz',
+  sync: 'Sync',
+  syncLabel: 'Sync rate to the tempo',
+  oscNote:
+    'Detune adds a second copy, slightly out of tune, for a thicker sound. Sub adds a sine one octave below.',
+  filterNote:
+    'Env amount opens the cutoff on each note: the pluck. Key track opens the filter as you play higher.',
+  envNote:
+    'This shapes the volume of each note. Turn up Env amount in the Filter and it shapes the cutoff too. Hold a key to hear the sustain.',
+  syncOn: 'Sync is on: the rate is a note value at the tempo.',
+  syncOff: 'Sync locks the rate to the tempo, as a note value.',
+  tempoDown: 'Tempo down',
+  tempoUp: 'Tempo up',
+} as const;
 
 /** The "Play it" keys: C minor from MIDI 48 to 60 (C2 to C3 in Live), spelled with flats. */
 export const PLAY_KEYS: readonly { name: string; midi: number }[] = [
@@ -155,6 +243,83 @@ export const PLAY_KEYS: readonly { name: string; midi: number }[] = [
   { name: 'B♭', midi: 58 },
   { name: 'C', midi: 60 },
 ];
+
+/** One note of a synth loop: where it starts, which "Play it" key it plays, and its length. */
+export interface SynthLoopNote {
+  /** 16th step in the bar, 0 to 15. */
+  step: number;
+  /** Index into PLAY_KEYS. */
+  key: number;
+  /** Length in 16ths. */
+  len: number;
+}
+
+export interface SynthLoop {
+  name: string;
+  /** What to listen for while it plays. */
+  hint: string;
+  notes: readonly SynthLoopNote[];
+}
+
+const ARP_KEYS = [0, 2, 4, 7, 4, 2, 0, 2, 4, 7, 4, 2, 0, 4, 7, 4];
+
+/**
+ * One-bar patterns for the "Play it" keys, so you can turn the knobs while the synth plays.
+ * All of them stay on the eight C minor keys.
+ */
+export const SYNTH_LOOPS: readonly SynthLoop[] = [
+  {
+    name: 'Arp',
+    hint: 'Sixteenth notes up and down a C minor chord. Sweep the cutoff while it runs.',
+    notes: ARP_KEYS.map((key, step) => ({ step, key, len: 1 })),
+  },
+  {
+    name: 'Offbeat bass',
+    hint: 'A note between every beat, like a house bass. Try it with the Bass preset.',
+    notes: [2, 6, 10, 14].map((step) => ({ step, key: 0, len: 2 })),
+  },
+  {
+    name: 'Melody',
+    hint: 'A short hook with gaps. Listen to how the decay and release fill them.',
+    notes: [
+      { step: 0, key: 4, len: 3 },
+      { step: 3, key: 7, len: 3 },
+      { step: 6, key: 6, len: 2 },
+      { step: 8, key: 4, len: 2 },
+      { step: 10, key: 2, len: 2 },
+      { step: 12, key: 3, len: 2 },
+      { step: 14, key: 4, len: 2 },
+    ],
+  },
+  {
+    name: 'Long note',
+    hint: 'One note held for most of the bar. The clearest way to hear the LFO and the attack.',
+    notes: [{ step: 0, key: 0, len: 14 }],
+  },
+];
+
+export const SYNTH_LOOP_COPY = {
+  label: 'Loop',
+  play: 'Play loop',
+  stop: 'Stop',
+  tip: 'Let it loop and change one control at a time.',
+  /** The chip that shows once the notes are your own. */
+  custom: 'Custom',
+  customHint: 'Your own loop. Pick a pattern to start again from it.',
+  edit: 'Click or tap a square to add a note, or a note to remove it. Note length sets how long every note is held.',
+  noteLength: 'Note length',
+  lengths: { 1: '1/16', 2: '1/8', 4: '1/4' },
+  clear: 'Clear',
+  empty: 'no notes yet',
+  /** Ends the name of a cell inside a longer note. */
+  held: (from: string) => `held from ${from}`,
+  along: 'Play along',
+  drums: 'Drums',
+  /** Beside the Drums button: which Drums page pattern plays. */
+  drumsNote: (pattern: string) => `${pattern}, from the Drums page.`,
+  bass: 'Bass',
+  bassNote: 'A low C between the beats.',
+} as const;
 
 export const WAVES: readonly {
   wave: Wave;

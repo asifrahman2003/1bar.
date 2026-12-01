@@ -77,6 +77,20 @@ for (const width of [1440, 390]) {
         if (y > 2) problems.push(`${key}: opened at y=${y}, not the top`);
         continue;
       }
+      // A heavy page can take longer than the wait above to show its target: give it time.
+      await page
+        .waitForFunction(
+          () => {
+            const hash = decodeURIComponent(location.hash.slice(1));
+            return !!(
+              document.getElementById(hash) ?? document.querySelector('[data-hash-landing]')
+            );
+          },
+          undefined,
+          { timeout: 10_000 },
+        )
+        .then(() => page.waitForTimeout(300))
+        .catch(() => {});
       const r = await hashLanding(page);
       if (!r.found) problems.push(`${key}: no target`);
       else if (!(r.gap >= -4 && r.gap <= 48) && !(r.atBottom && r.gap >= -4))

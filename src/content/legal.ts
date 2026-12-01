@@ -80,8 +80,8 @@ export const ABOUT: InfoPage = {
           ],
           ['No AI.', 'Nothing on the site calls an AI model.'],
           [
-            'Live 12 Standard is the baseline.',
-            'Devices that need Live Suite are tagged SUITE, with a Standard alternative.',
+            'Live 12 Standard and Suite.',
+            'I use Suite. The steps work in Standard too: devices that need Suite are tagged SUITE, with a Standard alternative.',
           ],
         ],
       ],

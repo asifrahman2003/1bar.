@@ -107,7 +107,7 @@ Track and category colours: pink `#F598B4`, blue `#7CC4F5`, green `#7EE0B0`, vio
    - Charts and keyboards get `role="img"` and a useful `aria-label`.
    - Keep visible focus rings.
 9. **Copy style.** Plain, short, second person, practical. Use Live's own names for devices and browser sections.
-   - **Editions.** The site targets Live 12 Standard as the baseline. Suite-only devices and features are listed in `src/content/editions.ts` with a Standard alternative. When copy tells someone to use one, say it is Suite only and give the Standard route. On the Synths page, `WithSuiteTags` tags them automatically.
+   - **Editions.** The owner uses Live 12 Suite (and started on Standard). Copy may use Suite devices, but readers on Live 12 Standard must still be able to follow: Suite-only devices and features are listed in `src/content/editions.ts` with a Standard alternative. When copy tells someone to use one, say it is Suite only and give the Standard route. On the Synths page, `WithSuiteTags` tags them automatically.
 
 10. **Zustand selectors** must return primitives or stable references. Selecting a new object or array on every render causes render loops. Select fields one at a time, or use `useShallow`.
 11. **Tailwind v4.** Tokens are declared with `@theme static` so every colour variable exists even when no utility uses it. Inline styles can rely on `var(--color-*)`.

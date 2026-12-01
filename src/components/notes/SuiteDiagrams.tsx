@@ -2,8 +2,8 @@ import { SUITE_GUIDE_WITH_STANDARD, SUITE_JOBS, type SuiteKind } from '@/content
 import { Caption, Figure, Name } from './figureKit';
 
 /*
- * The "When you get Live Suite" note: a map of the Suite-only devices by the job they do, and a
- * card for each one with what it is, what to try first and the Live Standard route until then.
+ * The "What Live Suite adds" note: a map of the Suite-only devices by the job they do, and a
+ * card for each one with what it is, what to try first and the Live Standard route.
  * Both read `src/content/suite.ts`, which a test keeps in step with the Suite list in
  * `editions.ts`.
  */
@@ -48,7 +48,7 @@ export function SuiteMap() {
                     <KindTag kind={d.kind} />
                   </span>
                   <span className="text-[12px] leading-snug text-dim">
-                    Standard now: {d.standard}
+                    In Standard: {d.standard}
                   </span>
                 </li>
               ))}
@@ -58,7 +58,7 @@ export function SuiteMap() {
       </div>
       <Caption>
         <Name>{SUITE_GUIDE_WITH_STANDARD.length} devices.</Name> Each name is a Suite device; the
-        line under it is what does a similar job in Live Standard today.
+        line under it is what does a similar job in Live Standard.
       </Caption>
     </Figure>
   );
@@ -99,7 +99,7 @@ export function SuiteDeviceCards() {
                 </p>
                 <p className="m-0 mt-auto border-t border-line pt-2 text-[13px]">
                   <span className="font-mono text-[11px] tracking-[0.08em] text-dim uppercase">
-                    In Standard now ·{' '}
+                    In Standard ·{' '}
                   </span>
                   <span className="text-amber">{d.standard}</span>
                 </p>

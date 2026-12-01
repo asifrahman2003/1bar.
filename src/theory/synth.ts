@@ -23,7 +23,32 @@ export interface SynthParams {
   depth: number;
   /** Octave shift: -1, 0 or 1. */
   oct: number;
+  /** Detune between the oscillator and its copy, in cents: 0–50. 0 is one oscillator. */
+  detune: number;
+  /** Level of the sine one octave below: 0–100. */
+  sub: number;
+  /** How far the envelope opens the filter on each note: 0–100. */
+  fenv: number;
+  /** Filter key tracking: 0–100 %. */
+  ktrack: number;
+  /** The LFO's waveform. */
+  shape: Wave;
+  /** True when the LFO rate is a note value at the tempo, not hertz. */
+  sync: boolean;
+  /** The synced rate: an index into LFO_DIVISIONS. */
+  div: number;
 }
+
+/** The newer controls, all off. Spread it under a partial preset to get the plain synth. */
+export const SYNTH_EXTRAS_OFF = {
+  detune: 0,
+  sub: 0,
+  fenv: 0,
+  ktrack: 0,
+  shape: 'sine',
+  sync: false,
+  div: 3,
+} as const satisfies Partial<SynthParams>;
 
 export const DEFAULT_SYNTH: SynthParams = {
   wave: 'sawtooth',
@@ -38,6 +63,7 @@ export const DEFAULT_SYNTH: SynthParams = {
   rate: 38,
   depth: 50,
   oct: 0,
+  ...SYNTH_EXTRAS_OFF,
 };
 
 /** Peak level of one voice before the main bus. */
@@ -53,6 +79,71 @@ export const cutoffHz = (v: number): number => 60 * Math.pow(200, v / 100);
 
 /** LFO rate knob (0–100) to hertz: 0.2 to 12 Hz. */
 export const lfoHz = (v: number): number => 0.2 + (v / 100) * 11.8;
+
+const clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v));
+
+/** The widest detune, in cents: half a semitone. */
+export const DETUNE_MAX = 50;
+/** Level of each oscillator when two play together, so the pair is about as loud as one. */
+export const DETUNE_MIX = 0.72;
+
+/**
+ * Detune (cents) to the two oscillators: the main one moves down by half and the copy up by
+ * half, so the pitch stays centred. At 0 the copy is silent and the main one is untouched.
+ */
+export function detuneVoices(cents: number): {
+  main: number;
+  copy: number;
+  mainGain: number;
+  copyGain: number;
+} {
+  const c = clamp(cents, 0, DETUNE_MAX);
+  if (c === 0) return { main: 0, copy: 0, mainGain: 1, copyGain: 0 };
+  return { main: -c / 2, copy: c / 2, mainGain: DETUNE_MIX, copyGain: DETUNE_MIX };
+}
+
+/** Sub knob (0–100) to the gain of the sine one octave below. */
+export const subGain = (v: number): number => clamp(v, 0, 100) / 100;
+
+/** The furthest the envelope can open the filter: four octaves, in cents. */
+export const FILTER_ENV_MAX_CENTS = 4800;
+
+/** Envelope amount knob (0–100) to cents added to the cutoff at the envelope's peak. */
+export const filterEnvCents = (v: number): number =>
+  (clamp(v, 0, 100) / 100) * FILTER_ENV_MAX_CENTS;
+
+/** Key tracking leaves this note alone: MIDI 48, C2 in Live, the lowest "Play it" key. */
+export const KEY_TRACK_PIVOT = 48;
+
+/**
+ * Key tracking (0–100 %) to cents added to the cutoff for a MIDI note. At 100 % the cutoff
+ * moves one half-step per key, like the pitch. Notes below the pivot close the filter.
+ */
+export const keyTrackCents = (midi: number, v: number): number =>
+  (midi - KEY_TRACK_PIVOT) * clamp(v, 0, 100);
+
+/** Synced LFO rates: one cycle lasts this many beats. */
+export const LFO_DIVISIONS: readonly { label: string; beats: number }[] = [
+  { label: '1/1', beats: 4 },
+  { label: '1/2', beats: 2 },
+  { label: '1/4', beats: 1 },
+  { label: '1/8', beats: 1 / 2 },
+  { label: '1/8T', beats: 1 / 3 },
+  { label: '1/16', beats: 1 / 4 },
+];
+
+/** The division for a knob value, kept inside the list. */
+export function lfoDivision(div: number): { label: string; beats: number } {
+  const i = clamp(Math.round(div), 0, LFO_DIVISIONS.length - 1);
+  return LFO_DIVISIONS[i] ?? { label: '1/8', beats: 1 / 2 };
+}
+
+/** Hertz of an LFO whose cycle lasts `beats` beats at `bpm`. */
+export const syncedLfoHz = (bpm: number, beats: number): number => bpm / 60 / beats;
+
+/** The LFO's rate in hertz: the free knob, or the note value at the tempo when synced. */
+export const lfoRateHz = (p: Pick<SynthParams, 'rate' | 'sync' | 'div'>, bpm: number): number =>
+  p.sync ? syncedLfoHz(bpm, lfoDivision(p.div).beats) : lfoHz(p.rate);
 
 /**
  * Filter Q. Web Audio reads Q in decibels for low-pass and high-pass, and as a
@@ -231,17 +322,77 @@ export function envelopeLevel(t: number, attack: number, decay: number, sustain:
   return sustain;
 }
 
-/** Two seconds of the LFO (a sine) in a 400×120 box. Flat when the LFO is off. */
-export function lfoPoints(p: Pick<SynthParams, 'lfo' | 'rate' | 'depth'>): [number, number][] {
-  const hz = lfoHz(p.rate);
+/**
+ * One cycle of an LFO shape as corners: phase 0–1 and level -1…1. They start where a Web Audio
+ * oscillator starts, so the graph matches what you hear: square begins high, saw begins in the
+ * middle and rises.
+ */
+const LFO_CORNERS: Readonly<Record<Exclude<Wave, 'sine'>, readonly (readonly [number, number])[]>> =
+  {
+    triangle: [
+      [0, 0],
+      [0.25, 1],
+      [0.75, -1],
+      [1, 0],
+    ],
+    square: [
+      [0, 1],
+      [0.5, 1],
+      [0.5, -1],
+      [1, -1],
+    ],
+    sawtooth: [
+      [0, 0],
+      [0.5, 1],
+      [0.5, -1],
+      [1, 0],
+    ],
+  };
+
+/** The seconds of LFO the graph shows. */
+export const LFO_GRAPH_SECONDS = 2;
+
+/**
+ * Two seconds of the LFO in a 400×120 box, in its chosen shape. Flat when the LFO is off.
+ * `bpm` only matters when the rate is synced.
+ */
+export function lfoPoints(
+  p: Pick<SynthParams, 'lfo' | 'rate' | 'depth' | 'shape' | 'sync' | 'div'>,
+  bpm = 120,
+): [number, number][] {
   const amt = p.lfo === 'off' ? 0 : p.depth / 100;
+  if (amt === 0)
+    return [
+      [0, 60],
+      [400, 60],
+    ];
+  const cycles = lfoRateHz(p, bpm) * LFO_GRAPH_SECONDS;
+  const y = (level: number): number => 60 - 46 * amt * level;
   const pts: [number, number][] = [];
-  for (let j = 0; j <= 200; j++)
-    pts.push([j * 2, 60 - 46 * amt * Math.sin((2 * Math.PI * hz * 2 * j) / 200)]);
+  if (p.shape === 'sine') {
+    for (let j = 0; j <= 200; j++) pts.push([j * 2, y(Math.sin((2 * Math.PI * cycles * j) / 200))]);
+    return pts;
+  }
+  const corners = LFO_CORNERS[p.shape];
+  for (let k = 0; k < Math.ceil(cycles); k++) {
+    for (const [ph, level] of corners) {
+      const x = ((k + ph) / cycles) * 400;
+      const prev = pts[pts.length - 1];
+      if (x > 400 && prev) {
+        // The last cycle runs off the edge: cut the line where it leaves the box.
+        const [px, py] = prev;
+        if (px < 400) pts.push([400, py + ((y(level) - py) * (400 - px)) / (x - px)]);
+        return pts;
+      }
+      pts.push([x, y(level)]);
+    }
+  }
   return pts;
 }
-export const lfoPath = (p: Pick<SynthParams, 'lfo' | 'rate' | 'depth'>): string =>
-  pathOf(lfoPoints(p));
+export const lfoPath = (
+  p: Pick<SynthParams, 'lfo' | 'rate' | 'depth' | 'shape' | 'sync' | 'div'>,
+  bpm = 120,
+): string => pathOf(lfoPoints(p, bpm));
 
 /** "8 ms" or "1.25 s". */
 export const formatSeconds = (x: number): string =>
