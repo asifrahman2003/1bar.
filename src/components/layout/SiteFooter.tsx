@@ -71,14 +71,9 @@ export function SiteFooter() {
             </span>
             <VersionBadge />
           </span>
-          <a
-            href={SITE.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="transition-colors hover:text-amber"
-          >
-            GitHub<span className="sr-only"> (opens in a new tab)</span>
-          </a>
+          <Link href="/contact" className="transition-colors hover:text-amber">
+            Suggestions or problems? Get in touch
+          </Link>
         </div>
       </div>
     </footer>

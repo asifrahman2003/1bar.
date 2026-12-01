@@ -240,7 +240,7 @@ test.describe('the highlight in the main nav', () => {
           const b = pill.getBoundingClientRect();
           w.__nav.push({ dy: Math.round(b.top - a.top), left: Math.round(b.left - a.left) });
         }
-        if (performance.now() - t0 < 1500) requestAnimationFrame(tick);
+        if (performance.now() - t0 < 3500) requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
     });
@@ -261,7 +261,7 @@ test.describe('the highlight in the main nav', () => {
     await track(page);
     await nav.getByRole('link', { name: 'My notes' }).click();
     await expect(page).toHaveURL(/\/notes$/);
-    await page.waitForTimeout(1600);
+    await page.waitForTimeout(3600);
     const seen = await samples(page);
     expect(seen.length).toBeGreaterThan(20);
     // It never leaves its row: the page resetting to the top must not carry it off.
@@ -305,4 +305,83 @@ test('the site shows its version beside the wordmark and in the footer', async (
   const name = footer.getByRole('link', { name: /Asifur Rahman/ });
   await expect(name).toHaveAttribute('href', 'https://iamasiff.com');
   await expect(name).toHaveAttribute('target', '_blank');
+});
+
+test('the tab titles use the wordmark', async ({ page }) => {
+  await page.goto('/');
+  await expect(page).toHaveTitle('1bar. | Music production for Ableton Live');
+  await page.goto('/notes');
+  await expect(page).toHaveTitle('My notes | 1bar.');
+});
+
+test('the footer links to About, Privacy and Terms, and each page has its own title', async ({
+  page,
+}) => {
+  for (const [label, title, heading] of [
+    ['About 1bar.', 'About | 1bar.', 'About 1bar.'],
+    ['Privacy policy', 'Privacy policy | 1bar.', 'Privacy policy'],
+    ['Terms of use', 'Terms | 1bar.', 'Terms of use'],
+  ] as const) {
+    await page.goto('/');
+    await page.getByRole('contentinfo').getByRole('link', { name: label, exact: true }).click();
+    await expect(page).toHaveTitle(title);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading);
+  }
+  await expect(page.getByRole('complementary', { name: 'At a glance' })).toContainText('Updated');
+});
+
+// The e2e build sets NEXT_PUBLIC_CONTACT_EMAIL to contact@example.com (see the Playwright config).
+test('Contact: the form opens an email with everything filled in, and nothing links to GitHub', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const footer = page.getByRole('contentinfo');
+  await expect(footer.getByRole('link', { name: /GitHub/ })).toHaveCount(0);
+  await footer.getByRole('link', { name: 'Contact', exact: true }).click();
+  await expect(page).toHaveTitle('Contact | 1bar.');
+  const form = page.getByRole('form', { name: 'Contact form' });
+  await form.getByRole('button', { name: 'Problem' }).click();
+  await form.getByLabel('Which page? (optional)').fill('Drums');
+  await form.getByLabel('Your message').fill('The swing knob does nothing.');
+  // The form keeps the email it will open; read it there instead of opening an email app.
+  const mail = (await form.getAttribute('data-mailto')) ?? '';
+  expect(mail).toMatch(/^mailto:contact@example\.com\?subject=1bar\.%20problem%3A%20Drums&body=/);
+  expect(decodeURIComponent(mail)).toContain('The swing knob does nothing.');
+  await form.getByRole('button', { name: 'Send' }).click();
+  await expect(page.getByRole('status')).toContainText('Your email app should open');
+  await expect(page.getByRole('link', { name: 'contact@example.com' })).toHaveAttribute(
+    'href',
+    'mailto:contact@example.com',
+  );
+  // The About and Terms pages no longer point to GitHub either.
+  for (const route of ['/about', '/terms', '/privacy']) {
+    await page.goto(route);
+    await expect(page.locator('main a[href*="github.com/asifrahman"]')).toHaveCount(0);
+  }
+});
+
+test('the info page cards end on one line, and short cards in a column share it evenly', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const route of ['/privacy', '/terms', '/about']) {
+    await page.goto(route);
+    const columns = await page.evaluate(() =>
+      [...document.querySelectorAll('main article > div:last-child > div')].map((c) => ({
+        top: Math.round(c.getBoundingClientRect().top),
+        bottom: Math.round(c.lastElementChild!.getBoundingClientRect().bottom),
+        heights: [...c.children].map((x) => Math.round(x.getBoundingClientRect().height)),
+      })),
+    );
+    // Columns in the same row end on the same line.
+    const rows = new Map<number, Set<number>>();
+    for (const c of columns) rows.set(c.top, (rows.get(c.top) ?? new Set()).add(c.bottom));
+    for (const ends of rows.values()) expect(ends.size, route).toBe(1);
+  }
+  // On the privacy policy, Links to other sites and Changes split their column in half.
+  await page.goto('/privacy');
+  const links = await page.getByRole('region', { name: 'Links to other sites' }).boundingBox();
+  const changes = await page.getByRole('region', { name: 'Changes' }).boundingBox();
+  expect(Math.round(links!.height)).toBe(Math.round(changes!.height));
+  expect(Math.round(links!.x)).toBe(Math.round(changes!.x));
 });

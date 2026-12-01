@@ -1,5 +1,7 @@
 export const SITE = {
   name: 'Onebar',
+  /** The wordmark, used in browser tab titles and link previews. */
+  wordmark: '1bar.',
   tagline: 'Start with one bar. Build from there.',
   description:
     'Music theory shortcuts, charts and studio notes for getting ideas into Ableton Live faster.',
@@ -10,7 +12,6 @@ export const SITE = {
   version: '0.1.0',
   /** Release stage, said in the footer and to screen readers. */
   stage: 'beta',
-  github: 'https://github.com/asifrahman2003/1bar.',
 } as const;
 
 export interface NavItem {
@@ -132,6 +133,15 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
       { label: 'Ableton Learning Synths', href: 'https://learningsynths.ableton.com/' },
       { label: 'Video: synthesizers', href: 'https://youtu.be/c3udLCvoCC0' },
       { label: 'Video: playing live', href: 'https://youtu.be/rLxm4n2rL7I' },
+    ],
+  },
+  {
+    title: 'About',
+    links: [
+      { label: 'About 1bar.', href: '/about' },
+      { label: 'Contact', href: '/contact' },
+      { label: 'Privacy policy', href: '/privacy' },
+      { label: 'Terms of use', href: '/terms' },
     ],
   },
 ];

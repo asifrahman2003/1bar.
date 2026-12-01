@@ -20,13 +20,17 @@ const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrains', 
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: `${SITE.name}: ${SITE.tagline}`, template: `%s · ${SITE.name}` },
+  // The home tab says what the site is, for search results and bookmarks. Shared links keep the tagline.
+  title: {
+    default: `${SITE.wordmark} | Music production for Ableton Live`,
+    template: `%s | ${SITE.wordmark}`,
+  },
   description: SITE.description,
-  applicationName: SITE.name,
+  applicationName: SITE.wordmark,
   openGraph: {
     type: 'website',
-    siteName: SITE.name,
-    title: `${SITE.name}: ${SITE.tagline}`,
+    siteName: SITE.wordmark,
+    title: `${SITE.wordmark} ${SITE.tagline}`,
     description: SITE.description,
   },
   twitter: { card: 'summary_large_image' },

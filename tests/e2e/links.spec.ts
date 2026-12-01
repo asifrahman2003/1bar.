@@ -19,6 +19,10 @@ const ROUTES = [
   '/reference',
   '/library',
   '/notes',
+  '/about',
+  '/contact',
+  '/privacy',
+  '/terms',
 ];
 
 /** Where the hash target sits relative to the header: 0 means right under it. */

@@ -6,7 +6,8 @@ It is also a portfolio piece for job interviews. Code quality, a modern stack an
 
 ## Naming
 
-- **Name in text, metadata, repo, domain:** Onebar
+- **Name in text, repo, domain:** Onebar
+- **Browser tab titles and link previews:** `1bar.` (home tab: "1bar. | Music production for Ableton Live", other pages: "Page | 1bar."). Screen-reader labels keep "Onebar", which reads aloud better.
 - **Wordmark (navbar, footer):** `1bar.` with the dot in amber `#FFB32C`
 - **Favicon and app icon:** `1bar` or `1`
 

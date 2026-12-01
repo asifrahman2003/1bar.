@@ -13,6 +13,10 @@ const ROUTES = [
   '/synths',
   '/library',
   '/notes',
+  '/about',
+  '/contact',
+  '/privacy',
+  '/terms',
 ];
 const WIDTHS = [375, 390, 768, 1440];
 
