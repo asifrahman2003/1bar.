@@ -3,7 +3,7 @@ import { LESSONS } from '@/content/home';
 /** Link cards to Ableton's free lessons, each paired with the part of this site it backs up. */
 export function Lessons() {
   return (
-    <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(270px,100%),1fr))] gap-2">
+    <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
       {LESSONS.map((l) => (
         <li key={l.title} className="flex">
           <a

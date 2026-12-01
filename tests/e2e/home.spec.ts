@@ -47,4 +47,33 @@ test.describe('home', () => {
     await expect(link).toHaveAttribute('target', '_blank');
     await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
   });
+
+  test('each lesson card goes to its own chapter, three to a row on desktop', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    const grid = page
+      .getByRole('link', { name: /Getting started/ })
+      .locator('xpath=ancestor::ul[1]');
+    expect(
+      await grid.evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length),
+    ).toBe(3);
+    for (const [title, url] of [
+      ['Getting started', 'https://learningmusic.ableton.com/index.html'],
+      ['Beats', 'https://learningmusic.ableton.com/make-beats/make-beats.html'],
+      [
+        'Notes and scales',
+        'https://learningmusic.ableton.com/notes-and-scales/notes-and-scales.html',
+      ],
+      ['Chords', 'https://learningmusic.ableton.com/chords/chords.html'],
+      ['Basslines', 'https://learningmusic.ableton.com/make-basslines/make-basslines.html'],
+      ['Melodies', 'https://learningmusic.ableton.com/make-melodies/make-melodies.html'],
+      ['Song structure', 'https://learningmusic.ableton.com/song-structure/song-structure.html'],
+      ['Advanced topics', 'https://learningmusic.ableton.com/advanced-topics/advanced-topics.html'],
+      ['Oscillators, filters, envelopes, LFOs', 'https://learningsynths.ableton.com/'],
+    ] as const) {
+      await expect(
+        page.getByRole('link', { name: new RegExp(`^LEARNING (MUSIC|SYNTHS) ${title}`) }),
+      ).toHaveAttribute('href', url);
+    }
+  });
 });

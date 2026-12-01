@@ -209,8 +209,8 @@ export const BROWSER_LABELS = [
 
 export type BrowserLabelName = (typeof BROWSER_LABELS)[number]['name'];
 
-/** The label selected when the page loads. */
-export const DEFAULT_LABEL: BrowserLabelName = 'MIDI Effects';
+/** The label selected when the page loads: the first one in the sidebar, as in Live. */
+export const DEFAULT_LABEL: BrowserLabelName = BROWSER_LABELS[0].name;
 
 /** "I am looking for…" shortcuts, each pointing at a browser label. */
 export const FINDS: readonly { label: string; to: BrowserLabelName }[] = [

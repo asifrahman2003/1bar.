@@ -3,7 +3,12 @@ import { expect, test } from '@playwright/test';
 test('picking a browser label shows its details', async ({ page }) => {
   await page.goto('/library');
   const labels = page.getByRole('group', { name: 'Browser labels' });
+  // It opens on the first label in the sidebar.
+  const first = labels.getByRole('button').first();
+  await expect(first).toHaveText(/Favorites/);
+  await expect(first).toHaveAttribute('aria-pressed', 'true');
   const midi = labels.getByRole('button', { name: 'MIDI Effects' });
+  await midi.click();
   await expect(midi).toHaveAttribute('aria-pressed', 'true');
 
   const grooves = labels.getByRole('button', { name: 'Grooves' });

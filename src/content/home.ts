@@ -205,23 +205,59 @@ export const LESSONS_SECTION = {
     "Ableton's Learning Music site teaches each topic in the browser. Each chapter is matched to the part of this site it backs up.",
 } as const;
 
-const LEARNING_MUSIC = 'https://learningmusic.ableton.com/';
+const LEARNING_MUSIC = 'https://learningmusic.ableton.com';
 const LEARNING_SYNTHS = 'https://learningsynths.ableton.com/';
 
-/** Ableton's free lessons, each paired with the part of this site it backs up. */
+/** Ableton's free lessons, each linked to its own chapter and paired with the part of this site it backs up. */
 export const LESSONS: readonly { kicker: string; title: string; pairs: string; url: string }[] = [
-  { kicker: 'LEARNING MUSIC', title: 'Beats', pairs: 'Drum patterns', url: LEARNING_MUSIC },
-  { kicker: 'LEARNING MUSIC', title: 'Notes and scales', pairs: 'Key picker', url: LEARNING_MUSIC },
+  {
+    kicker: 'LEARNING MUSIC',
+    title: 'Getting started',
+    pairs: 'The track process',
+    url: `${LEARNING_MUSIC}/index.html`,
+  },
+  {
+    kicker: 'LEARNING MUSIC',
+    title: 'Beats',
+    pairs: 'Drum patterns',
+    url: `${LEARNING_MUSIC}/make-beats/make-beats.html`,
+  },
+  {
+    kicker: 'LEARNING MUSIC',
+    title: 'Notes and scales',
+    pairs: 'Key picker',
+    url: `${LEARNING_MUSIC}/notes-and-scales/notes-and-scales.html`,
+  },
   {
     kicker: 'LEARNING MUSIC',
     title: 'Chords',
     pairs: 'Chord finder, Progressions',
-    url: LEARNING_MUSIC,
+    url: `${LEARNING_MUSIC}/chords/chords.html`,
   },
-  { kicker: 'LEARNING MUSIC', title: 'Basslines', pairs: 'Process: Bass', url: LEARNING_MUSIC },
-  { kicker: 'LEARNING MUSIC', title: 'Melodies', pairs: 'Process: Melody', url: LEARNING_MUSIC },
-  { kicker: 'LEARNING MUSIC', title: 'Song structure', pairs: 'Arrange', url: LEARNING_MUSIC },
-  { kicker: 'LEARNING MUSIC', title: 'Advanced topics', pairs: 'Scale chart', url: LEARNING_MUSIC },
+  {
+    kicker: 'LEARNING MUSIC',
+    title: 'Basslines',
+    pairs: 'Process: Bass',
+    url: `${LEARNING_MUSIC}/make-basslines/make-basslines.html`,
+  },
+  {
+    kicker: 'LEARNING MUSIC',
+    title: 'Melodies',
+    pairs: 'Process: Melody',
+    url: `${LEARNING_MUSIC}/make-melodies/make-melodies.html`,
+  },
+  {
+    kicker: 'LEARNING MUSIC',
+    title: 'Song structure',
+    pairs: 'Arrange',
+    url: `${LEARNING_MUSIC}/song-structure/song-structure.html`,
+  },
+  {
+    kicker: 'LEARNING MUSIC',
+    title: 'Advanced topics',
+    pairs: 'Scale chart',
+    url: `${LEARNING_MUSIC}/advanced-topics/advanced-topics.html`,
+  },
   {
     kicker: 'LEARNING SYNTHS',
     title: 'Oscillators, filters, envelopes, LFOs',
