@@ -1,14 +1,24 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
-/** Neither the element nor anything inside it scrolls sideways. */
+/**
+ * Nothing in the element scrolls sideways or gets clipped, and nothing pokes out of it.
+ * Elements that let their content show (overflow: visible) are judged by where the content
+ * lands, not by scrollWidth: a highlighted phrase that wraps at a line end lets its padding
+ * show a few pixels past the paragraph, inside the card's own padding, which is fine.
+ */
 async function fits(target: Locator) {
   await target.scrollIntoViewIfNeeded();
-  const worst = await target.evaluate((root) =>
-    [root, ...root.querySelectorAll('*')]
-      .filter((el) => el.clientWidth > 0)
-      .map((el) => el.scrollWidth - el.clientWidth)
-      .reduce((a, b) => Math.max(a, b), 0),
-  );
+  const worst = await target.evaluate((root) => {
+    const right = root.getBoundingClientRect().right;
+    let worst = 0;
+    for (const el of [root, ...root.querySelectorAll('*')]) {
+      if (el.clientWidth > 0 && getComputedStyle(el).overflowX !== 'visible') {
+        worst = Math.max(worst, el.scrollWidth - el.clientWidth);
+      }
+      for (const box of el.getClientRects()) worst = Math.max(worst, box.right - right);
+    }
+    return worst;
+  });
   expect(worst).toBeLessThanOrEqual(1);
 }
 

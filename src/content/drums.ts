@@ -8,7 +8,7 @@ export interface TipCard {
 }
 
 export const TIP_SOURCE_LABEL: Record<TipCard['source'], { label: string; color: string }> = {
-  notes: { label: 'Your notes', color: 'var(--color-amber)' },
+  notes: { label: 'My notes', color: 'var(--color-amber)' },
   added: { label: 'Added', color: 'var(--color-blue)' },
 };
 
@@ -99,7 +99,7 @@ export const GRID_OPTIONS: readonly GridOption[] = [
     label: '1/16',
     steps: 16,
     what: 'Sixteenth notes. Four steps per beat, sixteen in a bar. Count them 1 e and a.',
-    use: 'Your notes use this grid for chords and hat variations. Most house and tech house rhythm lives here.',
+    use: 'I use this grid for chords and hat variations. Most house and tech house rhythm lives here.',
   },
   {
     label: '1/32',

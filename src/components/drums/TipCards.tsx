@@ -1,6 +1,6 @@
 import { TIP_SOURCE_LABEL, type TipCard } from '@/content/drums';
 
-/** A heading and a grid of short tip cards, each marked "Your notes" or "Added". */
+/** A heading and a grid of short tip cards, each marked "My notes" or "Added". */
 export function TipCards({
   id,
   title,

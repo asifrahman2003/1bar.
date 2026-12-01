@@ -26,7 +26,7 @@ This is a working Next.js app. All the pages and MIDI export are built; see READ
 - `src/content/`: typed content data. New pages should put their copy and data here.
 - `src/components/<page>/`: client components for each page.
 - `src/components/ui/`: `Panel` (device panel with a coloured title strip), `Section`, `OptionButton`, `ComingSoon`.
-- `src/content/notes/*.mdx`: the notes (the owner's own, plus "Added guide" notes such as Robot vocals and Audio basics).
+- `src/content/notes/*.mdx`: the notes (the owner's own notebooks, plus "Study guide" notes such as Robot vocals and Audio basics). Notes and labels speak in the owner's voice as a learner ("my notes", "From my notes:"); instructions stay second person.
 - `src/lib/`: `midi.ts` (.mid export) and `siteUrl.ts`.
 - `src/app/`: routes, plus the OG image, sitemap and robots.
 - `reference/prototype/*.dc.html`: the original design-canvas prototype. **It is the source of truth for copy, data and behaviour.** Each file has an `<x-dc>` template and a `class Component extends DCLogic` whose `renderVals()` builds the view. Read them; don't run them.

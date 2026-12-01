@@ -57,10 +57,10 @@ export const ABOUT: InfoPage = {
       heading: 'Where the content comes from',
       body: [
         [
-          ['Your notes.', 'Cards and notes marked "Your notes" come from my own notebooks.'],
+          ['My notes.', 'Cards and notes marked "My notes" come from my own notebooks.'],
           [
-            'Added guides.',
-            'Notes marked "Added guide" were written for the site to fill gaps in the notebooks. Where something is unconfirmed, the page says so.',
+            'Study guides.',
+            'Notes marked "Study guide" are ones I wrote up while learning things my notebooks do not cover yet, from manuals, tutorials and practice. Where I am not sure of something, the page says so.',
           ],
           [
             'Lessons I learned from.',

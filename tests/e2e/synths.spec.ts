@@ -72,7 +72,7 @@ test.describe('Synths page', () => {
     const collision = page.getByRole('article').filter({
       has: page.getByRole('heading', { level: 5, name: 'Collision', exact: true }),
     });
-    await expect(collision).toContainText('Your notes');
+    await expect(collision).toContainText('My notes');
     await expect(collision).toContainText('Models vibrating and resonating objects.');
   });
 });

@@ -21,14 +21,14 @@ async function load(file: string) {
 }
 
 describe('My notes content', () => {
-  it('has twenty-six notes in the five groups', async () => {
-    expect(files).toHaveLength(26);
+  it('has thirty-nine notes in the six groups', async () => {
+    expect(files).toHaveLength(39);
     const metas: NoteMeta[] = [];
     for (const f of files) metas.push((await load(f)).meta);
     const counts = NOTE_GROUPS.map((g) => metas.filter((m) => m.group === g.id).length);
-    expect(counts).toEqual([8, 4, 3, 1, 10]);
+    expect(counts).toEqual([8, 6, 3, 1, 10, 11]);
     expect(metas.map((m) => m.order).sort((a, b) => a - b)).toEqual(
-      Array.from({ length: 26 }, (_, i) => i + 1),
+      Array.from({ length: 39 }, (_, i) => i + 1),
     );
   });
 
@@ -39,5 +39,15 @@ describe('My notes content', () => {
     const html = renderToStaticMarkup(createElement(Content, { components: noteMdxComponents }));
     expect(html).toMatch(/<(ol|ul) role="list"/);
     expect(html).toContain('<strong');
+  });
+
+  it('links between notes point at notes that exist', () => {
+    const ids = new Set(files.map((f) => f.replace(/\.mdx$/, '')));
+    for (const f of files) {
+      const source = readFileSync(`${dir}/${f}`, 'utf8');
+      for (const [, id] of source.matchAll(/\]\(\/notes#([a-z0-9-]+)\)/g)) {
+        expect(ids.has(id!), `${f} links to /notes#${id}`).toBe(true);
+      }
+    }
   });
 });

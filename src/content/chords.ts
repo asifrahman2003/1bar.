@@ -118,7 +118,7 @@ export interface Principle {
 
 /** The owner's "Remember these 3 principles", with the key and progression filled in. */
 export const MELODY_PRINCIPLES = {
-  kicker: 'Your notes',
+  kicker: 'My notes',
   title: 'Remember these 3 principles',
   /** Shown when the scale has no seven-note chords, so there is no progression. */
   noProgression: 'the chords of your loop (pick a seven-note scale to see them)',
@@ -146,7 +146,7 @@ export interface LayerRow {
 
 /** The owner's "notes vs sounds" layering table. */
 export const LAYERING = {
-  kicker: 'Your notes',
+  kicker: 'My notes',
   title: 'Notes vs sounds',
   intro:
     "The key is to distinguish between the notes you're playing and the sounds playing those notes. Example: our melodic house track.",
@@ -562,9 +562,9 @@ export interface ScaleNote {
 }
 
 export const SCALE_NOTES_COPY = {
-  kicker: 'Your notes',
+  kicker: 'My notes',
   caveat:
-    'The character lines, the “Useful for” lines and the meanings of the specialised scales come from your notes. These are associations, not guarantees.',
+    'The character lines, the “Useful for” lines and the meanings of the specialised scales come from my notes. These are associations, not guarantees.',
   usefulFor: 'Useful for:',
 } as const;
 

@@ -1,0 +1,49 @@
+export const meta = {
+  id: 'recording-sessions',
+  title: 'Recording sessions: takes, room and live sound',
+  group: 'engineering',
+  order: 37,
+  source: 'Study guide',
+  intro:
+    'Four studio and live-sound habits I am still learning: building one take from many, recording the silence of the room, choosing the amp sound after recording, and stopping a live mic from howling.',
+  tip: 'Record more than you need: extra takes, room tone and a clean DI cost nothing and save the mix.',
+  keys: [],
+};
+
+## Comping
+
+- **What it is.** Short for compiling: building one performance from the best parts of several takes.
+- **Record takes.** Set a loop around the section in the Arrangement and record. <Hl>Live 12 keeps each pass as a take lane</Hl> under the track. Show them from the track's context menu with Show Take Lanes.
+- **Pick the best.** Select the best part of each take lane, and Live plays it on the main track.
+- **Feel first.** Choose for feel and emotion before pitch and timing; small fixes are easy later, a flat performance is not.
+- **Check the joins.** Listen across every edit. Live adds short fades at clip edges, but a breath or a word cut in half still shows.
+
+<CompingDiagram />
+
+## Room tone
+
+- **What it is.** The sound of a room when nobody makes a sound: air, hum, and the mic's own noise. Every recording has it underneath.
+- **Record it.** <Hl>At the end of a session, record 20 to 30 seconds of silence</Hl>, with the same mic, gain and position.
+- **Use it.** Lay it under gaps left by edits, so the background never drops out. Essential for spoken word, podcasts and film.
+- **Do not gate to silence.** Dead silence between phrases sounds unnatural, most of all on headphones. Turn noise down rather than off.
+
+<RoomToneDiagram />
+
+## Reamping
+
+- **What it is.** Recording a clean signal straight from an instrument, then playing it back out through a real amp or pedal later and recording that.
+- **Why.** You choose the sound after the performance, and can try as many amps and settings as you like without the player.
+- **The kit.** A DI box, or your interface's instrument input, to record clean. A reamp box to send the track back out at the level and impedance an amp expects.
+- **In Live.** <Hl>External Audio Effect sends a track out of the interface and brings it back in one device.</Hl> Set its Hardware Latency so the return lines up, then freeze or resample the result.
+
+<ReampingDiagram />
+
+## Ringing out a room
+
+- **What it is.** Before a live show, finding and cutting the frequencies where a mic feeds back through the speakers.
+- **Why it happens.** The mic hears the speaker, the speaker plays the mic, and the loop grows into a howl at the frequencies the room and speakers favour.
+- **Position first.** Keep speakers in front of the mic and point the back of a cardioid mic at the monitors, where it hears least.
+- **Then EQ.** <Hl>Raise the mic slowly until it starts to ring, find that frequency and cut it narrow, 3 to 6 dB.</Hl> Spectrum helps you find it. Repeat for two to four frequencies, no more.
+- **For you.** It matters whenever you sing or speak through a mic on stage, through Live or the venue's desk.
+
+<RingingOutDiagram />

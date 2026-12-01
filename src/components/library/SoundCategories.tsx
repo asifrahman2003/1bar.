@@ -19,7 +19,7 @@ export function SoundCategories() {
           {COPY.title}
         </h3>
         <span className="font-mono text-[11px] tracking-[0.08em] text-amber uppercase">
-          Your notes
+          My notes
         </span>
       </div>
       <p className="max-w-[62ch] text-[15px] text-dim">{COPY.intro}</p>

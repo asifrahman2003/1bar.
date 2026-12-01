@@ -14,6 +14,7 @@ export const NOTE_GROUPS = [
   { id: 'house', title: 'House and genres', color: 'var(--color-pink)' },
   { id: 'vocals', title: 'Vocals', color: 'var(--color-lime)' },
   { id: 'audio-basics', title: 'Audio basics', color: 'var(--color-green)' },
+  { id: 'engineering', title: 'Audio engineering', color: 'var(--color-violet)' },
 ] as const;
 
 export type NoteGroupId = (typeof NOTE_GROUPS)[number]['id'];

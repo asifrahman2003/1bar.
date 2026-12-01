@@ -140,7 +140,7 @@ export const ACAPELLA_SOURCES: readonly AcapellaSource[] = [
   {
     title: 'Pulled from a song',
     color: 'var(--color-pink)',
-    body: 'Separate the vocal from a finished track. Your notes: right-click the clip and use Separate Stems in Live 12.3 or newer. Stem separation comes with Live Suite only; in Standard, use an acapella from a sample pack or the artist instead.',
+    body: 'Separate the vocal from a finished track. My notes: right-click the clip and use Separate Stems in Live 12.3 or newer. Stem separation comes with Live Suite only; in Standard, use an acapella from a sample pack or the artist instead.',
     rights:
       "The song is still someone else's. Fine for practice and DJ edits you keep to yourself. A release needs clearance.",
   },
@@ -155,7 +155,7 @@ export const ACAPELLA_SOURCES: readonly AcapellaSource[] = [
 
 export const HOOK_LESSON = {
   label: 'Lesson',
-  meta: 'Added, with your notes',
+  meta: 'Added, with my notes',
   title: 'From acapella to hook in seven moves',
   key: 'Get the vocal in time and in key before you chop anything.',
 } as const;

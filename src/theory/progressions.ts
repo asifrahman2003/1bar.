@@ -16,7 +16,7 @@ export const MAJOR_PROGRESSIONS: readonly Progression[] = [
   { title: 'Start on the minor', vibe: 'Same four chords, more emotional', degrees: [5, 3, 0, 4] },
   {
     title: 'Two-chord vamp',
-    vibe: 'From your notes: Fmaj7 to Cmaj7 in C. Try it with 7ths on',
+    vibe: 'From my notes: Fmaj7 to Cmaj7 in C. Try it with 7ths on',
     degrees: [3, 0],
   },
   { title: 'Two, five, one', vibe: 'Smooth and jazzy. Best with 7ths on', degrees: [1, 4, 0] },

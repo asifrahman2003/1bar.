@@ -1,0 +1,46 @@
+export const meta = {
+  id: 'eq-in-depth',
+  title: 'EQ in depth',
+  group: 'engineering',
+  order: 28,
+  source: 'Study guide',
+  intro:
+    'An EQ turns frequencies up or down. It is the main tool for making sounds fit together. In Live, reach for EQ Eight: eight bands, each with a shape, a frequency, a gain and a Q.',
+  tip: 'Cut narrow, boost wide. Cuts usually sound more natural than boosts.',
+  keys: [],
+};
+
+## The controls
+
+- **Frequency** is where the band works, in hertz.
+- **Gain** is how much it turns that area up or down, in dB.
+- **Q** is how wide it is. <Hl>A high Q is narrow, a low Q is wide.</Hl>
+- **Shape** decides what the band does: a filter, a shelf or a bell.
+
+<EqShapesDiagram />
+
+## High-pass filter
+
+- **What it does.** Lets everything above its frequency through and turns down everything below. Also called a low cut.
+- **Why use it.** Most sounds carry rumble, handling noise and low hum they do not need. <Hl>Clearing it leaves the lows to the kick and bass.</Hl>
+- **Slope.** How fast it cuts below the frequency. EQ Eight's filter types include a 12 dB and a 48 dB per octave low cut: 12 is gentle, 48 is a wall.
+- **Quick version.** Channel EQ has a switch that high-passes at 80 Hz.
+- **Not too high.** Set it too high and the part goes thin. Stop where you hear it start to change.
+
+<HighPassGuideDiagram />
+
+## How to use it
+
+1. **High-pass almost everything.** Rumble below what a sound needs only muddies the mix. Leave the kick and bass alone, and clear the lows from pads, vocals, hats and FX.
+2. **Find problems with a sweep.** Make a narrow boost, sweep it slowly, and stop where the sound rings or gets ugly. <Hl>Then turn that same band into a cut.</Hl>
+3. **Cut narrow, boost wide.** A narrow cut removes one problem. A wide, gentle boost sounds like the instrument, only more so.
+4. **Small moves.** 2 to 3 dB is a lot. If you need more, the sound or the arrangement may be the real problem.
+5. **Listen in the mix, not solo.** A sound that is thin on its own can be exactly right next to everything else.
+
+<FrequencyBandsDiagram />
+
+## Watch for
+
+- **Boosting makes things louder.** Louder always sounds better at first. Match the level before and after to judge fairly; Live's EQ Eight has an output gain for that.
+- **Mud** lives around 250 to 500 Hz. When the mix feels thick and unclear, a small cut there on a few tracks often clears it.
+- **Harshness** lives around 2 to 5 kHz. Your ears are most sensitive there, so small boosts go a long way.

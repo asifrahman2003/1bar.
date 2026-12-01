@@ -1,6 +1,6 @@
 import type { InfoCard, Step } from '@/content/bass';
 
-/** A grid of guide cards, each tagged as from your notes or added. */
+/** A grid of guide cards, each tagged as from my notes or added. */
 export function InfoCards({ cards }: { cards: readonly InfoCard[] }) {
   return (
     <div className="grid grid-cols-[repeat(auto-fit,minmax(min(340px,100%),1fr))] gap-2">
@@ -12,7 +12,7 @@ export function InfoCards({ cards }: { cards: readonly InfoCard[] }) {
           <span
             className={`font-mono text-[12px] tracking-[0.1em] ${c.source === 'notes' ? 'text-amber' : 'text-blue'}`}
           >
-            {c.source === 'notes' ? 'YOUR NOTES' : 'ADDED'}
+            {c.source === 'notes' ? 'MY NOTES' : 'ADDED'}
           </span>
           <h3 className="font-sans text-[18px] font-semibold tracking-normal">{c.title}</h3>
           <p className="text-[15px] text-dim">{c.body}</p>

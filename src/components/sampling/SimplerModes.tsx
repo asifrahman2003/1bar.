@@ -4,7 +4,7 @@ import { SIMPLER_MODES } from '@/content/sampling';
 /** Simpler's three playback modes, as a device panel. */
 export function SimplerModes() {
   return (
-    <Panel title="Simpler has three modes" color="var(--color-yellow)" meta="Your notes">
+    <Panel title="Simpler has three modes" color="var(--color-yellow)" meta="My notes">
       <ul className="flex flex-wrap gap-1">
         {SIMPLER_MODES.map((m) => (
           <li

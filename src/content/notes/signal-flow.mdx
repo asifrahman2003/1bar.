@@ -1,0 +1,42 @@
+export const meta = {
+  id: 'signal-flow',
+  title: 'Signal flow: inserts, sends and groups',
+  group: 'engineering',
+  order: 27,
+  source: 'Study guide',
+  intro:
+    'Signal flow is the path sound takes from a track to your speakers. Knowing it tells you where to put each effect, and why one reverb on a return beats ten copies on ten tracks.',
+  tip: 'Shape a sound with inserts. Put shared space (reverb, delay) on a return and send to it.',
+  keys: [
+    ['New return track', 'Cmd Option T'],
+    ['Group selected tracks', 'Cmd G'],
+    ['Show the mixer', 'Cmd Option M'],
+  ],
+};
+
+## The path through one track
+
+1. **Input.** A clip, an instrument, or what comes in from your interface.
+2. **Inserts.** The devices on the track, in order from left to right. <Hl>Each one changes the whole sound and passes it on</Hl>, so order matters: EQ before a compressor works differently from EQ after it.
+3. **Fader and pan.** The volume and the left-right position, after every device.
+4. **Out.** To the Main track, or to a group if the track is in one.
+
+<SignalFlowDiagram />
+
+## Sends and returns
+
+- **A return track** holds an effect that many tracks share. Make one with Cmd Option T. Live starts a new set with two: A and B.
+- **A send** is a knob on each track that copies some of its sound to a return. Turn it up and more of that track goes into the shared reverb.
+- **100% wet.** <Hl>Set the effect on a return to fully wet.</Hl> The dry sound already goes to Main from the track itself.
+- **Why bother.** One reverb on a return puts every track in the same room, saves CPU, and lets you change the space for the whole mix in one place.
+
+## Groups and buses
+
+- **A group** gathers tracks under one fader. Select them and press Cmd G.
+- **Process them together.** Devices on the group track affect everything in it: Glue Compressor on the drum group makes the kit feel like one instrument.
+- **Mix in layers.** Balance inside the group first, then balance the groups against each other.
+
+## The Main track
+
+- **Everything ends here.** Devices on Main affect the whole song, so the Limiter for mastering goes last on Main.
+- **Leave headroom.** Keep peaks on Main below 0 dB while mixing. See Decibels and headroom, earlier in this group.

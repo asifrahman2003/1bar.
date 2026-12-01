@@ -287,9 +287,9 @@ export const REFERENCE_TIPS: readonly InfoCard[] = [
   {
     source: 'notes',
     title: 'A worked example',
-    body: 'Your notes take one track, Time by Carlita, from tempo and key to the chords and the sections, using only Live 12 Standard.',
+    body: 'In my notes I take one track apart, Time by Carlita: from tempo and key to the chords and the sections, using only Live 12 Standard.',
     link: {
-      label: 'See a worked example in your notes',
+      label: 'See the worked example in my notes',
       href: '/notes#rebuilding-a-reference-drop',
     },
   },

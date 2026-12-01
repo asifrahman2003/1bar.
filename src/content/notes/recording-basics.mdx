@@ -1,0 +1,41 @@
+export const meta = {
+  id: 'recording-basics',
+  title: 'Recording: mics and levels',
+  group: 'engineering',
+  order: 33,
+  source: 'Study guide',
+  intro:
+    'A good recording starts before any plug-in: the right mic, pointed the right way, at a sensible level, in a quiet space. Get those right and mixing gets much easier.',
+  tip: 'Record at 24-bit with peaks around −12 to −6 dBFS. There is no need to record loud.',
+  keys: [
+    ['New audio track', 'Cmd T'],
+    ['Start recording', 'F9'],
+  ],
+};
+
+## Kinds of mic
+
+- **Dynamic.** Tough, handles loud sources, picks up less of the room. Good for loud vocals, guitar amps and drums.
+- **Condenser.** Detailed and sensitive, so it also hears the room. <Hl>It needs 48 V phantom power</Hl>, switched on at your interface.
+- **Ribbon.** Smooth and dark, usually figure-8, and fragile. Keep phantom power off unless the maker says it is safe.
+
+<PolarPatternsDiagram />
+
+## Setting the level
+
+1. **Gain on the interface,** not the fader in Live. The fader only changes what you hear, not what is recorded.
+2. **Sing or play the loudest part,** and set the gain so peaks sit around −12 to −6 dBFS on the track's meter.
+3. **Leave headroom.** <Hl>At 24-bit, a quieter recording loses nothing</Hl>, but one clipped peak is ruined for good.
+
+## Placement
+
+- **Distance.** About a hand's width to 20 cm for vocals. Closer sounds bassier and more intimate.
+- **Proximity effect.** Directional mics boost the bass the closer you get. Use it for a warmer voice, or step back if it booms.
+- **Pop filter.** Stops the bursts of air from P and B sounds.
+- **Point the dead side at noise.** A cardioid's back hears almost nothing, so aim it at the computer fan or the window.
+
+## The room
+
+- **Soft beats hard.** A wardrobe of clothes or a room with a rug and curtains records better than a bare room.
+- **Stay away from walls** and out of corners, where reflections and bass build up.
+- **Monitor on closed-back headphones** so the click does not leak into the mic. See Latency and buffer size for recording without a delay.

@@ -25,6 +25,19 @@ import * as masterbarMeters from './masterbar-meters.mdx';
 import * as makeYourOwnDrums from './make-your-own-drums.mdx';
 import * as edmGenres from './edm-genres.mdx';
 import * as whenYouGetSuite from './when-you-get-suite.mdx';
+import * as signalFlow from './signal-flow.mdx';
+import * as eqInDepth from './eq-in-depth.mdx';
+import * as compression from './compression.mdx';
+import * as reverbAndDelay from './reverb-and-delay.mdx';
+import * as saturationAndDistortion from './saturation-and-distortion.mdx';
+import * as maskingAndSpace from './masking-and-space.mdx';
+import * as recordingBasics from './recording-basics.mdx';
+import * as suitePacks from './suite-packs.mdx';
+import * as levelsAndLoudness from './levels-and-loudness.mdx';
+import * as phaseMicsAndStereo from './phase-mics-and-stereo.mdx';
+import * as recordingSessions from './recording-sessions.mdx';
+import * as studioTerms from './studio-terms.mdx';
+import * as live13 from './live-13.mdx';
 import { NOTE_GROUPS, parseNoteMeta, type NoteListItem, type NoteMeta } from './meta';
 
 /**
@@ -68,6 +81,19 @@ const MODULES: Record<string, MdxModule> = {
   'make-your-own-drums.mdx': makeYourOwnDrums,
   'edm-genres.mdx': edmGenres,
   'when-you-get-suite.mdx': whenYouGetSuite,
+  'signal-flow.mdx': signalFlow,
+  'eq-in-depth.mdx': eqInDepth,
+  'compression.mdx': compression,
+  'reverb-and-delay.mdx': reverbAndDelay,
+  'saturation-and-distortion.mdx': saturationAndDistortion,
+  'masking-and-space.mdx': maskingAndSpace,
+  'recording-basics.mdx': recordingBasics,
+  'suite-packs.mdx': suitePacks,
+  'levels-and-loudness.mdx': levelsAndLoudness,
+  'phase-mics-and-stereo.mdx': phaseMicsAndStereo,
+  'recording-sessions.mdx': recordingSessions,
+  'studio-terms.mdx': studioTerms,
+  'live-13.mdx': live13,
 };
 
 const groupRank = (g: NoteMeta['group']) => NOTE_GROUPS.findIndex((x) => x.id === g);

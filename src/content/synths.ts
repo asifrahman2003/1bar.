@@ -537,7 +537,7 @@ export const DRUM_SYNTHS_COPY = {
 } as const;
 
 export const INSTRUMENTS_NOTE =
-  'Cards marked Your notes use the descriptions from your notes; the others are from memory. Cards marked Suite only come with Live Suite, and each one names what to use in Live Standard instead. Everything else here comes with Live 12 Standard. “Hear the idea” plays a rough version on the synth at the top of this page, not the real instrument.';
+  'Cards marked My notes use the descriptions from my notebooks; I added the others from what I have learned since. Cards marked Suite only come with Live Suite, and each one names what to use in Live Standard instead. Everything else here comes with Live 12 Standard. “Hear the idea” plays a rough version on the synth at the top of this page, not the real instrument.';
 
 export const SYNTH_TYPES: readonly { type: string; how: string; good: string; live: string }[] = [
   {
@@ -573,7 +573,7 @@ export const SYNTH_TYPES: readonly { type: string; how: string; good: string; li
 ];
 
 export const SYNTH_TYPES_NOTE =
-  'Your notes name two basic approaches: shaping a bright sound down, and building one up. This table is added on top of them. Live Standard covers subtractive and sampling; for FM, additive and wavetable in Standard, use a free synth.';
+  'My notes name two basic approaches: shaping a bright sound down, and building one up. I added this table on top of them. Live Standard covers subtractive and sampling; for FM, additive and wavetable in Standard, use a free synth.';
 
 /** EQ bands, in hertz. */
 export const FREQ_BANDS: readonly {

@@ -1,0 +1,66 @@
+export const meta = {
+  id: 'compression',
+  title: 'Compression, limiting and gating',
+  group: 'engineering',
+  order: 29,
+  source: 'Study guide',
+  intro:
+    'A compressor turns a sound down when it gets loud. That evens out the level, and with the right settings it can add punch or glue. Limiters and gates are close relatives. All three are in Live 12 Standard.',
+  tip: 'Set the threshold so the loudest parts get 2 to 6 dB of gain reduction, then match the level with makeup gain.',
+  keys: [],
+};
+
+## The controls
+
+- **Threshold.** The level where it starts working. Anything quieter passes untouched.
+- **Ratio.** How hard it turns down what goes over. <Hl>At 4:1, every 4 dB over the threshold comes out as 1.</Hl>
+- **Attack.** How fast it clamps down once the sound goes over. Slow lets the start of a hit through.
+- **Release.** How fast it lets go once the sound drops below.
+- **Knee.** Soft knee eases in around the threshold; hard knee starts at once.
+- **Makeup.** Turns the whole result back up, so you compare fairly. Live's Compressor has a Makeup button that does it for you.
+
+<CompressorDiagram />
+
+## Attack and release
+
+- **Attack decides the punch.** A fast attack catches the very start of a hit and flattens it. <Hl>A slower attack, 10 to 30 ms, lets the hit through before the compressor clamps down.</Hl>
+- **Release decides the movement.** Too fast and the level flutters on low notes. Too slow and the compressor is still holding the level down when the next hit arrives.
+- **Set release to the groove.** Watch the gain reduction meter: it should get back to near zero just before the next beat.
+- **Auto release.** Glue Compressor's Release has an Auto setting that adapts to the material. Try it on buses.
+
+<AttackReleaseDiagram />
+
+## Starting points
+
+- **Vocal, even it out.** Ratio 3:1 to 4:1, medium attack, medium release, 3 to 6 dB of reduction.
+- **Drums, more punch.** Ratio 4:1, attack 10 to 30 ms so the hit comes through, fast release.
+- **Bus glue.** Glue Compressor on a group, ratio 2:1, slow attack, Release on Auto, 1 to 2 dB of reduction.
+- **Sidechain.** Compressor on the bass, sidechain from the kick, so the bass ducks on every kick. See Sidechaining below.
+
+## Relatives
+
+- **Limiter.** A compressor at ∞:1 with a very fast attack: <Hl>nothing gets past its ceiling.</Hl> It goes last on the Main track.
+- **Gate.** The opposite job: it mutes a sound when it drops below the threshold. Use Gate to cut the hiss between vocal phrases or the ring between drum hits.
+
+## Parallel compression
+
+- **What it is.** Mix a heavily compressed copy of a sound underneath the untouched original. Also called New York compression.
+- **Why.** The dry sound keeps its punch; the squashed copy raises the quiet parts: room, tails and body. <Hl>You get loud and full without losing the hits.</Hl>
+- **On a return.** Send the drums to a return track with a Compressor at a high ratio and lots of gain reduction, then bring the return fader up from silence until the drums feel fuller.
+- **In one device.** Compressor and Glue Compressor have a Dry/Wet control. Set the compression hard, then turn Dry/Wet down to 30 to 50%.
+
+<ParallelCompressionDiagram />
+
+## Sidechaining
+
+- **What it is.** A compressor that listens to one track and turns down another. The track it listens to is the sidechain.
+- **The classic.** Compressor on the bass or pads, sidechained from the kick. The bass ducks on every kick: a cleaner low end and the pumping feel of house.
+- **In Live.** Open Compressor's Sidechain section (the triangle at the top left of the device), switch it on, and set Audio From to the kick track. Then set threshold, ratio and release to taste.
+- **Other uses.** Duck the music under a voice-over, or a reverb return under the vocal, so the effect fills the gaps.
+
+<SidechainDiagram />
+
+## Watch for
+
+- **Too much reduction** flattens the life out of a sound and brings up noise and breaths.
+- **Pumping.** A fast release on a full mix makes the level breathe audibly. Sometimes that is the effect you want; often it is not.

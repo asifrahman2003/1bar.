@@ -330,7 +330,7 @@ test('the footer links to About, Privacy and Terms, and each page has its own ti
   await expect(page.getByRole('complementary', { name: 'At a glance' })).toContainText('Updated');
 });
 
-// The e2e build sets NEXT_PUBLIC_CONTACT_EMAIL to contact@example.com (see the Playwright config).
+// Works with whatever address the build has (CI reads .env.production): the test reads it off the page.
 test('Contact: the form opens an email with everything filled in, and nothing links to GitHub', async ({
   page,
 }) => {
@@ -343,16 +343,17 @@ test('Contact: the form opens an email with everything filled in, and nothing li
   await form.getByRole('button', { name: 'Problem' }).click();
   await form.getByLabel('Which page? (optional)').fill('Drums');
   await form.getByLabel('Your message').fill('The swing knob does nothing.');
+  // The address shown beside the form, as a mailto: link.
+  const direct = page.getByRole('complementary', { name: 'Email' }).getByRole('link');
+  const address = ((await direct.textContent()) ?? '').trim();
+  expect(address).toMatch(/^[^@\s]+@[^@\s]+\.[a-z]+$/);
+  await expect(direct).toHaveAttribute('href', `mailto:${address}`);
   // The form keeps the email it will open; read it there instead of opening an email app.
   const mail = (await form.getAttribute('data-mailto')) ?? '';
-  expect(mail).toMatch(/^mailto:contact@example\.com\?subject=1bar\.%20problem%3A%20Drums&body=/);
+  expect(mail.startsWith(`mailto:${address}?subject=1bar.%20problem%3A%20Drums&body=`)).toBe(true);
   expect(decodeURIComponent(mail)).toContain('The swing knob does nothing.');
   await form.getByRole('button', { name: 'Send' }).click();
   await expect(page.getByRole('status')).toContainText('Your email app should open');
-  await expect(page.getByRole('link', { name: 'contact@example.com' })).toHaveAttribute(
-    'href',
-    'mailto:contact@example.com',
-  );
   // The About and Terms pages no longer point to GitHub either.
   for (const route of ['/about', '/terms', '/privacy']) {
     await page.goto(route);

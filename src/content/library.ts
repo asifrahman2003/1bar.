@@ -73,7 +73,7 @@ export const BROWSER_LABELS = [
     group: 'Library',
     name: 'Audio Effects',
     what: 'Every device that changes sound after the instrument.',
-    when: 'You need an EQ, compressor, reverb, delay or anything from the effects list in your notes.',
+    when: 'You need an EQ, compressor, reverb, delay or anything from the effects list in my notes.',
     tip: 'The filter chips above the list narrow it by job.',
     examples: {
       title: 'Filters in your screenshot',
@@ -104,7 +104,7 @@ export const BROWSER_LABELS = [
     name: 'Modulators',
     what: 'Devices that move other controls automatically over time.',
     when: 'You want a knob to wobble, swell or follow the volume of another sound.',
-    tip: 'Your notes mark LFO and Envelope Follower as advanced. Come back to these later. They are Max for Live devices. If your edition does not show them here, use the LFO built into Auto Filter or Auto Pan, or draw automation.',
+    tip: 'I marked LFO and Envelope Follower as advanced in my notes, to come back to later. They are Max for Live devices. If your edition does not show them here, use the LFO built into Auto Filter or Auto Pan, or draw automation.',
     examples: { title: 'Examples', items: ['LFO', 'Envelope Follower', 'Shaper'] },
   },
   {
@@ -161,7 +161,7 @@ export const BROWSER_LABELS = [
     name: 'Splice',
     what: 'Your Splice library, inside Live.',
     when: 'You want to search Splice without leaving the set.',
-    tip: 'Your notes use Splice for strings to sample and for top loops.',
+    tip: 'I use Splice for strings to sample and for top loops.',
   },
   {
     group: 'Places',
@@ -237,7 +237,7 @@ export interface Tip {
 
 export const TIP_SOURCE: Record<TipSource, { label: string; color: string }> = {
   added: { label: 'Added', color: 'var(--color-blue)' },
-  notes: { label: 'Your notes', color: 'var(--color-amber)' },
+  notes: { label: 'My notes', color: 'var(--color-amber)' },
 };
 
 export const BROWSER_TIPS: readonly Tip[] = [
@@ -269,7 +269,7 @@ export const BROWSER_TIPS: readonly Tip[] = [
   {
     source: 'notes',
     title: 'Two places to start for audio',
-    body: 'Your notes point to Packs and Splice as the first places to look for loops and sounds.',
+    body: 'Packs and Splice are where I look first for loops and sounds.',
   },
 ];
 
@@ -318,7 +318,7 @@ export const SAMPLE_SOURCES: readonly SampleSource[] = [
     host: 'splice.com',
     url: 'https://splice.com/',
     what: 'A very large royalty-free library paid for with monthly credits. It also shows up inside Live’s browser.',
-    note: 'From your notes. One sample costs one credit.',
+    note: 'From my notes. One sample costs one credit.',
   },
   {
     kind: 'subscription',
@@ -350,7 +350,7 @@ export const SAMPLE_SOURCES: readonly SampleSource[] = [
     host: 'ableton.com',
     url: 'https://www.ableton.com/en/packs/',
     what: 'Kits, instruments and loops built for Live. Some come with your edition.',
-    note: 'From your notes. Also reachable from Packs in the browser.',
+    note: 'From my notes. Also reachable from Packs in the browser.',
   },
   {
     kind: 'buy',

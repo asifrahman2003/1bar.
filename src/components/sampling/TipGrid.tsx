@@ -2,7 +2,7 @@ import type { Tip, TipSource } from '@/content/sampling';
 import { LinkedText } from './LinkedText';
 
 const SOURCE: Record<TipSource, { label: string; color: string }> = {
-  notes: { label: 'Your notes', color: 'var(--color-amber)' },
+  notes: { label: 'My notes', color: 'var(--color-amber)' },
   added: { label: 'Added', color: 'var(--color-blue)' },
 };
 

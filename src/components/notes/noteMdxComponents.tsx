@@ -23,6 +23,20 @@ import {
 } from './SynthConceptDiagrams';
 import { DrumRecipes } from './DrumRecipes';
 import {
+  AttackReleaseDiagram,
+  CompressorDiagram,
+  EqShapesDiagram,
+  FrequencyBandsDiagram,
+  HighPassGuideDiagram,
+  MaskingDiagram,
+  ParallelCompressionDiagram,
+  PolarPatternsDiagram,
+  PredelayDiagram,
+  ReverbDelayDiagram,
+  SaturationDiagram,
+  SignalFlowDiagram,
+} from './EngineeringDiagrams';
+import {
   CorrelationDiagram,
   DrumRackDiagram,
   GenreGroovesDiagram,
@@ -31,6 +45,30 @@ import {
   LoudnessWindowsDiagram,
   MeterBarDiagram,
 } from './GuideDiagrams';
+import {
+  DitherDiagram,
+  EqualLoudnessDiagram,
+  FaderRideDiagram,
+  GainStagingDiagram,
+  HeadroomScaleDiagram,
+  TruePeakDiagram,
+} from './LevelDiagrams';
+import {
+  CombFilterDiagram,
+  MidSideDiagram,
+  PhaseShiftDiagram,
+  ProximityDiagram,
+  ThreeToOneDiagram,
+} from './MicPhaseDiagrams';
+import { Live13Cards, Live13Timeline } from './Live13Diagrams';
+import { PackCards, PackMap } from './PackDiagrams';
+import {
+  CompingDiagram,
+  ReampingDiagram,
+  RingingOutDiagram,
+  RoomToneDiagram,
+  StudioTermsMap,
+} from './SessionDiagrams';
 import { SuiteDeviceCards, SuiteMap } from './SuiteDiagrams';
 import { Envelope, EnvelopeStage, SignalPath } from './SynthDiagrams';
 import {
@@ -136,4 +174,36 @@ export const noteMdxComponents: MDXComponents = {
   GenreStructuresDiagram,
   SuiteMap,
   SuiteDeviceCards,
+  SignalFlowDiagram,
+  EqShapesDiagram,
+  FrequencyBandsDiagram,
+  CompressorDiagram,
+  ReverbDelayDiagram,
+  SaturationDiagram,
+  MaskingDiagram,
+  PolarPatternsDiagram,
+  HighPassGuideDiagram,
+  AttackReleaseDiagram,
+  ParallelCompressionDiagram,
+  PredelayDiagram,
+  GainStagingDiagram,
+  HeadroomScaleDiagram,
+  FaderRideDiagram,
+  EqualLoudnessDiagram,
+  TruePeakDiagram,
+  DitherDiagram,
+  PhaseShiftDiagram,
+  CombFilterDiagram,
+  ThreeToOneDiagram,
+  ProximityDiagram,
+  MidSideDiagram,
+  CompingDiagram,
+  RoomToneDiagram,
+  ReampingDiagram,
+  RingingOutDiagram,
+  StudioTermsMap,
+  PackMap,
+  PackCards,
+  Live13Timeline,
+  Live13Cards,
 };

@@ -4,7 +4,7 @@ export const HERO = {
   kicker: 'FROM FIRST LOOP TO FINISHED TRACK',
   headline: ['Everything', 'you need to', 'finish a track.'] as const,
   intro:
-    'Chords, drums, arrangement, recording, mixing and your own studio notes, laid out in the order you build a track in Ableton Live.',
+    'Chords, drums, arrangement, recording and mixing, plus the notes I keep while learning, laid out in the order you build a track in Ableton Live.',
   primary: { label: 'Start with a key and some chords', href: '/chords' },
   playLabel: 'Play a beat',
   stopLabel: 'Stop the beat',
@@ -71,8 +71,8 @@ export const PAGE_CARDS: readonly PageCard[] = [
   },
   {
     label: 'MY NOTES',
-    title: 'Your notebooks',
-    text: 'All three of your PDFs as twelve readable notes, with the shortcuts each one uses.',
+    title: 'My notebooks',
+    text: 'What I have written down while learning: my three notebooks and the study guides I added after, with drawings and the shortcuts each one uses.',
     href: '/notes',
     color: '#D8B48A',
   },
@@ -81,12 +81,12 @@ export const PAGE_CARDS: readonly PageCard[] = [
 export const PROCESS_SECTION = {
   tag: 'Process',
   title: 'Producing a track, start to finish',
-  intro: 'Nine stages in the order your notes use. Pick a stage to see what to do in it.',
+  intro: 'Nine stages, in the order I work through a track. Pick a stage to see what to do in it.',
 } as const;
 
 export const NOTES_SECTION = {
   tag: 'My notes',
-  title: 'The short version of your notebooks',
+  title: 'The short version of my notebooks',
   link: { label: 'Open all notes', href: '/notes' },
 } as const;
 
@@ -158,7 +158,7 @@ export const MIXING_ORDER = {
   href: '/notes#mixing-and-automation',
 } as const satisfies DigestCard & Record<string, unknown>;
 
-/** "Audio basics", the added guide notes. Lines taken from those notes. */
+/** "Audio basics", from the study guide notes. Lines taken from those notes. */
 export const AUDIO_BASICS = {
   stage: 'Basics',
   color: 'var(--color-blue)',
@@ -180,9 +180,9 @@ export const DIGEST_LINK_LABEL = 'Read the note';
 /** The row under the cards that links to every group of notes. */
 export const NOTE_GROUPS_LABEL = 'All notes by group';
 
-export const SHORTCUTS_TITLE = 'Ableton Live keys from your notes';
+export const SHORTCUTS_TITLE = 'The Ableton Live keys I use most';
 
-/** Live shortcuts from the owner's notes (macOS). */
+/** Live shortcuts from my notes (macOS). */
 export const SHORTCUTS: readonly { label: string; keys: string }[] = [
   { label: 'Session / Arrangement view', keys: 'Tab' },
   { label: 'Draw mode', keys: 'B' },

@@ -6,7 +6,7 @@ export function VocalChain() {
   return (
     <Panel
       title="Vocal chain, left to right"
-      meta="Your notes"
+      meta="My notes"
       bodyClassName="flex flex-col gap-3.5 p-4 sm:p-5"
     >
       <ol className="flex flex-wrap gap-1">

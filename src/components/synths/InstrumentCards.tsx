@@ -53,7 +53,7 @@ function InstrumentCard({ ins }: { ins: Instrument }) {
         {suite ? (
           <span className={META}>Suite only</span>
         ) : ins.source === 'notes' ? (
-          <span className={META}>Your notes</span>
+          <span className={META}>My notes</span>
         ) : null}
       </div>
       <div className="flex flex-col gap-2 px-4 pt-3.5 pb-4">
@@ -81,7 +81,7 @@ function DrumSynths() {
         <h5 className="min-w-0 font-sans text-[13px] leading-normal font-bold tracking-normal">
           {DRUM_SYNTHS_COPY.title}
         </h5>
-        <span className={META}>Your notes</span>
+        <span className={META}>My notes</span>
       </div>
       <div className="flex flex-col gap-3 px-4 pt-3.5 pb-4">
         <p className="text-[15px]">{DRUM_SYNTHS_COPY.intro}</p>

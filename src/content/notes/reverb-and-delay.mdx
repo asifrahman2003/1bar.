@@ -1,0 +1,47 @@
+export const meta = {
+  id: 'reverb-and-delay',
+  title: 'Reverb and delay',
+  group: 'engineering',
+  order: 30,
+  source: 'Study guide',
+  intro:
+    'Reverb puts a sound in a room. Delay repeats it. Both add space and depth, and both are easy to overdo. In Live 12 Standard, use Reverb and Delay, usually on return tracks.',
+  tip: 'Put reverb and delay on returns, high-pass them, and sync delays to the tempo.',
+  keys: [['New return track', 'Cmd Option T']],
+};
+
+## Reverb
+
+- **Pre-delay.** The gap before the room answers. <Hl>20 to 60 ms keeps a vocal clear in front of its own reverb.</Hl>
+- **Early reflections.** The first few echoes off nearby walls. They tell your ear the size of the room.
+- **Decay.** How long the tail lasts. Short for drums and busy parts, longer for pads and slow songs.
+- **Size and diffusion.** How big the space is and how smooth the tail sounds.
+
+## Delay
+
+- **Time.** Turn on Sync and pick a note value. 1/4, 1/8 and 1/8 dotted sit naturally in a groove.
+- **Feedback.** How many repeats you hear before they fade.
+- **Ping Pong.** The repeats bounce between left and right.
+- **Filter.** Darker repeats sit behind the dry sound and stay out of the way.
+
+<ReverbDelayDiagram />
+
+## Pre-delay
+
+- **What it is.** How long the reverb waits before it starts. Reverb's Predelay control sets it in milliseconds.
+- **Why.** With none, the reverb covers the start of every word or hit and blurs it. <Hl>A gap lets the dry sound land first, then the room answers.</Hl>
+- **How much.** 10 to 30 ms for a natural room; 30 to 80 ms keeps a vocal clear in front of a long reverb.
+- **Sync it.** Use a note value at the song's tempo: at 120 BPM, a 1/64 is about 31 ms and a 1/32 is about 63 ms. The reverb then breathes with the groove.
+
+<PredelayDiagram />
+
+## Keeping it clean
+
+1. **Use returns.** One reverb and one delay on returns, with sends from each track, keep everything in the same space.
+2. **High-pass the return.** Reverb on the lows turns to mud. Cut below about 200 to 300 Hz on the return.
+3. **Duck it.** Put a Compressor after the reverb or delay, sidechained from the vocal, so the effect drops while the vocal sings and rises in the gaps.
+4. **Check in mono and at low volume.** If you can still hear the space clearly when the mix is quiet, it is probably too much.
+
+## Depth
+
+- **Front to back.** Dry, bright and loud sounds feel close. <Hl>Wetter, darker and quieter sounds feel far away.</Hl> Use that to place each part in the mix.

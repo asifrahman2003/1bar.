@@ -18,7 +18,7 @@ import { useChords } from '@/store/chords';
 import { useKey } from './useKey';
 
 const SOURCE = {
-  notes: { label: 'Your notes', className: 'text-amber' },
+  notes: { label: 'My notes', className: 'text-amber' },
   added: { label: 'Added', className: 'text-blue' },
 } as const;
 
@@ -52,9 +52,7 @@ function BriefList({ items, label }: { items: readonly MidiEffectBrief[]; label:
 function Comparison({ c }: { c: FxComparison }) {
   return (
     <div className="flex min-w-0 flex-col gap-3 rounded-[4px] border border-line bg-panel p-4 md:p-5">
-      <span className="font-mono text-[12px] tracking-[0.1em] text-amber uppercase">
-        Your notes
-      </span>
+      <span className="font-mono text-[12px] tracking-[0.1em] text-amber uppercase">My notes</span>
       <h4 className="font-sans text-[18px] font-semibold tracking-normal">{c.title}</h4>
       <div className="grid gap-2 sm:grid-cols-2">
         {c.items.map((it) => (
@@ -153,7 +151,7 @@ export function MidiEffects() {
         </h3>
         <div className="flex flex-col gap-1 rounded-[4px] border border-line bg-panel p-4 md:p-5">
           <span className="font-mono text-[12px] tracking-[0.1em] text-amber uppercase">
-            Your notes
+            My notes
           </span>
           <p className="pb-3 text-[16px]">
             <span className="hl">{MIDI_FX_REST_COPY.useful}</span>
@@ -165,7 +163,7 @@ export function MidiEffects() {
             </h4>
             <p className="text-[14px] text-dim">
               <span className="mr-1.5 font-mono text-[10.5px] tracking-[0.1em] text-amber uppercase">
-                Your notes
+                My notes
               </span>
               {MIDI_FX_REST_COPY.mpe}
             </p>

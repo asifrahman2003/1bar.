@@ -1,0 +1,57 @@
+export const meta = {
+  id: 'phase-mics-and-stereo',
+  title: 'Phase, mics and stereo',
+  group: 'engineering',
+  order: 36,
+  source: 'Study guide',
+  intro:
+    'Why do two copies of the same sound sometimes make it thinner? It comes down to phase. This note covers that, the mic habits that avoid it, why a close mic gets bassy, and mid/side, a second way to split stereo.',
+  tip: 'When two copies of a sound play together, line them up in time or keep one much quieter.',
+  keys: [],
+};
+
+## Phase
+
+- **What it is.** Where a wave is in its cycle, measured in degrees from 0 to 360. When two copies of a sound play together, the difference in phase decides whether they add up or cancel.
+- **Time becomes phase.** A small delay shifts every frequency by a different amount. <Hl>A 1 ms delay is 36° at 100 Hz but 180° at 500 Hz</Hl>, where the two cancel.
+- **Phase is not polarity.** Polarity flips the whole wave upside down at every frequency; Utility's Phase buttons do that. A delay shifts phase by a different amount at each frequency. See [Mono, stereo and phase](/notes#mono-stereo-and-phase).
+- **Fix it.** Line the copies up in time: zoom in and nudge a clip, or set a few milliseconds of Track Delay in the mixer. Then try flipping polarity and keep whichever sounds fuller.
+
+<PhaseShiftDiagram />
+
+## Comb filtering
+
+- **What it is.** The row of evenly spaced notches you get when a sound mixes with a slightly late copy of itself. On a frequency graph it looks like the teeth of a comb.
+- **How it sounds.** Hollow, thin and phasey. A flanger is comb filtering on purpose, with a moving delay.
+- **Where it comes from.** Two mics at different distances, a mic hearing the source and its reflection off a desk or wall, or a layer stacked on a delayed copy of itself.
+- **Fix it.** <Hl>Align in time, keep the second copy much quieter, or use one mic.</Hl> Live's delay compensation keeps parallel chains lined up, so leave it on.
+
+<CombFilterDiagram />
+
+## The 3-to-1 rule
+
+- **The rule.** When you use more than one mic, put every other mic at least three times as far from a source as that source's own mic.
+- **Why it works.** Sound gets quieter with distance. <Hl>Three times as far is about 9.5 dB quieter</Hl>, so the spill into the other mic is faint and the comb it makes is shallow.
+- **Where it matters.** Two singers, a singer playing guitar, a snare mic next to the hi-hat.
+- **A guideline, not a law.** Pointing directional mics away from the other source helps as much. Check the result in mono.
+
+<ThreeToOneDiagram />
+
+## Proximity effect
+
+- **What it is.** Directional mics, cardioid and figure-8, boost the bass when the source is very close. Omni mics do not.
+- **Use it.** A few centimetres away gives a warm, intimate, radio-style voice.
+- **Control it.** For a natural sound, stay about 15 to 20 cm back; a pop filter makes a handy spacer. Many mics have a bass roll-off switch, or high-pass the track afterwards.
+- **Keep the distance steady.** <Hl>Moving in and out changes the tone as well as the level.</Hl>
+
+<ProximityDiagram />
+
+## Mid/side
+
+- **Two ways to split stereo.** Left and right, or mid and side. Mid is what both channels share: the centre. Side is what differs: the width.
+- **EQ Eight in M/S.** Set its Mode to M/S and edit the mid and the side apart. <Hl>Cut the lows from the side</Hl> to keep the low end mono, or lift the side's highs for width without touching the vocal in the centre.
+- **Utility's Width** turns the side down or up against the mid: 0% is mid only, which is mono.
+- **Mid/side recording.** A cardioid mic facing the source records the mid and a figure-8 turned sideways records the side. You choose the width later, in the mix.
+- **Check in mono.** Too much side and the sound falls apart when the two channels are summed.
+
+<MidSideDiagram />

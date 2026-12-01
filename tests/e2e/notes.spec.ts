@@ -1,14 +1,14 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('My notes', () => {
-  test('lists twenty-six notes in five folding groups and opens the first one', async ({
+  test('lists thirty-three notes in six folding groups and opens the first one', async ({
     page,
   }) => {
     await page.goto('/notes');
     const list = page.getByRole('navigation', { name: 'Notes' });
     const groups = list.locator('button[aria-expanded]');
     const notes = list.locator('button[aria-pressed]');
-    await expect(groups).toHaveCount(5);
+    await expect(groups).toHaveCount(6);
     // Only the open note's group is unfolded at first.
     await expect(list.locator('button[aria-expanded="true"]')).toHaveCount(1);
     await expect(list.getByRole('button', { name: /^Make a track/ })).toHaveAttribute(
@@ -16,12 +16,12 @@ test.describe('My notes', () => {
       'true',
     );
     await expect(notes.filter({ visible: true })).toHaveCount(8);
-    // Unfold the rest by hand: all twenty-six are there.
+    // Unfold the rest by hand: all thirty-three are there.
     // Open one folded group at a time: the set of folded groups shrinks as each one opens.
     while ((await list.locator('button[aria-expanded="false"]').count()) > 0) {
       await list.locator('button[aria-expanded="false"]').first().click();
     }
-    await expect(notes.filter({ visible: true })).toHaveCount(26);
+    await expect(notes.filter({ visible: true })).toHaveCount(39);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Make your first beat');
     await expect(page.getByRole('heading', { name: 'Keys used in this note' })).toBeVisible();
   });
@@ -45,12 +45,8 @@ test.describe('My notes', () => {
 
   test('Prev and Next wrap around the list', async ({ page }) => {
     await page.goto('/notes');
-    await page
-      .getByRole('button', { name: 'Previous note: MasterBar: reading the meter bar' })
-      .click();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      'MasterBar: reading the meter bar',
-    );
+    await page.getByRole('button', { name: 'Previous note: Studio terms A to Z' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Studio terms A to Z');
     await page.getByRole('button', { name: 'Next note: Make your first beat' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Make your first beat');
   });
@@ -88,7 +84,7 @@ test.describe('My notes', () => {
 
   for (const [id, name] of DIAGRAMS) {
     test(`the ${id} diagram has a useful label: ${name.source.slice(0, 24)}`, async ({ page }) => {
-      await page.goto(`/notes#${id}`);
+      await page.goto(`/notes?open=${id}#${id}`);
       await expect(page.getByRole('img', { name })).toBeVisible();
     });
   }
@@ -112,7 +108,7 @@ test.describe('My notes', () => {
 
   test('the Reference page links to the worked example', async ({ page }) => {
     await page.goto('/reference');
-    const link = page.getByRole('link', { name: 'See a worked example in your notes' });
+    const link = page.getByRole('link', { name: 'See the worked example in my notes' });
     await expect(link).toHaveAttribute('href', '/notes#rebuilding-a-reference-drop');
     await link.click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Rebuilding a reference drop');
@@ -371,14 +367,15 @@ test.describe('My notes: the side list follows you down the page', () => {
   });
 
   test('stays put under the header when the whole list fits', async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 1300 });
+    // Tall enough for every group unfolded (39 notes in six groups).
+    await page.setViewportSize({ width: 1440, height: 1950 });
     await openSynthBasics(page);
     await unfoldAll(page);
     for (const y of [1500, 2600, 1200]) {
       await scrollTo(page, y);
       await expect.poll(async () => (await measure(page)).underHeader).toBe(16);
       const m = await measure(page);
-      expect(m.bottom).toBeLessThanOrEqual(1300);
+      expect(m.bottom).toBeLessThanOrEqual(1950);
       expect(m.ownScroll).toBe(false);
     }
   });
@@ -451,15 +448,17 @@ test.describe('My notes: every note has a drawing', () => {
 
   test('each of the fifteen has one, described for screen readers', async ({ page }) => {
     for (const [id, name] of Object.entries(DRAWINGS)) {
-      await page.goto(`/notes#${id}`);
+      await page.goto(`/notes?open=${id}#${id}`);
       await expect(page.locator('#note').getByRole('img', { name }), id).toBeVisible();
     }
   });
 
-  test('all twenty-six notes have at least one drawing', async ({ page }) => {
+  test('all thirty-nine notes have at least one drawing', async ({ page }) => {
+    // Walks every note in turn, so it needs longer than the default.
+    test.setTimeout(90_000);
     await page.goto('/notes');
     const seen = new Set<string>();
-    for (let i = 0; i < 26; i++) {
+    for (let i = 0; i < 39; i++) {
       const title = (await page.getByRole('heading', { level: 1 }).textContent()) ?? '';
       seen.add(title);
       const drawings = page.locator('#note .notes-body > section');
@@ -467,14 +466,14 @@ test.describe('My notes: every note has a drawing', () => {
       await page.getByRole('button', { name: /^Next note:/ }).click();
       await expect(page.getByRole('heading', { level: 1 })).not.toHaveText(title);
     }
-    expect(seen.size).toBe(26);
+    expect(seen.size).toBe(39);
   });
 
   for (const width of [375, 390]) {
     test(`the new drawings fit a ${width}px phone`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
       for (const id of Object.keys(DRAWINGS)) {
-        await page.goto(`/notes#${id}`);
+        await page.goto(`/notes?open=${id}#${id}`);
         await expect(page.locator('#note .notes-body > section').first()).toBeVisible();
         const overflow = await page.evaluate(
           () => document.documentElement.scrollWidth - window.innerWidth,
@@ -489,7 +488,7 @@ test.describe('My notes: every note has a drawing', () => {
   }
 });
 
-test.describe('My notes: the added guides', () => {
+test.describe('My notes: the study guides', () => {
   test('MasterBar: the meters, the loudness windows and correlation are drawn', async ({
     page,
   }) => {
@@ -557,11 +556,11 @@ test.describe('My notes: the added guides', () => {
       .locator('#note')
       .getByRole('img', { name: /Pop, 64 bars.*House and tech house, 208 bars.*Trance, 176 bars/ });
     await expect(shapes).toBeVisible();
-    await expect(shapes.getByText('your notes')).toHaveCount(1);
+    await expect(shapes.getByText('my notes')).toHaveCount(1);
   });
 
   for (const width of [375, 390]) {
-    test(`the added guides fit a ${width}px phone`, async ({ page }) => {
+    test(`the study guides fit a ${width}px phone`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
       for (const id of [
         'masterbar-meters',
@@ -569,7 +568,7 @@ test.describe('My notes: the added guides', () => {
         'edm-genres',
         'arranging-loops',
       ]) {
-        await page.goto(`/notes#${id}`);
+        await page.goto(`/notes?open=${id}#${id}`);
         await expect(page.locator('#note .notes-body > section').first()).toBeVisible();
         const overflow = await page.evaluate(
           () => document.documentElement.scrollWidth - window.innerWidth,
@@ -615,6 +614,146 @@ test.describe('Synths page: the four panels are the same size', () => {
         ),
       );
       expect(new Set(heights).size, heights.join(', ')).toBe(1);
+    });
+  }
+});
+
+test.describe('My notes: Audio engineering', () => {
+  const DRAWINGS: Record<string, RegExp> = {
+    'signal-flow': /insert devices one after another.*send knob copies/,
+    'eq-in-depth': /high-pass cuts everything below about 100 hertz/,
+    compression: /4 to 1 a quarter.*infinity to 1, a limiter/,
+    'reverb-and-delay': /pre-delay.*early reflections.*dotted eighth/,
+    'saturation-and-distortion': /Soft saturation.*Hard clipping/,
+    'masking-and-space': /kick and a bass.*dip carved out/,
+    'recording-basics': /Cardioid is heart-shaped/,
+    'levels-and-loudness': /peak level of one track at five stages/,
+    'phase-mics-and-stereo': /1 millisecond late, seen at three frequencies/,
+    'recording-sessions': /Three takes of the same four vocal lines/,
+    'studio-terms': /studio terms sorted by the stage/,
+  };
+
+  test('is a group of eleven notes, each with its drawing', async ({ page }) => {
+    for (const [id, name] of Object.entries(DRAWINGS)) {
+      await page.goto(`/notes?open=${id}#${id}`);
+      await expect(page.locator('#note').getByRole('img', { name }), id).toBeVisible();
+    }
+    const group = page
+      .getByRole('navigation', { name: 'Notes' })
+      .getByRole('list', { name: 'Audio engineering' });
+    await expect(group.getByRole('button')).toHaveCount(11);
+    // The EQ note also maps the frequency bands.
+    await page.goto('/notes?open=eq#eq-in-depth');
+    await expect(
+      page.getByRole('img', { name: /Sub, 20 to 60 hertz.*Air, 10k to 20k hertz/ }),
+    ).toBeVisible();
+  });
+
+  for (const width of [375, 390]) {
+    test(`the engineering drawings fit a ${width}px phone`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      for (const id of Object.keys(DRAWINGS)) {
+        await page.goto(`/notes?open=${id}#${id}`);
+        await expect(page.locator('#note .notes-body > section').first()).toBeVisible();
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - window.innerWidth,
+        );
+        expect(overflow, id).toBeLessThanOrEqual(0);
+      }
+    });
+  }
+});
+
+test.describe('My notes: studio terms', () => {
+  // Every term asked for has its own drawing, found by its label in the note that explains it.
+  const TERMS: [note: string, drawing: RegExp][] = [
+    ['levels-and-loudness', /peak level of one track at five stages/],
+    ['levels-and-loudness', /Three recordings on a dBFS scale/],
+    ['levels-and-loudness', /Eight sung words/],
+    ['levels-and-loudness', /equal-loudness curves, from ISO 226/],
+    ['levels-and-loudness', /samples, four per cycle/],
+    ['levels-and-loudness', /Without dither, each point is rounded/],
+    ['phase-mics-and-stereo', /1 millisecond late, seen at three frequencies/],
+    ['phase-mics-and-stereo', /teeth of a comb/],
+    ['phase-mics-and-stereo', /Two singers, each with a mic/],
+    ['phase-mics-and-stereo', /bass boost of a cardioid mic at three distances/],
+    ['phase-mics-and-stereo', /Mid is left plus right, halved/],
+    ['recording-sessions', /Three takes of the same four vocal lines/],
+    ['recording-sessions', /filled with room tone/],
+    ['recording-sessions', /through a reamp box, into a real amp/],
+    ['recording-sessions', /after ringing out the room/],
+    ['eq-in-depth', /Starting points for a high-pass filter/],
+    ['compression', /fast attack of 1 millisecond/],
+    ['compression', /very hard compressor, so the tails are almost as loud/],
+    ['compression', /sidechain/i],
+    ['reverb-and-delay', /pre-delay, a 1\/32 note at 120 BPM/],
+    ['masking-and-space', /kick and a bass.*dip carved out/],
+  ];
+
+  test('every term has its drawing', async ({ page }) => {
+    for (const [id, name] of TERMS) {
+      await page.goto(`/notes?open=${id}#${id}`);
+      await expect(
+        page.locator('#note').getByRole('img', { name }).first(),
+        `${id}: ${name}`,
+      ).toBeVisible();
+    }
+  });
+
+  test('the A to Z links open the note that explains each term', async ({ page }) => {
+    await page.goto('/notes?open=studio-terms#studio-terms');
+    await page
+      .locator('#note')
+      .getByRole('link', { name: 'Phase, mics and stereo' })
+      .first()
+      .click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Phase, mics and stereo');
+  });
+});
+
+test.describe('My notes: the Packs in Live Suite', () => {
+  test('maps every pack and says what each one is for', async ({ page }) => {
+    await page.goto('/notes?open=suite-packs#suite-packs');
+    await expect(
+      page.locator('#note').getByRole('img', { name: /All 48 packs grouped by job/ }),
+    ).toBeVisible();
+    const drums = page.locator('#note').getByRole('region', { name: 'Drums and percussion' });
+    await expect(drums.getByRole('listitem')).toHaveCount(8);
+    await expect(page.locator('#note').getByText('Use it for.')).toHaveCount(48);
+  });
+
+  for (const width of [375, 390]) {
+    test(`fits a ${width}px phone`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto('/notes?open=suite-packs#suite-packs');
+      await expect(page.locator('#note .notes-body > section').first()).toBeVisible();
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
+    });
+  }
+});
+
+test.describe('My notes: Live 13', () => {
+  test('shows where the release is and a card per feature', async ({ page }) => {
+    await page.goto('/notes?open=live-13#live-13');
+    const note = page.locator('#note');
+    await expect(note.getByRole('img', { name: /Three steps: announced on/ })).toBeVisible();
+    await expect(note.getByRole('region', { name: 'Mixing' }).getByRole('listitem')).toHaveCount(4);
+    await note.getByRole('link', { name: 'Make your own drum sounds' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Make your own drum sounds');
+  });
+
+  for (const width of [375, 390]) {
+    test(`fits a ${width}px phone`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto('/notes?open=live-13#live-13');
+      await expect(page.locator('#note .notes-body > section').first()).toBeVisible();
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
     });
   }
 });

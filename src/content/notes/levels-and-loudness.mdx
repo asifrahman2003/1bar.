@@ -1,0 +1,65 @@
+export const meta = {
+  id: 'levels-and-loudness',
+  title: 'Gain staging, headroom and loudness',
+  group: 'engineering',
+  order: 35,
+  source: 'Study guide',
+  intro:
+    'Level was the thing I kept getting wrong: tracks too hot, faders pulled right down, mixes that sounded great loud and thin when quiet. These are the six ideas that fixed it, from setting the level at each step to finishing a file without grit.',
+  tip: 'Keep every step of the chain at about the same level, and compare sounds at the same loudness.',
+  keys: [],
+};
+
+## Gain staging
+
+- **What it is.** Setting the level at every step of a track: the interface input, the clip, each device and the fader. The aim is a healthy level everywhere, never near clipping and never down in the noise.
+- **Start at the source.** <Hl>Set the interface gain so peaks land around −12 to −6 dBFS.</Hl> For a clip that is already recorded, use the Gain control in the clip's Audio tab.
+- **Match in and out.** Saturation and many plug-ins sound different depending on how hard they are driven. Keep each device's output about as loud as its input, with its Output or Makeup control, or a Utility.
+- **Faders near 0 dB.** If a fader has to sit at −20 dB to tame a track, turn the level down earlier in the chain instead.
+
+<GainStagingDiagram />
+
+## Headroom
+
+- **What it is.** <Hl>The gap between your loudest peak and 0 dBFS.</Hl> It is the space a loud moment can use without clipping.
+- **How much.** About 6 to 12 dB while recording and mixing. Leave the Main track peaking around −6 dBFS before mastering.
+- **Inside Live.** Live mixes in 32-bit floating point, so a track does not clip inside Live. Audio clips when it leaves Live: at the interface or in an exported file. See [Decibels and headroom](/notes#decibels-and-headroom).
+- **Not too little level either.** A recording that peaks at −36 dBFS has plenty of headroom, but turning it up later brings up its hiss too.
+
+<HeadroomScaleDiagram />
+
+## Riding the fader
+
+- **What it is.** Moving a track's volume through the song by hand, so every word or phrase sits at the right level. Engineers did it on the desk during the mix.
+- **In Live.** Draw it as volume automation, or switch on Automation Arm and record while you move the control.
+- **Ride a Utility, not the fader.** Automate the Gain of a Utility at the start of the chain. The fader stays free for the overall level, and the compressor after it gets an even signal.
+- **Ride first, compress after.** <Hl>A ridden vocal needs much less compression</Hl>, so it keeps its life.
+
+<FaderRideDiagram />
+
+## Fletcher-Munson curves
+
+- **What they show.** Your ears are not equally sensitive to every frequency. The curves show how loud each frequency must be to sound as loud as a 1 kHz tone. Fletcher and Munson measured them in 1933; today's version is the ISO 226 equal-loudness contours.
+- **Most sensitive around 3 to 4 kHz.** Small boosts there are easy to hear, and too much sounds harsh fast.
+- **Quiet means less bass and treble.** At low volume the lows and the highest highs fade first. Turn it up and everything sounds fuller.
+- **Mix at a moderate level.** About the level of a conversation, with short checks louder and quieter.
+- **Louder always sounds better.** <Hl>Compare at the same loudness</Hl>: before and after a device, and your mix against a reference track.
+
+<EqualLoudnessDiagram />
+
+## True peak
+
+- **What it is.** The highest level of the real wave, including peaks that fall between the samples. A normal peak meter only reads the samples.
+- **Why it matters.** When a file is converted to sound, or encoded to MP3 or AAC for streaming, those in-between peaks come back and can go over 0 dBFS and distort.
+- **What to do.** <Hl>End the master with a limiter set to true peak, with its ceiling at −1 dBTP.</Hl> Check the true peak reading on your meter. See [the Master page](/master).
+
+<TruePeakDiagram />
+
+## Dither
+
+- **What it is.** A tiny amount of noise added when you lower the bit depth. Without it, the rounding turns quiet parts into gritty distortion; with it, you get a faint, even hiss instead.
+- **When.** Only when you export at a lower bit depth than Live works in, mostly 16-bit WAV for CD or some distributors. At 24-bit it hardly matters; 32-bit float needs none.
+- **In Live.** The Export Audio/Video window has Dither Options. Triangular is a safe choice; the POW-r options shape the noise to where you hear it least.
+- **Once, at the end.** <Hl>Dither the final file only.</Hl> Export stems and files you will keep working on at 24-bit or 32-bit float, without dither.
+
+<DitherDiagram />

@@ -26,7 +26,7 @@ export interface Lesson {
   steps: readonly Step[];
 }
 
-export const SOURCE_LABEL: Record<Source, string> = { notes: 'YOUR NOTES', added: 'ADDED' };
+export const SOURCE_LABEL: Record<Source, string> = { notes: 'MY NOTES', added: 'ADDED' };
 
 /* ------------------------------------------------------------------ */
 /* From an 8-bar loop to a full track                                  */
@@ -138,7 +138,7 @@ export const TECHNIQUES: readonly Card[] = [
 ];
 
 export const SIX_MOVES: Lesson = {
-  kicker: 'LESSON · YOUR NOTES',
+  kicker: 'LESSON · MY NOTES',
   title: 'Turn your loop into a track in six moves',
   highlight: 'You can build the whole song from the layers already in your loop.',
   steps: [
@@ -207,13 +207,13 @@ export const RECIPES: readonly Recipe[] = [
     steps: [
       {
         lead: 'Remove the kick and bass.',
-        body: 'Your notes: strip it down to just the chords.',
+        body: 'My notes: strip it down to just the chords.',
       },
       { lead: 'Open up the space.', body: 'Hold the chords long, and turn up the reverb send.' },
       { lead: 'Feature one thing.', body: 'A vocal line or the melody on its own.' },
       {
         lead: 'Play the chords differently.',
-        body: 'Your notes: change the rhythm or the harmony here.',
+        body: 'My notes: change the rhythm or the harmony here.',
       },
       {
         lead: 'Rebuild in the second half.',
@@ -233,7 +233,7 @@ export const RECIPES: readonly Recipe[] = [
       },
       {
         lead: 'Open a filter.',
-        body: 'Your notes: Auto Filter on the drum group, cutoff automated upward.',
+        body: 'My notes: Auto Filter on the drum group, cutoff automated upward.',
       },
       { lead: 'Add a riser.', body: 'Noise or a synth note that climbs in pitch and volume.' },
       { lead: 'Raise the sends.', body: 'More reverb and delay as the build goes on.' },
@@ -262,7 +262,7 @@ export const RECIPES: readonly Recipe[] = [
       { lead: 'Add one new sound.', body: 'Something the listener has not heard yet.' },
       {
         lead: 'Change something after 8 bars.',
-        body: 'Your notes: one small change every 8 bars.',
+        body: 'My notes: one small change every 8 bars.',
       },
     ],
   },
@@ -391,7 +391,7 @@ export const AUTOMATION_SECTION = {
 } as const;
 
 export const DRAW_AUTOMATION: Lesson = {
-  kicker: 'YOUR NOTES',
+  kicker: 'MY NOTES',
   title: 'Draw automation in Live',
   highlight: 'Automation is a change in a control over time that you set up in advance.',
   steps: [

@@ -28,7 +28,7 @@ export const DRUM_PATTERNS: readonly DrumPattern[] = [
     name: 'House',
     family: 'House and techno',
     bpm: 124,
-    note: 'Four on the floor, from your notes. Kick on every beat, clap on 2 and 4, open hat at the end.',
+    note: 'Four on the floor, from my notes. Kick on every beat, clap on 2 and 4, open hat at the end.',
     k: FOUR,
     s: [4, 12],
     c: [0, 2, 4, 6, 8, 10, 12],

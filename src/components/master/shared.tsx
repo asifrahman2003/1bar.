@@ -2,11 +2,11 @@ import type { SourceLink } from '@/content/master';
 import type { TipSource } from '@/content/sampling';
 
 const SOURCE: Record<TipSource, { label: string; color: string }> = {
-  notes: { label: 'Your notes', color: 'var(--color-amber)' },
+  notes: { label: 'My notes', color: 'var(--color-amber)' },
   added: { label: 'Added', color: 'var(--color-blue)' },
 };
 
-/** The small YOUR NOTES / ADDED label used across the site. */
+/** The small MY NOTES / ADDED label used across the site. */
 export function SourceLabel({ source, className = '' }: { source: TipSource; className?: string }) {
   const s = SOURCE[source];
   return (

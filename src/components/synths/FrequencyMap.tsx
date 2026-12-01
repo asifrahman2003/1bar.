@@ -104,7 +104,7 @@ export function FrequencyMap() {
               className="font-mono text-[12px] tracking-[0.1em]"
               style={{ color: t.source === 'notes' ? 'var(--color-amber)' : 'var(--color-blue)' }}
             >
-              {t.source === 'notes' ? 'YOUR NOTES' : 'ADDED'}
+              {t.source === 'notes' ? 'MY NOTES' : 'ADDED'}
             </div>
             <h3 className="font-sans text-[18px] font-semibold tracking-normal">{t.title}</h3>
             <p className="text-[15px] text-dim">{t.body}</p>

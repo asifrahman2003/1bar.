@@ -1,0 +1,33 @@
+export const meta = {
+  id: 'saturation-and-distortion',
+  title: 'Saturation and distortion',
+  group: 'engineering',
+  order: 31,
+  source: 'Study guide',
+  intro:
+    "Saturation and distortion change a sound's shape by squashing its peaks. That adds harmonics, so a sound feels warmer, fuller or more aggressive, and it can be heard on small speakers.",
+  tip: 'A little saturation on bass and drums helps them come through on phone speakers.',
+  keys: [],
+};
+
+## What happens
+
+- **The peaks get squashed.** Push a sound into a saturator and its loudest parts are rounded or cut off.
+- **New harmonics appear.** <Hl>A changed shape means new frequencies above the original ones.</Hl> That is why a bass you could not hear on a laptop suddenly shows up.
+- **Soft or hard.** Soft saturation rounds the peaks gently. Hard clipping cuts them flat and sounds buzzier.
+
+<SaturationDiagram />
+
+## In Live 12 Standard
+
+- **Saturator.** The all-rounder. Analog Clip and Soft Sine are gentle; Waveshaper is wild. Turn on Soft Clip to catch the peaks.
+- **Drum Buss.** Drive and Crunch for drums, with Boom for low end.
+- **Overdrive.** A guitar-pedal sound for leads and basses.
+- **Redux** and **Erosion.** Lo-fi crunch and digital grit. More of an effect than a tone.
+
+## How to use it
+
+1. **Start subtle.** Raise the drive until you just hear it, then back off a little.
+2. **Match the level.** Saturation makes things louder. Use the output to compare fairly.
+3. **Use Dry/Wet** to blend in only some of the effect, especially on drums.
+4. **Saturate the bass, then check the low end.** Saturation adds harmonics the ear can hear; it does not need more sub.

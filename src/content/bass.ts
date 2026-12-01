@@ -73,7 +73,7 @@ export const KICK_BASS_CARDS: readonly InfoCard[] = [
   ),
   n(
     'Check it with a low-pass',
-    'Low-pass at about 150 Hz and only kick and bass are left. Your notes use the same trick to study a reference.',
+    'Low-pass at about 150 Hz and only kick and bass are left. I use the same trick to study a reference.',
   ),
   a(
     'Shorten the bass tails',

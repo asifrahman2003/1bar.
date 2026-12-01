@@ -830,6 +830,26 @@ export function EnvelopeShapes() {
 
 /* ------------------------------------------------------------------ LFO */
 
+/**
+ * The LFO drawing's geometry. The pendulum swings ±SWING degrees and is at NOW; the knob it
+ * drives sweeps ±RANGE degrees, so its pointer sits the same share of the way through.
+ */
+const PIVOT = { x: 49, y: 24 } as const;
+const ROD = 56;
+const SWING = 28;
+const NOW = 16;
+const bobAt = (deg: number): [string, string] => {
+  const a = (deg * Math.PI) / 180;
+  return [(PIVOT.x + ROD * Math.sin(a)).toFixed(1), (PIVOT.y + ROD * Math.cos(a)).toFixed(1)];
+};
+const KNOB = { x: 222, y: 70 } as const;
+const RANGE = 50;
+/** A point around the knob at an angle from straight up, clockwise. */
+const knobAt = (deg: number, r: number): [string, string] => {
+  const a = (deg * Math.PI) / 180;
+  return [(KNOB.x + r * Math.sin(a)).toFixed(1), (KNOB.y - r * Math.cos(a)).toFixed(1)];
+};
+
 /** A box with a pendulum in it, swinging a slow wave across to a knob. */
 export function LfoDiagram() {
   return (
@@ -895,47 +915,79 @@ export function LfoDiagram() {
         >
           LFO
         </text>
-        {/* The pendulum, with its swing marked. */}
+        {/* The pendulum: its swing is a true arc around the pivot, with faint rods at both ends. */}
         <path
-          d="M24 82 Q49 96 74 82"
+          d={`M${bobAt(-SWING).join(' ')} A${ROD} ${ROD} 0 0 0 ${bobAt(SWING).join(' ')}`}
           fill="none"
           stroke="var(--color-faint)"
           strokeWidth="1.5"
           strokeDasharray="3 4"
         />
-        <path d="M49 26 L66 84" stroke="var(--color-ink)" strokeWidth="2" />
-        <circle cx={49} cy={26} r={3} fill="var(--color-ink)" />
-        <circle cx={66} cy={84} r={8} fill="var(--color-violet)" />
-        {/* The slow wave travelling to the knob. */}
+        {[-SWING, SWING].map((a) => (
+          <path
+            key={a}
+            d={`M${PIVOT.x} ${PIVOT.y} L${bobAt(a).join(' ')}`}
+            stroke="var(--color-faint)"
+            strokeWidth="1.5"
+            strokeDasharray="2 3"
+          />
+        ))}
         <path
-          d={carrier(100, 78, 66, 12, 1)}
-          fill="none"
-          stroke="var(--color-violet)"
-          strokeWidth="2.5"
-        />
-        <path d="M184 66 l-7 -5 v10 Z" fill="var(--color-violet)" />
-        <circle
-          cx={218}
-          cy={66}
-          r={24}
-          fill="var(--color-raised)"
+          d={`M${PIVOT.x} ${PIVOT.y} L${bobAt(NOW).join(' ')}`}
           stroke="var(--color-ink)"
           strokeWidth="2"
         />
+        <circle cx={PIVOT.x} cy={PIVOT.y} r={3} fill="var(--color-ink)" />
+        <circle cx={bobAt(NOW)[0]} cy={bobAt(NOW)[1]} r={8} fill="var(--color-violet)" />
+        {/* The LFO's output: a straight cable to the knob, carrying a slow wave. */}
         <path
-          d="M218 66 L230 48"
-          stroke="var(--color-amber)"
+          d={carrier(118, 56, 52, 7, 1)}
+          fill="none"
+          stroke="var(--color-violet)"
+          strokeWidth="2"
+        />
+        <path d={`M98 ${KNOB.y} H182`} stroke="var(--color-violet)" strokeWidth="2.5" />
+        <path d={`M191 ${KNOB.y} l-10 -5.5 v11 Z`} fill="var(--color-violet)" />
+        {/* A Live-style knob: its track, the range the LFO sweeps, and the pointer now. */}
+        <path
+          d={`M${knobAt(-135, 29).join(' ')} A29 29 0 1 1 ${knobAt(135, 29).join(' ')}`}
+          fill="none"
+          stroke="var(--color-line)"
           strokeWidth="3"
           strokeLinecap="round"
         />
         <path
-          d="M196 40 A34 34 0 0 1 240 40"
+          d={`M${knobAt(-RANGE, 29).join(' ')} A29 29 0 0 1 ${knobAt(RANGE, 29).join(' ')}`}
           fill="none"
-          stroke="var(--color-faint)"
-          strokeWidth="1.5"
-          strokeDasharray="3 4"
+          stroke="var(--color-violet)"
+          strokeWidth="3"
+          strokeLinecap="round"
         />
-        <text x={218} y={110} textAnchor="middle" fill="var(--color-dim)" {...SMALL}>
+        <circle
+          cx={KNOB.x}
+          cy={KNOB.y}
+          r={22}
+          fill="var(--color-raised)"
+          stroke="var(--color-ink)"
+          strokeWidth="2"
+        />
+        {[-RANGE, RANGE].map((a) => (
+          <path
+            key={a}
+            d={`M${KNOB.x} ${KNOB.y} L${knobAt(a, 17).join(' ')}`}
+            stroke="var(--color-faint)"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeDasharray="2 3"
+          />
+        ))}
+        <path
+          d={`M${KNOB.x} ${KNOB.y} L${knobAt((NOW / SWING) * RANGE, 17).join(' ')}`}
+          stroke="var(--color-amber)"
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
+        <text x={KNOB.x} y={116} textAnchor="middle" fill="var(--color-dim)" {...SMALL}>
           any knob
         </text>
       </Pane>

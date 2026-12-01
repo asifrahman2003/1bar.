@@ -1,6 +1,6 @@
 import type { Tip } from '@/content/chords';
 
-const SOURCE_LABEL = { added: 'Added', notes: 'Your notes' } as const;
+const SOURCE_LABEL = { added: 'Added', notes: 'My notes' } as const;
 const SOURCE_COLOR = { added: 'text-blue', notes: 'text-amber' } as const;
 
 interface TipCardsProps {

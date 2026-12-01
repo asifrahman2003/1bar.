@@ -5,7 +5,7 @@ import { MIX_STRIPS, type MixSource } from '@/content/mix';
 import { useMixer } from '@/store/mixer';
 
 const SOURCE: Record<MixSource, { label: string; color: string }> = {
-  notes: { label: 'Your notes', color: 'var(--color-amber)' },
+  notes: { label: 'My notes', color: 'var(--color-amber)' },
   added: { label: 'Added', color: 'var(--color-blue)' },
 };
 

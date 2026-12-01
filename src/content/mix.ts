@@ -255,7 +255,7 @@ export const MIX_MOVES: readonly MixMove[] = [
   },
   {
     label: 'Turn the chords and tops down',
-    tip: 'Your notes: turn down the tops and chords and you hear the low end much more.',
+    tip: 'My notes: turn down the tops and chords and you hear the low end much more.',
     preset: { volume: { 5: 0.25, 3: 0.2 } },
   },
   {
@@ -364,10 +364,10 @@ export const EQ_TRACKS: readonly EqTrack[] = [
     color: '#F598B4',
     bands: [hp(90), bell(300, -3), bell(4000, 3), shelf(11000, 3)],
     moves: [
-      mv('80 to 100 Hz', 'High-pass', 'Your notes: carve out the lows you do not need.'),
+      mv('80 to 100 Hz', 'High-pass', 'My notes: carve out the lows you do not need.'),
       mv('200 to 400 Hz', 'Cut', 'the boxy, close-to-the-mic sound.'),
       mv('3 to 5 kHz', 'Boost', 'for presence, so words are clear.'),
-      mv('Above 10 kHz', 'High shelf', 'Your notes: brings out the shimmer.'),
+      mv('Above 10 kHz', 'High shelf', 'My notes: brings out the shimmer.'),
     ],
   },
   {
