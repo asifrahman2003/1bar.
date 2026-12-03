@@ -84,8 +84,8 @@ This lists everything the prototype does, page by page. For exact copy and data,
   - An animated, playable build demo, with a smooth riser and a drop flash.
   - **"That elastic feel":** pitch that stretches, the sidechain pump, a resonant filter, stretched audio.
   - Transition effects.
-- **Automation:** how to draw it in Live, five automation shapes and their purposes, and what to automate (filter cutoff, volume, reverb/delay send, pitch, width).
-- **Call and response:** inside one melody, between two instruments, vocal and synth, bass and chords, drums, across sections.
+- **Automation:** how to draw it in Live, sixteen automation shapes in three groups (builds, releases and throws, rhythmic), each drawn from a function in `src/theory/automation.ts` and playable with "Hear it" on filter cutoff or volume; what to automate (filter cutoff, volume, reverb/delay send, pitch, width); moves that pair a shape with a control; and automation techniques in Live.
+- **Call and response:** inside one melody, between two instruments, vocal and synth, bass and chords, drums, across sections. The chart switches between 4 (2 + 2), 8 (4 + 4) and 16 bars (8 + 8, nested), each with "Hear it" and a playhead. "Put it all together" is a 16-bar worked example in lanes (lead, answer, bass, drums, fills) that plays, with a hand-over to the build-up sections and steps for doing it in Live.
 
 ## Sampling & vocals (`Record`)
 

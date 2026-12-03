@@ -13,7 +13,7 @@ function param() {
 }
 type FakeNode = ReturnType<typeof node>;
 const oscillators: FakeNode[] = [];
-/** Noise bursts: the snare and the hats. */
+/** Noise bursts: the snare, the clap, the hats and the shaker. */
 const noises: FakeNode[] = [];
 /** Every gain node, in the order made. The loop's drums-and-bass bus is among them. */
 const gains: FakeNode[] = [];
@@ -149,13 +149,27 @@ describe('playing along', () => {
   const house = patternToHits(DRUM_PATTERNS[0]!);
 
   it('finds the drum rows that hit on a step', () => {
-    // House: kick and closed hat on beat 1, kick, clap and hat on beat 2, open hat at the end.
+    // House: kick and closed hat on beat 1, kick, clap and hat on beat 2, open hat at the end,
+    // and a shaker on the 16ths between.
     expect(drumRowsAt(house, 1, 0, 0)).toEqual(['k', 'c']);
-    expect(drumRowsAt(house, 1, 0, 4)).toEqual(['k', 's', 'c']);
+    expect(drumRowsAt(house, 1, 0, 4)).toEqual(['k', 'cl', 'c']);
     expect(drumRowsAt(house, 1, 0, 14)).toEqual(['o']);
-    expect(drumRowsAt(house, 1, 0, 1)).toEqual([]);
+    expect(drumRowsAt(house, 1, 0, 1)).toEqual(['sh']);
+    // The clap has its own row: nothing is left on the snare row.
+    expect(house.s.some(Boolean)).toBe(false);
     // A one-bar drum loop repeats under every bar.
     expect(drumRowsAt(house, 1, 3, 0)).toEqual(['k', 'c']);
+  });
+
+  it('finds the clap, shaker and perc rows, in mixer order', () => {
+    const afro = patternToHits(DRUM_PATTERNS.find((p) => p.name === 'Afro house')!);
+    // Afro house, the "a" of beat 1: clap and shaker (the hat is on the 8ths).
+    expect(drumRowsAt(afro, 1, 0, 3)).toEqual(['cl', 'sh']);
+    // The "a" of beat 2: shaker and perc.
+    expect(drumRowsAt(afro, 1, 0, 7)).toEqual(['sh', 'pc']);
+    const all = patternToHits(DRUM_PATTERNS[0]!);
+    for (const row of ['k', 's', 'cl', 'c', 'o', 'sh', 'pc'] as const) all[row][5] = true;
+    expect(drumRowsAt(all, 1, 0, 5)).toEqual(['k', 's', 'cl', 'c', 'o', 'sh', 'pc']);
   });
 
   it('follows a longer drum loop bar by bar', () => {
@@ -276,13 +290,16 @@ describe('synth loop player', () => {
     loop.startSynthLoop();
     expect(oscillators.length + noises.length).toBe(0);
     useSynthLoop.getState().setDrums(true);
-    // Steps 1 to 4 are scheduled next. House has a hat on step 2, then kick, clap and hat on 4.
+    // Steps 1 to 4 are scheduled next. House has a shaker on steps 1 and 3, a hat on step 2,
+    // then kick, clap and hat on 4. The clap is one noise source, like the hats.
     fakeAc.currentTime = 0.5;
     vi.advanceTimersByTime(30);
     expect(oscillators.length).toBe(1);
     expect(oscillators[0]!.start.mock.calls[0]![0]).toBeCloseTo(at(4));
     expect(noises.map((n) => n.start.mock.calls[0]![0] as number)).toEqual([
+      expect.closeTo(at(1)),
       expect.closeTo(at(2)),
+      expect.closeTo(at(3)),
       expect.closeTo(at(4)),
       expect.closeTo(at(4)),
     ]);

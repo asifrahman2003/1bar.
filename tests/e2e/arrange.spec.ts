@@ -24,13 +24,88 @@ test('the build and drop demo starts and stops', async ({ page }) => {
   await expect(play).toHaveAttribute('aria-pressed', 'false');
 });
 
-test('the five automation shapes are labelled drawings', async ({ page }) => {
+test('the automation shapes are labelled drawings in three groups', async ({ page }) => {
   await page.goto('/arrange');
+  await expect(page.getByRole('heading', { name: 'Shapes and what they are for' })).toBeVisible();
   for (const name of ['Ramp', 'Late rush', 'Snap back', 'Steps', 'Wobble'])
     await expect(page.getByRole('img', { name: new RegExp(`^${name}:`) })).toBeVisible();
+  const groups = { Builds: 5, 'Releases and throws': 6, Rhythmic: 5 };
+  for (const [name, count] of Object.entries(groups)) {
+    const list = page.getByRole('list', { name, exact: true });
+    await expect(list.getByRole('listitem')).toHaveCount(count);
+    await expect(list.getByRole('img')).toHaveCount(count);
+  }
+  await expect(page.locator('#automation').getByRole('button', { name: /^Hear it: / })).toHaveCount(
+    16,
+  );
 });
 
-for (const width of [375, 768, 1440]) {
+test('a shape can be heard and stopped', async ({ page }) => {
+  await page.goto('/arrange');
+  const play = page.getByRole('button', { name: 'Hear it: Late rush' });
+  await expect(play).toHaveAttribute('aria-pressed', 'false');
+  await play.click();
+  const stop = page.getByRole('button', { name: 'Stop: Late rush' });
+  await expect(stop).toHaveAttribute('aria-pressed', 'true');
+  // Only one shape plays at a time.
+  await expect(page.getByRole('button', { name: /^Stop: / })).toHaveCount(1);
+  await stop.click();
+  await expect(play).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('starting another shape stops the first, and a shape stops itself', async ({ page }) => {
+  await page.goto('/arrange');
+  // 240 BPM would be shorter, but the default two bars are under five seconds anyway.
+  await page.getByRole('button', { name: 'Hear it: Ramp' }).click();
+  await page.getByRole('button', { name: 'Hear it: Gate' }).click();
+  await expect(page.getByRole('button', { name: 'Hear it: Ramp' })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  );
+  await expect(page.getByRole('button', { name: 'Stop: Gate' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Hear it: Gate' })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+    { timeout: 10_000 },
+  );
+});
+
+test('the shape can drive the filter or the volume', async ({ page }) => {
+  await page.goto('/arrange');
+  const group = page.getByRole('group', { name: 'The shape moves' });
+  const filter = group.getByRole('button', { name: 'Filter cutoff' });
+  const volume = group.getByRole('button', { name: 'Volume' });
+  await expect(filter).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Hear it: Wobble' }).click();
+  await volume.click();
+  await expect(volume).toHaveAttribute('aria-pressed', 'true');
+  await expect(filter).toHaveAttribute('aria-pressed', 'false');
+  // Changing the control stops the sound.
+  await expect(page.getByRole('button', { name: /^Stop: / })).toHaveCount(0);
+});
+
+test('the automation moves and the Live techniques are there', async ({ page }) => {
+  await page.goto('/arrange');
+  await expect(page.getByRole('heading', { name: 'Moves to try' })).toBeVisible();
+  const moves = page.getByRole('list', { name: 'Moves to try' });
+  await expect(moves.getByRole('listitem')).toHaveCount(8);
+  await expect(moves.getByRole('heading', { name: 'Throw on the last word' })).toBeVisible();
+
+  await expect(page.getByRole('heading', { name: 'Automation techniques in Live' })).toBeVisible();
+  for (const name of [
+    'Automation Mode',
+    'Curve a segment',
+    'Draw Mode',
+    'Re-Enable Automation',
+    'Lock Envelopes',
+    'Simplify an envelope',
+  ])
+    await expect(page.getByRole('heading', { level: 4, name, exact: true })).toBeVisible();
+  // The lesson from the owner's notes is still there, unchanged.
+  await expect(page.getByRole('heading', { name: 'Draw automation in Live' })).toBeVisible();
+});
+
+for (const width of [375, 390, 768, 1440]) {
   test(`arrange charts fit the page at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/arrange');
@@ -48,7 +123,20 @@ test('the tension table lists six techniques and marks the ones in the demo', as
   await expect(table.locator('tbody tr')).toHaveCount(6);
   for (const name of ['Riser', 'Drum rolls', 'Brief silence'])
     await expect(table.getByRole('rowheader', { name })).toBeVisible();
-  await expect(table.getByText('Hear it in the demo above', { exact: false })).toHaveCount(4);
+  // Each technique has its own example, and only one plays at a time.
+  await expect(table.getByRole('button', { name: /^Hear it: / })).toHaveCount(6);
+  await table.getByRole('button', { name: 'Hear it: Riser' }).click();
+  await expect(table.getByRole('button', { name: 'Stop: Riser' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await table.getByRole('button', { name: 'Hear it: Brief silence' }).click();
+  await expect(table.getByRole('button', { name: 'Hear it: Riser' })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  );
+  await table.getByRole('button', { name: 'Stop: Brief silence' }).click();
+  await expect(table.getByRole('button', { name: /^Stop: / })).toHaveCount(0);
 });
 
 test('the tension table becomes cards on a phone', async ({ page }) => {
@@ -59,3 +147,116 @@ test('the tension table becomes cards on a phone', async ({ page }) => {
     page.getByRole('list', { name: 'What creates tension' }).getByRole('listitem'),
   ).toHaveCount(6);
 });
+
+test('the snare roll example plays, shows where the hits fall and stops', async ({ page }) => {
+  await page.goto('/arrange');
+  const panel = page.getByRole('region', { name: 'What a snare roll is' });
+  await expect(
+    panel.getByRole('img', { name: /Bar 1, 1\/4 notes: 4 hits\. Bar 2, 1\/8 notes: 8 hits\./ }),
+  ).toBeVisible();
+  const play = panel.getByRole('button', { name: 'Hear the roll' });
+  await expect(play).toHaveAttribute('aria-pressed', 'false');
+  await play.click();
+  const stop = panel.getByRole('button', { name: 'Stop', exact: true });
+  await expect(stop).toHaveAttribute('aria-pressed', 'true');
+  await stop.click();
+  await expect(panel.getByRole('button', { name: 'Hear the roll' })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  );
+});
+
+test('call and response switches between 4, 8 and 16 bars', async ({ page }) => {
+  await page.goto('/arrange');
+  const section = page.locator('#callresponse');
+  const sizes = section.getByRole('group', { name: 'Phrase length' });
+  // It opens on four bars, as before.
+  await expect(sizes.getByRole('button', { name: '4 bars' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(
+    section.getByRole('img', { name: /^4 bars\. Call: bars 1 to 2, .* Response: bars 3 to 4/ }),
+  ).toBeVisible();
+
+  await sizes.getByRole('button', { name: '8 bars' }).click();
+  await expect(
+    section.getByRole('img', {
+      name: /^8 bars\. Call: bars 1 to 4, .*bars 7 to 8, New ending\. Fill or gap: bar 8/,
+    }),
+  ).toBeVisible();
+
+  await sizes.getByRole('button', { name: '16 bars' }).click();
+  await expect(sizes.getByRole('button', { name: '16 bars' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(
+    section.getByRole('img', {
+      name: /^16 bars\. Call: bars 1 to 8, .*Inside: bars 1 to 4, Call; bars 5 to 8, Response/,
+    }),
+  ).toBeVisible();
+  await expect(section.getByText('Each 8 bars is itself a 4-bar call')).toBeVisible();
+});
+
+test('a call and response phrase can be heard and stopped', async ({ page }) => {
+  await page.goto('/arrange');
+  const section = page.locator('#callresponse');
+  const play = section.getByRole('button', { name: 'Hear it: 4 bars' });
+  await expect(play).toHaveAttribute('aria-pressed', 'false');
+  await play.click();
+  const stop = section.getByRole('button', { name: 'Stop: 4 bars' });
+  await expect(stop).toHaveAttribute('aria-pressed', 'true');
+  await stop.click();
+  await expect(play).toHaveAttribute('aria-pressed', 'false');
+
+  // Changing the length stops the sound, and the button follows the length.
+  await play.click();
+  await section.getByRole('button', { name: '8 bars', exact: true }).click();
+  await expect(section.getByRole('button', { name: 'Hear it: 8 bars' })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  );
+  await expect(section.getByRole('button', { name: /^Stop: / })).toHaveCount(0);
+});
+
+test('the combined example shows every part and plays one thing at a time', async ({ page }) => {
+  await page.goto('/arrange');
+  const section = page.locator('#callresponse');
+  const panel = section.getByRole('region', { name: 'Put it all together' });
+  await expect(
+    panel.getByRole('img', { name: /^16 bars\. Lead: .*Answer: .*Bass: .*Drums: .*Fills: / }),
+  ).toBeVisible();
+  await expect(panel.getByRole('heading', { name: 'How to do it in Live' })).toBeVisible();
+  await expect(panel.getByText('Duplicate it.')).toBeVisible();
+  await expect(panel.getByRole('link', { name: 'What creates tension' })).toHaveAttribute(
+    'href',
+    '/arrange#tension',
+  );
+  await expect(page.locator('#tension')).toHaveText('What creates tension');
+
+  await section.getByRole('button', { name: 'Hear it: 4 bars' }).click();
+  await panel.getByRole('button', { name: 'Hear it: all the parts' }).click();
+  await expect(panel.getByRole('button', { name: 'Stop: all the parts' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(section.getByRole('button', { name: 'Hear it: 4 bars' })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  );
+  await panel.getByRole('button', { name: 'Stop: all the parts' }).click();
+  await expect(section.getByRole('button', { name: /^Stop: / })).toHaveCount(0);
+});
+
+for (const width of [375, 390]) {
+  test(`the 16-bar call and response chart fits a ${width}px phone`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/arrange');
+    await page.locator('#callresponse').getByRole('button', { name: '16 bars' }).click();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+}

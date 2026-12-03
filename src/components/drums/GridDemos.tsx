@@ -122,7 +122,7 @@ export function SyncopationPanel() {
 
   const toClap = () => {
     stopGridDemo();
-    useDrums.getState().setRowRhythm('s', sy.hits);
+    useDrums.getState().setRowRhythm('cl', sy.hits);
     setAdded(true);
   };
 

@@ -11,6 +11,7 @@
 export const NOTE_GROUPS = [
   { id: 'make-a-track', title: 'Make a track', color: 'var(--color-amber)' },
   { id: 'sound-design', title: 'Sound design', color: 'var(--color-blue)' },
+  { id: 'live-synths', title: 'Live’s synths', color: 'var(--color-orange)' },
   { id: 'house', title: 'House and genres', color: 'var(--color-pink)' },
   { id: 'vocals', title: 'Vocals', color: 'var(--color-lime)' },
   { id: 'audio-basics', title: 'Audio basics', color: 'var(--color-green)' },

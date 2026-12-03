@@ -1,5 +1,10 @@
 /** Copy and data for the Drums page, ported word for word from reference/prototype/Drums.dc.html. */
 
+import { DRUM_ROWS, DRUM_ROW_IDS, type DrumRow } from './drumPatterns';
+
+/** Mixer strips: the drum rows, the chords and the main output. */
+type StripId = DrumRow | 'ch' | 'm';
+
 export interface TipCard {
   /** "notes" = from the owner's notes; "added" = added by the site. */
   source: 'notes' | 'added';
@@ -44,6 +49,27 @@ export const BUILD_WAYS: readonly TipCard[] = [
     source: 'notes',
     title: 'Swap one sound at a time',
     body: 'Search the browser for a new snare and drop it on the pad. Change one cell, listen, repeat.',
+  },
+];
+
+export const ROW_TIPS_TITLE = 'Claps, shakers and percs';
+
+/** How to use the three rows the prototype did not have. Added by the site, not from the notes. */
+export const ROW_TIPS: readonly TipCard[] = [
+  {
+    source: 'added',
+    title: 'Clap: on 2 and 4',
+    body: 'Put the clap on beats 2 and 4. Use it in place of the snare for house and tech house, or layer it on the snare for a bigger hit and turn one of them down.',
+  },
+  {
+    source: 'added',
+    title: 'Shaker: 16ths for drive',
+    body: 'Run a shaker on every 16th to push the beat along. Keep it quiet. In Live, lower the velocity of the 16ths that fall between the 8th notes, so the off-beats stand out.',
+  },
+  {
+    source: 'added',
+    title: 'Perc: fill the gaps',
+    body: 'Place perc hits where the kick and clap are silent, between the beats. Two or three a bar is enough. Keep the same pattern going and it becomes part of the groove.',
   },
 ];
 
@@ -267,16 +293,15 @@ export const SWING_CONTROL = {
 // Sequencer mixer
 // ---------------------------------------------------------------------------
 
-/** The six mixer strips under the sequencer, left to right, as in the prototype. */
-export const MIXER_STRIPS: readonly {
-  id: 'k' | 's' | 'c' | 'o' | 'ch' | 'm';
-  name: string;
-  color: string;
-}[] = [
-  { id: 'k', name: 'Kick', color: '#FFB32C' },
-  { id: 's', name: 'Snare / clap', color: '#F598B4' },
-  { id: 'c', name: 'Closed hat', color: '#7CC4F5' },
-  { id: 'o', name: 'Open hat', color: '#7EE0B0' },
+/**
+ * The mixer strips under the sequencer, left to right: the seven drum rows (kick first), then
+ * Chords and Main. The prototype had six; clap, shaker and perc were added with their rows.
+ */
+export const MIXER_STRIPS: readonly { id: StripId; name: string; color: string }[] = [
+  ...DRUM_ROW_IDS.map((id) => {
+    const row = DRUM_ROWS.find((r) => r.id === id)!;
+    return { id, name: row.name, color: row.color };
+  }),
   { id: 'ch', name: 'Chords', color: '#FF8A4C' },
   { id: 'm', name: 'Main', color: '#EDEDED' },
 ];

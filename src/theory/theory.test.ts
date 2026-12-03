@@ -158,3 +158,29 @@ describe('progressions and the loop', () => {
     expect(held.filter((c) => c === 'held')).toHaveLength(14);
   });
 });
+
+describe('starting loops', () => {
+  it('keeps the first six in place and groups the rest by style', async () => {
+    const { MAJOR_PROGRESSIONS, MINOR_PROGRESSIONS, PROGRESSION_STYLES, isValidDegreeList } =
+      await import('./progressions');
+    expect(MINOR_PROGRESSIONS.slice(0, 6).map((p) => p.title)).toEqual([
+      'Deep loop',
+      'Two-chord vamp',
+      'Dark climb',
+      'Soulful turn',
+      'Late lift',
+      'Walk down',
+    ]);
+    for (const list of [MAJOR_PROGRESSIONS, MINOR_PROGRESSIONS]) {
+      expect(list.length).toBeGreaterThanOrEqual(18);
+      // Unique titles and unique chords, so a loop can be recognised either way.
+      expect(new Set(list.map((p) => p.title)).size).toBe(list.length);
+      expect(new Set(list.map((p) => p.degrees.join(','))).size).toBe(list.length);
+      for (const p of list) expect(isValidDegreeList([...p.degrees]), p.title).toBe(true);
+      // Each style's loops sit together, in the order of PROGRESSION_STYLES.
+      const order = list.map((p) => PROGRESSION_STYLES.indexOf(p.style));
+      expect(order).toEqual([...order].sort((a, b) => a - b));
+      expect(list.some((p) => p.style === 'Disco and funk')).toBe(true);
+    }
+  });
+});

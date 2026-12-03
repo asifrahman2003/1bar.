@@ -3,10 +3,13 @@ import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import { Section } from '@/components/ui/Section';
 import { ArrangementTimeline } from '@/components/arrange/ArrangementTimeline';
+import { AutomationMoves } from '@/components/arrange/AutomationMoves';
 import { AutomationShapes } from '@/components/arrange/AutomationShapes';
 import { BuildDemo } from '@/components/arrange/BuildDemo';
+import { SnareRoll } from '@/components/arrange/SnareRoll';
 import { BuildRecipes } from '@/components/arrange/BuildRecipes';
 import { CallResponseChart } from '@/components/arrange/CallResponseChart';
+import { CombinedExample } from '@/components/arrange/CombinedExample';
 import { CardGrid, LessonBox, SubHeading } from '@/components/arrange/Cards';
 import { TensionTable } from '@/components/arrange/TensionTable';
 import { TransitionTable } from '@/components/arrange/TransitionTable';
@@ -16,7 +19,13 @@ import {
   CALL_RESPONSE,
   DRAW_AUTOMATION,
   ELASTIC,
+  LIVE_TECHNIQUES,
+  LIVE_TECHNIQUES_INTRO,
+  LIVE_TECHNIQUES_TITLE,
   LOOP_TO_TRACK,
+  MOVES_INTRO,
+  MOVES_TITLE,
+  SHAPES_INTRO,
   SHAPES_TITLE,
   SIX_MOVES,
   TECHNIQUES,
@@ -63,8 +72,9 @@ export default function ArrangePage() {
         intro={BUILD_SECTION.intro}
       >
         <BuildDemo />
+        <SnareRoll />
         <BuildRecipes />
-        <SubHeading>{TENSION.title}</SubHeading>
+        <SubHeading id="tension">{TENSION.title}</SubHeading>
         <TensionTable />
         <SubHeading>{ELASTIC.title}</SubHeading>
         <p className="-mt-3 max-w-[62ch] text-dim">{ELASTIC.intro}</p>
@@ -82,9 +92,16 @@ export default function ArrangePage() {
       >
         <LessonBox lesson={DRAW_AUTOMATION} />
         <SubHeading>{SHAPES_TITLE}</SubHeading>
+        <p className="-mt-3 max-w-[62ch] text-dim">{SHAPES_INTRO}</p>
         <AutomationShapes />
         <SubHeading>{WHAT_TO_AUTOMATE_TITLE}</SubHeading>
         <CardGrid cards={WHAT_TO_AUTOMATE} />
+        <SubHeading>{MOVES_TITLE}</SubHeading>
+        <p className="-mt-3 max-w-[62ch] text-dim">{MOVES_INTRO}</p>
+        <AutomationMoves label={MOVES_TITLE} />
+        <SubHeading>{LIVE_TECHNIQUES_TITLE}</SubHeading>
+        <p className="-mt-3 max-w-[62ch] text-dim">{LIVE_TECHNIQUES_INTRO}</p>
+        <CardGrid cards={LIVE_TECHNIQUES} min={300} />
       </Section>
 
       <Section
@@ -96,6 +113,7 @@ export default function ArrangePage() {
       >
         <CallResponseChart />
         <CardGrid cards={CALL_RESPONSE.cards} as="h3" />
+        <CombinedExample />
         <Link
           href={CALL_RESPONSE.link.href}
           className="self-start py-2 text-[15px] font-semibold text-amber underline-offset-4 hover:underline"

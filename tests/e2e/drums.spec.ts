@@ -61,14 +61,19 @@ test.describe('Drums page', () => {
     }).toPass();
   });
 
-  test('the mixer has six strips with the prototype levels', async ({ page }) => {
+  test('the mixer has nine strips: the prototype levels plus clap, shaker and perc', async ({
+    page,
+  }) => {
     await page.goto('/drums');
     const mixer = page.getByRole('region', { name: 'Mixer' });
     const levels: [string, string][] = [
       ['Kick', '90'],
-      ['Snare / clap', '80'],
+      ['Snare', '80'],
+      ['Clap', '80'],
       ['Closed hat', '60'],
       ['Open hat', '60'],
+      ['Shaker', '50'],
+      ['Perc', '60'],
       ['Chords', '80'],
       ['Main', '90'],
     ];
@@ -76,9 +81,51 @@ test.describe('Drums page', () => {
       await expect(mixer.getByRole('slider', { name: `${name} volume` })).toHaveValue(value);
       await expect(mixer.getByRole('button', { name: `Mute ${name}` })).toBeVisible();
     }
+    await expect(mixer.getByRole('slider')).toHaveCount(9);
     await expect(mixer.getByRole('button', { name: 'Solo Chords' })).toBeVisible();
     await expect(mixer.getByRole('button', { name: 'Solo Main' })).toHaveCount(0);
     await expect(page.getByText('The Chords strip controls the chord finder')).toBeVisible();
+  });
+
+  test('the sequencer has seven rows, with clap, shaker and perc', async ({ page }) => {
+    await page.goto('/drums');
+    const steps = page.getByRole('region', { name: 'Drum steps' });
+    for (const row of ['Perc', 'Shaker', 'Open hat', 'Closed hat', 'Clap', 'Snare', 'Kick']) {
+      await expect(steps.getByRole('button', { name: new RegExp(`^${row}, `) })).toHaveCount(16);
+    }
+    await expect(steps.getByRole('button')).toHaveCount(7 * 16);
+    // House: the clap is on beats 2 and 4, on its own row, and the snare row is empty.
+    for (const pos of ['1.2', '1.4']) {
+      await expect(
+        steps.getByRole('button', { name: `Clap, ${pos}`, exact: true }),
+      ).toHaveAttribute('aria-pressed', 'true');
+      await expect(
+        steps.getByRole('button', { name: `Snare, ${pos}`, exact: true }),
+      ).toHaveAttribute('aria-pressed', 'false');
+    }
+    // The shaker plays between the 8th-note hats.
+    await expect(steps.getByRole('button', { name: 'Shaker, 1.1.2', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    // A new row is editable like the others.
+    const perc = steps.getByRole('button', { name: 'Perc, 1.2.4', exact: true });
+    await expect(perc).toHaveAttribute('aria-pressed', 'false');
+    await expect(async () => {
+      await perc.click();
+      await expect(perc).toHaveAttribute('aria-pressed', 'true', { timeout: 1000 });
+    }).toPass();
+  });
+
+  test('the page explains how to use claps, shakers and percs, marked as added', async ({
+    page,
+  }) => {
+    await page.goto('/drums');
+    await expect(page.getByRole('heading', { name: 'Claps, shakers and percs' })).toBeVisible();
+    const tips = page.getByRole('list', { name: 'Claps, shakers and percs' });
+    await expect(tips.getByRole('listitem')).toHaveCount(3);
+    await expect(tips.getByText('Added', { exact: true })).toHaveCount(3);
+    await expect(tips.getByText('My notes')).toHaveCount(0);
   });
 
   test('mute and solo toggle on the mixer', async ({ page }) => {

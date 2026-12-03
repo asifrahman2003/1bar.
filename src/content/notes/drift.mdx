@@ -1,0 +1,128 @@
+export const meta = {
+  id: 'drift',
+  title: 'Drift: the first synth to learn',
+  group: 'live-synths',
+  order: 44,
+  source: 'Study guide',
+  intro:
+    'Drift is the synth I wish I had opened first. It is a subtractive synth with two oscillators, noise, one filter, two envelopes and one LFO, all on one screen. It comes with every edition of Live 12. These are my notes on each section and four patches to build from the default sound.',
+  tip: 'Change one control at a time and play a note after each change. Drift is small enough to learn by ear.',
+  keys: [
+    ['Hot-Swap a preset', 'Q'],
+    ['Computer keyboard as MIDI', 'M'],
+    ['Show or hide the Info View', 'Shift ?'],
+  ],
+};
+
+## What it is
+
+- **Subtractive.** Oscillators make a bright wave, the filter takes harmonics away, and envelopes and the LFO move things. The words are in [Synth basics](/notes#synth-basics).
+- **When to reach for it.** Basses, plucks, pads and leads that you want quickly. It is light on the computer, so you can use many of them.
+- **Why the name.** A Drift control makes each voice wander slightly in pitch and tone, like an old analogue synth that is never perfectly in tune.
+- **Edition.** Every edition of Live 12.
+- **Six sections.** <Hl>Oscillators, filter, envelopes, LFO, Mod and global.</Hl> The sound runs through the first three; the others move it.
+
+<SynthFlow synth="Drift" />
+
+<DeviceMap synth="Drift" />
+
+## Oscillators and the mixer
+
+- **Osc 1.** Seven waves: Sine, Triangle, Shark Tooth, Saturated, Saw, Pulse and Rectangle. Oct moves it by octaves.
+- **Shape.** Changes the wave you chose, for example the width of the Pulse. Next to it are a menu and a slider: choose a source there, such as the LFO, and it moves Shape for you.
+- **Osc 2.** Five waves: Sine, Triangle, Saturated, Saw and Rectangle. It has Oct and Detune. <Hl>A little Detune against Osc 1 makes the sound wider and slowly moving.</Hl>
+- **Noise.** A noise source with its own level, for air on a pad or the breath on a pluck.
+- **Pitch Mod.** Two slots, each with a source menu and an amount. An envelope here gives a pitch drop at the start of a note; the LFO gives vibrato.
+- **The mixer.** A level for Osc 1, Osc 2 and Noise, each with an on switch. The levels start at −6 dB.
+- **Past the filter.** Each mixer row has a small filter switch. Turn it off and that source skips the filter. A sub that skips the filter keeps its weight while the filter moves on the other oscillator.
+- **R.** Retrigger. On, every note starts the waves from the same point, so each note sounds the same. Off, notes start anywhere in the wave.
+
+## Filter
+
+- **Freq.** The low-pass cutoff. Lower is darker.
+- **Type.** I is a gentle 12 dB per octave; II is a steeper 24 dB per octave. II sounds more closed and more "synth".
+- **Res.** Resonance: a peak at the cutoff. A little adds character; a lot whistles.
+- **Key.** Key tracking. Turn it up and the filter opens as you play higher.
+- **HP.** A high-pass filter. Turn it up to thin out the low end.
+- **Freq Mod.** Two slots, each with a source menu and an amount. <Hl>Env 2 in a Freq Mod slot is the classic pluck</Hl>: the filter opens on each note and closes again.
+- **The display.** You can drag the dots: the left one is the high-pass, the right one is the low-pass cutoff and resonance.
+
+## Envelopes
+
+- **Env 1.** Attack, Decay, Sustain, Release for the volume. It is always the amp envelope.
+- **Env 2.** A second ADSR that does nothing until you choose it as a source somewhere: in Freq Mod, Pitch Mod, Shape, or a Mod slot.
+- **1 and 2.** The two small buttons choose which envelope the display shows.
+- **Cycling Envelope.** A switch to the left of Env 2's Attack turns it into an envelope that repeats, with Tilt, Hold and Rate. Its speed can be set as Rate, Ratio, Time or Sync.
+- **When to cycle.** Use it as a second LFO whose shape you control, for example a rhythm on the filter in time with the song (Sync).
+
+<CyclingEnvelopeDiagram />
+
+## LFO and the Mod section
+
+- **LFO.** One LFO with nine shapes: Sine, Triangle, Saw Up, Saw Down, Square, Sample & Hold, Wander, Linear Envelope and Exponential Envelope. The last two run once, like extra envelopes.
+- **Rate.** Its speed, as Rate, Ratio, Time or Sync. Sync locks it to the song's tempo.
+- **R.** Retrigger: the LFO starts again on each note.
+- **Amount.** The LFO's overall strength. A source menu beside it lets something else, such as the Modwheel, turn the LFO up.
+- **How modulation is assigned.** <Hl>You pick a source from a menu beside the thing you want to move, then set the amount.</Hl> There is no patching and no big matrix.
+- **The sources.** Env 1, Env 2 / Cyc, LFO, Key, Velocity, Modwheel, Pressure and Slide.
+- **The Mod section.** Three spare slots. Each has a source, a destination and an amount from −100% to 100%.
+- **The destinations.** Osc 1 Gain, Osc 1 Shape, Osc 2 Gain, Osc 2 Detune, Noise Gain, LP Frequency, LP Resonance, HP Frequency, LFO Rate, Cyc Env Rate and Main Volume.
+
+## Global and voices
+
+- **Mode.** Poly plays chords. Mono plays one note at a time and has a Thickness control. Stereo plays two voices per note, panned left and right, with a Spread control. Unison plays four voices per note, with a Strength control.
+- **Voices.** The most voices Drift may use, up to 32. Stereo and Unison use several per note, so chords run out sooner.
+- **Legato and Glide.** For Mono lines. With Legato on, a note played while another is held does not restart the envelopes. Glide slides the pitch from one note to the next.
+- **Drift.** How much each voice wanders. Low for tight basses, higher for pads.
+- **Vel > Vol.** How much playing harder makes it louder.
+- **Transpose, Volume.** The pitch of the whole synth in semitones, and its output level.
+- **MPE.** Drift responds to Pressure and Slide, and to bend per note, from an MPE controller. PB Range sets the bend range.
+
+## Recipe: a first pluck
+
+1. **Start.** Drag Drift onto a new MIDI track, so you have its default sound.
+2. **One oscillator.** Set Osc 1 to Saw. Turn Osc 2 off in the mixer.
+3. **Close the filter.** Type II. Bring Freq down until the note is dull, around 200 to 400 Hz.
+4. **Open it on each note.** In the first Freq Mod slot, choose Env 2 and raise the amount to 40 to 60%.
+5. **Shape Env 2.** Attack 0, Decay 200 to 400 ms, Sustain 0. <Hl>The Decay of Env 2 is the length of the pluck.</Hl>
+6. **Shape Env 1.** Attack 0, Decay about 600 ms, Sustain 0, Release about 200 ms, so the volume dies away too.
+7. **Play it.** The Arp pattern on the [Synths page](/synths) shows the same idea with its Pluck preset.
+
+## Recipe: a bass
+
+1. **Oscillators.** Osc 1 on Saw or Rectangle, Oct down one. Osc 2 on Sine, Oct one below Osc 1, for the sub.
+2. **Sub past the filter.** Turn off the filter switch on Osc 2's mixer row, so the sub stays full.
+3. **Filter.** Type II, Freq around 150 to 300 Hz, a little Res.
+4. **Movement.** Env 2 in a Freq Mod slot at 30 to 50%, with a Decay of 150 to 300 ms and a low Sustain.
+5. **Voice.** Mode on Mono. Legato on, and Glide at a small value if you want notes to slide.
+6. **Keep it steady.** Drift low, and R on in the mixer so every note starts the same way.
+7. **Next.** The notes and rhythm are in [Bassline](/notes#bassline).
+
+## Recipe: a pad
+
+1. **Oscillators.** Osc 1 and Osc 2 both on Saw, at the same octave. Move Osc 2's Detune a little off zero until you hear a slow beating.
+2. **Filter.** Type I, Freq around 800 Hz to 1.5 kHz, low Res.
+3. **Env 1.** Attack 0.5 to 1.5 s, Sustain high, Release 1.5 to 3 s.
+4. **Slow movement.** LFO on Sine or Wander, Rate well under 1 Hz. In a Mod slot: LFO to LP Frequency at 10 to 20%.
+5. **Width.** Mode on Stereo, Spread to taste. Raise Drift a little.
+6. **Air.** A touch of Noise in the mixer.
+7. **Then.** Chorus-Ensemble and a reverb send, as in [Pads and atmosphere](/notes#pads-and-atmosphere).
+
+## Recipe: a lead
+
+1. **Oscillator.** Osc 1 on Pulse.
+2. **Pulse width that moves.** Beside Shape, choose LFO as the source and set the amount to 20 to 40%. LFO on Triangle at 2 to 5 Hz.
+3. **Second oscillator.** Osc 2 on Saw, an octave up or the same octave with a little Detune.
+4. **Filter.** Type II, Freq around 2 kHz, some Res, Key up so high notes stay bright.
+5. **Voice.** Mode on Mono, Legato on, Glide at about 50 to 100 ms.
+6. **Expression.** In a Mod slot: Modwheel to LP Frequency, so the wheel opens the sound.
+
+## Tips and common mistakes
+
+- **Nothing happens when I move Env 2.** It is not assigned. Choose Env 2 / Cyc as a source somewhere first.
+- **The filter does nothing.** Check the filter switch on that oscillator's mixer row. Off means it skips the filter.
+- **Clicks at the start or end.** Give Env 1 a few milliseconds of Attack and Release.
+- **Chords cut off.** Stereo and Unison use more voices per note. Raise Voices or go back to Poly.
+- **Bass sounds different on every note.** Turn R on, and turn Drift down.
+- **Too many changes at once.** <Hl>If a patch goes wrong, load the default again and redo it one step at a time.</Hl>
+- **Where next.** [Analog](/notes#analog) has the same parts, two of each. The whole family is in [Choosing a Live synth](/notes#choosing-a-live-synth).

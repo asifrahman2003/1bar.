@@ -1,7 +1,7 @@
 import { claimPlayback, releasePlayback } from './exclusive';
 import { getAudioContext } from './context';
 import { StepScheduler, sixteenth } from './scheduler';
-import { kick, noiseHit, synthNote } from './voices';
+import { clap, kick, noiseHit, synthNote } from './voices';
 import { DELAY, MAIN, REVERB, TRACK_COUNT, useMixer, type MixerState } from '@/store/mixer';
 import { useTransport } from '@/store/transport';
 
@@ -229,7 +229,7 @@ export function startMixDemo(stopOthers: () => void): void {
       const i = gs % 16;
       try {
         if (i % 4 === 0) kick(ac, t, 1, g.ins[0]!);
-        if (i === 4 || i === 12) noiseHit(ac, t, 'bandpass', 1800, 0.18, 0.7, g.ins[1]!);
+        if (i === 4 || i === 12) clap(ac, t, 1.15, g.ins[1]!);
         const openAtEnd = bar === 3 && i === 14;
         if (i % 4 === 2)
           noiseHit(

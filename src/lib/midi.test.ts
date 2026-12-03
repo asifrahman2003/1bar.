@@ -100,6 +100,30 @@ describe('builders', () => {
     ]);
   });
 
+  it('keeps the existing drum notes and puts the new rows on free Drum Rack pads', () => {
+    // Kick C1, snare D1, closed hat F#1, open hat A#1: unchanged.
+    expect(GM_DRUMS).toMatchObject({ k: 36, s: 38, c: 42, o: 46 });
+    // Clap D#1 (GM hand clap), perc C#1 (GM side stick), shaker G#1.
+    expect(GM_DRUMS).toMatchObject({ cl: 39, pc: 37, sh: 44 });
+    const pitches = Object.values(GM_DRUMS);
+    expect(new Set(pitches).size).toBe(pitches.length);
+    // Every row lands on one of a Drum Rack's first sixteen pads (C1 to D#2).
+    for (const p of pitches) {
+      expect(p).toBeGreaterThanOrEqual(36);
+      expect(p).toBeLessThanOrEqual(51);
+    }
+  });
+
+  it('exports clap, shaker and perc hits on their own notes', () => {
+    const notes = drumNotes({ k: [0], cl: [4, 12], sh: [1, 3], pc: [7] });
+    const starts = (pitch: number) => notes.filter((n) => n.pitch === pitch).map((n) => n.start);
+    expect(starts(GM_DRUMS.cl)).toEqual([4, 12]);
+    expect(starts(GM_DRUMS.sh)).toEqual([1, 3]);
+    expect(starts(GM_DRUMS.pc)).toEqual([7]);
+    expect(starts(GM_DRUMS.s)).toEqual([]);
+    expect(notes).toHaveLength(6);
+  });
+
   it('follows "change chord every" for the chord loop', () => {
     const chords = [
       [57, 60, 64],

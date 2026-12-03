@@ -1,40 +1,116 @@
 import { hasMajorThird, type Scale } from './scales';
 
+/** A family of starting loops, shown as a heading over its cards. */
+export const PROGRESSION_STYLES = [
+  'Starting points',
+  'House and techno',
+  'Disco and funk',
+  'Trance and progressive',
+  'Festival and dance-pop',
+  'Future bass and melodic',
+  'Drum and bass and dubstep',
+  'Longer loops',
+] as const;
+
+export type ProgressionStyle = (typeof PROGRESSION_STYLES)[number];
+
 export interface Progression {
   title: string;
   vibe: string;
   /** Scale degrees, 0-based (0 = I or i). */
   degrees: readonly number[];
+  style: ProgressionStyle;
 }
 
+type Row = [title: string, vibe: string, degrees: readonly number[]];
+const rows = (style: ProgressionStyle, list: readonly Row[]): Progression[] =>
+  list.map(([title, vibe, degrees]) => ({ title, vibe, degrees, style }));
+
+/*
+ * The styles are where each loop is commonly heard, not rules. Every list keeps its first six
+ * loops in place (the store and the tests refer to them by index), and no two loops in a list
+ * share the same degrees, so a loop can be recognised from its chords.
+ */
+
+// Degrees in a major key: 0 I, 1 ii, 2 iii, 3 IV, 4 V, 5 vi.
 export const MAJOR_PROGRESSIONS: readonly Progression[] = [
-  {
-    title: 'The four-chord loop',
-    vibe: 'Familiar and open. Works on almost anything',
-    degrees: [0, 4, 5, 3],
-  },
-  { title: 'Start on the minor', vibe: 'Same four chords, more emotional', degrees: [5, 3, 0, 4] },
-  {
-    title: 'Two-chord vamp',
-    vibe: 'From my notes: Fmaj7 to Cmaj7 in C. Try it with 7ths on',
-    degrees: [3, 0],
-  },
-  { title: 'Two, five, one', vibe: 'Smooth and jazzy. Best with 7ths on', degrees: [1, 4, 0] },
-  { title: 'Rise and resolve', vibe: 'Climbs away, then pulls back home', degrees: [0, 3, 5, 4] },
-  { title: 'Doo-wop turn', vibe: 'Warm, old-school movement', degrees: [0, 5, 3, 4] },
+  ...rows('Starting points', [
+    ['The four-chord loop', 'Familiar and open. Works on almost anything', [0, 4, 5, 3]],
+    ['Start on the minor', 'Same four chords, more emotional', [5, 3, 0, 4]],
+    ['Two-chord vamp', 'From my notes: Fmaj7 to Cmaj7 in C. Try it with 7ths on', [3, 0]],
+    ['Two, five, one', 'Smooth and jazzy. Best with 7ths on', [1, 4, 0]],
+    ['Rise and resolve', 'Climbs away, then pulls back home', [0, 3, 5, 4]],
+    ['Doo-wop turn', 'Warm, old-school movement', [0, 5, 3, 4]],
+  ]),
+  ...rows('House and techno', [
+    ['Piano house', 'Two bright chords, back and forth', [0, 3]],
+    ['Gospel house', 'Home, up to the IV, and a lift before it loops', [0, 3, 0, 4]],
+  ]),
+  ...rows('Disco and funk', [
+    ['Disco turnaround', 'Keeps circling and never settles. Try it with 7ths on', [1, 4, 0, 5]],
+    ['Funk vamp', 'Two chords, ii to V. The groove does the work', [1, 4]],
+    ['Soul climb', 'Steps up through the key, then back home', [0, 1, 2, 3]],
+    ['Boogie', 'Starts on the IV and falls towards home. Best with 7ths on', [3, 2, 1, 0]],
+  ]),
+  ...rows('Festival and dance-pop', [
+    ['Festival anthem', 'Starts on the lift. Big-room and dance-pop choruses', [3, 0, 4, 5]],
+    ['Step-up build', 'Climbs chord by chord until it lands on home', [3, 4, 5, 0]],
+    ['Sunny loop', 'Gentle and bright. Tropical and summer house', [0, 2, 5, 3]],
+  ]),
+  ...rows('Future bass and melodic', [
+    ['Royal road', 'Bittersweet and soaring. Common in future bass', [3, 4, 2, 5]],
+    ['Open sky', 'Never quite lands on home, so it keeps floating', [3, 4, 5, 4]],
+  ]),
+  ...rows('Longer loops', [
+    [
+      'Eight-bar pop',
+      'The four-chord loop twice, ending open so it wants to repeat',
+      [0, 4, 5, 3, 0, 4, 3, 4],
+    ],
+  ]),
 ];
 
+// Degrees in a minor key: 0 i, 2 ♭III, 3 iv, 4 v, 5 ♭VI, 6 ♭VII.
 export const MINOR_PROGRESSIONS: readonly Progression[] = [
-  {
-    title: 'Deep loop',
-    vibe: 'Rolling and moody. A solid house starting point',
-    degrees: [0, 5, 2, 6],
-  },
-  { title: 'Two-chord vamp', vibe: 'Leaves room for bass and vocals', degrees: [0, 3] },
-  { title: 'Dark climb', vibe: 'Steps down and back for tension', degrees: [0, 6, 5, 6] },
-  { title: 'Soulful turn', vibe: 'Minor start that opens up', degrees: [0, 3, 6, 2] },
-  { title: 'Late lift', vibe: 'Holds back, then lands on home', degrees: [5, 6, 0, 0] },
-  { title: 'Walk down', vibe: 'Falls step by step', degrees: [0, 6, 5, 4] },
+  ...rows('Starting points', [
+    ['Deep loop', 'Rolling and moody. A solid house starting point', [0, 5, 2, 6]],
+    ['Two-chord vamp', 'Leaves room for bass and vocals', [0, 3]],
+    ['Dark climb', 'Steps down and back for tension', [0, 6, 5, 6]],
+    ['Soulful turn', 'Minor start that opens up', [0, 3, 6, 2]],
+    ['Late lift', 'Holds back, then lands on home', [5, 6, 0, 0]],
+    ['Walk down', 'Falls step by step', [0, 6, 5, 4]],
+  ]),
+  ...rows('House and techno', [
+    ['Rocking pair', 'Home and one step down, back and forth. Deep house', [0, 6]],
+    ['Out and back', 'Leaves home twice and comes straight back', [0, 3, 6, 0]],
+    ['Techno drone', 'Mostly one chord, with a dark neighbour at the end', [0, 0, 0, 5]],
+  ]),
+  ...rows('Disco and funk', [
+    ['Minor funk vamp', 'Home to the iv and back. Try it with 7ths on', [0, 3, 0, 4]],
+    ['Disco strings', 'Falls through four chords, made for a string line', [3, 6, 2, 5]],
+    ['Nu-disco', 'Bright middle, then round again', [0, 2, 5, 6]],
+  ]),
+  ...rows('Trance and progressive', [
+    ['Anthem', 'Starts away from home and arrives on the last chord', [5, 2, 6, 0]],
+    ['Uplifter', 'Keeps climbing. Good under a trance lead', [0, 5, 6, 4]],
+    ['Progressive roll', 'Brightens, then falls back. Progressive house', [0, 2, 6, 5]],
+    ['Past home', 'Lifts through home to the bright chord', [5, 6, 0, 2]],
+  ]),
+  ...rows('Future bass and melodic', [
+    ['Bittersweet', 'Starts off home and only touches it once', [3, 5, 0, 6]],
+    ['Slow bloom', 'Two lifts, a dip, then home', [5, 6, 4, 0]],
+  ]),
+  ...rows('Drum and bass and dubstep', [
+    ['Half-step tension', 'Two dark chords a long way apart. Dubstep and drum and bass', [0, 5]],
+    ['Liquid', 'Climbs gently. Liquid drum and bass, with 7ths on', [0, 2, 3, 5]],
+  ]),
+  ...rows('Longer loops', [
+    [
+      'Eight-bar story',
+      'The Deep loop, then an answer that turns back with the v',
+      [0, 5, 2, 6, 0, 5, 3, 4],
+    ],
+  ]),
 ];
 
 /** The starting loops offered for a scale. Non-heptatonic scales get none. */

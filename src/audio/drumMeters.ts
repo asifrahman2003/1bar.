@@ -6,7 +6,10 @@
  * writes them to refs, so React never re-renders per frame.
  */
 
-export type MeterId = 'k' | 's' | 'c' | 'o' | 'ch';
+import { DRUM_ROW_IDS, type DrumRow } from '@/content/drumPatterns';
+
+export type MeterId = DrumRow | 'ch';
+const METER_IDS: readonly MeterId[] = [...DRUM_ROW_IDS, 'ch'];
 
 export interface MeterHit {
   /** AudioContext time the sound starts. */
@@ -22,7 +25,9 @@ export const HIT_DECAY = 0.26;
 /** Hits older than this are dropped. */
 const KEEP = 2;
 
-const hits: Record<MeterId, MeterHit[]> = { k: [], s: [], c: [], o: [], ch: [] };
+const emptyHits = () =>
+  Object.fromEntries(METER_IDS.map((id) => [id, [] as MeterHit[]])) as Record<MeterId, MeterHit[]>;
+const hits = emptyHits();
 let clock: (() => number) | null = null;
 
 /** Set the clock the meters read (the engine passes `() => ac.currentTime`). */
@@ -44,7 +49,7 @@ export function noteMeterHit(id: MeterId, at: number, gain: number, len = HIT_DE
 
 /** Forget every hit, so the meters fall when playback stops. */
 export function clearMeterHits(): void {
-  for (const id of Object.keys(hits) as MeterId[]) hits[id] = [];
+  for (const id of METER_IDS) hits[id] = [];
 }
 
 /**
@@ -66,12 +71,14 @@ export function peakLevel(list: readonly MeterHit[], now: number): number {
 
 /** Current level for each strip, plus Main (the loudest strip times the Main gain). */
 export function meterLevels(now: number, main: number): Record<MeterId | 'm', number> {
-  const k = peakLevel(hits.k, now);
-  const s = peakLevel(hits.s, now);
-  const c = peakLevel(hits.c, now);
-  const o = peakLevel(hits.o, now);
-  const ch = peakLevel(hits.ch, now);
-  return { k, s, c, o, ch, m: Math.max(k, s, c, o, ch) * main };
+  const out = { m: 0 } as Record<MeterId | 'm', number>;
+  let loudest = 0;
+  for (const id of METER_IDS) {
+    out[id] = peakLevel(hits[id], now);
+    loudest = Math.max(loudest, out[id]);
+  }
+  out.m = loudest * main;
+  return out;
 }
 
 /** Meter height as a 0–1 scale: a thin line at rest, 20–100% while a sound plays. */

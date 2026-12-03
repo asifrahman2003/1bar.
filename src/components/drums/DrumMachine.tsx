@@ -29,7 +29,7 @@ const ROWS: readonly StepGridRow[] = DRUM_ROWS.map((r) => ({
 const MIN_BAR = { 16: 458, 8: 240 } as const;
 const PLAY_MODES = ['drums', 'loop'] as const;
 
-/** Drum machine (1–4 bars of 16ths) with genre presets, swing and a six-strip mixer. */
+/** Drum machine (1–4 bars of 16ths) with genre presets, swing and a mixer. */
 export function DrumMachine() {
   const patternIndex = useDrums((s) => s.patternIndex);
   const hits = useDrums((s) => s.hits);

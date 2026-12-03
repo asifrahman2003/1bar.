@@ -1,6 +1,6 @@
 import { getAudioContext, masterBus } from './context';
 import { StepScheduler } from './scheduler';
-import { chordStab, kick, noiseHit, snare } from './voices';
+import { chordStab, clap, kick, noiseHit } from './voices';
 import { claimPlayback, releasePlayback } from './exclusive';
 import { diatonicChords } from '@/theory/chords';
 import { SCALES } from '@/theory/scales';
@@ -212,7 +212,7 @@ export function startGridDemo(id: string, demo: GridDemo): void {
         if (ev.kick) kick(ac, time, 0.8, dest);
         if (ev.hat !== null) noiseHit(ac, time, 'highpass', 8000, 0.03, ev.hat, dest);
         if (ev.chord !== null) chordStab(ac, time, demoChord(), ev.chord, 0.9, dest);
-        if (ev.clap !== null) snare(ac, time, ev.clap, dest);
+        if (ev.clap !== null) clap(ac, time, ev.clap, dest);
       } catch (e) {
         console.error(e);
       }

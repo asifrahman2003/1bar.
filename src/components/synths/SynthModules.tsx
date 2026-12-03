@@ -62,7 +62,7 @@ function Presets() {
             className="opt opt-ghost font-semibold"
             onClick={() => {
               s().apply(p.params);
-              playSynthNote(PREVIEW_MIDI);
+              for (const midi of p.preview ?? [PREVIEW_MIDI]) playSynthNote(midi);
             }}
           >
             {p.name}

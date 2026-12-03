@@ -1,6 +1,6 @@
 import { getAudioContext, masterBus } from './context';
 import { StepScheduler, sixteenth } from './scheduler';
-import { chordStab, closedHat, kick, openHat, snare } from './voices';
+import { DRUM_VOICES, chordStab } from './voices';
 import { stopMixDemo } from './mixDemo';
 import { claimPlayback, releasePlayback } from './exclusive';
 import { swingDelay } from './swing';
@@ -17,7 +17,7 @@ import { useTransport } from '@/store/transport';
 import { useChords } from '@/store/chords';
 import { chordOutputGain, drumOutputGain, rowGain, stripGain, useDrums } from '@/store/drums';
 import { useBass } from '@/store/bass';
-import type { DrumRow } from '@/content/drumPatterns';
+import { DRUM_ROW_IDS } from '@/content/drumPatterns';
 
 /**
  * The shared playback engine for the drum machine, the Chords loop builder and the
@@ -33,8 +33,6 @@ import type { DrumRow } from '@/content/drumPatterns';
  */
 
 let scheduler: StepScheduler | null = null;
-const DRUM_VOICES = { k: kick, s: snare, c: closedHat, o: openHat } as const;
-const DRUM_ORDER: readonly DrumRow[] = ['k', 's', 'c', 'o'];
 /** Melody notes in the loop sit a little above the chords (0.9 against 0.8 at the defaults). */
 const MELODY_LIFT = 0.9 / 0.8;
 const uiTimers = new Set<ReturnType<typeof setTimeout>>();
@@ -65,7 +63,7 @@ function playDrumStep(ac: AudioContext, step: number, bar: number, time: number,
   const i = loopIndex(bar, step, d.bars);
   // Swing is read per step, so moving the control changes the groove live.
   const at = time + swingDelay(step, sixteenth(useTransport.getState().bpm), d.swing);
-  for (const row of DRUM_ORDER) {
+  for (const row of DRUM_ROW_IDS) {
     if (!d.hits[row][i]) continue;
     DRUM_VOICES[row](ac, at, drumOutputGain(d, row), dest);
     noteMeterHit(row, at, rowGain(d, row));

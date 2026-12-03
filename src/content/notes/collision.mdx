@@ -1,0 +1,113 @@
+export const meta = {
+  id: 'collision',
+  title: 'Collision: mallets and bells',
+  group: 'live-synths',
+  order: 49,
+  source: 'Study guide',
+  intro:
+    'Collision does not have oscillators and a filter. It works out what happens when something hits an object: a mallet on a bar, a stick on a skin, air through a pipe. That is physical modelling. I use it for marimbas, bells, glassy keys and percussion that could not exist. It comes with Live 12 Standard and Suite. My notes cover its parts and four patches.',
+  tip: 'Choose the resonator type first. The mallet and noise only start the sound; the resonator is the sound.',
+  keys: [
+    ['Hot-Swap a preset', 'Q'],
+    ['Show or hide the Info View', 'Shift ?'],
+  ],
+};
+
+## What it is
+
+- **Physical modelling.** The synth calculates how a real object would ring, so its controls are physical things: stiffness, material, where you hit.
+- **Two halves.** <Hl>Exciters start the sound; resonators ring.</Hl> The exciters are Mallet and Noise. The resonators are Resonator 1 and Resonator 2.
+- **When to reach for it.** Marimba, vibraphone and glockenspiel sounds, bells, kalimba-like plucks, tuned drums, and metallic textures.
+- **Edition.** Live 12 Standard and Suite. Ableton made it with Applied Acoustics Systems, like Tension and Electric.
+- **How it differs.** There is no cutoff to sweep. To make it brighter you hit it harder, with something stiffer, or change what it is made of.
+
+<SynthFlow synth="Collision" />
+
+## The layout
+
+- **Mallet and Noise.** At the left, each with an on switch.
+- **Tabs.** Resonator 1, Resonator 2, LFO and MIDI/MPE.
+- **Global.** At the right: Voices, Retrig., Structure and Volume.
+- **Structure.** 1 > 2 puts the resonators in series. 1 + 2 puts them side by side.
+
+<DeviceMap synth="Collision" />
+
+<CollisionStructureDiagram />
+
+## Mallet and Noise
+
+- **Mallet.** A single hit. Volume is how hard. Stiffness is how hard the mallet's head is: soft is dull and round, stiff is bright and clicky.
+- **Mallet Noise and Color.** Noise adds the rattle of the impact, and Color sets how bright that rattle is. Color does nothing when Noise is at zero.
+- **Noise.** A second exciter: a burst or a stream of filtered noise, for scraped, blown or bowed-like sounds.
+- **Noise filter.** A type (LP, HP, BP or LP+HP), Freq and Res.
+- **Noise envelope.** A, D, S and R. A short one is a hit. <Hl>A long Attack and a high Sustain keep feeding the resonator, so the note holds like a pad.</Hl>
+- **Key and Vel.** Small sliders beside many controls. They make that control follow how high or how hard you play.
+
+## Resonators
+
+- **Type.** Beam, Marimba, String, Membrane, Plate, Pipe or Tube.
+- **Decay.** How long it rings.
+- **Material.** What it is made of. Low values lose their highs quickly, like wood or nylon. High values keep them, like glass or metal. Pipe and Tube have Radius in its place.
+- **The X-Y pad.** Drag across for Decay and up and down for Material.
+- **Tune and Fine.** Pitch in semitones and cents. Tune the two resonators to an interval for bell-like tones.
+- **Pitch Env and Time.** The pitch starts off the note and lands on it. Use it for drums.
+- **Brightness and Inharm.** Tone controls for the overtones. Inharm pulls them out of tune, towards metal and bells.
+- **Ratio.** Only on Membrane and Plate: the shape of the surface, from square to long and thin.
+- **Hit and Rnd.** Where on the object you strike, and how much that varies from note to note.
+- **Pos. L and Pos. R.** Where the left and right "microphones" listen. Different positions give a wider sound.
+- **Opening.** Only on Pipe: how open the far end is.
+- **Quality.** From Eco to High: more overtones for more CPU.
+- **Mixer.** Gain and Pan for each resonator. Bleed mixes some of the raw mallet and noise back in.
+- **Copy.** A button copies one resonator's settings to the other.
+
+<ResonatorTypesDiagram />
+
+## LFOs and MIDI
+
+- **Two LFOs.** On the LFO tab. Shapes: sine, square, triangle, saw up, saw down and two kinds of noise. Rate in hertz or synced.
+- **How modulation is assigned.** <Hl>Each LFO has two destination menus, each with an amount.</Hl>
+- **MIDI/MPE tab.** Pitch bend, the mod wheel, pressure and slide each get two destinations with amounts.
+- **Voices and Retrig.** Voices is the number of notes that can ring at once. With Retrig. on, a repeated note restarts its own voice instead of piling up.
+
+## Recipe: a marimba
+
+1. **Start.** Load Collision's default sound. Structure on 1 + 2, Resonator 2 off, Noise off.
+2. **Resonator 1.** Type on Marimba. Material low, so it sounds like wood. Decay short to medium.
+3. **Mallet.** Stiffness in the middle. A little Noise for the knock.
+4. **Touch.** Raise the Vel slider on the mallet's Volume and Stiffness, so hard notes are louder and brighter.
+5. **Hit.** Move Hit away from the middle until the tone thins slightly, like striking off-centre.
+
+## Recipe: a bell
+
+1. **Resonator 1.** Type on Beam or Plate. Material high, so it sounds like metal. Decay long.
+2. **Inharm.** Raise it until the tone clangs.
+3. **Resonator 2.** On, Structure 1 + 2, the same type, with Tune up 7 or 12 and a shorter Decay.
+4. **Mallet.** Stiffness high, no Noise.
+5. **Voices.** Enough for the tails to overlap, with Retrig. on.
+6. **Compare.** [Operator](/notes#operator) makes bells a different way, with FM.
+
+## Recipe: a bowed glass pad
+
+1. **Mallet.** Off.
+2. **Noise.** On. Filter on BP, Freq in the middle. Envelope: A about 1 s, S high, R 1 to 2 s.
+3. **Resonator 1.** Type on Tube or String, Decay long, Material high.
+4. **Resonator 2.** On, Structure 1 > 2, a different type, tuned a fifth up (Tune +7).
+5. **Movement.** LFO 1, slow, to the noise filter's frequency.
+6. **Level.** Watch the Volume: a held noise into long resonators gets loud.
+
+## Recipe: a tuned tom
+
+1. **Resonator 1.** Type on Membrane. Decay short. Material low to middle.
+2. **Pitch Env.** A positive amount with a short Time, so each hit drops onto the note.
+3. **Mallet.** Stiffness low to middle, a little Noise.
+4. **Tune.** Play it across a few keys and you have a set of toms.
+5. **More drums.** [Make your own drum sounds](/notes#make-your-own-drums).
+
+## Tips and common mistakes
+
+- **No sound.** Both exciters are off, or the resonator's Gain is down.
+- **I want it brighter and there is no filter.** Raise the mallet's Stiffness or the Material, or move Hit and the listening positions.
+- **It rings for ever.** Lower Decay, or lower Voices.
+- **It is suddenly very loud.** Long decays and stacked notes add up. Turn Volume down first when you experiment.
+- **Out of tune.** Inharm and some types are not in tune by nature. Marimba and String are the safest for melodies.
+- **Where next.** [Tension](/notes#tension-strings), or back to [Choosing a Live synth](/notes#choosing-a-live-synth).

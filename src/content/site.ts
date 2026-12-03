@@ -146,5 +146,15 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
   },
 ];
 
-/** Pages whose tools use the shared tempo, key and transport. Elsewhere the bar is hidden. */
-export const TRANSPORT_PAGES: readonly string[] = ['/chords', '/drums', '/bass', '/mix'];
+/**
+ * Pages that show the transport bar (tempo, key, scale, position): every page in the Write and
+ * Build groups, where you make sound, plus the Mix page. Elsewhere the bar is hidden.
+ */
+export const TRANSPORT_PAGES: readonly string[] = [
+  ...NAV.flatMap((entry) =>
+    entry.kind === 'group' && (entry.id === 'write' || entry.id === 'build')
+      ? entry.items.map((item) => item.href)
+      : [],
+  ),
+  '/mix',
+];

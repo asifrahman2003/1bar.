@@ -21,12 +21,12 @@ import {
   OscillatorVoices,
   TimbreDiagram,
 } from './SynthConceptDiagrams';
+import { DeviceMap, ResonanceDiagram } from './DeviceMapDiagrams';
 import { DrumRecipes } from './DrumRecipes';
 import {
   AttackReleaseDiagram,
   CompressorDiagram,
   EqShapesDiagram,
-  FrequencyBandsDiagram,
   HighPassGuideDiagram,
   MaskingDiagram,
   ParallelCompressionDiagram,
@@ -36,6 +36,15 @@ import {
   SaturationDiagram,
   SignalFlowDiagram,
 } from './EngineeringDiagrams';
+import {
+  EqDisplayDiagram,
+  EqEightMapDiagram,
+  EqExampleDiagram,
+  EqTypeChooserDiagram,
+  FrequencyBandsDiagram,
+  QAndSlopeDiagram,
+  SpectrumMapDiagram,
+} from './EqDiagrams';
 import {
   CorrelationDiagram,
   DrumRackDiagram,
@@ -61,7 +70,23 @@ import {
   ThreeToOneDiagram,
 } from './MicPhaseDiagrams';
 import { Live13Cards, Live13Timeline } from './Live13Diagrams';
+import {
+  AnalogRoutingDiagram,
+  CollisionStructureDiagram,
+  CyclingEnvelopeDiagram,
+  ExciterTypesDiagram,
+  FmDepthDiagram,
+  LiveSynthJobs,
+  LiveSynthMap,
+  MeldEnginesDiagram,
+  OperatorAlgorithmsDiagram,
+  ResonatorTypesDiagram,
+  SynthFlow,
+  WavetableRoutingDiagram,
+  WavetableStackDiagram,
+} from './LiveSynthDiagrams';
 import { PackCards, PackMap } from './PackDiagrams';
+import { PadEnvelopeDiagram, PadSpaceDiagram, PadVoicingDiagram } from './PadDiagrams';
 import {
   CompingDiagram,
   ReampingDiagram,
@@ -69,6 +94,7 @@ import {
   RoomToneDiagram,
   StudioTermsMap,
 } from './SessionDiagrams';
+import { PhrasePlacementDiagram, SpeechChainDiagram, TelephoneEqDiagram } from './SpeechDiagrams';
 import { SuiteDeviceCards, SuiteMap } from './SuiteDiagrams';
 import { Envelope, EnvelopeStage, SignalPath } from './SynthDiagrams';
 import {
@@ -90,6 +116,7 @@ import {
   SimplerModesDiagram,
   VocalChainDiagram,
 } from './TrackDiagrams';
+import { BuildMapDiagram, GapDiagram, SnareRollDiagram, SpaceDiagram } from './TensionDiagrams';
 import { VocoderDiagram } from './VocoderDiagram';
 
 /*
@@ -177,6 +204,12 @@ export const noteMdxComponents: MDXComponents = {
   SignalFlowDiagram,
   EqShapesDiagram,
   FrequencyBandsDiagram,
+  EqDisplayDiagram,
+  QAndSlopeDiagram,
+  SpectrumMapDiagram,
+  EqEightMapDiagram,
+  EqTypeChooserDiagram,
+  EqExampleDiagram,
   CompressorDiagram,
   ReverbDelayDiagram,
   SaturationDiagram,
@@ -206,4 +239,29 @@ export const noteMdxComponents: MDXComponents = {
   PackCards,
   Live13Timeline,
   Live13Cards,
+  BuildMapDiagram,
+  SnareRollDiagram,
+  GapDiagram,
+  SpaceDiagram,
+  PadEnvelopeDiagram,
+  PadVoicingDiagram,
+  PadSpaceDiagram,
+  SpeechChainDiagram,
+  PhrasePlacementDiagram,
+  TelephoneEqDiagram,
+  LiveSynthMap,
+  LiveSynthJobs,
+  SynthFlow,
+  AnalogRoutingDiagram,
+  WavetableRoutingDiagram,
+  CollisionStructureDiagram,
+  CyclingEnvelopeDiagram,
+  OperatorAlgorithmsDiagram,
+  FmDepthDiagram,
+  WavetableStackDiagram,
+  MeldEnginesDiagram,
+  ResonatorTypesDiagram,
+  ExciterTypesDiagram,
+  DeviceMap,
+  ResonanceDiagram,
 };

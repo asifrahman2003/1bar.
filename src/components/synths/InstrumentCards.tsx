@@ -4,6 +4,7 @@ import {
   DRUM_SYNTHS_COPY,
   INSTRUMENT_GROUPS,
   INSTRUMENTS,
+  instrumentAnchor,
   type Instrument,
 } from '@/content/synths';
 import { suiteOnly } from '@/content/editions';
@@ -44,7 +45,7 @@ export function InstrumentCards() {
 function InstrumentCard({ ins }: { ins: Instrument }) {
   const suite = suiteOnly(ins.name);
   return (
-    <article className="panel flex flex-col">
+    <article id={instrumentAnchor(ins.name)} className="panel flex flex-col">
       <div className="panel-head" style={{ '--head': ins.color } as CSSProperties}>
         <span aria-hidden="true" className="size-2.5 flex-none rounded-[2px] bg-bg" />
         <h5 className="min-w-0 font-sans text-[13px] leading-normal font-bold tracking-normal">

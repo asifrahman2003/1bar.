@@ -8,6 +8,7 @@ import { rhythmPresetIndex, rhythmSteps, sameSteps } from '@/theory/loop';
 import { stepLabel } from '@/theory/position';
 import { stopGridDemo, toggleGridDemo } from '@/audio/gridDemo';
 import { useChords } from '@/store/chords';
+import { BeatLabels } from './LoopBuilder';
 import { useLoop } from './useLoop';
 
 const STRUCK = 'var(--color-orange)';
@@ -96,6 +97,7 @@ export function ChordsOnGrid() {
                 </DemoButton>
               </div>
             </div>
+            <BeatLabels />
             <div
               role="img"
               aria-label={`${r.name}: chord struck at ${r.hits.map(stepLabel).join(', ')} (bar.beat.sixteenth), each lasting ${r.len} sixteenths.`}
@@ -104,12 +106,15 @@ export function ChordsOnGrid() {
               {cells.map((c, q) => (
                 <div
                   key={q}
-                  className="h-7 rounded-[3px]"
+                  className="flex h-7 items-end justify-center rounded-[3px] pb-1"
                   style={{
                     background:
                       c === 'hit' ? STRUCK : c === 'held' ? RINGING : q % 4 === 0 ? KICK : EMPTY,
                   }}
-                />
+                >
+                  {/* The kick lands on every beat, whatever the chord does. */}
+                  {q % 4 === 0 ? <span className="size-1.5 rounded-full bg-white/85" /> : null}
+                </div>
               ))}
               <DemoPlayhead id={id} />
             </div>
@@ -120,7 +125,16 @@ export function ChordsOnGrid() {
       <div className="flex flex-wrap gap-x-[18px] gap-y-1.5 text-[13px] text-dim">
         <Swatch color={STRUCK}>{CHORDS_ON_GRID.legend.struck}</Swatch>
         <Swatch color={RINGING}>{CHORDS_ON_GRID.legend.ringing}</Swatch>
-        <Swatch color={KICK}>{CHORDS_ON_GRID.legend.kick}</Swatch>
+        <span className="flex items-center gap-1.5">
+          <span
+            aria-hidden="true"
+            className="grid size-3.5 place-items-center rounded-[3px]"
+            style={{ background: KICK }}
+          >
+            <span className="size-1.5 rounded-full bg-white/85" />
+          </span>
+          {CHORDS_ON_GRID.legend.kick}
+        </span>
       </div>
     </Panel>
   );

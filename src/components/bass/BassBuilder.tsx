@@ -289,7 +289,7 @@ export function BassBuilder() {
           <span className="label">Chord loop · the bass follows the root of each chord</span>
           <ChoiceGroup
             label="Chord loop"
-            options={k.progressions.map((p, i) => ({ value: i, label: p.title }))}
+            options={k.progressions.map((p, i) => ({ value: i, label: p.title, group: p.style }))}
             value={k.progressions.findIndex((p) => sameDegrees(degrees, p.degrees))}
             onChange={(i) => useChords.getState().loadProgression(i)}
             minForSelect={6}
