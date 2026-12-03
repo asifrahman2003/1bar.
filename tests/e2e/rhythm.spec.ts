@@ -5,7 +5,7 @@ test.describe('rhythm lives where it is used', () => {
     page,
   }) => {
     await page.goto('/chords#chordgrid');
-    const panel = page.getByRole('region', { name: 'Chords on the grid' });
+    const panel = page.getByRole('region', { name: 'Hear it first: one chord, four rhythms' });
     await expect(panel).toBeVisible();
     await expect(
       panel.getByRole('link', { name: 'Rhythm basics on the Drums page' }),
@@ -25,7 +25,9 @@ test.describe('rhythm lives where it is used', () => {
 
   test('the Drums page no longer has Chords on the grid', async ({ page }) => {
     await page.goto('/drums');
-    await expect(page.getByRole('region', { name: 'Chords on the grid' })).toHaveCount(0);
+    await expect(
+      page.getByRole('region', { name: 'Hear it first: one chord, four rhythms' }),
+    ).toHaveCount(0);
   });
 
   test('syncopation can be put on the clap row of the sequencer', async ({ page }) => {
@@ -38,7 +40,7 @@ test.describe('rhythm lives where it is used', () => {
     for (const pos of ['1.1.4', '1.2.3', '1.4.3']) {
       await expect(
         page.getByRole('button', {
-          name: new RegExp(`^Snare / clap, ${pos.replace(/\./g, '\\.')}`),
+          name: new RegExp(`^Clap, ${pos.replace(/\./g, '\\.')}`),
         }),
       ).toHaveAttribute('aria-pressed', 'true');
     }

@@ -8,7 +8,7 @@ import { heldNotes } from '@/theory/voicing';
 import { previewChord } from '@/audio/engine';
 import { useChords } from '@/store/chords';
 import { useTransport } from '@/store/transport';
-import { Keyboard } from './Keyboard';
+import { Keyboard, keyboardSpan } from './Keyboard';
 import { useKey } from './useKey';
 import { useLoop, useLoopNotes } from './useLoop';
 
@@ -83,15 +83,6 @@ export function VoicingToggle() {
   );
 }
 
-/** Lowest C and octave count that fit every chord of the loop, two octaves at least. */
-function keyboardSpan(notes: readonly number[][]) {
-  const all = notes.flat();
-  if (!all.length) return { from: 48, octaves: 2 };
-  const from = 12 * Math.floor(Math.min(...all) / 12);
-  const octaves = Math.max(2, Math.ceil((Math.max(...all) + 1 - from) / 12));
-  return { from, octaves };
-}
-
 /** Target of the "See it on the keyboard" toggle's aria-controls. */
 export const LOOP_KEYBOARD_ID = 'chord-loop-keyboard';
 
@@ -105,7 +96,7 @@ export function LoopKeyboard({ nowChord }: { nowChord: number }) {
   const { degrees } = useLoop();
   const notes = useLoopNotes();
   const name = useNoteName();
-  const span = keyboardSpan(notes);
+  const span = keyboardSpan(notes.flat());
 
   const shown = nowChord >= 0 ? nowChord : Math.min(picked, notes.length - 1);
   const chord = notes[shown] ?? [];

@@ -4,10 +4,11 @@ import { Section } from '@/components/ui/Section';
 import { SynthModules } from '@/components/synths/SynthModules';
 import { WaveCards } from '@/components/synths/WaveCards';
 import { RoleCards } from '@/components/synths/RoleCards';
+import { LearnFirst } from '@/components/synths/LearnFirst';
 import { InstrumentCards } from '@/components/synths/InstrumentCards';
 import { SynthTypesTable } from '@/components/synths/SynthTypesTable';
 import { FrequencyMap } from '@/components/synths/FrequencyMap';
-import { INSTRUMENTS_NOTE, SYNTH_COPY, SYNTH_TYPES_NOTE } from '@/content/synths';
+import { INSTRUMENTS_NOTE, ROLES_COPY, SYNTH_COPY, SYNTH_TYPES_NOTE } from '@/content/synths';
 import { SUITE_NOTE } from '@/content/editions';
 
 export const metadata: Metadata = { title: 'Synths' };
@@ -51,7 +52,9 @@ export default function SynthsPage() {
         intro={roles.intro}
       >
         <RoleCards />
+        <p className="text-[14px] text-dim">{ROLES_COPY.note}</p>
         <p className="text-[14px] text-dim">{SUITE_NOTE}</p>
+        <LearnFirst />
         <h3 className="font-sans text-[20px] font-semibold tracking-normal">
           Live&apos;s instruments
         </h3>

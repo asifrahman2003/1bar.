@@ -37,7 +37,7 @@ for (const width of [375, 390]) {
       const parts: Locator[] = [
         page.getByRole('img', { name: /^Arrangement chart/ }),
         page.getByRole('region', { name: 'Build and drop' }).getByRole('img').first(),
-        page.getByRole('img', { name: /^Four bars. The call plays/ }),
+        page.getByRole('img', { name: /^4 bars\. Call: bars 1 to 2/ }),
         page.getByRole('list', { name: 'Transition effects' }),
       ];
       for (const part of parts) {

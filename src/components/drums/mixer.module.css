@@ -1,5 +1,5 @@
 /*
- * Drum mixer strips. Desktop: six vertical strips side by side (Tailwind classes in
+ * Drum mixer strips. Desktop: nine vertical strips side by side (Tailwind classes in
  * DrumMixer.tsx). Phones: one row per strip, so nothing scrolls sideways:
  *   name ........ M S
  *   volume fader  value

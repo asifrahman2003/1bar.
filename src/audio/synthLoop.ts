@@ -2,7 +2,7 @@ import { getAudioContext, masterBus } from './context';
 import { StepScheduler, sixteenth } from './scheduler';
 import { claimPlayback, releasePlayback } from './exclusive';
 import { scheduleSynthNote, silenceScheduledNotes } from './synth';
-import { closedHat, kick, openHat, snare } from './voices';
+import { DRUM_VOICES } from './voices';
 import { bassNote } from './bassVoice';
 import { swingDelay } from './swing';
 import { loopIndex } from '@/theory/grid';
@@ -10,7 +10,7 @@ import { useTransport } from '@/store/transport';
 import { useSynthLoop } from '@/store/synthLoop';
 import { drumOutputGain, useDrums } from '@/store/drums';
 import { PLAY_KEYS, type SynthLoopNote } from '@/content/synths';
-import type { DrumHits, DrumRow } from '@/content/drumPatterns';
+import { DRUM_ROW_IDS, type DrumHits, type DrumRow } from '@/content/drumPatterns';
 
 /**
  * The Synths page loop: one bar of a pattern, played through the page's synth until stopped.
@@ -74,15 +74,13 @@ export function stepAt(now: number, marks: readonly LoopMark[]): number | null {
 /** The drums and bass sit under the synth: their bus plays at this level. */
 export const BACKING_LEVEL = 0.55;
 
-const DRUM_ORDER: readonly DrumRow[] = ['k', 's', 'c', 'o'];
-
 /**
  * The drum rows that hit on a step. `hits` is the Drums page grid, which may be 1 to 4 bars
  * long, so the loop's bar count picks the bar.
  */
 export function drumRowsAt(hits: DrumHits, bars: number, bar: number, step: number): DrumRow[] {
   const i = loopIndex(bar, step, bars);
-  return DRUM_ORDER.filter((row) => hits[row][i]);
+  return DRUM_ROW_IDS.filter((row) => hits[row][i]);
 }
 
 /**
@@ -118,8 +116,6 @@ let clock: AudioContext | null = null;
 let marks: LoopMark[] = [];
 /** Where the drums and bass play, made for each run so stopping can silence them at once. */
 let backing: GainNode | null = null;
-
-const DRUM_VOICES = { k: kick, s: snare, c: closedHat, o: openHat } as const;
 
 /** Stop the loop and fade out its notes, with the drums and bass. */
 export function stopSynthLoop(): void {

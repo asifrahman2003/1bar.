@@ -64,7 +64,7 @@ describe('voiceLead', () => {
   });
 
   it('voice-leads 7th chords with small moves: Am7–Dm7–G7–Cmaj7', () => {
-    const src = chordsFor(A, 'Minor', [0, 3, 6, 2], { seventh: true });
+    const src = chordsFor(A, 'Minor', [0, 3, 6, 2], { type: 'seventh' });
     const out = voiceLead(src);
     expect(out.map((c) => labels(A, 'Minor', c))).toEqual([
       'A2 C3 E3 G3',
@@ -90,9 +90,9 @@ describe('voiceLead', () => {
     for (const opts of [
       {},
       { doubleRoot: true },
-      { seventh: true },
-      { seventh: true, doubleRoot: true },
-    ]) {
+      { type: 'seventh' },
+      { type: 'seventh', doubleRoot: true },
+    ] satisfies ChordOptions[]) {
       const src = chordsFor(A, 'Minor', [0, 3, 6, 2, 5, 4, 1, 0], opts);
       voiceLead(src).forEach((v, i) => {
         expect(pcSet(v)).toEqual(pcSet(src[i]!));
@@ -109,7 +109,11 @@ describe('voiceLead', () => {
       [6, 'Dorian'],
       [3, 'Harmonic Minor'],
     ] as const) {
-      for (const opts of [{}, { doubleRoot: true }, { seventh: true, doubleRoot: true }]) {
+      for (const opts of [
+        {},
+        { doubleRoot: true },
+        { type: 'seventh', doubleRoot: true },
+      ] satisfies ChordOptions[]) {
         for (const v of voiceLead(chordsFor(root, name, [0, 1, 2, 3, 4, 5, 6, 4, 0], opts))) {
           expect(v[0]!).toBeGreaterThanOrEqual(w.lowMin);
           expect(v[0]!).toBeLessThanOrEqual(w.lowMax);
@@ -133,8 +137,53 @@ describe('voiceLead', () => {
     expect(Math.abs(climb[7]![0]! - climb[0]![0]!)).toBeLessThanOrEqual(5);
   });
 
+  it('keeps the 9th on top of add9 and 9th chords, with and without the House stack', () => {
+    for (const opts of [
+      { type: 'add9' },
+      { type: 'ninth' },
+      { type: 'add9', doubleRoot: true },
+      { type: 'ninth', doubleRoot: true },
+    ] satisfies ChordOptions[]) {
+      for (const [root, name] of [
+        [A, 'Minor'],
+        [C, 'Major'],
+      ] as const) {
+        const src = chordsFor(root, name, [0, 5, 2, 6, 3, 4, 1, 0], opts);
+        voiceLead(src).forEach((v, i) => {
+          const chord = src[i]!;
+          expect(pcSet(v)).toEqual(pcSet(chord));
+          expect(v).toHaveLength(chord.length);
+          expect(v).toEqual([...v].sort((a, b) => a - b));
+          // A chord with a 9th (more than an octave above its root) keeps the 9th on top.
+          if (chord.at(-1)! - chord[0]! > 12) expect(pc(v.at(-1)!)).toBe(pc(chord.at(-1)!));
+          expect(v[0]!).toBeGreaterThanOrEqual(VOICING_WINDOW.lowMin);
+          expect(v.at(-1)!).toBeLessThanOrEqual(VOICING_WINDOW.topMax);
+        });
+      }
+    }
+  });
+
+  it('voice-leads Am9–Fmaj9–Cmaj9–G9 with no more movement than root position', () => {
+    const src = chordsFor(A, 'Minor', [0, 5, 2, 6], { type: 'ninth' });
+    const out = voiceLead(src);
+    let voiced = 0;
+    let plain = 0;
+    for (let i = 1; i < out.length; i++) {
+      expect(movement(out[i - 1]!, out[i]!)).toBeLessThanOrEqual(movement(src[i - 1]!, src[i]!));
+      voiced += movement(out[i - 1]!, out[i]!);
+      plain += movement(src[i - 1]!, src[i]!);
+    }
+    expect(voiced).toBeLessThan(plain);
+  });
+
+  it('does not put the 9th a step above the root without the House stack', () => {
+    // F(add9) after Am(add9): A2 C3 F3 G3 would move least, but crams G against F.
+    const [, f] = voiceLead(chordsFor(A, 'Minor', [0, 5], { type: 'add9' }));
+    expect(labels(A, 'Minor', f!)).toBe('F2 A2 C3 G3');
+  });
+
   it('is deterministic', () => {
-    const src = chordsFor(A, 'Minor', [0, 3, 6, 2], { seventh: true, doubleRoot: true });
+    const src = chordsFor(A, 'Minor', [0, 3, 6, 2], { type: 'seventh', doubleRoot: true });
     expect(voiceLead(src)).toEqual(voiceLead(src));
   });
 
@@ -166,7 +215,7 @@ describe('helpers', () => {
 describe('loopChordNotes', () => {
   const minor = scale('Minor');
   it('voices the loop when smooth voicing is on, root position when off', () => {
-    const opts = { seventh: false, doubleRoot: false };
+    const opts = { chordType: 'triad', doubleRoot: false } as const;
     expect(loopChordNotes([0, 5, 2, 6], A, minor, { ...opts, smoothVoicing: true })).toEqual([
       [57, 60, 64],
       [57, 60, 65],
@@ -184,7 +233,7 @@ describe('loopChordNotes', () => {
   it('gives nothing for a scale without chords', () => {
     expect(
       loopChordNotes([0, 1], A, scale('Minor Pentatonic'), {
-        seventh: false,
+        chordType: 'triad',
         doubleRoot: false,
         smoothVoicing: true,
       }),

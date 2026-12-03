@@ -13,7 +13,7 @@ interface KeyboardProps {
   highlight: ReadonlyMap<number, string>;
 }
 
-/** Two-octave piano. Highlighted keys show their note name; any key plays on click. */
+/** Piano, two octaves by default. Highlighted keys show their note name; any key plays on click. */
 export function Keyboard({ from = 48, octaves = 2, highlight }: KeyboardProps) {
   const whites: { midi: number }[] = [];
   const blacks: { midi: number; left: number }[] = [];
@@ -27,6 +27,8 @@ export function Keyboard({ from = 48, octaves = 2, highlight }: KeyboardProps) {
     });
   }
   const last = from + octaves * 12 - 1;
+  // A black key is about 0.6 of a white key wide, whatever the number of octaves.
+  const blackWidth = (0.616 * 100) / totalWhites;
   const range = `${midiLabel(from, 'C')} to ${midiLabel(last, 'B')}`;
 
   return (
@@ -63,8 +65,8 @@ export function Keyboard({ from = 48, octaves = 2, highlight }: KeyboardProps) {
               onClick={() => previewChord([midi], 0.6)}
               className="absolute top-0 flex h-[108px] items-end justify-center rounded-b-[3px] border-2 border-t-0 border-panel pb-1.5 font-mono text-[11px] font-bold text-bg"
               style={{
-                left: `${left - 2.2}%`,
-                width: '4.4%',
+                left: `${left - blackWidth / 2}%`,
+                width: `${blackWidth}%`,
                 background: hit ? 'var(--color-amber)' : '#111',
               }}
             >
@@ -84,3 +86,11 @@ export function Keyboard({ from = 48, octaves = 2, highlight }: KeyboardProps) {
 
 export const keyboardRange = (from = 48, octaves = 2) =>
   `${midiLabel(from, 'C')} to ${midiLabel(from + octaves * 12 - 1, 'B')}`;
+
+/** Lowest C and octave count that fit every note given, two octaves at least. */
+export function keyboardSpan(notes: readonly number[]): { from: number; octaves: number } {
+  if (!notes.length) return { from: 48, octaves: 2 };
+  const from = 12 * Math.floor(Math.min(...notes) / 12);
+  const octaves = Math.max(2, Math.ceil((Math.max(...notes) + 1 - from) / 12));
+  return { from, octaves };
+}

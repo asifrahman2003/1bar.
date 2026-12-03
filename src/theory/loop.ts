@@ -7,7 +7,7 @@
  * The rhythm is one bar of 16 steps: each step holds how many 16ths a chord
  * struck there rings, or 0 when nothing is struck.
  */
-import { diatonicChords } from './chords';
+import { diatonicChords, type ChordType } from './chords';
 import type { Progression } from './progressions';
 import { CHORD_RHYTHMS, type ChordRhythm } from './rhythms';
 import type { Scale } from './scales';
@@ -47,7 +47,8 @@ export function activeLoop(c: ChordLoopSource, scale: Scale): ActiveLoop {
 
 /** The chord options that decide which notes the loop's chords play. */
 export interface LoopVoicing {
-  seventh: boolean;
+  /** Triad, 7th, add9, sus2, sus4 or 9th. Degrees where it is not available play their fallback. */
+  chordType: ChordType;
   /** House stack: double the root an octave up. */
   doubleRoot: boolean;
   /** Voice-lead the loop (theory/voicing.ts) instead of stacking every chord from its root. */
@@ -66,7 +67,7 @@ export function loopChordNotes(
   scale: Scale,
   v: LoopVoicing,
 ): number[][] {
-  const chords = diatonicChords(root, scale, { seventh: v.seventh, doubleRoot: v.doubleRoot });
+  const chords = diatonicChords(root, scale, { type: v.chordType, doubleRoot: v.doubleRoot });
   if (!chords.length) return [];
   const plain = degrees.flatMap((d) => (chords[d] ? [chords[d].midi] : []));
   return v.smoothVoicing ? voiceLead(plain) : plain;

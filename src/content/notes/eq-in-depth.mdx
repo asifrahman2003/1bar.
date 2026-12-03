@@ -5,7 +5,7 @@ export const meta = {
   order: 28,
   source: 'Study guide',
   intro:
-    'An EQ turns frequencies up or down. It is the main tool for making sounds fit together. In Live, reach for EQ Eight: eight bands, each with a shape, a frequency, a gain and a Q.',
+    'An EQ turns frequencies up or down. It is the main tool for making sounds fit together. In Live, reach for EQ Eight: eight bands, each with a shape, a frequency, a gain and a Q. This note covers where each sound sits, every control on EQ Eight, and six worked settings.',
   tip: 'Cut narrow, boost wide. Cuts usually sound more natural than boosts.',
   keys: [],
 };
@@ -19,6 +19,26 @@ export const meta = {
 
 <EqShapesDiagram />
 
+## Reading the display
+
+1. **Across is frequency, on a log scale.** Every octave gets the same width: 100 to 200 Hz takes as much room as 5 to 10 kHz. The middle of a 20 Hz to 20 kHz display is about 630 Hz, not 10 kHz.
+2. **Up is gain.** The middle line is 0 dB: no change. Above it is a boost, below it a cut.
+3. **Each dot is one band.** Drag it sideways to change the frequency and up or down to change the gain.
+4. **Bands add up.** Where two bands overlap, their dB values add. <Hl>What you hear is the sum of all the bands, not any single one.</Hl>
+5. **The shape behind is the spectrum.** It shows how loud the sound is at each frequency right now. It tells you where the energy is. It cannot tell you whether that is a problem.
+
+<EqDisplayDiagram />
+
+## Q and slope
+
+- **On a bell, Q is width.** In the standard filter maths, Q 0.7 is nearly two octaves wide, Q 1.4 is one octave and Q 8 is under a fifth of an octave. Use those as a guide to EQ Eight's numbers, and trust the curve it draws.
+- **On a low cut or high cut, Q is resonance.** At 0.71 the corner is smooth. Higher, and the filter adds a peak right at its frequency.
+- **On a shelf, Q shapes the corner.** Leave it near 0.71 unless you can hear a reason to change it.
+- **Slope is how fast a cut falls.** One octave below a 12 dB per octave low cut, the sound is about 12 dB quieter. With 48 dB per octave it is about 48 dB quieter: gone.
+- **Steeper is not better.** <Hl>Use the gentlest filter that does the job.</Hl> A steep or resonant filter changes more than the part you meant to remove. See What EQ costs, below.
+
+<QAndSlopeDiagram />
+
 ## High-pass filter
 
 - **What it does.** Lets everything above its frequency through and turns down everything below. Also called a low cut.
@@ -29,18 +49,178 @@ export const meta = {
 
 <HighPassGuideDiagram />
 
+## The seven bands
+
+- **Sub, 20 to 60 Hz.** The bottom of the kick and the lowest bass notes. You feel it more than you hear it. Too much is boomy and eats headroom. Too little has no weight on a big system.
+- **Bass, 60 to 250 Hz.** The punch of the kick, the bass notes, the body of a snare. Too much is thick and woolly, and the kick and bass blur. Too little is thin, with no punch.
+- **Low mids, 250 to 500 Hz.** The warmth and body of chords, pads and voices. <Hl>Too much here is mud.</Hl> Too little sounds hollow and cold.
+- **Mids, 500 Hz to 2 kHz.** The notes of most instruments and voices, and nearly all a phone speaker plays. Too much is honky and nasal, like a telephone. Too little is scooped: parts vanish on small speakers.
+- **Upper mids, 2 to 4 kHz.** Bite: the click of a kick, the crack of a snare, consonants. Your ears are most sensitive here. Too much is harsh and tiring. Too little is dull, and parts sit behind the mix.
+- **Presence, 4 to 6 kHz.** Clarity and edge: how close a vocal, clap or hat sounds. Too much is sharp. Too little is distant, like a curtain in front of the speaker.
+- **Air, 6 to 20 kHz.** Hats, cymbals and breath. S sounds sit at the bottom of it and sparkle above 10 kHz. Too much is hissy and brittle. Too little is closed in.
+
+<FrequencyBandsDiagram />
+
+## Where to put what
+
+- **Kick.** Fundamental 45 to 70 Hz. Character: the click, 2 to 5 kHz. Cut the boxy part at 250 to 400 Hz. Collides with the sub bass at 40 to 100 Hz.
+- **Snare.** Fundamental 150 to 250 Hz. Character: the crack, 2 to 5 kHz. Cut everything below about 100 Hz. Collides with the vocal and the lead in the upper mids.
+- **Clap.** No real note. Its body is 800 Hz to 1.5 kHz. Character: the snap, 2 to 6 kHz. Cut below 150 to 300 Hz. Collides with the snare when both hit together.
+- **Closed hat.** Body 6 to 10 kHz. Character: the sizzle, 10 to 16 kHz. Cut below 300 to 600 Hz, and dip 3 to 5 kHz if it is harsh. Collides with shakers and S sounds.
+- **Open hat.** Body 5 to 9 kHz. Character: the wash, 9 to 15 kHz. Cut below 300 to 500 Hz. It rings longer than a closed hat, so it hides more: turn it down before you EQ it.
+- **Shaker, percussion.** Congas, toms and rims have a note at 200 Hz to 1 kHz. Character: the slap and the shaker's grain, 3 to 9 kHz. Cut below the note. Collides with the hats, so pan them apart.
+- **Sub bass.** Fundamental 35 to 80 Hz. It has almost no character of its own: its first overtone, 80 to 160 Hz, is all a small speaker shows of it. Cut nothing. Collides with the kick. <Hl>Kick and sub cannot both own 40 to 100 Hz.</Hl>
+- **Mid bass.** Fundamental 80 to 250 Hz. Character: the growl, 700 Hz to 2.5 kHz. Cut below 80 Hz when a separate sub plays under it, and a little at 200 to 300 Hz. Collides with the low notes of chords and pads.
+- **Pad.** Fundamental 130 to 520 Hz. Character: its brightness, 1.5 to 6 kHz. Cut below 120 to 250 Hz, and dip 2 to 4 kHz under a vocal. Collides with chords, vocal and lead.
+- **Chords, stabs.** Fundamental 200 to 800 Hz. Character: the bite, 1 to 4 kHz. Cut below 150 to 250 Hz, and trim 300 to 400 Hz when the notes stack. Collides with the pad and the vocal.
+- **Lead.** Fundamental 250 Hz to 1 kHz. Character: the edge, 2 to 5 kHz. Cut below 200 to 300 Hz. Collides with the vocal: let them take turns, or dip one.
+- **Pluck.** Fundamental 200 Hz to 1 kHz. Character: the attack, 2 to 8 kHz. Cut below 150 to 200 Hz. It is short, so it needs less carving than a pad.
+- **Vocal.** Fundamental 100 to 500 Hz. Character: the words, 2 to 5 kHz, with S sounds at 5 to 9 kHz and air above 10 kHz. Cut below 80 to 120 Hz and the boxy part at 200 to 400 Hz. Collides with pad, chords and lead.
+- **Speech sample.** Fundamental 85 to 255 Hz. Character: the consonants, 1 to 4 kHz. Cut below 80 to 100 Hz and the boxy part at 300 to 500 Hz. See [Speech and found sound](/notes#speech-and-found-sound).
+- **FX, risers.** Mostly noise. Body 500 Hz to 4 kHz. Character: the hiss, 4 to 15 kHz. Cut below 150 to 300 Hz unless the low boom is the point. Collides with hats and vocal air at the top of a build.
+- **Reverb return.** Body 400 Hz to 2 kHz. Character: the shimmer, 2 to 7 kHz. Cut below 300 to 500 Hz and roll off above 7 kHz. It is a copy of what you sent it, so it collides with everything.
+- **These are ranges, not rules.** They are typical for house and techno. A shorter map is on the [Synths page](/synths#freq), and moves for eight tracks are on the [Mix page](/mix#eq).
+
+<SpectrumMapDiagram />
+
+## EQ Eight's filter types
+
+- **Low cut, 12 dB.** The everyday high-pass. Clears rumble gently.
+- **Low cut, 48 dB.** A wall. For hats and FX that have nothing useful below, or for a telephone effect.
+- **Low shelf.** Turns everything below a point up or down by the same amount: weight, with no peak.
+- **Peak.** EQ Eight's name for a bell. Wide for tone, narrow for one problem.
+- **Notch.** Removes one frequency completely. It has no gain, only Q. For mains hum or one whistle. For a cut you can set the depth of, use a narrow Peak.
+- **High shelf.** Turns everything above a point up or down: air, or a darker sound.
+- **High cut, 12 dB.** A gentle low-pass. Darkens a sound and pushes it back.
+- **High cut, 48 dB.** Removes the top completely. An effect more than a mix move.
+- **Need more?** <Hl>Two bands with the same settings add up</Hl>: two bells at −6 dB make −12 dB, and two low cuts make a steeper one.
+- **Reading the icons.** Each band shows a small picture of its shape. The ×4 on a cut means the steep 48 dB version. The square under the icon switches the band on or off.
+- **What a new one gives you.** Bands 1 to 4 are on: a low shelf, two bells and a high shelf, all at 0 dB, so nothing changes until you move one. Bands 5 to 8 are off.
+
+<EqTypeChooserDiagram />
+
+## EQ Eight, control by control
+
+1. **Bands 1 to 8.** Eight filters, in a row under the display. Each has its own on and off switch. Switch on only the ones you use: Ableton notes that unused bands cost CPU.
+2. **Filter type.** The chooser above each switch. Top to bottom: low cut at 48 or 12 dB per octave, low shelf, peak, notch, high shelf, high cut at 12 or 48.
+3. **Freq, Gain and Q.** The three dials on the left belong to one band at a time. Click near a band's number to select it, then turn a dial or type a value under it. Gain does nothing on a low cut, notch or high cut.
+4. **Filter dots.** Drag a dot in the display: sideways for frequency, up and down for gain. Hold Option on a Mac, or Alt on Windows, while you drag to change Q. On a low cut, notch or high cut, dragging up and down changes Q. Drag a box around several dots to move them together.
+5. **Analyze.** Draws the spectrum of the sound leaving EQ Eight behind the curve. Switch it off to work by ear.
+6. **Audition.** The headphone switch. With it on, click and hold a dot to hear only what that band is working on. <Hl>Hear the band first, then decide.</Hl>
+7. **Mode.** Stereo is one curve for both channels. L/R gives the left and right channels a curve each. M/S gives one curve to the mid, what both speakers share, and one to the side, what differs between them. See [Phase, mics and stereo](/notes#phase-mics-and-stereo).
+8. **Edit.** In L/R and M/S you see both curves but change one. Edit switches between them. Check it before every move.
+9. **Adapt. Q.** Adaptive Q. The bigger a boost or cut, the higher its Q gets, so small moves stay wide and big moves tighten. Ableton says it keeps the output volume more even, like classic analog EQs.
+10. **Scale.** Turns every boost and cut up or down together. At 50%, a +6 dB bell becomes +3 dB. Low cuts, notches and high cuts do not change. Use it to ask whether half your EQ would do.
+11. **Gain.** The level leaving EQ Eight. After you EQ, set it so the sound is as loud with the device on as with it off.
+12. **Title bar.** The small arrow button moves the display into Live's main window, where it is much bigger; the device then shows Freq, Gain and Q for all eight bands at once. Right-click the title bar for Oversampling: EQ Eight works at twice the sample rate, so filters near the top of the range behave more smoothly, for a little more CPU.
+
+<EqEightMapDiagram />
+
+## Channel EQ or EQ Three instead
+
+- **EQ Eight** is for mixing: you choose where each band goes. Use it when you know what you want to change.
+- **Channel EQ** is three knobs for fast tone. A switch high-passes at 80 Hz, Low is a shelf at 100 Hz, Mid is a bell you can move from 120 Hz to 7.5 kHz, and High is a shelf. Output matches the level. Good on a Drum Rack pad or for a first pass.
+- **EQ Three** is a DJ isolator. FreqLo and FreqHi split the sound into three bands, and each band can be turned all the way down or switched off. <Hl>It is for performing and effects, not for careful mixing.</Hl> Ableton notes that its 48 dB mode colours the sound even with everything at 0 dB.
+- **Editions.** All three come with Live Standard and Suite.
+
 ## How to use it
 
 1. **High-pass almost everything.** Rumble below what a sound needs only muddies the mix. Leave the kick and bass alone, and clear the lows from pads, vocals, hats and FX.
-2. **Find problems with a sweep.** Make a narrow boost, sweep it slowly, and stop where the sound rings or gets ugly. <Hl>Then turn that same band into a cut.</Hl>
-3. **Cut narrow, boost wide.** A narrow cut removes one problem. A wide, gentle boost sounds like the instrument, only more so.
-4. **Small moves.** 2 to 3 dB is a lot. If you need more, the sound or the arrangement may be the real problem.
-5. **Listen in the mix, not solo.** A sound that is thin on its own can be exactly right next to everything else.
+2. **Cut first, then boost.** Before you turn up what you want, turn down what is in its way. The mix gets clearer without getting louder.
+3. **Find problems with a sweep.** Make a narrow boost, sweep it slowly, and stop where the sound rings or gets ugly. <Hl>Then turn that same band into a cut.</Hl>
+4. **Sweep only for a problem you can already hear.** Every frequency sounds ugly with a narrow 10 dB boost. Go hunting and you will find something to cut everywhere, and end with a thin sound.
+5. **Cut narrow, boost wide.** A narrow cut removes one problem. A wide, gentle boost sounds like the instrument, only more so.
+6. **Small moves.** 2 to 3 dB is a lot. If you need more, the sound or the arrangement may be the real problem.
+7. **Match the level.** A boost makes the sound louder, and louder sounds better. Set EQ Eight's Gain so on and off are equally loud, then switch the device off and on.
+8. **Listen in the mix, not solo.** A sound that is thin on its own can be exactly right next to everything else.
+9. **Compare with a reference.** Play a finished track you like at the same loudness as your mix, and compare one band at a time: lows, mids, highs. The [Reference page](/reference) compares spectrum and loudness.
 
-<FrequencyBandsDiagram />
+## Resonances and ringing
+
+- **What a resonance is.** One narrow slice that is louder than its neighbours and keeps sounding after the note stops. Rooms, drums, cheap microphones and resonant filters all make them.
+- **How to spot one.** In the spectrum it is a thin spike that stays put while the notes change. By ear it is a whistle, a honk or a boom on some notes only.
+- **Cut it narrow.** A bell with a Q of about 6 to 10, down 3 to 6 dB. <Hl>Cut only as deep as it takes to stop noticing it.</Hl>
+- **Use a notch for a steady tone only.** Mains hum at 50 or 60 Hz, or one whistle that never moves.
+- **Narrow bands ring too.** A very high Q makes a filter ring at its own frequency. That is one more reason to boost wide.
+
+## EQ and compression
+
+- **Cut before the compressor.** A compressor reacts to everything, including the rumble and mud you plan to remove. Remove them first and it works on what matters.
+- **Boost after it.** A boost in front of a compressor pushes it harder, and it squashes part of the boost back down.
+- **So two EQs are normal.** EQ Eight for cuts, then Compressor, then a second EQ Eight for tone.
+- **When the problem comes and goes.** An EQ cut is there all the time. A harsh S or one boomy bass note needs a cut only when it happens. <Hl>Automate that band's Gain in EQ Eight, or use Multiband Dynamics</Hl>, which turns one frequency range down only when it gets loud. Multiband Dynamics comes with Live Standard and Suite.
+
+## What EQ costs
+
+- **Every band shifts phase.** An EQ like EQ Eight changes the timing of the frequencies near each band as well as their level. On one sound alone you rarely hear it.
+- **It matters when two copies meet.** Layered kicks, a parallel chain, two microphones on one source. EQ one copy and the two no longer line up near that band, so part of the sound cancels. See [Phase, mics and stereo](/notes#phase-mics-and-stereo).
+- **Steep and narrow cost more.** A 48 dB cut or a Q of 10 shifts phase and rings more than a 12 dB cut or a Q of 1.
+- **A low cut can raise the peaks.** It moves the shape of the wave, so the meter may read higher even though you removed sound. Check the level after.
+- **Linear phase.** Some plug-in EQs have a linear-phase mode: no phase shift, in exchange for delay and a faint ring before sharp hits. <Hl>For single tracks, an ordinary EQ and gentle moves are enough.</Hl>
+
+## Six worked examples
+
+- **Starting points, not rules.** The numbers suit a typical house or techno part. Set each band, then move it while the whole track plays until it sounds right.
+- **The numbers match.** Each step is one band: step 1 is dot 1 in the drawing under it.
+- **The order.** <Hl>Cuts first, boosts second, then match the level with Gain.</Hl>
+- **Q.** These are textbook Q values. If Adapt. Q is on, EQ Eight tightens big moves by itself, so set the width by eye and ear.
+
+## Example: kick
+
+1. **Low cut 12 at 30 Hz, Q 0.71.** Removes the rumble under the kick. You cannot hear it, and it eats headroom. Leave this band off if the sample is already clean.
+2. **Bell at 60 Hz, +2.5 dB, Q 1.** Weight, right on the thump. Only if the kick feels thin: a better sample beats a boost.
+3. **Bell at 300 Hz, −4 dB, Q 1.4.** The boxy, cardboard part. <Hl>This cut is what makes a kick sound tight.</Hl>
+4. **Bell at 3.5 kHz, +3 dB, Q 1.** The click, so the kick reads on small speakers.
+
+<EqExampleDiagram part="kick" />
+
+## Example: bass
+
+1. **Low cut 12 at 30 Hz, Q 0.71.** Everything below the lowest note. Find that note first, and keep the cut under it.
+2. **Bell at 250 Hz, −3 dB, Q 1.2.** A little mud, so the bass does not cloud the chords.
+3. **Bell at 800 Hz, +2 dB, Q 0.8.** The harmonics that let you hear the notes on a phone. <Hl>EQ can only turn up what is already in the sound.</Hl> A pure sub has nothing there: add Saturator before the EQ.
+4. **High shelf at 6 kHz, −4 dB, Q 0.71.** Fizz that the hats need more than the bass does.
+
+<EqExampleDiagram part="bass" />
+
+## Example: vocal
+
+1. **Low cut 12 at 90 Hz, Q 0.71.** Rumble, stand thumps and pops. Raise it until the voice starts to thin, then back off.
+2. **Bell at 300 Hz, −3 dB, Q 1.2.** The boxy, close-to-the-mic sound.
+3. **Bell at 2.8 kHz, −4 dB, Q 6.** One harsh ring, found with a sweep or with Audition. <Hl>Yours will be at a different frequency.</Hl> If nothing rings, leave this band off.
+4. **Bell at 4.5 kHz, +2.5 dB, Q 0.8.** Presence, so the words are clear.
+5. **High shelf at 11 kHz, +3 dB, Q 0.71.** Air. If the S sounds turn sharp, back this off first.
+
+<EqExampleDiagram part="vocal" />
+
+## Example: hats
+
+1. **Low cut 48 at 500 Hz, Q 0.71.** Everything under the hat: kick spill, hum, room. <Hl>A steep cut is safe where the sound has nothing to lose.</Hl>
+2. **Bell at 4 kHz, −2.5 dB, Q 1.5.** The harsh edge, if the hats are tiring.
+3. **High shelf at 10 kHz, +2 dB, Q 0.71.** Sparkle. Keep it small: hats are bright already.
+
+<EqExampleDiagram part="hats" />
+
+## Example: pad
+
+1. **Low cut 12 at 180 Hz, Q 0.71.** Leaves the low end to the kick and bass.
+2. **Bell at 350 Hz, −3 dB, Q 1.** The mud where the notes of the chord stack.
+3. **Bell at 3 kHz, −2.5 dB, Q 0.7.** A wide dip where the vocal or lead speaks. <Hl>A pad is carved to fit around the lead part.</Hl>
+4. **High cut 12 at 10 kHz, Q 0.71.** Darker, so it sits behind. More in [Pads and atmosphere](/notes#pads-and-atmosphere).
+
+<EqExampleDiagram part="pad" />
+
+## Example: the Main track
+
+1. **Low cut 12 at 25 Hz, Q 0.71.** What no speaker plays. It only uses up headroom.
+2. **Bell at 250 Hz, −1 dB, Q 0.6.** A touch less mud, very wide.
+3. **High shelf at 10 kHz, +1.5 dB, Q 0.71.** A little air. <Hl>On the Main track, 1 or 2 dB is the limit.</Hl> If it needs more, fix it in the mix. See [the Master page](/master#chain).
+
+<EqExampleDiagram part="main" />
 
 ## Watch for
 
 - **Boosting makes things louder.** Louder always sounds better at first. Match the level before and after to judge fairly; Live's EQ Eight has an output gain for that.
 - **Mud** lives around 250 to 500 Hz. When the mix feels thick and unclear, a small cut there on a few tracks often clears it.
 - **Harshness** lives around 2 to 5 kHz. Your ears are most sensitive there, so small boosts go a long way.
+- **The wrong sound.** If a part needs 10 dB of EQ, change the sample or the patch instead.

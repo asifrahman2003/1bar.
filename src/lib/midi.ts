@@ -12,8 +12,13 @@ import { stepHits, type ActiveLoop } from '@/theory/loop';
 export const PPQ = 96;
 export const TICKS_PER_STEP = PPQ / 4;
 
-/** General MIDI drum notes. A Drum Rack's default pads start at C1 = 36. */
-export const GM_DRUMS = { k: 36, s: 38, c: 42, o: 46 } as const;
+/**
+ * Drum notes. A Drum Rack's default pads start at C1 = 36, and every row lands on one of its
+ * first sixteen pads. Kick, snare, clap and the hats are the General MIDI notes; perc is GM's
+ * side stick (C#1). GM puts its shaker far above the pads (82), so the shaker uses G#1 (44),
+ * between the two hats.
+ */
+export const GM_DRUMS = { k: 36, pc: 37, s: 38, cl: 39, c: 42, sh: 44, o: 46 } as const;
 
 export interface MidiNote {
   pitch: number;

@@ -5,6 +5,11 @@ import type { FilterKind, LfoTarget, SynthParams, Wave } from '@/theory/synth';
 export interface SynthPreset {
   name: string;
   params: SynthParams;
+  /**
+   * The keys its button plays, as MIDI numbers before the preset's octave shift.
+   * Left out, it plays PREVIEW_MIDI.
+   */
+  preview?: readonly number[];
 }
 
 /**
@@ -162,7 +167,116 @@ export const SYNTH_PRESETS: readonly SynthPreset[] = [
       div: 3,
     },
   },
+  {
+    name: 'Sub bass',
+    // Nothing but a sine, an octave down. No harmonics, so the filter has nothing to remove.
+    params: {
+      wave: 'sine',
+      ft: 'lowpass',
+      cut: 40,
+      res: 0,
+      a: 1,
+      d: 30,
+      s: 100,
+      r: 14,
+      lfo: 'off',
+      rate: 38,
+      depth: 50,
+      oct: -1,
+      detune: 0,
+      sub: 0,
+      fenv: 0,
+      ktrack: 0,
+      shape: 'sine',
+      sync: false,
+      div: 3,
+    },
+  },
+  {
+    name: 'Stab',
+    // The pluck's envelope on three notes at once: C minor.
+    params: {
+      wave: 'sawtooth',
+      ft: 'lowpass',
+      cut: 44,
+      res: 3,
+      a: 0,
+      d: 24,
+      s: 0,
+      r: 18,
+      lfo: 'off',
+      rate: 38,
+      depth: 50,
+      oct: 0,
+      detune: 0,
+      sub: 0,
+      fenv: 40,
+      ktrack: 30,
+      shape: 'sine',
+      sync: false,
+      div: 3,
+    },
+    preview: [60, 63, 67],
+  },
+  {
+    name: 'Riser',
+    // The longest attack (about two seconds) on the volume and the filter together, then nothing.
+    params: {
+      wave: 'sawtooth',
+      ft: 'lowpass',
+      cut: 22,
+      res: 9,
+      a: 100,
+      d: 4,
+      s: 0,
+      r: 6,
+      lfo: 'off',
+      rate: 38,
+      depth: 50,
+      oct: 0,
+      detune: 24,
+      sub: 0,
+      fenv: 100,
+      ktrack: 0,
+      shape: 'sine',
+      sync: false,
+      div: 3,
+    },
+    preview: [60],
+  },
+  {
+    name: 'Zap',
+    // A resonant filter falling four octaves in a few hundredths of a second.
+    params: {
+      wave: 'sawtooth',
+      ft: 'lowpass',
+      cut: 18,
+      res: 16,
+      a: 0,
+      d: 16,
+      s: 0,
+      r: 10,
+      lfo: 'off',
+      rate: 38,
+      depth: 50,
+      oct: 0,
+      detune: 0,
+      sub: 0,
+      fenv: 100,
+      ktrack: 0,
+      shape: 'sine',
+      sync: false,
+      div: 3,
+    },
+  },
 ];
+
+/** A preset by name. Throws on a name that does not exist, so a typo fails the tests. */
+export function synthPreset(name: string): SynthPreset {
+  const preset = SYNTH_PRESETS.find((p) => p.name === name);
+  if (!preset) throw new Error(`No synth preset called "${name}"`);
+  return preset;
+}
 
 /** The note presets and "Hear it" buttons play: MIDI 48, C2 in Live. */
 export const PREVIEW_MIDI = 48;
@@ -359,153 +473,150 @@ export const WAVES: readonly {
   },
 ];
 
+/** One "Hear the idea" button: a preset on the page's synth, and what it plays. */
+export interface RoleHear {
+  /** Names the button when a role has more than one. */
+  label?: string;
+  /** A name from SYNTH_PRESETS. */
+  preset: string;
+  /** The MIDI notes that sound, after the preset's octave shift. More than one is a chord. */
+  notes: readonly number[];
+  /** Index into SYNTH_LOOPS. The button then starts and stops that loop, and plays no notes. */
+  loop?: number;
+}
+
 export interface SoundRole {
   name: string;
   range: string;
+  /** What it does in a song. The eight synth roles have one; the wording is the owner's list. */
+  does?: string;
   sound: string;
   where: string;
+  /** How to make it, in the controls of the synth at the top of the page. */
+  make?: string;
   live: string;
-  /** Settings for "Hear the idea", or null when the synth can't fake it. */
-  preset: Partial<SynthParams> | null;
-  /** The MIDI note that sounds, after the preset's octave shift. */
-  note: number;
+  /** "Hear the idea" buttons. Empty when the synth can't play the role at all. */
+  hear: readonly RoleHear[];
+  /** Said on the card when the synth can only do part of the job, or none of it. */
+  limit?: string;
+  /** "prototype" for the cards the page started with, "added" for the ones written since. */
+  source: 'prototype' | 'added';
 }
 
+/**
+ * The eight ways to use a synth in a track, in the order of the owner's list. Sub bass and
+ * mid bass were two cards and are now the two layers of Bass.
+ */
 export const ROLES: readonly SoundRole[] = [
   {
-    name: 'Sub bass',
-    range: 'BELOW 80 HZ',
-    sound: 'A pure, deep tone you feel more than hear.',
-    where: 'Under the kick in the drop. One note at a time, kept in mono.',
-    live: 'A sine wave in Drift or Operator',
-    preset: {
-      wave: 'sine',
-      ft: 'lowpass',
-      cut: 40,
-      res: 0,
-      a: 1,
-      d: 30,
-      s: 100,
-      r: 14,
-      lfo: 'off',
-      oct: -1,
-    },
-    note: 36,
-  },
-  {
-    name: 'Mid bass',
-    range: '80 TO 300 HZ',
-    sound: 'The part of the bass you can hum. Buzzy or round.',
-    where: 'Follows the root of each chord. The groove of a house or tech house track lives here.',
-    live: 'Drift, Analog, Wavetable',
-    preset: {
-      wave: 'square',
-      ft: 'lowpass',
-      cut: 38,
-      res: 4,
-      a: 0,
-      d: 30,
-      s: 65,
-      r: 18,
-      lfo: 'off',
-      oct: -1,
-    },
-    note: 48,
-  },
-  {
-    name: 'Pluck',
-    range: 'MID',
-    sound: 'A short note that starts bright and dies quickly.',
-    where: 'Arpeggios and melodic hooks that need rhythm.',
-    live: 'Drift, Wavetable',
-    preset: {
-      wave: 'sawtooth',
-      ft: 'lowpass',
-      cut: 58,
-      res: 5,
-      a: 0,
-      d: 28,
-      s: 0,
-      r: 26,
-      lfo: 'off',
-      oct: 0,
-    },
-    note: 60,
-  },
-  {
-    name: 'Stab',
-    range: 'MID',
-    sound: 'A short, punchy chord.',
-    where: 'Off-beat house chords. See the loop builder on the Chords page.',
-    live: 'Analog, Operator, or a sampled chord in Simpler',
-    preset: null,
-    note: 0,
-  },
-  {
-    name: 'Pad',
-    range: 'MID TO HIGH',
-    sound: 'A long, soft sound that fades in and out slowly.',
-    where: 'Breakdowns and intros, and quietly under a drop to fill space.',
-    live: 'Wavetable, Meld, Analog',
-    preset: {
-      wave: 'sawtooth',
-      ft: 'lowpass',
-      cut: 46,
-      res: 2,
-      a: 62,
-      d: 50,
-      s: 80,
-      r: 75,
-      lfo: 'filter',
-      rate: 4,
-      depth: 35,
-      oct: 0,
-    },
-    note: 55,
+    name: 'Bass',
+    range: 'BELOW 300 HZ',
+    does: 'Creates the low-end groove and energy.',
+    sound:
+      'Two layers. Sub bass, below 80 Hz: a pure, deep tone you feel more than hear. Mid bass, 80 to 300 Hz: the part of the bass you can hum, buzzy or round.',
+    where:
+      'The sub sits under the kick in the drop: one note at a time, kept in mono. The mid bass follows the root of each chord. The groove of a house or tech house track lives here.',
+    make: 'Sub: a sine, Octave down, nothing else. Mid: a square, Octave down, a low cutoff, some Sub and a little Env amount.',
+    live: 'Drift, Analog, Wavetable. For the sub, a sine wave in Drift or Operator',
+    hear: [
+      { label: 'Sub bass', preset: 'Sub bass', notes: [36] },
+      { label: 'Mid bass', preset: 'Bass', notes: [48] },
+    ],
+    source: 'prototype',
   },
   {
     name: 'Lead',
     range: 'MID TO HIGH',
+    does: 'Plays the main melody or recognizable hook.',
     sound: 'A bright single line that sits on top.',
     where: 'The hook in the drop. Leave it out of the verse so it means something.',
-    live: 'Wavetable, Drift',
-    preset: {
-      wave: 'sawtooth',
-      ft: 'lowpass',
-      cut: 74,
-      res: 7,
-      a: 4,
-      d: 30,
-      s: 80,
-      r: 28,
-      lfo: 'pitch',
-      rate: 45,
-      depth: 22,
-      oct: 0,
-    },
-    note: 67,
+    make: 'A saw with the filter mostly open, a little Detune to thicken it, Key track up so the top notes stay bright, and the LFO on pitch for vibrato.',
+    live: 'Wavetable, Drift, Analog',
+    hear: [{ preset: 'Lead', notes: [67] }],
+    source: 'prototype',
   },
+  {
+    name: 'Pad',
+    range: 'MID TO HIGH',
+    does: 'Creates atmosphere, emotion and background harmony.',
+    sound: 'A long, soft sound that fades in and out slowly.',
+    where: 'Breakdowns and intros, and quietly under a drop to fill space.',
+    make: 'A saw with Detune for width, a slow attack, a long release, and a slow LFO on the filter.',
+    live: 'Wavetable, Meld, Analog',
+    hear: [{ preset: 'Pad', notes: [55] }],
+    source: 'prototype',
+  },
+  {
+    name: 'Pluck',
+    range: 'MID',
+    does: 'Produces short, punchy melodic notes.',
+    sound: 'A short note that starts bright and dies quickly.',
+    where: 'Arpeggios and melodic hooks that need rhythm.',
+    make: 'A saw with no attack, a short decay and no sustain. Env amount opens the filter on each note and lets it fall.',
+    live: 'Drift, Wavetable, Operator',
+    hear: [{ preset: 'Pluck', notes: [60] }],
+    source: 'prototype',
+  },
+  {
+    name: 'Chords and stabs',
+    range: 'MID',
+    does: 'Adds rhythmic harmony and groove.',
+    sound: 'A short, punchy chord.',
+    where: 'Off-beat house chords. See the loop builder on the Chords page.',
+    make: 'The pluck recipe on three notes at once: no sustain, a short decay, and Env amount for the bite.',
+    live: 'Analog, Operator, or a sampled chord in Simpler',
+    hear: [{ preset: 'Stab', notes: [60, 63, 67] }],
+    source: 'prototype',
+  },
+  {
+    name: 'Arpeggio',
+    range: 'MID TO HIGH',
+    does: 'Plays repeating note patterns that create movement.',
+    sound: 'The notes of a chord, one at a time, in a pattern that repeats.',
+    where: 'Over a held chord, when a part needs motion but not new notes.',
+    make: 'Any short sound works: the pattern does the job, not the patch. This one is the Pluck preset on the Arp loop at the top of the page.',
+    live: 'Arpeggiator, a MIDI effect, in front of any synth',
+    hear: [{ preset: 'Pluck', notes: [], loop: 0 }],
+    source: 'added',
+  },
+  {
+    name: 'FX and risers',
+    range: 'FULL RANGE',
+    does: 'Builds tension before a drop or transition.',
+    sound: 'Noise sweeps, impacts and swells.',
+    where: 'Around every section change. See the Arrange page.',
+    make: 'The longest attack, no sustain, and Env amount at full, so the filter opens as the note swells. Detune widens it.',
+    live: 'Samples, or the noise oscillator in Drift or Operator',
+    hear: [{ preset: 'Riser', notes: [60] }],
+    limit:
+      'A two-second swell is as far as this synth goes. It has no noise, and a real riser lasts for bars.',
+    source: 'prototype',
+  },
+  {
+    name: 'Percussion',
+    range: 'FULL RANGE',
+    does: 'Creates synthetic kicks, claps, hi-hats and unusual rhythmic sounds.',
+    sound: 'Short hits made by a synth, not played from a sample.',
+    where: 'In place of a drum sample, or as an extra layer on top of the kit.',
+    make: 'A very short decay, no sustain, high resonance and Env amount at full: the filter snaps shut and you hear a zap.',
+    live: 'The Drum Synths (DS Kick, DS Clap, DS HH), or Operator',
+    hear: [{ preset: 'Zap', notes: [48] }],
+    limit:
+      'Only the unusual kind. This synth has no noise for claps and hats, and no pitch envelope for a kick.',
+    source: 'added',
+  },
+];
+
+/** Two roles from the same tracks that a synth patch does not usually cover. */
+export const MORE_ROLES: readonly SoundRole[] = [
   {
     name: 'Keys',
     range: 'MID',
     sound: 'Piano or electric piano. Warm, with a clear attack.',
     where: 'Soulful and deep house chords.',
     live: 'Electric, or a piano from Sounds',
-    preset: {
-      wave: 'triangle',
-      ft: 'lowpass',
-      cut: 70,
-      res: 0,
-      a: 2,
-      d: 45,
-      s: 35,
-      r: 40,
-      lfo: 'vol',
-      rate: 40,
-      depth: 25,
-      oct: 0,
-    },
-    note: 60,
+    hear: [{ preset: 'Soft keys', notes: [60] }],
+    source: 'prototype',
   },
   {
     name: 'Vocal chop',
@@ -513,19 +624,27 @@ export const ROLES: readonly SoundRole[] = [
     sound: 'A slice of a voice played like a note.',
     where: 'As a hook, or as the answer in a call and response.',
     live: 'Simpler in Slice mode',
-    preset: null,
-    note: 0,
-  },
-  {
-    name: 'FX and risers',
-    range: 'FULL RANGE',
-    sound: 'Noise sweeps, impacts and swells.',
-    where: 'Around every section change. See the Arrange page.',
-    live: 'Samples, or the noise oscillator in Drift or Operator',
-    preset: null,
-    note: 0,
+    hear: [],
+    limit: 'A sample, not a synth sound, so there is nothing to hear on this page.',
+    source: 'prototype',
   },
 ];
+
+export const ROLES_COPY = {
+  listLabel: 'Eight ways to use a synth',
+  moreTitle: 'Two more, not usually a synth',
+  moreLabel: 'Keys and vocal chops',
+  does: 'In a song',
+  sound: 'Sounds like',
+  where: 'Where',
+  make: 'Make it',
+  live: 'In Live',
+  limit: 'On this page',
+  hear: 'Hear the idea',
+  stop: 'Stop the loop',
+  added: 'ADDED',
+  note: 'The eight roles and the first line on each card are my list of ways to use a synth. Cards marked Added are new, and so is every “Make it” line. “Make it” names the controls of the synth at the top of this page; “Hear the idea” sets them for you and plays a rough version, not the real instrument.',
+} as const;
 
 export type InstrumentGroup = 'synths' | 'sampling' | 'drums' | 'containers';
 
@@ -682,6 +801,57 @@ export const INSTRUMENTS: readonly Instrument[] = [
   },
 ];
 
+/** The id of an instrument's card, so other blocks can link to it. */
+export const instrumentAnchor = (name: string): string =>
+  `instrument-${name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')}`;
+
+/**
+ * Five of Live's synths in the order to learn them. `best` is the owner's list; the order and
+ * `why` are added. Which ones need Suite comes from editions.ts, not from here.
+ */
+export const LEARN_FIRST: readonly { name: string; best: string; why: string }[] = [
+  {
+    name: 'Drift',
+    best: 'Warm, slightly imperfect synth textures.',
+    why: 'Start here. It has the four modules from the top of this page, oscillators, a filter, envelopes and an LFO, all on one screen.',
+  },
+  {
+    name: 'Analog',
+    best: 'Warm chords, classic house bass, vintage leads.',
+    why: 'The same modules, two of each. Everything you learned on Drift carries over.',
+  },
+  {
+    name: 'Operator',
+    best: 'Basslines, plucks, bells, percussion.',
+    why: 'Your first new idea: FM, where one oscillator shapes the tone of another. Its filter, envelopes and LFO work the way you already know.',
+  },
+  {
+    name: 'Wavetable',
+    best: 'Modern bass, leads, evolving pads.',
+    why: 'Its oscillators move through wave shapes, and envelopes and LFOs do the moving. Learn it once those feel easy.',
+  },
+  {
+    name: 'Meld',
+    best: 'Experimental and evolving electronic sounds.',
+    why: 'Leave it for last. It is built for textures, and it makes more sense once the other four do.',
+  },
+];
+
+export const LEARN_FIRST_COPY = {
+  title: 'Which synths to learn first',
+  added: 'ADDED',
+  intro:
+    'You do not need every synth in Live at once. What each one is best for is from my list; the order is a suggestion that builds on the synth at the top of this page. Each name links to its card below.',
+  listLabel: 'Five synths, in the order to learn them',
+  best: 'Best for',
+  why: 'Why now',
+  standard: 'In Live Standard',
+  note: 'On Live Standard you have two of these five, Drift and Analog, and they are the right two to start with.',
+} as const;
+
 /** Live 12's Drum Synths: one synthesized drum sound each. Listed in the owner's notes. */
 export const DRUM_SYNTHS: readonly { name: string; sound: string }[] = [
   { name: 'DS Kick', sound: 'Kick drum' },
@@ -820,7 +990,7 @@ export const SYNTH_COPY = {
     tag: 'Instruments',
     title: 'Sounds by role: what each one is for',
     intro:
-      'A track is built from a handful of roles. For each: what it sounds like, where it goes, and which Live instrument to reach for.',
+      'A track is built from a handful of roles. These are eight ways to use a synth. For each: what it does in a song, what it sounds like, where it goes, how to make it on the synth above, and which Live instrument to reach for.',
   },
   types: {
     tag: 'Synthesis',

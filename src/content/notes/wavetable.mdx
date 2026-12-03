@@ -1,0 +1,145 @@
+export const meta = {
+  id: 'wavetable',
+  title: 'Wavetable: moving waveforms',
+  group: 'live-synths',
+  order: 47,
+  source: 'Study guide',
+  intro:
+    'Wavetable is the synth behind a lot of modern basses and pads. Its two oscillators do not play one fixed wave: each reads from a table of wave shapes, and a position control moves through the table. Around them are a sub oscillator, two filters, three envelopes, two LFOs and a modulation matrix. Wavetable is Suite only. My notes cover each part and four patches.',
+  tip: 'Put an envelope or an LFO on the wavetable position. A wavetable that stands still is just an ordinary oscillator.',
+  keys: [
+    ['Hot-Swap a preset', 'Q'],
+    ['Show or hide the Info View', 'Shift ?'],
+  ],
+};
+
+## What it is
+
+- **Wavetable synthesis.** A wavetable is a row of single-cycle waves. The oscillator plays one of them, chosen by the position. <Hl>Move the position while a note plays and the tone changes without any filter.</Hl>
+- **Then subtractive.** After the oscillators come two filters and an amp envelope, exactly as in [Drift](/notes#drift) or [Analog](/notes#analog).
+- **When to reach for it.** Basses that growl, pads that slowly change colour, bright digital leads and plucks.
+- **Edition.** Suite only. In Standard, use Drift or Analog, or a free wavetable synth such as Vital.
+
+<WavetableStackDiagram />
+
+## The layout
+
+- **Far left.** Sub, with the Transpose for the whole synth under it.
+- **Left.** The two oscillators, on the Osc 1 and Osc 2 tabs.
+- **Middle.** The two filters.
+- **Right.** Four tabs: Mod Sources, Matrix, MIDI and MPE. Mod Sources holds the envelopes and LFOs; the others decide what moves what.
+- **Far right.** Volume, voices, Glide and Unison.
+- **Bigger view.** The expand button in the device's title bar opens a larger view that shows more at once.
+
+<DeviceMap synth="Wavetable" />
+
+<SynthFlow synth="Wavetable" />
+
+## Oscillators
+
+- **Choosing a table.** Two menus: the first is a category, the second a table inside it. A new Wavetable starts on Basics, Basic Shapes. The arrows step through the tables one at a time.
+- **Position.** The slider beside the display, or drag in the display itself. This is the control to modulate.
+- **The display.** A switch changes it between a flat view and a round one. Same data, two ways to look.
+- **Gain and Pan.** Each oscillator's level and place in the stereo field.
+- **Semi and Det.** Tuning for that oscillator, in semitones and cents.
+- **Effects.** A chooser with three modes, each with two controls. FM has Amt and Tune: a hidden oscillator bends this one. Classic has PW (pulse width, on any table) and Sync. Modern has Warp and Fold; Fold folds the wave back on itself for a harder, brighter tone.
+- **Your own tables.** Drag a WAV or AIFF file from the browser onto the display. Raw mode skips the clean-up Wavetable normally does.
+
+## Sub oscillator
+
+- **What it is.** One simple oscillator below the others, for weight.
+- **Gain.** Its level.
+- **Tone.** At 0% a pure sine. Higher adds harmonics.
+- **Octave.** Three switches: 0, −1 and −2 octaves.
+- **Use.** <Hl>Let the sub carry the low end, so the wavetables can move as much as you like.</Hl>
+
+## Filters
+
+- **Two filters.** Each can be switched on and off.
+- **Type.** Low-pass, high-pass, band-pass, notch and Morph, at 12 or 24 dB.
+- **Circuit.** Clean, OSR, MS2, SMP or PRD: the same filter models as Operator. The non-Clean ones add Drive.
+- **Frequency and Res.** Cutoff and resonance. You can drag the dots in the filter display.
+- **Routing.** Serial, Parallel or Split.
+
+<WavetableRoutingDiagram />
+
+## Envelopes and LFOs
+
+- **Three envelopes.** Amp, Env 2 and Env 3, on the Mod Sources tab. Amp always shapes the volume.
+- **Stages.** Attack, Decay, Sustain and Release, each with a time and a slope. You can drag them in the display.
+- **Env 2 and Env 3.** They also have Initial, Peak and Final values, so an envelope can start or end somewhere other than zero.
+- **Loop modes.** None is a normal envelope. Trigger plays every stage once, whatever the length of the note. Loop repeats the whole envelope while the note lasts.
+- **Two LFOs.** Shapes: sine, triangle, saw, square and random. A Shape control bends the wave you chose.
+- **Rate and Sync.** In hertz, or locked to beat divisions with Sync.
+- **Attack.** The LFO fades in after the note starts.
+- **Offset and R.** Where the cycle starts, and whether it restarts on each note.
+
+## The modulation matrix
+
+- **Matrix tab.** A grid. Sources run across the top: Amp, Env 2, Env 3, LFO 1 and LFO 2. Targets run down the side.
+- **How modulation is assigned.** <Hl>Click the control you want to move, then drag up or down in its row under the source you want.</Hl> The number is the amount; negative turns it the other way.
+- **Rows come and go.** Clicking a control adds its row for the moment. It stays if you give it an amount and disappears if you do not.
+- **MIDI tab.** The same rows, with different sources: Velocity, Note, Pitch Bend, Aftertouch, Modulation Wheel and Random.
+- **Note at 100% on a filter's Frequency** makes the filter follow the keyboard: key tracking.
+- **MPE tab.** The same idea for the per-note signals of an MPE controller.
+- **Time and Amount.** Two global rows. Time makes every modulator faster or slower; Amount scales all modulation at once.
+
+## Global and unison
+
+- **Poly or Mono.** Mono plays one voice and joins overlapping notes. Glide, the slide time between them, only works in Mono.
+- **Poly Voices.** The most notes at once in Poly.
+- **Unison.** Stacks several copies of each oscillator. The menu chooses a mode, or None for off. Voices sets how many; Amount sets how strong.
+- **Unison modes.** Classic: detuned and panned, the supersaw sound. Shimmer: random pitch jitter, soft and hazy. Noise: faster jitter, breathy. Phase Sync: detuned but starting together, for a sweep on each note. Position Spread: each voice at a different wavetable position. Random Note: a new position and detune on every note.
+- **Transpose and Volume.** For the whole synth.
+- **Hi-Quality.** In the device's right-click menu. Off saves CPU and is the default; on can sound slightly different.
+
+## Recipe: a moving pad
+
+1. **Start.** Load Wavetable's default sound.
+2. **Osc 1.** Pick a table with a lot of change from one end to the other. Drag the position to hear it.
+3. **Move it.** Click the position, go to the Matrix tab, and drag up in its row under LFO 1, to about 30 to 50.
+4. **LFO 1.** A sine or triangle, Sync off, Rate 0.1 to 0.3 Hz.
+5. **Osc 2.** On, with a different table, Detune a few cents off. Give its position a little of LFO 2 at another slow rate, so the two never line up.
+6. **Filter 1.** Low-pass, 12 dB, Frequency around 1 to 2 kHz.
+7. **Amp envelope.** Attack 0.8 to 1.5 s, Sustain high, Release 2 to 3 s.
+8. **Unison.** Shimmer or Classic, 3 or 4 voices, Amount around 30%.
+9. **Then.** A reverb send. More in [Pads and atmosphere](/notes#pads-and-atmosphere).
+
+## Recipe: a modern bass
+
+1. **Voice.** Mono. Glide around 30 to 60 ms.
+2. **Sub.** On, Tone at 0%, Gain high. This is the weight.
+3. **Osc 1.** A harsh or vocal-sounding table. Effect on Modern, with some Fold.
+4. **Env 2.** Attack 0, Decay 200 to 500 ms, Sustain low.
+5. **Matrix.** Env 2 to Osc 1's position at 40 to 70, and to Filter 1's Frequency at 20 to 40. <Hl>One envelope moving the position and the filter together is the growl.</Hl>
+6. **Filter 1.** Low-pass, 24 dB, a non-Clean circuit, with some Drive. Frequency around 300 to 800 Hz.
+7. **Wobble.** For a rhythmic bass, use LFO 1 with Sync on at 1/8 or 1/4 in place of Env 2.
+8. **Check in mono.** Keep Unison off, or low, on a bass. See [Mono, stereo and phase](/notes#mono-stereo-and-phase).
+
+## Recipe: a pluck
+
+1. **Osc 1.** A bright table, the position about a third of the way in.
+2. **Env 2.** Attack 0, Decay 150 to 300 ms, Sustain right down.
+3. **Matrix.** Env 2 to Filter 1's Frequency at 40 to 60, and a little to Osc 1's position.
+4. **Filter 1.** Low-pass, 24 dB, Frequency low, around 200 to 500 Hz.
+5. **Amp envelope.** Attack 0, Decay about 500 ms, Sustain right down, Release 300 ms.
+6. **Velocity.** On the MIDI tab, Velocity to Filter 1's Frequency, so harder notes open further.
+
+## Recipe: a wide lead
+
+1. **Osc 1.** A saw-like table.
+2. **Unison.** Classic, 4 to 6 voices, Amount 30 to 50%.
+3. **Osc 2.** The same table an octave up (Semi +12), quieter.
+4. **Filter 1.** Low-pass, 12 dB, Frequency around 3 kHz, some Res.
+5. **Expression.** On the MIDI tab, Modulation Wheel to Osc 1's position or to Filter 1's Frequency.
+6. **Voice.** Mono with Glide for lines; Poly for chords.
+
+## Tips and common mistakes
+
+- **Nothing moves.** A source does nothing until it has an amount in the Matrix.
+- **I lost a row.** Rows with no amount disappear. Click the control again.
+- **The pad got thin in mono.** Too much Unison. Lower Amount or Voices.
+- **The bass lost its low end.** The wavetable is doing the low notes. Turn on the Sub, and high-pass nothing.
+- **Clicks.** Give the Amp envelope a few milliseconds of Attack and Release.
+- **CPU.** Unison voices multiply everything. Leave Hi-Quality off unless you hear a reason.
+- **Where next.** [Meld](/notes#meld), or back to [Choosing a Live synth](/notes#choosing-a-live-synth).

@@ -1,0 +1,102 @@
+export const meta = {
+  id: 'pads-and-atmosphere',
+  title: 'Pads and atmosphere',
+  group: 'sound-design',
+  order: 41,
+  source: 'Study guide',
+  intro:
+    'My tracks had drums, a bass and a hook, and still sounded empty. What I was missing is the layer you hardly notice: a pad holding the chords, and a quiet bed of air and noise under everything. These are my notes on making both, and on keeping them out of the way.',
+  tip: 'A good pad is felt more than heard. Set its level, then turn it down a little more.',
+  keys: [
+    ['New MIDI track', 'Cmd Shift T'],
+    ['New return track', 'Cmd Option T'],
+  ],
+};
+
+## What a pad is for
+
+- **What it is.** A soft, sustained sound that holds chords for bars at a time. It has no sharp start and no rhythm of its own.
+- **Its job.** It fills the space between the bass and the lead, tells the ear what the harmony is, and glues the other parts together.
+- **Where it goes.** Out in the open in intros and breakdowns. Low in the mix, or gone, in a drop.
+- **How loud.** <Hl>If you only notice the pad when you mute it, it is at the right level.</Hl>
+- **Atmosphere.** It sets the mood before anything else plays: dreamy, dark, warm or strange.
+- **Harmony.** It holds the chords, so the bass and the lead can move around them.
+- **Feeling.** It is often what makes a track sound euphoric, sad or cinematic.
+- **Filling gaps.** It joins up short sounds like plucks and stabs, so the track does not feel empty between them.
+- **Builds and breakdowns.** A pad swelling on its own, or with a filter opening, carries the tension into a drop.
+- **Like a painting.** The pad is the background colour, the lead is the subject, the bass is the contrast and the drums are the movement.
+- **Does every track need one?** No. Pads suit melodic house, progressive house and atmospheric techno. A groove-led tech house track may be better with none.
+
+## Pad, pluck or lead
+
+- **Pad.** Slow to start, held for as long as the key is down, slow to fade. It sits behind everything.
+- **Pluck.** Starts at once and fades on its own, whatever you hold. Good for short, punchy melodic notes.
+- **Lead.** Starts at once and lasts exactly as long as you play. It carries the melody, so it sits in front.
+- **The same notes, three sounds.** The difference is mostly the volume envelope. Compare the three in the drawing below, then try the Pad, Pluck and Lead presets on the [Synths page](/synths).
+
+<PadEnvelopeDiagram />
+
+## Your first pad in six steps
+
+1. **A new MIDI track.** Cmd Shift T.
+2. **A synth.** Analog or Drift, both in Live Standard. Wavetable is Suite only and great for pads.
+3. **A pad preset.** Open the synth's presets in the browser and pick one with "Pad" in the name. Start there and change it later.
+4. **Your chords.** Copy the MIDI clip from your chord track into the pad track. <Hl>You do not need to write a new melody for the pad.</Hl>
+5. **Longer notes.** Stretch each chord so it lasts the whole bar, or until the next chord starts.
+6. **Space, and a low level.** Send it to a reverb, then turn the pad down until you only miss it when it is muted.
+
+## Make one from scratch
+
+1. **Wave.** Start with a saw for a bright, string-like pad, or a triangle or sine for a soft one.
+2. **Detune.** Two saws a few cents apart drift in and out of step. That slow beating is where the width and movement come from.
+3. **Filter.** A low-pass with the cutoff low enough to take the buzz off. Keep the resonance low.
+4. **Envelope.** Attack of half a second to 2 seconds, high sustain, release of 1 to 3 seconds. <Hl>The slow attack and slow release are what make it a pad.</Hl>
+5. **Movement.** A slow LFO on the filter cutoff, one cycle every 2 to 8 bars, with a small amount. The pad should change without anyone noticing when.
+6. **Chorus, then reverb.** Chorus-Ensemble after the synth for width. Then a send to a Reverb with a long decay on a return track.
+7. **Try it here first.** The Pad preset on the [Synths page](/synths) is this recipe: two detuned saws, a slow attack and a slow LFO on the filter. The words are in [Synth basics](/notes#synth-basics).
+
+## Voice the chords
+
+- **Spread it out.** Notes packed inside one octave sound thick and blur when they are held. <Hl>Move one or two notes up an octave so there is air between them.</Hl>
+- **Give the root to the bass.** If the bass plays the root, the pad does not need it down low as well. Keep the pad out of the bass's octave.
+- **Hold the common notes.** When two chords share a note, keep it on the same key and move the other notes by the smallest step. The change is smooth and the pad does not jump.
+- **Fewer notes is fine.** The third and the seventh say most of what a chord is. Two or three notes are often enough under a busy track.
+- **Let the chords overlap.** Draw each chord right up to the next one. The long release smooths the join.
+- **Mind the top note.** The ear follows the highest note like a melody. Keep it moving in small steps. The [Chords page](/chords) plays the chords to try this on.
+
+<PadVoicingDiagram />
+
+## Atmosphere layers
+
+- **Noise.** A very quiet layer of filtered noise adds air. Drift has a noise source; a recording of tape hiss works too.
+- **Field recordings.** Rain, a street, a café, a train. Your phone is enough to record them. See [Speech, clips and found sound](/notes#speech-and-found-sound) for getting them in and for what you may use.
+- **Crackle.** Vinyl Distortion adds record crackle to a track, or loop a crackle sample underneath.
+- **Reverb tails.** Send one hit or one chord to a long reverb and record the tail: make a new audio track, set its Audio From to Resampling, and record. The tail is now a sound you can stretch, reverse and loop.
+- **Frozen reverb.** Reverb's Freeze button holds the tail for as long as it is on. Any sound becomes a drone.
+- **Drones.** One note held through a whole section, usually the root or the fifth of the key. In Suite, the Drone Lab Pack is made for this.
+- **Reversed sounds.** Reverse a cymbal, a piano chord or a reverb tail so it swells into a change.
+- **Long delays.** A send to a Delay with high feedback and its filter on, so the repeats smear into a wash. Echo does this well but is Suite only; in Standard use Delay or Filter Delay.
+- **Samples as pads.** Drop any long sound on Simpler, turn on Warp and set the mode to Texture, then give it a slow attack and release. Granulator III goes further but is Suite only.
+- **How much.** <Hl>One or two layers, very quiet. Atmosphere you can point at is too loud.</Hl>
+
+## Keep it out of the way
+
+1. **High-pass it.** EQ Eight, cutting everything below 150 to 300 Hz. Go higher in a busy drop. The kick and bass own the lows.
+2. **Dip it for the lead.** A gentle cut of a few dB where the vocal or lead is strongest, often between 1 and 4 kHz. See [Masking](/notes#masking-and-space).
+3. **Duck it under the kick.** Compressor on the pad, sidechained from the kick, so the pad breathes with the groove. The steps are in [Compression](/notes#compression).
+4. **Keep it to the sides.** Widen it a little with Utility's Width. Or set EQ Eight's Mode to M/S and cut the pad's low mids in the middle only. Then check in mono: a pad that is too wide can vanish. See [Phase, mics and stereo](/notes#phase-mics-and-stereo).
+5. **Darker is further away.** Lower the low-pass and add reverb to push the pad behind the other parts. See Depth in [Reverb and delay](/notes#reverb-and-delay).
+6. **Set the level last.** With everything playing, bring the pad's fader up from silence until you just notice it. <Hl>Then back it off a little.</Hl>
+
+<PadSpaceDiagram />
+
+## Devices and Packs that help
+
+- **Drift.** In every edition of Live 12. Two oscillators, a noise source and a soft filter: a pad in a minute.
+- **Analog.** Two oscillators and two filters, for classic string pads. In Standard and Suite.
+- **Wavetable.** Suite only. Its wavetable position can move slowly, so the tone itself changes over time. In Standard, use Drift or Analog with a slow LFO on the filter.
+- **Meld.** Suite only. Two layered engines, good for textures that are not quite notes. In Standard, layer two instruments in an Instrument Rack.
+- **Hybrid Reverb.** Suite only. Mixes a real space with an algorithmic tail, for very long, lush rooms. In Standard, use Reverb with a long decay.
+- **Spectral Time and Spectral Resonator.** Suite only. They freeze and smear a sound into a texture. In Standard, try Grain Delay or Resonators.
+- **Packs.** Drone Lab and Mood Reel come with Suite: drones, beds and cinematic textures. What each Pack is for is in [The Packs in Live Suite](/notes#suite-packs).
+- **The browser.** Under Sounds, look in Pad and in Ambient & Evolving. <Hl>Start from a preset, then change the attack, the filter and the reverb until it fits your track.</Hl>

@@ -1,3 +1,5 @@
+import type { ChordType, Unavailable } from '@/theory/chords';
+
 /**
  * Copy for the Chords page sections that are plain content: tips cards, the melody
  * tests and Live's MIDI effects. Taken word for word from reference/prototype/Chords.dc.html.
@@ -204,21 +206,173 @@ export const MELODY_TESTS: readonly MelodyTest[] = [
 
 /** Melody sketcher copy that is not tied to a generator. */
 export const MELODY_COPY = {
-  idle: 'Pick a method above to write an idea, or click cells to write your own.',
+  idle: 'Pick an idea above to write one over your chords, or click cells to write your own.',
   /** Takes the key title, e.g. "A Minor". */
   gridNote: (keyTitle: string) =>
     `Each bar is the same 16 steps as the chord rhythm, and the grid loops over the length you pick. Rows are the notes of ${keyTitle}, so every cell fits the key. Click cells to write, one note per step.`,
+  ideasLabel: 'Write a new idea',
+  ideasPlaceholder: 'Pick an idea',
+  /** Buttons that change the idea you have. */
+  again: {
+    label: 'Try again',
+    another: 'Another one',
+    anotherHint: 'The same idea again, with new choices.',
+    newNotes: 'New notes, same rhythm',
+    newNotesHint: 'Keeps when each note plays and writes new notes that follow the chords.',
+    newRhythm: 'New rhythm, same notes',
+    newRhythmHint:
+      'Keeps the notes in order and plays them on a new rhythm. A note that would clash on beat 1 or 3 moves to the nearest chord note.',
+  },
+  /** The "Match the loop" toggle. Takes the number of bars it writes. */
+  match: (bars: number) => `Match the loop · ${bars} ${bars === 1 ? 'bar' : 'bars'}`,
+  matchHint:
+    'New ideas are as long as the chord loop, so they follow every chord. Loops longer than 4 bars get their first 4.',
+  slots: {
+    label: 'Keep ideas',
+    keep: 'Keep',
+    keepName: (slot: string) => `Keep as ${slot}`,
+    loadName: (slot: string) => `Load idea ${slot}`,
+    emptyName: (slot: string) => `Idea ${slot}, empty`,
+    hint: 'Keep up to three ideas, then click A, B or C to hear each one with the loop.',
+  },
+} as const;
+
+/** "Take it into your track": from the sketch to a clip in Live. */
+export const MELODY_TO_TRACK = {
+  title: 'Take it into your track',
+  exportTitle: 'Export it',
+  /** Takes the key title, e.g. "A Minor". */
+  exportBody: (keyTitle: string) =>
+    `Drag the file onto a new MIDI track in Live. Set the clip's scale to ${keyTitle} so any notes you add stay in key.`,
+  soundTitle: 'Pick a sound',
+  sounds: [
+    { role: 'Lead', text: 'Drift with a saw wave and some Reverb. In Suite, Wavetable.' },
+    {
+      role: 'Pluck',
+      text: 'Drift with a short amp envelope (fast decay, no sustain) and Delay. In Suite, Operator.',
+    },
+    {
+      role: 'Stab',
+      text: 'Simpler with a one-shot piano or organ chord sample: every note plays the whole chord, the classic house trick.',
+    },
+  ],
+  placeTitle: 'Place it',
+  placeBody:
+    'Busy hooks go in the drop. Arps and long lines suit the intro and the breakdown. A counter-melody answers the lead in the second half of a section.',
+  placeLinks: [
+    { href: '/arrange#sections', label: 'Breakdown, build-up and drop' },
+    { href: '/arrange#callresponse', label: 'Call and response' },
+  ],
+  variationTitle: 'Make bars 5 to 8',
+  variationBody:
+    'Write one 4-bar idea and keep it as A. Press New notes, same rhythm and keep the best as B. In Live, play A then B: an 8-bar phrase that answers itself.',
 } as const;
 
 /** Loop builder copy for the rhythm section. */
+/** "Scale or chord?": the short explainer above the chord grid. It reads the current key. */
+export const SCALE_VS_CHORD = {
+  title: 'Scale or chord?',
+  scaleLead: 'A scale is the set of notes you can use.',
+  scaleBody: (key: string, count: number) =>
+    `${key} has ${count}. You do not play them all at once: they are the palette.`,
+  chordLead: 'A chord is a few of them played together.',
+  chordBody: 'Start on any note of the scale and take every other one.',
+  example: (start: string, notes: string, chord: string) =>
+    `Start on ${start}: ${notes}. That is ${chord}.`,
+  /** add9: the triad, then the extra note. Added, not from my notes. */
+  exampleAdd: (start: string, notes: string, extra: string, chord: string) =>
+    `Start on ${start}: ${notes}, plus ${extra}. That is ${chord}.`,
+  /** sus2 and sus4: the triad, then the swap. Added, not from my notes. */
+  exampleSus: (
+    start: string,
+    notes: string,
+    out: string,
+    into: string,
+    sus: string,
+    chord: string,
+  ) => `Start on ${start}: ${notes}. Swap ${out} for ${into}: ${sus}. That is ${chord}.`,
+  seven:
+    'One scale gives you seven chords, one starting on each note. Pick one in the grid below and the stacked notes light up here.',
+  noChords:
+    'This scale does not have seven notes, so stacking every other note does not give the usual chords. Use it for melodies.',
+  liveLead: 'In Live 12,',
+  live: 'setting a clip to this scale highlights these notes in the piano roll, and devices with a scale switch follow it. It does not change notes you have already drawn.',
+} as const;
+
+/** What each chord type adds, for the line under the picker. Added, not from my notes. */
+const CHORD_TYPES_COPY = {
+  triad: {
+    label: 'Triad',
+    what: 'Triad: root, 3rd and 5th, every other note of the scale. The plain chord.',
+  },
+  seventh: {
+    label: '7th',
+    what: '7th: the triad plus the 7th. Smoother and richer, the classic house and soul sound.',
+  },
+  add9: {
+    label: 'add9',
+    what: 'add9: the triad plus the 9th. Open and airy, without a 7th.',
+  },
+  sus2: {
+    label: 'sus2',
+    what: 'sus2: the 2nd replaces the 3rd. Neither major nor minor, so it sounds open and floating.',
+  },
+  sus4: {
+    label: 'sus4',
+    what: 'sus4: the 4th replaces the 3rd. It leans back toward the plain chord, so try it just before one.',
+  },
+  ninth: {
+    label: '9th',
+    what: '9th: the 7th chord plus the 9th. Lush and full, like deep house keys and pads. It already has five notes, so the House stack adds no extra root.',
+  },
+} as const satisfies Record<ChordType, { label: string; what: string }>;
+
+/**
+ * The chord type picker above the chord grid. Added while building the site, not from my
+ * notes (the House stack switch beside it is from my notes).
+ */
+export const CHORD_TYPE_COPY = {
+  label: 'Chord type',
+  source: 'Added',
+  houseStack: 'House stack: octave on top',
+  types: CHORD_TYPES_COPY,
+  fallbackNote: 'Where it would clash, a chord keeps its plain version and its card says why.',
+  /** The small line on a card whose chord fell back, e.g. "No add9: F is a half step above E, too harsh." */
+  why: (type: ChordType, root: string, w: Unavailable): string => {
+    const label = CHORD_TYPES_COPY[type].label;
+    const reason = (() => {
+      switch (w.interval) {
+        case 'fifth':
+          return `the 5th, ${w.note}, is ${w.semis < 7 ? 'flat' : 'sharp'}`;
+        case 'ninth':
+        case 'second':
+          return w.semis === 1
+            ? `${w.note} is a half step above ${root}, too harsh`
+            : `${w.note} is not a whole step above ${root}`;
+        case 'fourth':
+          return w.semis === 6
+            ? `${w.note} is a tritone above ${root}, too tense`
+            : `${w.note} is not a perfect 4th above ${root}`;
+        case 'third':
+          return `the 3rd, ${w.note}, is neither major nor minor`;
+        case 'seventh':
+          return `the 7th, ${w.note}, is not a usual 7th`;
+      }
+    })();
+    return `No ${label}: ${reason}.`;
+  },
+} as const;
+
 export const RHYTHM_COPY = {
   loadHint:
     'Press the play button on any starting loop above to load it here. The lit chord is the one sounding.',
   gridLink: 'New to the grid? Read Rhythm basics on the Drums page.',
   gridHref: '/drums#gridbasics',
-  rhythmLabel: 'Chord rhythm · where the chord hits inside one bar',
+  chordsLabel: '1 · Chords: what the loop plays',
+  rhythmLabel: '2 · Rhythm: when the chord hits inside each bar',
   stripNote: 'This strip is one bar: 16 steps, four per beat. It repeats every bar.',
-  changeLabel: 'Change chord every · how many bars each chord lasts',
+  changeLabel: '3 · Length: how many bars each chord lasts',
+  exportLabel: '4 · Take it to Live',
   barMapNote: 'The row above shows the next eight bars and which chord is in each.',
   legend: {
     hit: 'Chord is struck',
@@ -459,7 +613,7 @@ export const CHORDS_SECTIONS = {
     tag: 'Rhythm',
     title: 'Give the chords a rhythm',
     intro:
-      'The same chords feel different depending on when they hit and how long each one lasts. Pick both, then play the loop.',
+      'Rhythm is two choices: when the chord hits inside a bar, and how many bars it lasts before the next chord. Hear four rhythms first, then build your loop in the panel under them.',
     tipsTitle: 'How long should a chord last?',
   },
   melody: {
@@ -496,12 +650,12 @@ export interface ChordRhythmRow {
 }
 
 export const CHORDS_ON_GRID = {
-  title: 'Chords on the grid',
-  meta: 'Same chord, four rhythms',
-  body: 'The grid is not only for drums. Here is one chord placed four ways, from the coarsest grid to the finest.',
+  title: 'Hear it first: one chord, four rhythms',
+  meta: 'Each strip is one bar',
+  body: 'Each strip is one bar, cut into 16 steps. The numbers on top are the four beats, and the white dots mark where the kick lands. The same chord plays in all four strips.',
   highlight: 'The notes never change. Only where they land does.',
   play: 'Hear it',
-  legend: { struck: 'Chord is struck', ringing: 'Still ringing', kick: 'Where the kick is' },
+  legend: { struck: 'Chord is struck', ringing: 'Still ringing', kick: 'Kick, on every beat' },
   use: 'Use this rhythm',
   inUse: 'In the loop',
   basics: 'New to the grid? Start with',
@@ -511,28 +665,28 @@ export const CHORDS_ON_GRID = {
 export const CHORD_RHYTHM_ROWS: readonly ChordRhythmRow[] = [
   {
     name: 'Held',
-    grid: 'One note per bar',
+    grid: '1 hit a bar',
     hits: [0],
     len: 15,
     note: 'One long chord for the whole bar. No rhythm of its own, so the drums do all the moving. Good for breakdowns and pads.',
   },
   {
     name: 'On every beat',
-    grid: '1/4 grid',
+    grid: '4 hits · on the beats (1/4 grid)',
     hits: [0, 4, 8, 12],
     len: 3,
     note: 'A chord on each beat, right with the kick. Strong and simple, but it competes with the kick for space.',
   },
   {
     name: 'Off-beat stabs',
-    grid: '1/8 grid',
+    grid: '4 hits · between the beats (1/8 grid)',
     hits: [2, 6, 10, 14],
     len: 1,
     note: 'A short chord on each "and", in the gaps between kicks. Kick and chord take turns. This is the classic house stab.',
   },
   {
     name: '3-3-2 push',
-    grid: '1/16 grid',
+    grid: '6 hits · off the beats (1/16 grid)',
     hits: [0, 3, 6, 8, 11, 14],
     len: 2,
     note: 'Only the 1/16 grid can do this one. The hits fall three, three and two steps apart, so they slide against the kick.',

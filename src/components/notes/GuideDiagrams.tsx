@@ -1,4 +1,4 @@
-import { DRUM_PATTERNS } from '@/content/drumPatterns';
+import { DRUM_PATTERNS, DRUM_ROWS } from '@/content/drumPatterns';
 import {
   GENRE_STRUCTURES,
   GROOVE_EXAMPLES,
@@ -533,12 +533,8 @@ export function GenreTempoDiagram() {
   );
 }
 
-const GROOVE_ROWS = [
-  { id: 'o', name: 'Open hat', color: 'var(--color-green)' },
-  { id: 'c', name: 'Closed hat', color: 'var(--color-blue)' },
-  { id: 's', name: 'Snare', color: 'var(--color-pink)' },
-  { id: 'k', name: 'Kick', color: 'var(--color-amber)' },
-] as const;
+/** Every row of the drum machine, top to bottom as on the Drums page. */
+const GROOVE_ROWS = DRUM_ROWS;
 const GROOVES = GROOVE_EXAMPLES.flatMap((name) => DRUM_PATTERNS.filter((p) => p.name === name));
 
 /** One bar of six styles from the Drums page, side by side. */
@@ -547,7 +543,7 @@ export function GenreGroovesDiagram() {
     <Figure
       title="One bar each · the drum pattern is the fingerprint"
       layout="one"
-      label={`One bar of sixteen steps for six styles, with rows for open hat, closed hat, snare and kick. ${GROOVES.map((g) => `${g.name}, ${g.bpm} BPM: kick on steps ${g.k.map((x) => x + 1).join(', ')}; snare on steps ${g.s.map((x) => x + 1).join(', ')}`).join('. ')}.`}
+      label={`One bar of sixteen steps for six styles, with rows for perc, shaker, open hat, closed hat, clap, snare and kick. ${GROOVES.map((g) => `${g.name}, ${g.bpm} BPM: kick on steps ${g.k.map((x) => x + 1).join(', ')}; ${g.s.length ? `snare on steps ${g.s.map((x) => x + 1).join(', ')}` : 'no snare'}; ${g.cl.length ? `clap on steps ${g.cl.map((x) => x + 1).join(', ')}` : 'no clap'}`).join('. ')}.`}
     >
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(230px,100%),1fr))] gap-x-5 gap-y-4">
         {GROOVES.map((g) => (

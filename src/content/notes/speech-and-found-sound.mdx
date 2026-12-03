@@ -1,0 +1,89 @@
+export const meta = {
+  id: 'speech-and-found-sound',
+  title: 'Speech, clips and found sound',
+  group: 'vocals',
+  order: 42,
+  source: 'Study guide',
+  intro:
+    'A spoken line can give a track a story without a singer. I wanted to use interview lines, film quotes, voice memos and sounds from the street, and found I had two things to learn: what I am allowed to use, and how to make speech sit in a track. My notes cover both. The rights come first, because they decide where the audio comes from.',
+  tip: 'Record it yourself, or use audio whose licence you have read. Then treat the voice like any other part: clean it, time it, and give it its own space.',
+  keys: [
+    ['New audio track', 'Cmd T'],
+    ['Split a clip', 'Cmd E'],
+    ['Consolidate', 'Cmd J'],
+    ['Rename', 'Cmd R'],
+    ['Automation view', 'A'],
+  ],
+};
+
+## Rights first
+
+- **Most of what you find belongs to someone.** Audio from YouTube videos, interviews, films, TV, podcasts and other people's records is usually protected by copyright. Often there is more than one owner: of the recording, and of the words or music in it.
+- **Short does not make it free.** <Hl>To release a track that uses someone else's recording, you need permission from the rights holders, however short the clip is.</Hl> Getting that permission is called clearance.
+- **YouTube.** Downloading audio from YouTube is against its terms of service, unless YouTube itself offers a download for that video. These notes do not cover it.
+- **Do not count on exceptions.** Rules such as fair use differ from country to country and are decided case by case. They are not a plan for a release.
+- **Not legal advice.** This is general information. For a real release, ask the rights holder or a lawyer.
+
+## Where to get speech you can use
+
+1. **Record it yourself.** Your own voice, or your own words read by a friend who agrees to it. <Hl>This is the simplest route, and the sound is yours alone.</Hl>
+2. **Ask the speaker.** For an interview, a voicemail or a talk, ask the person speaking and whoever made the recording. Get the yes in writing and keep it.
+3. **Public domain.** NASA's mission audio is generally free of copyright; its media guidelines list the exceptions. LibriVox readings are released into the public domain. The Internet Archive has public-domain collections, but each item states its own rights.
+4. **Open licences.** On Freesound every sound has its own Creative Commons licence. CC0 asks for nothing. Attribution means you must credit the maker. NonCommercial rules out a release you sell.
+5. **Sample packs and Splice.** Spoken-word and vocal packs are licensed for use in your own music. The [Library page](/library#samples) lists Splice, Freesound and other sources.
+6. **Read the licence, every time.** Licences differ, even on the same site. Keep a note of where each sound came from and what its licence says.
+
+## Get it into Live
+
+1. **Drag a file in.** Drop it from Finder or Live's browser onto an audio track and Live makes a clip. If Live will not take the file, convert it to WAV first.
+2. **Record your own voice.** Make an audio track with Cmd T, choose the input, arm the track and record. See [Recording basics](/notes#recording-basics).
+3. **Voice memos.** Send the memo from your phone to the computer and drag it in. A phone mic is fine here. A little roughness is part of the charm.
+4. **Field recordings.** Record more than you need, and hold still. Thirty seconds of a place with nobody talking is useful later: see room tone in [Recording sessions](/notes#recording-sessions).
+5. **Resample.** To capture something that is playing inside Live, with its effects, make a new audio track, set its Audio From to Resampling, arm it and record.
+6. **Name it.** Rename the clip with Cmd R: who is speaking, the source and the licence. You will not remember in six months.
+
+<SpeechChainDiagram />
+
+## Clean it
+
+1. **Trim.** Drag the clip's edges in to the first and last word. In the Arrangement, pull the fade handles at the clip's corners so it starts and ends without a click.
+2. **High-pass.** EQ Eight, cutting below about 80 to 100 Hz. That removes rumble, handling noise and the thump of plosives. A speaking voice has nothing useful down there.
+3. **Fix the tone.** Cut a little around 300 to 500 Hz if it sounds boxy, and around 2 to 5 kHz if it is harsh. More in [EQ in depth](/notes#eq-in-depth).
+4. **Noise between words.** Gate closes when the voice stops. Set the threshold just above the noise, and raise Floor so the noise is turned down, not cut to dead silence. Or split the clip with Cmd E and delete the gaps by hand.
+5. **Noise under the words.** A gate cannot help here. As far as I know, Live has no device that removes steady noise from under a voice. Small EQ cuts help a little. <Hl>A cleaner recording beats any repair.</Hl>
+6. **Music behind the voice.** Stem separation in Live 12 Suite can pull a voice away from its backing. It is Suite only; in Standard, look for a recording of the voice alone. You still need the rights either way.
+7. **Even the level.** Speech swings from a mumble to a shout. Lower the loud phrases, then use a Compressor at about 3:1. See [Compression](/notes#compression).
+
+## Fit it to the track
+
+- **Speech has no tempo.** If a clip sounds stretched or wobbly, Live has warped it to the song tempo. Open the clip and turn Warp off: <Hl>it plays at its natural speed and pitch.</Hl>
+- **If you need to stretch it.** Turn Warp on and choose Complex Pro, which keeps a voice natural when you change its length. Tones can work on a single clear voice. Re-Pitch changes speed and pitch together, like tape.
+- **Cut it into phrases.** Split with Cmd E at the breaths, so you can move each phrase on its own.
+- **Put the important word on a beat.** Line up the stressed word, not the first sound, with beat 1 or another strong beat. Then nudge by ear until it feels spoken, not quantised.
+- **Use the gaps.** Intros, breakdowns, the bars where the lead rests, and the beat of silence before a drop: see [Tension, drops and space](/notes#tension-and-drops).
+- **Consolidate.** When a line is edited the way you want it, select the pieces and press Cmd J to make them one clip.
+- **Chop it to play it.** Drop the clip on Simpler and choose Slice, and each piece gets its own key. Or right-click the clip and choose Slice to New MIDI Track for a Drum Rack with one slice on each pad. See [Sampling with Simpler](/notes#sampling-with-simpler).
+
+<PhrasePlacementDiagram />
+
+## Make it sit
+
+- **Telephone or radio.** In EQ Eight, a high-pass at about 300 Hz and a low-pass at about 3 kHz. The voice turns small and leaves room for everything else. Automate the filters open for the line that matters.
+- **Dirt.** Saturator for warmth and grit, Redux for a crushed, digital voice. Roar goes further but is Suite only. See [Saturation and distortion](/notes#saturation-and-distortion).
+- **Delay throw.** Automate the track's send to a delay return: up for the last word only, then straight back down. <Hl>The echoes fill the gap after the phrase and nothing else gets blurred.</Hl>
+- **Reverb throw.** The same move with the reverb send, on one word you want to float away.
+- **Make room with sidechain.** Compressor on the pad or chords, sidechained from the speech track, so the music dips a little whenever the voice speaks.
+- **Ride the volume.** Automate the track volume up on words that get lost and down on ones that jump out. See riding the fader in [Levels and loudness](/notes#levels-and-loudness).
+- **Centre the main line.** Keep the voice that tells the story in the middle. Whispers, repeats and answers can go to the sides.
+
+<TelephoneEqDiagram />
+
+## Creative uses
+
+- **Pitch it.** With Warp on and Complex Pro chosen, lower the clip's pitch a few semitones for a darker voice, or raise it for a smaller one. The timing stays where it was.
+- **Reverse it.** Reverse a copy of a word and place it just before the real one, so it swells into it.
+- **Stutter.** Beat Repeat on the track, switched on with automation for one beat. Or by hand: split off the first syllable and duplicate it a few times before the word.
+- **Vocal chops.** Slice the phrase in Simpler and play the pieces as a rhythm. Tune the slices to the key of the track.
+- **A hook from one phrase.** Loop one short phrase every 2 or 4 bars. Repeated enough, speech stops being a sentence and becomes rhythm.
+- **Robot voice.** A vocoder turns speech into chords: see [Robot vocals](/notes#robot-vocals).
+- **Into a texture.** Stretch a single word into a cloud in Simpler, with Warp on and the mode set to Texture: see [Pads and atmosphere](/notes#pads-and-atmosphere).

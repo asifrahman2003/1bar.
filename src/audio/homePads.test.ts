@@ -63,7 +63,7 @@ describe('home pads', () => {
 
   it('lights the drum pads with the matching drum-machine rows', () => {
     const pads = padsFor(9, 'Minor');
-    expect(pads.slice(8, 13).map((p) => p.lightsWith)).toEqual(['c', 'o', 's', undefined, 'k']);
+    expect(pads.slice(8, 13).map((p) => p.lightsWith)).toEqual(['c', 'o', 'cl', undefined, 'k']);
   });
 
   it('keeps sixteen pads for a five-note scale and leaves the chord row silent', () => {

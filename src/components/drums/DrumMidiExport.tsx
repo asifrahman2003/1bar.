@@ -28,7 +28,7 @@ export function DrumMidiExport() {
       type="button"
       className="opt opt-ghost"
       onClick={download}
-      title="The whole loop, straight (no swing). Drop it on a Drum Rack: kick C1, snare D1, closed hat F#1, open hat A#1. Add swing in Live with a groove."
+      title="The whole loop, straight (no swing). Drop it on a Drum Rack: kick C1, perc C#1, snare D1, clap D#1, closed hat F#1, shaker G#1, open hat A#1. Add swing in Live with a groove."
     >
       Download .mid
     </button>

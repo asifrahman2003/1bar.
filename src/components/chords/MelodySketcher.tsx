@@ -6,40 +6,85 @@ import { LengthGridControls } from '@/components/ui/LengthGridControls';
 import { StepGrid, type StepGridRow } from '@/components/ui/StepGrid';
 import { RevealToggle, ToolsReveal } from '@/components/ui/ToolsReveal';
 import {
+  COUNTER_MELODY,
   MELODY_GENERATORS,
   MELODY_MODIFIERS,
   REST,
   generateMelody,
+  melodyBarsForLoop,
   melodyContext,
   melodyRowMidis,
+  repitchMelody,
+  retimeMelody,
+  sameMelody,
+  type Melody,
 } from '@/theory/melody';
 import { stepsPerCell } from '@/theory/grid';
 import { MELODY_COPY } from '@/content/chords';
 import { MELODY_OPTIONS_COPY as OPTIONS } from '@/content/chordLoop';
-import { useChords } from '@/store/chords';
+import { useChords, type MelodySlot } from '@/store/chords';
 import { useTransport } from '@/store/transport';
 import { previewChord } from '@/audio/engine';
 import { LoopButton } from './LoopBuilder';
 import { useKey } from './useKey';
 import { useLoop } from './useLoop';
-import { MidiExport } from './MidiExport';
+import { MelodyToTrack } from './MelodyToTrack';
 import { ChoiceGroup } from '@/components/ui/ChoiceGroup';
 
 const MIN_BAR = { 16: 506, 8: 264 } as const;
 const PLAY_MODES = ['loop'] as const;
 const OPTIONS_ID = 'melody-options';
+const SLOT_NAMES = ['A', 'B', 'C'] as const;
+const LIME = { '--on': 'var(--color-lime)' } as CSSProperties;
+const IDEAS = MELODY_GENERATORS.map((g, i) => ({ value: i, label: g.name, group: g.group }));
+const AGAIN = MELODY_COPY.again;
+const SLOTS = MELODY_COPY.slots;
+
+const RowLabel = ({ children }: { children: string }) => (
+  <span
+    aria-hidden="true"
+    className="font-mono text-[11px] tracking-[0.1em] whitespace-nowrap text-dim uppercase min-[821px]:mr-1.5"
+  >
+    {children}
+  </span>
+);
+
+/** A tiny piano roll of a kept idea, so the slots can be told apart at a glance. */
+function MiniRoll({ melody, rows }: { melody: Melody; rows: number }) {
+  const w = Math.max(1, melody.length / 32);
+  return (
+    <svg
+      aria-hidden="true"
+      width="34"
+      height="14"
+      viewBox={`0 0 ${melody.length} ${rows}`}
+      preserveAspectRatio="none"
+      className="ml-1.5 hidden shrink-0 min-[821px]:block"
+    >
+      {melody.map((r, s) =>
+        r >= 0 ? (
+          <rect key={s} x={s} y={rows - 1 - r} width={w} height={1} fill="currentColor" />
+        ) : null,
+      )}
+    </svg>
+  );
+}
 
 /**
  * A melody grid (1–4 bars of 16ths) locked to the scale. Out of the box it shows
- * the generators and the grid; "More options" opens the modifiers, Length and Grid.
+ * the ideas, grouped by what they are for, the buttons that change or keep an
+ * idea, and the grid; "More options" opens the modifiers, Length and Grid. Every
+ * idea follows the chord loop: it knows which chord sounds under each step.
  */
 export function MelodySketcher() {
   const k = useKey();
-  const { degrees } = useLoop();
+  const { degrees, changeEvery, hasChords } = useLoop();
   const melody = useChords((s) => s.melody);
   const bars = useChords((s) => s.melodyBars);
   const grid = useChords((s) => s.melodyGrid);
   const how = useChords((s) => s.melodyHow);
+  const matchLoop = useChords((s) => s.melodyMatchLoop);
+  const slots = useChords((s) => s.melodySlots);
   const set = useChords((s) => s.set);
   const mode = useTransport((s) => s.mode);
   const [open, setOpen] = useState(false);
@@ -48,9 +93,15 @@ export function MelodySketcher() {
 
   const n = k.scale.intervals.length;
   const rowMidis = melodyRowMidis(k.root, k.scale.intervals);
-  // The generators aim at the first chord of the loop that plays.
-  const ctx = melodyContext(k.scale.intervals, degrees[0] ?? 0);
-  const status = OPTIONS.status(bars, grid);
+  // Every idea knows the chord under each step: the loop's chords at "Change chord every",
+  // with a sus chord's 2nd or 4th in place of its third.
+  const context = (current?: Melody) =>
+    melodyContext(k.scale.intervals, degrees, changeEvery, current, c().chordType);
+  const loopLength = hasChords ? melodyBarsForLoop(degrees.length, changeEvery) : null;
+  const hasNotes = melody.some((r) => r >= 0);
+  // While the length follows the loop, the Match the loop button already says how long it is.
+  const matched = matchLoop && loopLength === bars;
+  const status = OPTIONS.status(matched ? 1 : bars, grid);
   const rows: StepGridRow[] = Array.from({ length: n + 1 }, (_, i) => {
     const row = n - i;
     return {
@@ -75,6 +126,26 @@ export function MelodySketcher() {
     if (!on && !running) previewChord([rowMidis[row]!], 0.3);
   };
 
+  /** Write idea `i` over the loop (or the length you set). Counter-melody answers what is there. */
+  const write = (i: number) => {
+    const g = MELODY_GENERATORS[i];
+    if (!g) return;
+    const s = c();
+    const length = s.melodyMatchLoop && loopLength ? loopLength : s.melodyBars;
+    // Again on a Counter-melody answers the same melody, not the answer.
+    const call =
+      i === COUNTER_MELODY ? (s.melodyHow === i && s.melodyCall ? s.melodyCall : s.melody) : null;
+    set({
+      melody: generateMelody(g, context(call ?? undefined), Math.random, length, s.melodyGrid),
+      melodyBars: length,
+      melodyHow: i,
+      melodyCall: call,
+    });
+  };
+
+  const isLoaded = (slot: MelodySlot | null) =>
+    !!slot && slot.bars === bars && sameMelody(slot.melody, melody);
+
   return (
     <Panel
       title="Melody sketch"
@@ -86,32 +157,110 @@ export function MelodySketcher() {
       }
       bodyClassName="flex flex-col gap-[18px] p-4 sm:p-5"
     >
-      {/* The ideas on top; under them the options on the left and Play on the right, above the grid. */}
+      {/* The ideas on top; under them the buttons that change or keep one, then Play, above the grid. */}
       <div className="flex flex-col gap-3">
         <div className="flex min-w-0 flex-col gap-2">
           <ChoiceGroup
-            label="Write a new idea"
+            label={MELODY_COPY.ideasLabel}
             labelClassName="label"
-            options={MELODY_GENERATORS.map((g, i) => ({ value: i, label: g.name }))}
+            options={IDEAS}
             value={how}
-            onChange={(i) =>
-              set({
-                melody: generateMelody(
-                  MELODY_GENERATORS[i]!,
-                  ctx,
-                  Math.random,
-                  c().melodyBars,
-                  c().melodyGrid,
-                ),
-                melodyHow: i,
-              })
-            }
+            onChange={write}
             color="var(--color-lime)"
             ghost
             resetSelect
-            placeholder="Pick a method"
+            placeholder={MELODY_COPY.ideasPlaceholder}
           />
         </div>
+
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-line pt-3">
+          <div
+            role="group"
+            aria-label={AGAIN.label}
+            className="flex min-w-0 flex-col gap-1.5 min-[821px]:flex-row min-[821px]:items-center min-[821px]:gap-0"
+          >
+            <RowLabel>{AGAIN.label}</RowLabel>
+            <div className="flex flex-wrap gap-1">
+              <button
+                type="button"
+                className="opt opt-ghost disabled:cursor-not-allowed disabled:opacity-40"
+                title={AGAIN.anotherHint}
+                disabled={how < 0}
+                onClick={() => write(c().melodyHow)}
+              >
+                {AGAIN.another}
+              </button>
+              <button
+                type="button"
+                className="opt opt-ghost disabled:cursor-not-allowed disabled:opacity-40"
+                title={AGAIN.newNotesHint}
+                disabled={!hasNotes}
+                onClick={() => set({ melody: repitchMelody(c().melody, context(), Math.random) })}
+              >
+                {AGAIN.newNotes}
+              </button>
+              <button
+                type="button"
+                className="opt opt-ghost disabled:cursor-not-allowed disabled:opacity-40"
+                title={AGAIN.newRhythmHint}
+                disabled={!hasNotes}
+                onClick={() =>
+                  set({
+                    melody: retimeMelody(
+                      c().melody,
+                      context(),
+                      Math.random,
+                      stepsPerCell(c().melodyGrid),
+                    ),
+                  })
+                }
+              >
+                {AGAIN.newRhythm}
+              </button>
+            </div>
+          </div>
+
+          <div
+            role="group"
+            aria-label={SLOTS.label}
+            title={SLOTS.hint}
+            className="flex min-w-0 flex-col gap-1.5 min-[821px]:flex-row min-[821px]:items-center min-[821px]:gap-0"
+          >
+            <RowLabel>{SLOTS.label}</RowLabel>
+            {/* Three even columns on phones; a row of pairs from 821px. */}
+            <div className="grid grid-cols-3 gap-1.5 min-[821px]:flex min-[821px]:gap-2.5">
+              {SLOT_NAMES.map((name, i) => {
+                const slot = slots[i] ?? null;
+                const loaded = isLoaded(slot);
+                return (
+                  <span key={name} className="flex min-w-0 gap-px">
+                    <button
+                      type="button"
+                      className="opt opt-key min-w-[40px] disabled:cursor-not-allowed disabled:opacity-40"
+                      style={LIME}
+                      aria-pressed={loaded}
+                      aria-label={slot ? SLOTS.loadName(name) : SLOTS.emptyName(name)}
+                      disabled={!slot}
+                      onClick={() => c().loadMelody(i)}
+                    >
+                      {name}
+                      {slot ? <MiniRoll melody={slot.melody} rows={n + 1} /> : null}
+                    </button>
+                    <button
+                      type="button"
+                      className="opt opt-ghost flex-1 px-2 min-[821px]:flex-none min-[821px]:px-2.5"
+                      aria-label={SLOTS.keepName(name)}
+                      onClick={() => c().keepMelody(i)}
+                    >
+                      {SLOTS.keep}
+                    </button>
+                  </span>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <RevealToggle
@@ -122,6 +271,18 @@ export function MelodySketcher() {
               closeLabel={OPTIONS.close}
               color="var(--color-lime)"
             />
+            {loopLength ? (
+              <button
+                type="button"
+                className="opt opt-ghost"
+                style={LIME}
+                aria-pressed={matchLoop}
+                title={MELODY_COPY.matchHint}
+                onClick={() => set({ melodyMatchLoop: !matchLoop })}
+              >
+                {MELODY_COPY.match(loopLength)}
+              </button>
+            ) : null}
             {status ? (
               <span
                 className="tag"
@@ -168,7 +329,11 @@ export function MelodySketcher() {
               bars={bars}
               grid={grid}
               color="var(--color-lime)"
-              onBars={(b) => c().setMelodyBars(b)}
+              onBars={(b) => {
+                // A length set by hand wins over the loop's length.
+                set({ melodyMatchLoop: false });
+                c().setMelodyBars(b);
+              }}
               onGrid={(g) => c().setMelodyGrid(g)}
             />
           </div>
@@ -192,12 +357,7 @@ export function MelodySketcher() {
         beatColor="#424242"
       />
 
-      <div className="flex flex-wrap items-center gap-3 border-t border-line pt-4">
-        <MidiExport what="melody" />
-        <span className="text-[13px] text-dim">
-          Drag the file onto a MIDI track in Live to keep the idea.
-        </span>
-      </div>
+      <MelodyToTrack keyTitle={k.title} />
     </Panel>
   );
 }

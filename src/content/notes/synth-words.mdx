@@ -1,0 +1,151 @@
+export const meta = {
+  id: 'synth-words',
+  title: 'Synth words, in plain language',
+  group: 'live-synths',
+  order: 52,
+  source: 'Study guide',
+  intro:
+    'Every synth in Live uses the same few dozen words, and for a long time I turned knobs without knowing what half of them meant. These are my notes on each word: what the control does, and what it sounds like. Each one points to where you can see or hear it: the playable synth on the Synths page, or the note for the Live synth that has it.',
+  tip: 'Most knobs are one of five things: a sound source, a filter, an envelope, an LFO, or a voice setting.',
+  keys: [],
+};
+
+## The sound source
+
+- **Oscillator.** The part that makes the sound: a wave repeating fast enough to hear as a note. Osc for short. See [Synth basics](/notes#synth-basics).
+- **Waveform (wave, shape).** The shape of that repeating wave. Sine is pure and dull, triangle soft, square hollow, saw bright and buzzy. Hear all four on the [Synths page](/synths).
+- **Octave, semitone, cents.** Three sizes of tuning. An octave is twelve semitones; a semitone is one key on the piano; a cent is a hundredth of a semitone. Shown as Oct or Octave, Semi or st, and Detune, Det, Fine or ct.
+- **Detune.** Tuning one oscillator a few cents away from another. <Hl>The two drift in and out of step, which sounds wide and alive.</Hl> Too much sounds out of tune. On the [Synths page](/synths).
+- **Unison.** Several detuned copies of the same oscillator at once: thick, wide, the "supersaw". See Unison in [Wavetable](/notes#wavetable) and Uni in [Analog](/notes#analog).
+- **Sub oscillator.** A simple wave one or two octaves below the note, for weight. On the [Synths page](/synths), and the Sub section in [Wavetable](/notes#wavetable).
+- **Noise.** Hiss with no pitch. Adds air to a pad or the breath to a pluck, and is the start of most drum sounds. See the mixer in [Drift](/notes#drift).
+- **FM.** Frequency modulation: one oscillator bends the pitch of another, very fast, and new harmonics appear. Bells, glassy keys, hard basses. See [Operator](/notes#operator).
+- **Wavetable position.** A wavetable is a row of wave shapes; the position picks one. Moving it changes the tone while the note plays. See [Wavetable](/notes#wavetable).
+- **Warp and fold.** Two ways to bend a wave. Warp squeezes it to one side, like changing a pulse width; Fold bends its peaks back on themselves, which is harsher and brighter. See the Modern effect in [Wavetable](/notes#wavetable).
+- **Pulse width.** How long a square wave stays up compared with down. Away from the middle it gets thinner and more nasal. Moving it slowly gives a classic lush sound. See [Analog](/notes#analog).
+- **Sync.** One oscillator forces another to restart its wave. Sweeping it gives a hard, tearing tone. See Sub/Sync in [Analog](/notes#analog).
+
+## The filter
+
+- **Filter.** Lets some frequencies through and turns the rest down. It is the main tone control of most synths. On the [Synths page](/synths).
+- **Cutoff (Freq, Frequency).** Where the filter starts working. On a low-pass, turning it down makes the sound darker and rounder. <Hl>If a sound is too bright, this is the first knob to reach for.</Hl>
+- **Resonance (Res, Reso, Q).** A boost right at the cutoff. A little adds character. A lot gives a nasal, whistling peak, and sweeping the cutoff then gives the "wow" or acid squelch. On the [Synths page](/synths).
+- **Slope (12 or 24 dB).** How sharply the filter cuts beyond the cutoff, in decibels per octave. 12 is gentle and leaves some brightness. 24 is steep and sounds more closed and more "synth". In Drift it is Type I and II.
+- **Low-pass (LP).** Keeps the lows, cuts the highs. The usual choice.
+- **High-pass (HP).** Keeps the highs, cuts the lows. Thins a sound and clears room for the bass.
+- **Band-pass (BP).** Keeps a band around the cutoff and cuts both sides. Thin, nasal, like a telephone.
+- **Notch.** The opposite: cuts a narrow band and keeps the rest. Subtle until it moves.
+- **Drive.** Pushes the sound harder into the filter so it distorts a little: warmer, thicker, louder. See the Drive chooser in [Analog](/notes#analog).
+- **Key tracking (Key, Follow).** The cutoff rises as you play higher, so high notes are not duller than low ones. On the [Synths page](/synths). In Analog, Follow is a different thing: it ties Fil2's cutoff to Fil1's.
+- **Filter envelope amount (Env).** How far the envelope opens the filter on each note. This one control turns a held tone into a pluck. On the [Synths page](/synths).
+
+<ResonanceDiagram />
+
+## Low cut and high cut
+
+- **Two names for each.** A low cut is a high-pass filter: it keeps the highs and turns the lows down. A high cut is a low-pass filter: it keeps the lows and turns the highs down. EQ Eight says Low Cut and High Cut; most synths say high-pass and low-pass.
+- **Low cut makes room.** <Hl>A low cut clears space for the kick and the bass.</Hl> Use it on chords, pads, leads and vocals, which have little below a few hundred hertz that the track needs.
+- **High cut sets the mood.** It controls brightness: a high cut makes a sound darker, softer and further away. Opening it across a build is one of the oldest moves in dance music. See [Tension, drops and space](/notes#tension-and-drops).
+- **Solve something first.** Do not filter a part just because it is there. Reach for a filter when two parts fight, when a sound is too bright, or when you want it to move.
+- **Where to start.** The table at the end of this note has a starting point for each part, and [EQ in depth](/notes#eq-in-depth) has the full map of where everything sits.
+
+<FilterExplorer />
+
+## Resonance, in practice
+
+- **Where and how much.** Cutoff decides where the filter works. Resonance decides how much it stresses that point. Turn it up and a peak grows right at the cutoff.
+- **What it sounds like.** None is smooth. A little gives an edge. Some sounds nasal. A lot whistles and rings, and on a bass it is the squelch of acid techno.
+- **The classic move.** Raise the resonance a little, then sweep the cutoff up across a build. The peak travels with the cutoff and the whole sound seems to open and speak.
+- **Numbers differ.** <Hl>50% resonance on one synth is not 50% on another.</Hl> Judge it by ear, and use the words in the table, not the percentages you find online.
+- **Watch the low end.** Resonance on a bass or sub makes some notes boom louder than others. Keep it low there, or high-pass the result.
+
+## Move the filter while you play
+
+- **A knob on a controller.** The best way. Click the MIDI switch in the top right of Live (Cmd M, or Ctrl M on Windows). The controls you can map turn blue. Click the filter's Frequency, turn a knob on your controller, then click MIDI again. That knob now moves the filter.
+- **Keep the sweep useful.** The Mapping Browser, which opens in MIDI Map Mode, shows a Min and a Max for every mapping. Narrow them so the whole turn of your knob covers only the part of the sweep you want.
+- **The mod wheel.** If your keyboard has one, let the synth listen to it. In Wavetable, on the MIDI tab, set Modulation Wheel to Filter 1's Frequency (Wavetable is Suite only). See [Wavetable](/notes#wavetable). Other synths have the same idea under a different name.
+- **A Macro.** Put the synth in a Rack with Cmd G, map the cutoff to a Macro, then map your controller's knob to that Macro. One knob can then move the cutoff and the resonance together.
+- **Not the computer keyboard.** Live's manual says a MIDI note mapped to a knob toggles it between its Min and Max: a jump, not a sweep. Computer keys are meant for switches and buttons. Without a controller, play with the computer keyboard and turn the knob with the mouse.
+- **Keep the move.** Switch on Automation Arm and record in the Arrangement while you turn the knob. Live writes your sweep as automation, which you can redraw later. See [Automation on the Arrange page](/arrange#automation).
+
+## Shaping over time
+
+- **Envelope.** A shape that happens once each time you play a note. The amp envelope shapes the volume; a filter envelope shapes the brightness. See [Synth basics](/notes#synth-basics).
+- **ADSR.** The four parts of most envelopes. Attack: how long to rise. Decay: how long to fall to the sustain level. Sustain: the level held while the key is down. Release: how long to fade after you let go. Play with all four on the [Synths page](/synths).
+- **Attack, heard.** Zero is a click or a pluck. Half a second is a swell.
+- **Release, heard.** Short stops dead. Long rings on like a pad.
+- **Slope or curve.** Whether a stage moves in a straight line or bends. A curved decay drops fast and then eases, which sounds more natural. See the Slope view in [Wavetable](/notes#wavetable) and LIN and EXP in [Analog](/notes#analog).
+- **Velocity (Vel).** How hard you hit the key. Synths can tie it to volume, brightness or anything else, so playing harder sounds different, not just louder.
+- **Legato.** When you play a new note before letting go of the last, the envelopes carry on instead of starting again. Lines sound smooth and joined. See [Drift](/notes#drift).
+- **Loop.** The envelope repeats while the key is held, so it behaves like an LFO with a shape you drew. See Loop in [Analog](/notes#analog) and the Cycling Envelope in [Drift](/notes#drift).
+- **Trigger or Free.** The envelope plays right through whatever the length of the note. Every hit is the same length: good for drums.
+
+## Movement
+
+- **LFO.** A low frequency oscillator: too slow to hear, used to move a knob back and forth. On the [Synths page](/synths).
+- **Rate.** The LFO's speed. Slow for a pad that breathes, fast for vibrato or a wobble.
+- **Depth or Amount.** How far the LFO, or any modulator, moves its target. <Hl>Rate is how fast; amount is how much.</Hl>
+- **Sync.** Locks the rate to the song's tempo, in note values such as 1/8, so the movement lands on the beat. On the [Synths page](/synths).
+- **Retrigger (R, Retrig).** The LFO starts again on every note, so each note moves the same way. Off, it runs freely.
+- **Modulation.** Anything moving a control for you: an envelope, an LFO, velocity, the mod wheel.
+- **Source and destination.** The source is what does the moving; the destination, or target, is the knob that gets moved.
+- **Modulation matrix.** A grid of sources against destinations where you set how much each one moves each other. See [Wavetable](/notes#wavetable) and [Meld](/notes#meld).
+- **Macro.** One knob that turns several things at once. Instrument Racks have Macros you map yourself; Meld's oscillators come with two built in. See [Meld](/notes#meld).
+- **Vibrato, tremolo, wobble.** An LFO on pitch, on volume, and on the filter. Hear all three in [Synth basics](/notes#synth-basics).
+
+## Voices and global
+
+- **Voice.** One note's worth of synth. Each note you hold uses a voice, and unison uses several per note. The sections below show the difference.
+- **Voices (polyphony).** The most notes that can sound at once. More voices need more CPU.
+- **Mono and poly.** Mono plays one note at a time: right for basses and leads. Poly plays chords.
+- **Glide or portamento.** The pitch slides from one note to the next instead of jumping. Usually used in mono. Gli in [Analog](/notes#analog), Glide in [Drift](/notes#drift).
+- **Spread.** Copies of the sound placed left and right, often slightly detuned, for width. Check wide sounds in mono: see [Mono, stereo and phase](/notes#mono-stereo-and-phase).
+- **Pan.** Where a sound sits between the left and right speakers.
+- **Level, Gain, Volume.** How loud. Inside a synth, Level or Gain usually belongs to one part and Volume to the whole thing.
+- **Transpose.** Moves the whole synth up or down in semitones.
+- **MPE.** MIDI Polyphonic Expression. A controller that sends pressure, slide and bend for each finger separately, so one note in a chord can swell or bend alone. Most of Live's synths respond to it.
+
+## Mono and poly
+
+- **Mono.** One note at a time. Play a second key and the first stops. Right for sub basses, basslines and lines that glide from note to note.
+- **Poly.** Several notes at once, so chords work. Right for chords and pads.
+- **Voices.** The number next to Poly is the most notes that can sound together. A three-note chord needs three. <Hl>With a long release, a chord is still fading when the next starts, so allow twice the notes.</Hl> More voices cost more CPU.
+- **Either way.** Leads, plucks and arpeggios can be both. Mono with glide sounds like one singer; poly lets each note's tail ring over the next.
+- **Not mono audio.** Monophonic is about how many notes play. Mono audio is about one speaker channel instead of two. A mono synth can still sound wide in stereo.
+
+<MonoPolyDiagram />
+
+## Unison, detune and spread
+
+- **Unison.** Each note is played by several copies of the oscillator at once. It is still one note, only thicker. A mono synth with seven unison voices still plays one note at a time.
+- **Detune.** How far apart in pitch those copies are tuned. A few cents makes them drift in and out of step, which is the movement you hear. Too much sounds out of tune.
+- **Spread.** How far the copies are spread between the left and right speakers.
+- **Do not widen everything.** Unison makes one part bigger. Make every part big and nothing stands out, and the mix gets crowded. <Hl>Keep the sub bass to one voice, in the centre.</Hl>
+- **Check it in mono.** Wide unison can thin out or vanish when the two speakers are summed. See [Mono, stereo and phase](/notes#mono-stereo-and-phase).
+
+<UnisonDiagram />
+
+## Stabs
+
+- **What a stab is.** A chord played short and sharp, then gone: a quick hit of harmony instead of a held chord. The notes can be the same as a pad's; the difference is how long they last.
+- **Why it works.** <Hl>A stab leaves space around it, so the rhythm can be heard.</Hl> In house it usually lands between the kicks, so the kick and the chord take turns.
+- **Kinds you will hear.** Synth chord stabs in house and techno; organ and piano stabs in classic house; brass and orchestra hits in old hip-hop and rave; dub chords in dub techno, a short stab sent into a long delay and reverb.
+- **Make one on a synth.** Attack at zero, a short decay of about 100 to 250 ms, no sustain and a short release. Add filter envelope amount so each hit opens bright and closes. Try the Stab preset on the [Synths page](/synths), and the brass stab recipe in [Analog](/notes#analog).
+- **Or make one with the notes.** Keep a normal sound and draw the chord as short notes, a sixteenth or an eighth long. The Off-beat stabs rhythm on the [Chords page](/chords#rhythm) does exactly that.
+- **One shape, moved.** A classic house trick is to keep one chord shape, often a minor seventh, and move it up and down. Bounce one hit to audio, put it in Simpler, and play it on the keys: every key plays the same shape at a new pitch.
+- **Give it space.** A stab is short, so it can take a send to a reverb or a dotted delay without turning to mud. Low cut it like chords, at 150 to 250 Hz, so it stays out of the bass.
+
+<StabDiagram />
+
+## Where to start on each part
+
+- **One table, four settings.** The filter to try, mono or poly, how many unison voices and how much resonance, for seven common parts.
+- **Starting points.** These are common places to start in house and techno. Set them, then adjust by ear with the whole track playing.
+
+<PartGuideTable />
+
+## Where next
+
+- **See the words on a real device.** Each synth note has a numbered map: start with [Drift](/notes#drift), then [Analog](/notes#analog).
+- **Which synth to open.** [Choosing a Live synth](/notes#choosing-a-live-synth).
+- **Mixing and recording words.** Those are in [Studio terms A to Z](/notes#studio-terms).

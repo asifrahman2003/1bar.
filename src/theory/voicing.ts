@@ -35,17 +35,31 @@ export interface VoiceLeadOptions {
 }
 
 interface Shape {
-  /** Distinct pitch classes, root first, in stacking order. */
+  /** Distinct pitch classes of the chord's body, root first, in stacking order. */
   pcs: number[];
   /** True when the root is doubled (House stack): one more note than pitch classes. */
   doubled: boolean;
+  /** Pitch classes that sit above the octave and stay on top: the 9th of an add9 or 9th chord. */
+  top: number[];
 }
 
-/** The pitch classes of a chord (lowest note = root) and whether its root is doubled. */
+/**
+ * The pitch classes of a chord (lowest note = root), whether its root is doubled, and
+ * the notes that sit on top. As the chords are built, only a doubled root or a 9th
+ * lies an octave or more above the root, so any other note up there is a top note.
+ */
 function shapeOf(chord: readonly number[]): Shape {
   const pcs: number[] = [];
-  for (const m of chord) if (!pcs.includes(pc(m))) pcs.push(pc(m));
-  return { pcs, doubled: chord.length > pcs.length };
+  const top: number[] = [];
+  const bass = chord[0] ?? 0;
+  let doubled = false;
+  for (const m of chord) {
+    const p = pc(m);
+    if (pcs.includes(p) || top.includes(p)) doubled = true;
+    else if (m >= bass + 12 && p !== pc(bass)) top.push(p);
+    else pcs.push(p);
+  }
+  return { pcs, doubled, top };
 }
 
 /** Close position from `bass` upward through `pcs` (each next pitch class the nearest above). */
@@ -69,6 +83,16 @@ function withExtraTop(notes: readonly number[], root: number): number[][] {
   return [[...notes, r + 12].sort((a, b) => a - b), [...notes, notes[0]! + 12]];
 }
 
+/** Each top pitch class (a 9th) placed the nearest above the highest note so far. */
+function withTop(notes: readonly number[], top: readonly number[]): number[] {
+  const out = [...notes];
+  for (const p of top) {
+    const high = out[out.length - 1]!;
+    out.push(high + (pc(p - high) || 12));
+  }
+  return out;
+}
+
 const fits = (v: readonly number[], w: VoicingWindow) =>
   v[0]! >= w.lowMin && v[0]! <= w.lowMax && v[v.length - 1]! <= w.topMax;
 
@@ -76,13 +100,13 @@ const fits = (v: readonly number[], w: VoicingWindow) =>
  * Every voicing of the chord inside the window: each inversion of its pitch
  * classes in close position, at every octave that fits. A chord with a doubled
  * root keeps its note count: the extra note is the root or the bottom note an
- * octave up. Lowest bottom note first, so the order is stable.
+ * octave up. A 9th goes on top of each. Lowest bottom note first, so the order is stable.
  */
 export function voicingCandidates(
   chord: readonly number[],
   window: VoicingWindow = VOICING_WINDOW,
 ): number[][] {
-  const { pcs, doubled } = shapeOf(chord);
+  const { pcs, doubled, top } = shapeOf(chord);
   const root = pcs[0];
   if (root === undefined) return [];
   const out: number[][] = [];
@@ -92,7 +116,11 @@ export function voicingCandidates(
     if (inv < 0) continue;
     const rotated = [...pcs.slice(inv), ...pcs.slice(0, inv)];
     const close = stack(bass, rotated);
-    for (const v of doubled ? withExtraTop(close, root) : [close]) {
+    for (const body of doubled ? withExtraTop(close, root) : [close]) {
+      // A 9th stays above the rest. Without the House stack it may not sit a step above
+      // the root (A C F G for F add9): that is the cluster the 9th on top is there to avoid.
+      if (top.length && !doubled && pc(body[body.length - 1]!) === root) continue;
+      const v = withTop(body, top);
       const id = v.join(',');
       if (fits(v, window) && !seen.has(id)) {
         seen.add(id);

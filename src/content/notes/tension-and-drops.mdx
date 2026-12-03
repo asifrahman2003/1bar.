@@ -1,0 +1,81 @@
+export const meta = {
+  id: 'tension-and-drops',
+  title: 'Tension, drops and space',
+  group: 'house',
+  order: 40,
+  source: 'Study guide',
+  intro:
+    'My builds were loud and my drops still felt small. What I had missed: a drop is only as big as what I took away before it. These are my notes on winding a track up, letting it go, and leaving little empty spaces so it can breathe. The Arrange page has the short recipes and a demo to listen to. This note is the how-to in Live.',
+  tip: 'A drop hits because of what was missing just before it. Take away first, then give it all back at once.',
+  keys: [
+    ['Split a clip', 'Cmd E'],
+    ['Deactivate selection', '0'],
+    ['Group tracks', 'Cmd G'],
+    ['Automation view', 'A'],
+    ['Narrow / widen the grid', 'Cmd 1 / Cmd 2'],
+  ],
+};
+
+## The idea
+
+- **Tension is a promise.** You take something away, or wind something up, and the listener waits for it to come back or stop.
+- **Release is contrast.** <Hl>A drop does not have to be louder than the rest of the track. It has to be bigger than the bar before it.</Hl>
+- **Four things you can move.** The low end (take it out), the brightness (open a filter), the density (hits get faster) and the space (more reverb, then none).
+- **Recipes and a demo.** The [Arrange page](/arrange#sections) has the breakdown, build-up and drop as short recipes, and a build you can play. Read that first; the steps below go deeper.
+
+<BuildMapDiagram />
+
+## Take the low end away
+
+1. **Kick out first.** In the Arrangement, select the last one or two bars of the kick clip before the drop and press Delete. To keep the notes, split the clip with Cmd E and press 0 to switch that piece off.
+2. **Bass with it.** Do the same to the bass. In most house tracks the bass is out for the whole build.
+3. **Or filter the lows out.** Group the tracks with Cmd G, put Auto Filter on the group and set it to high-pass. Press A and draw the frequency rising slowly through the build, to somewhere around 300 to 500 Hz. <Hl>Snap it back to the bottom exactly on the drop.</Hl>
+4. **Why it works.** After a few bars your ears get used to having no sub. When it returns, it feels like weight, even at the same level.
+5. **Keep the top going.** Hats, a clap or the chords carry the time while the low end is away, so the track thins out without stopping.
+
+## Wind it up
+
+- **Noise riser.** Noise through a low-pass filter that opens while the volume rises. In Drift, turn the oscillators down and the noise up, hold one long note across the build, and automate the filter frequency and the track volume upward. Or search Live's browser for "riser"; the Build and Drop Pack in Suite is full of them.
+- **Snare roll.** Draw a snare on every 1/4 note for a bar. Narrow the grid with Cmd 1 and fill the next bar in 1/8 notes, then 1/16, then 1/32. <Hl>Raise the velocities from quiet to loud across the whole roll.</Hl>
+- **Pitch rise.** A sound that climbs pulls the ear up with it. On a snare in a Drum Rack, automate the Transpose of the Simpler that plays it, up to 12 semitones over the roll. On a synth, draw a rising pitch bend in the MIDI clip.
+- **Filter opening.** A low-pass on the drums or chords that opens through the build. A little resonance makes the sweep easier to hear.
+- **Reverb growing.** Automate the send to your reverb return upward, so the sound moves further away as the build goes on. Then cut it dead: automate the return track's volume down to nothing for the gap.
+- **Not all at once.** Two or three of these together is plenty. If the riser hides the roll, turn the riser down.
+
+<SnareRollDiagram />
+
+## The gap
+
+1. **Pick its length.** One beat is the usual choice. A whole bar is a big statement. An 1/8 note is a hiccup.
+2. **Clear it.** In the Arrangement, drag a selection over that last beat across every track and press Delete.
+3. **Kill the tails.** Reverb and delay keep ringing after the clips stop. Automate the return tracks down for the gap, so it is truly empty.
+4. **Or leave one thing.** One spoken word, one snare hit, or a reversed cymbal that swells into beat 1. See [Speech, clips and found sound](/notes#speech-and-found-sound) for the spoken word.
+5. **Land on beat 1.** <Hl>The emptier the gap, the bigger the downbeat.</Hl>
+
+<GapDiagram />
+
+## Make the drop hit
+
+- **Fewer parts than you think.** Kick, bass, one hook and hats hit harder than ten layers. Every extra layer takes room from the kick and the sub. <Hl>If the drop feels small, mute something before you add something.</Hl>
+- **Dry after wet.** A build washed in reverb, then a drop that is almost dry. The contrast is the hit.
+- **A solid, mono low end.** Kick and sub in the centre. Utility's Bass Mono does it in one button. See [Mono, stereo and phase](/notes#mono-stereo-and-phase).
+- **Make the build a little quieter.** Put Utility on the group that plays through the build and automate its Gain down 1 to 2 dB by the end, then back to 0 on the drop. The drop feels louder and the Main track does not clip.
+- **Let the pump come back.** If the chords are sidechained to the kick, the pumping returns with the kick. See [Compression](/notes#compression).
+- **Listen from before it.** Judge a drop by starting playback four bars earlier, never from the drop itself.
+
+## Little empty spaces
+
+- **Rests are part of the rhythm.** A bassline with gaps grooves more than one that fills every step.
+- **Take turns.** One part speaks, another answers. The Arrange page shows it as [call and response](/arrange#callresponse).
+- **Mute for a beat.** Take the kick out for the last beat of every eighth or sixteenth bar, or the hats out for one bar. Select that beat of the clip in the Arrangement and press Delete.
+- **Take away inside a section.** Every 8 bars you can remove a layer for a bar or two as well as add one. See [Phrasing and production order](/notes#phrasing-and-production-order).
+- **Shorter notes.** Short chord stabs leave air between them. A long release fills it again.
+- **The test.** <Hl>Mute a part for eight bars. If you do not miss it, leave it out.</Hl> Fewer parts also means less masking: see [Masking](/notes#masking-and-space).
+
+<SpaceDiagram />
+
+## Watch for
+
+- **Builds that go on too long.** Eight bars is enough for most drops. Keep sixteen for the big one.
+- **The same build twice.** Change the second one: make it longer, or give it a full bar of silence.
+- **A gap that is not empty.** One forgotten delay tail takes the surprise away. Solo the returns and listen.

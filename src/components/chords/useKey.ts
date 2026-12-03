@@ -24,7 +24,7 @@ export interface KeyInfo {
 export function useKey(): KeyInfo {
   const root = useTransport((s) => s.root);
   const scaleIndex = useTransport((s) => s.scaleIndex);
-  const seventh = useChords((s) => s.seventh);
+  const chordType = useChords((s) => s.chordType);
   const doubleRoot = useChords((s) => s.doubleRoot);
 
   return useMemo(() => {
@@ -36,8 +36,8 @@ export function useKey(): KeyInfo {
       scale,
       names,
       title: `${names[0] ?? ROOT_NAMES[root]} ${scale.name}`,
-      chords: diatonicChords(root, scale, { seventh, doubleRoot }),
+      chords: diatonicChords(root, scale, { type: chordType, doubleRoot }),
       progressions: progressionsFor(scale),
     };
-  }, [root, scaleIndex, seventh, doubleRoot]);
+  }, [root, scaleIndex, chordType, doubleRoot]);
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { KeyPanel } from '@/components/chords/KeyPanel';
 import { ChordGrid } from '@/components/chords/ChordGrid';
+import { ScaleOrChord } from '@/components/chords/ScaleOrChord';
 import { LoopBuilder } from '@/components/chords/LoopBuilder';
 import { ChordsOnGrid } from '@/components/chords/ChordsOnGrid';
 import { StartingLoops } from '@/components/chords/StartingLoops';
@@ -38,7 +39,8 @@ export default function ChordsPage() {
         </div>
       </section>
 
-      <div className="pb-10">
+      <div className="flex flex-col gap-8 pb-10">
+        <ScaleOrChord />
         <ChordGrid />
       </div>
 

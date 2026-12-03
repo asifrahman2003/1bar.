@@ -1,5 +1,5 @@
 import { getAudioContext, masterBus } from './context';
-import { chordStab, closedHat, kick, noiseHit, openHat, snare } from './voices';
+import { chordStab, clap, closedHat, kick, noiseHit, openHat } from './voices';
 import type { Chord } from '@/theory/chords';
 import type { DrumRow } from '@/content/drumPatterns';
 
@@ -82,7 +82,7 @@ export function buildPads(
   }
   pads.push({ label: 'Hat', row: 2, sound: { kind: 'drum', voice: 'hat' }, lightsWith: 'c' });
   pads.push({ label: 'Open hat', row: 2, sound: { kind: 'drum', voice: 'open' }, lightsWith: 'o' });
-  pads.push({ label: 'Clap', row: 2, sound: { kind: 'drum', voice: 'clap' }, lightsWith: 's' });
+  pads.push({ label: 'Clap', row: 2, sound: { kind: 'drum', voice: 'clap' }, lightsWith: 'cl' });
   pads.push({ label: 'Rim', row: 2, sound: { kind: 'drum', voice: 'rim' } });
   pads.push({ label: 'Kick', row: 3, sound: { kind: 'drum', voice: 'kick' }, lightsWith: 'k' });
   for (const d of degrees.slice(0, 3)) {
@@ -110,7 +110,7 @@ export function playPad(pad: Pad): void {
     if (s.voice === 'kick') kick(ac, t, 1, out);
     else if (s.voice === 'hat') closedHat(ac, t, 1, out);
     else if (s.voice === 'open') openHat(ac, t, 1, out);
-    else if (s.voice === 'clap') snare(ac, t, 1, out);
+    else if (s.voice === 'clap') clap(ac, t, 1, out);
     else noiseHit(ac, t, 'bandpass', 3200, 0.04, 0.6, out);
   }
 }

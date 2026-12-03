@@ -10,7 +10,7 @@ describe('chordShifts', () => {
   });
 
   it('includes the seventh', () => {
-    const am7 = diatonicChord(9, minor, 0, { seventh: true });
+    const am7 = diatonicChord(9, minor, 0, { type: 'seventh' });
     expect(chordShifts(am7.midi)).toEqual([3, 7, 10]);
   });
 

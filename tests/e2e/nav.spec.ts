@@ -184,7 +184,8 @@ test.describe('mobile nav', () => {
   });
 
   test('the header stays at the top while you scroll', async ({ page }) => {
-    await page.goto('/sampling');
+    // A page without the transport bar, so the header is only the top row.
+    await page.goto('/library');
     await page.evaluate(() => window.scrollTo({ top: 2500, behavior: 'instant' }));
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(2000);
     const box = await page.locator('header').boundingBox();

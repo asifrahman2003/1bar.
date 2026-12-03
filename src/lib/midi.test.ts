@@ -13,7 +13,7 @@ import {
   vlq,
 } from './midi';
 import { diatonicChords } from '@/theory/chords';
-import { rhythmSteps } from '@/theory/loop';
+import { loopChordNotes, rhythmSteps } from '@/theory/loop';
 import { SCALES } from '@/theory/scales';
 import { voiceLead } from '@/theory/voicing';
 
@@ -98,6 +98,30 @@ describe('builders', () => {
     expect(notes.filter((n) => n.pitch === GM_DRUMS.s).map((n) => n.start)).toEqual([
       4, 12, 20, 28,
     ]);
+  });
+
+  it('keeps the existing drum notes and puts the new rows on free Drum Rack pads', () => {
+    // Kick C1, snare D1, closed hat F#1, open hat A#1: unchanged.
+    expect(GM_DRUMS).toMatchObject({ k: 36, s: 38, c: 42, o: 46 });
+    // Clap D#1 (GM hand clap), perc C#1 (GM side stick), shaker G#1.
+    expect(GM_DRUMS).toMatchObject({ cl: 39, pc: 37, sh: 44 });
+    const pitches = Object.values(GM_DRUMS);
+    expect(new Set(pitches).size).toBe(pitches.length);
+    // Every row lands on one of a Drum Rack's first sixteen pads (C1 to D#2).
+    for (const p of pitches) {
+      expect(p).toBeGreaterThanOrEqual(36);
+      expect(p).toBeLessThanOrEqual(51);
+    }
+  });
+
+  it('exports clap, shaker and perc hits on their own notes', () => {
+    const notes = drumNotes({ k: [0], cl: [4, 12], sh: [1, 3], pc: [7] });
+    const starts = (pitch: number) => notes.filter((n) => n.pitch === pitch).map((n) => n.start);
+    expect(starts(GM_DRUMS.cl)).toEqual([4, 12]);
+    expect(starts(GM_DRUMS.sh)).toEqual([1, 3]);
+    expect(starts(GM_DRUMS.pc)).toEqual([7]);
+    expect(starts(GM_DRUMS.s)).toEqual([]);
+    expect(notes).toHaveLength(6);
   });
 
   it('follows "change chord every" for the chord loop', () => {
@@ -212,5 +236,33 @@ describe('smooth voicing in the loop .mid', () => {
     // Root position for comparison: F2 A2 C3, C2 E2 G2.
     expect(pitchesByBar(plain)[1]).toEqual([53, 57, 60]);
     expect(pitchesByBar(plain)[2]).toEqual([48, 52, 55]);
+  });
+});
+
+describe('chord types in the loop .mid', () => {
+  it('exports the chosen type: Am9 Fmaj9 Cmaj9 G9, with the 9th on top', () => {
+    const minor = SCALES.find((s) => s.name === 'Minor')!;
+    const rhythm = rhythmSteps({ hits: [0], length: 16 });
+    const bars = (smoothVoicing: boolean) => {
+      const chords = loopChordNotes([0, 5, 2, 6], 9, minor, {
+        chordType: 'ninth',
+        doubleRoot: false,
+        smoothVoicing,
+      });
+      const { notes } = activeLoopNotes(chords, { rhythm, changeEvery: 16 });
+      return [0, 1, 2, 3].map((b) => notes.filter((n) => n.start === b * 16).map((n) => n.pitch));
+    };
+    expect(bars(false)).toEqual([
+      [57, 60, 64, 67, 71], // A2 C3 E3 G3 B3
+      [53, 57, 60, 64, 67], // F2 A2 C3 E3 G3
+      [48, 52, 55, 59, 62], // C2 E2 G2 B2 D3
+      [55, 59, 62, 65, 69], // G2 B2 D3 F3 A3
+    ]);
+    // Voiced, each chord keeps its five notes and its 9th on top.
+    const ninths = [11, 7, 2, 9]; // B, G, D, A
+    bars(true).forEach((pitches, i) => {
+      expect(pitches).toHaveLength(5);
+      expect(Math.max(...pitches) % 12).toBe(ninths[i]);
+    });
   });
 });

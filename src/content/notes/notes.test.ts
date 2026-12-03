@@ -21,14 +21,14 @@ async function load(file: string) {
 }
 
 describe('My notes content', () => {
-  it('has thirty-nine notes in the six groups', async () => {
-    expect(files).toHaveLength(39);
+  it('has fifty-two notes in the seven groups', async () => {
+    expect(files).toHaveLength(52);
     const metas: NoteMeta[] = [];
     for (const f of files) metas.push((await load(f)).meta);
     const counts = NOTE_GROUPS.map((g) => metas.filter((m) => m.group === g.id).length);
-    expect(counts).toEqual([8, 6, 3, 1, 10, 11]);
+    expect(counts).toEqual([8, 7, 10, 4, 2, 10, 11]);
     expect(metas.map((m) => m.order).sort((a, b) => a - b)).toEqual(
-      Array.from({ length: 39 }, (_, i) => i + 1),
+      Array.from({ length: 52 }, (_, i) => i + 1),
     );
   });
 

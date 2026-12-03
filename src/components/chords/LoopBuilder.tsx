@@ -109,6 +109,7 @@ export function LoopBuilder() {
       bodyClassName="flex flex-col gap-[18px] p-4 sm:p-5"
     >
       <div className="flex flex-col gap-3">
+        <span className="label">{RHYTHM_COPY.chordsLabel}</span>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap gap-1" aria-live="polite">
             {editing && hasChords ? (
@@ -266,7 +267,7 @@ export function LoopBuilder() {
               }}
             >
               <span className="font-mono text-[11px] leading-tight">BAR {b + 1}</span>
-              <span className="overflow-hidden text-[13px] leading-tight font-bold whitespace-pre">
+              <span className="overflow-hidden text-[13px] leading-tight font-bold text-ellipsis whitespace-pre">
                 {label}
               </span>
             </span>
@@ -279,6 +280,7 @@ export function LoopBuilder() {
 
       {hasChords ? (
         <div className="flex flex-wrap items-center gap-3 border-t border-line pt-4">
+          <span className="label w-full">{RHYTHM_COPY.exportLabel}</span>
           <MidiExport what="loop" />
           <span className="text-[13px] text-dim">
             Drag the file onto a MIDI track in Live. Set the clip to loop.

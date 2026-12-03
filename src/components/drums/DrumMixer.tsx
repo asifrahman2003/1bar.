@@ -57,10 +57,10 @@ function MixerStrip({
 
   return (
     <div
-      className={`${styles.strip} flex min-w-[104px] max-w-[170px] flex-[1_0_104px] flex-col overflow-hidden rounded-[4px] border border-line bg-[#2B2B2B]`}
+      className={`${styles.strip} flex min-w-[78px] max-w-[170px] flex-[1_0_78px] flex-col overflow-hidden rounded-[4px] border border-line bg-[#2B2B2B]`}
     >
       <span
-        className={`${styles.name} px-2 py-1.5 text-[13px] font-bold text-bg`}
+        className={`${styles.name} truncate px-1 py-1.5 text-[13px] min-[1000px]:px-2 font-bold text-bg`}
         style={{ background: color }}
       >
         {name}
@@ -94,7 +94,7 @@ function MixerStrip({
         </div>
       </div>
       <span className={`${styles.value} text-center font-mono text-[12px] text-dim`}>{value}</span>
-      <div className={`${styles.ms} flex gap-1 p-2`}>
+      <div className={`${styles.ms} flex gap-1 p-1.5`}>
         <StripButton
           on={muted}
           color="var(--color-amber)"
@@ -119,7 +119,7 @@ function MixerStrip({
 }
 
 /**
- * Six strips under the sequencer: the four drum rows, Chords (chord finder
+ * Nine strips under the sequencer: the seven drum rows, Chords (chord finder
  * previews and the loop's chords) and Main. The meters move with the sound:
  * one rAF loop reads the engine's hit times and writes each level to a ref's --lvl while
  * a beat or loop plays. With reduced motion they stay at rest.

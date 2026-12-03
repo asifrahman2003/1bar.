@@ -1,0 +1,74 @@
+export const meta = {
+  id: 'choosing-a-live-synth',
+  title: 'Choosing a Live synth',
+  group: 'live-synths',
+  order: 43,
+  source: 'Study guide',
+  intro:
+    'Live 12 has eight synthesizers, and for a long time I only opened one of them. These are my notes on what each one is, what it is good at, which edition has it, and the order I would learn them in. Each synth then has its own note. I checked the names of sections and controls against the Live 12 manual.',
+  tip: 'Learn Drift until you can make a bass, a pluck, a pad and a lead on it. Every other synth is the same ideas with more parts.',
+  keys: [
+    ['Hot-Swap a preset', 'Q'],
+    ['Show or hide the Info View', 'Shift ?'],
+    ['Group into a rack', 'Cmd G'],
+  ],
+};
+
+## The eight synths
+
+- **Drift.** Subtractive: two oscillators, noise, one filter. In every edition of Live 12. Small enough to see all at once. See [Drift](/notes#drift).
+- **Analog.** Subtractive, with two of everything: two oscillators, two filters, two amps. In Standard and Suite. See [Analog](/notes#analog).
+- **Operator.** FM: four oscillators that can bend each other. Suite only. In Standard, use Drift or Analog for basses and bells, or a free FM synth such as Surge XT. See [Operator](/notes#operator).
+- **Wavetable.** Two oscillators that move through tables of wave shapes. Suite only. In Standard, use Drift or Analog, or a free wavetable synth such as Vital. See [Wavetable](/notes#wavetable).
+- **Meld.** Two engines, each a whole synth with one macro oscillator. Suite only. In Standard, use Drift, Analog or Collision. See [Meld](/notes#meld).
+- **Collision, Tension and Electric.** Physical modelling: maths that behaves like mallets, strings and electric pianos. In Standard and Suite. See [Collision](/notes#collision), [Tension](/notes#tension-strings) and [Electric](/notes#electric).
+- **The words.** Cutoff, resonance, unison and the rest are explained in [Synth words, in plain language](/notes#synth-words).
+- **One line to keep.** <Hl>The kind of synthesis tells you how the sound is made; the job tells you which one to open.</Hl>
+
+<LiveSynthMap />
+
+## The five kinds of synthesis
+
+- **Subtractive.** Start with a wave that is full of harmonics, such as a saw, and take some away with a filter. Envelopes and LFOs move the filter and the volume. The words are in [Synth basics](/notes#synth-basics), and you can play the idea on the [Synths page](/synths).
+- **FM.** Frequency modulation. One oscillator changes the pitch of another so fast that you hear a new tone, not a wobble. <Hl>FM adds harmonics where subtractive removes them.</Hl>
+- **Wavetable.** The oscillator holds many wave shapes in a row. A position control picks one, and moving the position changes the tone while the note plays.
+- **Macro oscillators.** My name for Meld's way of working. You pick a type of oscillator from a list, and two knobs change what matters most for that type.
+- **Physical modelling.** No oscillators in the usual sense. The synth works out how an object would move if you hit, plucked or bowed it, so the controls are things like stiffness, material and position.
+
+## Which one for which job
+
+- **Bass.** Drift first. Analog for the classic house bass. Operator for hard, clear FM basses. Wavetable for basses that growl and move.
+- **Plucks and keys.** Drift or Analog. Operator for glassy plucks and FM electric pianos. Electric when you want a real electric piano.
+- **Pads.** Drift or Analog for warm ones. Wavetable when the tone itself should change. Meld for layers. More in [Pads and atmosphere](/notes#pads-and-atmosphere).
+- **Leads.** Any of the first five. Start with Drift in its Mono mode.
+- **Bells and mallets.** Operator or Collision.
+- **Strings.** Tension, for plucked, struck and bowed strings.
+- **Textures and noise.** Meld and Wavetable. For textures made from recordings, see Granulator III in [What Live Suite adds](/notes#when-you-get-suite).
+
+<LiveSynthJobs />
+
+## The order to learn them
+
+1. **Drift.** The four modules (oscillator, filter, envelope, LFO) are on one screen.
+2. **Analog.** The same modules, two of each. Everything from Drift carries over.
+3. **Operator.** The first new idea: FM.
+4. **Wavetable.** Oscillators that move through wave shapes, with envelopes and LFOs doing the moving.
+5. **Meld.** Built for textures and layers. Learn it last of the five.
+6. **Then the physical models.** Electric is the smallest, Collision next, Tension the deepest.
+7. **The same list is on the Synths page.** [Which synths to learn first](/synths) gives the reasons for the first five.
+
+## Things every Live synth shares
+
+- **Presets.** Each instrument has a folder of presets in the browser under Instruments. Unfold it with the triangle and drag one onto a MIDI track.
+- **Hot-Swap.** Select the device and <Hl>press Q</Hl>. The browser shows that device's presets, and each one you pick replaces the sound while your clip keeps playing. Press Q again to leave.
+- **Save your own.** Click the Save Preset button, the disk icon in the device's title bar. The preset lands in your User Library, where every project can find it.
+- **Info View.** Hover any control and Live says what it does, bottom left. Press Shift ? if the Info View is hidden.
+- **Back to default.** Click a control and press Delete to put it back to its default value.
+- **Macros.** Press Cmd G to put a synth in an Instrument Rack, then map the controls you play with most to its Macros.
+- **Start from Init.** A device dragged in from the browser by its own name loads its default sound. My recipes start there.
+
+## Not in these notes
+
+- **Simpler.** The sampler in every edition. See [Sampling with Simpler](/notes#sampling-with-simpler).
+- **Sampler and Granulator III.** Suite only. See [What Live Suite adds](/notes#when-you-get-suite) for what they are and the Standard routes.
+- **Drum sounds.** See [Make your own drum sounds](/notes#make-your-own-drums).

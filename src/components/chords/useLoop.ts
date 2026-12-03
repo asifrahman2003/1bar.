@@ -26,14 +26,18 @@ export function useLoopNotes(): number[][] {
   const { degrees, hasChords } = useLoop();
   const root = useTransport((s) => s.root);
   const scaleIndex = useTransport((s) => s.scaleIndex);
-  const seventh = useChords((s) => s.seventh);
+  const chordType = useChords((s) => s.chordType);
   const doubleRoot = useChords((s) => s.doubleRoot);
   const smoothVoicing = useChords((s) => s.smoothVoicing);
   return useMemo(
     () =>
       hasChords
-        ? loopChordNotes(degrees, root, SCALES[scaleIndex]!, { seventh, doubleRoot, smoothVoicing })
+        ? loopChordNotes(degrees, root, SCALES[scaleIndex]!, {
+            chordType,
+            doubleRoot,
+            smoothVoicing,
+          })
         : [],
-    [degrees, hasChords, root, scaleIndex, seventh, doubleRoot, smoothVoicing],
+    [degrees, hasChords, root, scaleIndex, chordType, doubleRoot, smoothVoicing],
   );
 }

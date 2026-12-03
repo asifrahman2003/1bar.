@@ -1,0 +1,131 @@
+export const meta = {
+  id: 'analog',
+  title: 'Analog: two oscillators, two filters',
+  group: 'live-synths',
+  order: 45,
+  source: 'Study guide',
+  intro:
+    'Analog is Live’s model of a classic analogue synth. It has what Drift has, but two of each: two oscillators, two filters and two amps, each with its own envelope, plus two LFOs. It comes with Live 12 Standard and Suite. My notes cover how the two halves are joined, what each section does, and four patches.',
+  tip: 'Click a section’s name to see its envelope and modulation in the middle. Most of Analog is hidden there.',
+  keys: [
+    ['Hot-Swap a preset', 'Q'],
+    ['Show or hide the Info View', 'Shift ?'],
+  ],
+};
+
+## What it is
+
+- **Subtractive, twice.** Two oscillators and a noise source feed two filters, and each filter feeds its own amp. The basics are in [Synth basics](/notes#synth-basics) and [Drift](/notes#drift).
+- **When to reach for it.** House and techno basses, warm chords, brass, strings and leads: the sounds of the old polysynths.
+- **Edition.** Live 12 Standard and Suite.
+- **Shell and display.** The outside of the device, the shell, has the main controls of every section. <Hl>Click a section in the shell and the display in the middle shows the rest of it</Hl>: its envelope and its modulation sliders.
+
+## The layout
+
+- **Left.** Osc1 at the top, Noise in the middle, Osc2 at the bottom.
+- **Middle.** Fil1 and Amp1 along the top, Fil2 and Amp2 along the bottom, and the display between them.
+- **Right.** LFO1 and LFO2, then the global column: Volume, Vib, Uni and Gli.
+- **Two paths.** Each oscillator and the noise have an F1/F2 slider that sets how much goes to each filter. In the middle it goes equally to both.
+- **Series or parallel.** To F2, on Fil1, sends Fil1's output on into Fil2. At 100% all of it goes there.
+- **Quick Routing.** Four buttons in the global display set up the common routings in one click. They only change the routing, not the levels, tuning or waves.
+
+<DeviceMap synth="Analog" />
+
+<AnalogRoutingDiagram />
+
+## Oscillators and noise
+
+- **Shape.** Sine, Sawtooth, Rectangular or White Noise.
+- **Octave, Semi, Detune.** Tuning in octaves, semitones and cents. Detune goes up to three semitones either way.
+- **Pulse Width.** In the display, when the shape is Rectangular. The LFO slider beside it moves the width for you, once that LFO is switched on.
+- **Sub/Sync.** A Mode chooser in the display. Sub adds an oscillator one octave down, with a Level. Sync restarts the wave from a hidden oscillator, with a Ratio: the hard, tearing sync sound.
+- **Pitch Env.** In the display, with Initial and Time: the pitch starts off the note and lands on it. Small amounts give a kick to the start of a bass.
+- **Pitch Mod.** An LFO slider for vibrato, and a Key slider for how closely the oscillator follows the keyboard.
+- **Noise.** White noise through its own gentle low-pass. Color sets how bright it is.
+
+## Filters
+
+- **Type.** Low-pass, band-pass, notch, high-pass and formant, each in a gentler (2nd order) and steeper (4th order) version. The formant filter makes vowel sounds, and Reso moves between them.
+- **Freq and Reso.** Cutoff and resonance, in the shell.
+- **Freq Mod and Res Mod.** In the display, three sliders each: LFO, Key and Env. <Hl>The Env slider under Freq Mod is the filter envelope amount.</Hl>
+- **Drive.** A chooser in the display: Off, three symmetrical settings and three asymmetrical ones. Higher numbers distort more.
+- **Follow.** On Fil2. Its cutoff follows Fil1's, and Fil2's Freq becomes the gap between them.
+
+## Amps and envelopes
+
+- **Amp.** Level and Pan in the shell. The display has Level Mod and Pan Mod sliders for LFO, Key and Env.
+- **Four envelopes.** One for each filter and one for each amp, all the same: Attack, Decay, Sustain and Release.
+- **S.Time.** Sustain time. The sustain level sinks slowly while you hold the key, the way a piano note fades.
+- **Att < Vel and Env < Vel.** Playing harder shortens the attack, or raises the envelope's level.
+- **Slope.** Linear or exponential segments.
+- **Legato.** A note played while another is held carries on from where the envelope is.
+- **Free.** Skips the sustain stage, so every note has the same length however long you hold the key. Good for percussive sounds.
+- **Loop.** Off, AD-R, ADR-R or ADS-R. The first two repeat part of the envelope while you hold the key. ADS-R plays the attack and release again when you let go.
+
+## LFOs
+
+- **Rate.** In hertz, or switched to beat divisions that follow the tempo.
+- **Wave.** Sine, Triangle, Rectangle and two kinds of noise: one that steps and one that glides.
+- **Width.** Bends the Triangle or Rectangle.
+- **Delay and Attack.** The LFO waits, then fades in. Good for vibrato that only arrives on long notes.
+- **Retrig and Offset.** Restart the LFO on each note, and choose where in its cycle it starts.
+- **How modulation is assigned.** There is no matrix. <Hl>Each section's display has LFO, Key and Env sliders: turn one up and that source moves that section.</Hl> Fil1's display names LFO1, so LFO1 moves the first oscillator, filter and amp. I expect LFO2 does the same for the second set; check that in your copy.
+
+## Global and voices
+
+- **Volume.** The output level.
+- **Vib.** Vibrato, with an amount and a Rate. Its display has Delay, Attack, Error and Amt < MW, which lets the mod wheel bring it in.
+- **Uni.** Unison: stacks two or four voices per note, with Detune and Delay.
+- **Gli.** Glide, with a Time and a Legato switch. Its mode is Const (always the same time) or Prop (longer for bigger jumps). With Legato on, it only glides when notes overlap.
+- **Keyboard.** In the global display: Octave, Semi and Detune for the whole synth, PB Range, Stretch, Error, the number of Voices and the note Priority (High, Low or Last).
+- **MPE.** An MPE switch shows Pressure and Slide, each with two destinations, and a Note PB range.
+
+<SynthFlow synth="Analog" />
+
+## Recipe: a classic house bass
+
+1. **Routing.** In the global display, pick the Quick Routing that sends both oscillators through Fil1 and Amp1 only.
+2. **Oscillators.** Osc1 on Sawtooth, Octave down one. Osc2 on Rectangular at the same octave, with Detune a few cents off.
+3. **Sub.** In Osc1's display, Mode on Sub, Level about halfway.
+4. **Filter.** Fil1 on the steeper low-pass. Freq low, around 150 to 300 Hz. Reso around 20 to 30%.
+5. **Filter envelope.** In Fil1's display, raise the Env slider under Freq Mod. Envelope: Attack 0, Decay 150 to 300 ms, Sustain low, Release short.
+6. **Amp envelope.** Attack 0, Decay about 500 ms, Sustain fairly high, Release under 100 ms.
+7. **One voice.** Set Voices to its lowest setting, and turn Gli on with a short Time if you want slides.
+8. **Why it works.** <Hl>The filter envelope gives each note its "wow"; the saw gives the buzz and the sub gives the weight.</Hl>
+
+## Recipe: warm chords
+
+1. **Routing.** The same one-filter Quick Routing.
+2. **Oscillators.** Both on Sawtooth, same octave. Detune Osc1 up about 7 cents and Osc2 down about 7.
+3. **Filter.** Fil1 on the gentler low-pass, Freq around 800 Hz to 1.5 kHz, low Reso. A little of the Key slider under Freq Mod so high notes stay clear.
+4. **Filter envelope.** A small Env amount, Attack 50 to 150 ms, long Decay, medium Sustain.
+5. **Amp envelope.** Attack 20 to 60 ms, Sustain high, Release 400 to 900 ms.
+6. **Thicken.** Uni on, with a small Detune. Vib on at a low amount.
+7. **Voices.** At least 6, so chords do not cut each other off.
+8. **Chords to play.** [House chords](/notes#house-chords).
+
+## Recipe: a moving lead
+
+1. **Oscillator.** Osc1 on Rectangular. Turn LFO1 on, then in Osc1's display raise the LFO slider beside Pulse Width.
+2. **LFO1.** Triangle, Rate 3 to 6 Hz.
+3. **Second oscillator.** Osc2 on Sawtooth, Octave up one, a little quieter.
+4. **Filter.** The steeper low-pass, Freq around 2 kHz, Reso around 30%, Drive on a low symmetrical setting.
+5. **Voice.** Voices at the lowest setting, Gli on, Time 50 to 100 ms.
+6. **Vibrato on the wheel.** Vib on, and raise Amt < MW in its display.
+
+## Recipe: a brass stab
+
+1. **Oscillators.** Both on Sawtooth, a few cents apart.
+2. **Filter.** The steeper low-pass, Freq low, no Reso.
+3. **Filter envelope.** A large Env amount. Attack 30 to 80 ms, Decay 300 to 500 ms, Sustain medium. <Hl>The slow filter attack is what sounds like brass.</Hl>
+4. **Amp envelope.** Attack 10 to 30 ms, Release 150 to 300 ms.
+5. **Velocity.** Raise Env < Vel on the filter envelope, so harder notes are brighter.
+
+## Tips and common mistakes
+
+- **I cannot find the envelope.** Click the section's name in the shell. The display changes to that section.
+- **Half the synth is silent.** Check the F1/F2 sliders and that the filter and amp they point at are switched on.
+- **The LFO slider is greyed out.** Switch that LFO on first.
+- **Too quiet or too loud after changing routing.** Quick Routing does not change levels. Reset the Amp levels.
+- **CPU.** Unison and many voices cost the most. Use fewer voices for basses and leads.
+- **Where next.** [Operator](/notes#operator) for FM, or back to [Choosing a Live synth](/notes#choosing-a-live-synth).

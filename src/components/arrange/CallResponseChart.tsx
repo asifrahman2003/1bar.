@@ -1,64 +1,111 @@
-import { CALL_RESPONSE } from '@/content/arrange';
+'use client';
 
-const EMPTY = '#2B2B2B';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { OptionButton } from '@/components/ui/OptionButton';
+import {
+  ANSWER_OCTAVE,
+  callResponsePlaying,
+  leadTonicMidi,
+  stopCallResponse,
+  subscribeCallResponse,
+  toggleCallResponse,
+} from '@/audio/callResponseDemo';
+import { PHRASES, PHRASE_VIEWS, SOURCE_LABEL } from '@/content/arrange';
+import { useTransport } from '@/store/transport';
+import { midiLabel, scaleNoteNames } from '@/theory/notes';
+import {
+  degreeMidi,
+  notesIn,
+  phraseMelody,
+  phraseParts,
+  type PhraseSize,
+  type Span,
+} from '@/theory/phrase';
+import { SCALES } from '@/theory/scales';
+import { LaneChart, usePlayhead } from './LaneChart';
 
-function Row({
-  name,
-  text,
-  color,
-  first,
-}: {
-  name: string;
-  text: string;
-  color: string;
-  /** Plays in bars 1–2 (the call) rather than 3–4 (the response). */
-  first: boolean;
-}) {
-  const filled = (
-    <div
-      className="col-span-2 flex h-[34px] min-w-0 items-center truncate rounded-[3px] px-2.5 text-[13px] font-semibold text-bg"
-      style={{ background: color }}
-    >
-      {text}
-    </div>
-  );
-  const empty = <div className="col-span-2 h-[34px] rounded-[3px]" style={{ background: EMPTY }} />;
+/** The notes the call and the response end on, spelled for the page key, in Live's octaves. */
+function Endings({ size }: { size: PhraseSize }) {
+  const root = useTransport((s) => s.root);
+  const scaleIndex = useTransport((s) => s.scaleIndex);
+  const scale = SCALES[scaleIndex];
+  if (!scale) return null;
+  const names = scaleNoteNames(root, scale.intervals);
+  const melody = phraseMelody(size);
+  const [call, response] = phraseParts(size);
+  if (!call || !response) return null;
+  // The last note of a span, named for the key, in the octave of the sound that plays it.
+  const ending = (span: Span): string => {
+    const last = notesIn(melody, span).at(-1);
+    if (!last) return '';
+    const base = leadTonicMidi(root) + (last.role === 'response' ? ANSWER_OCTAVE : 0);
+    const name = names[last.degree % names.length] ?? '';
+    return midiLabel(degreeMidi(base, scale.intervals, last.degree), name);
+  };
   return (
-    // Below 768px the name sits above its row, so the four bars use the full width.
-    <div className="flex flex-col gap-1 md:flex-row md:items-center md:gap-2.5">
-      <span className="text-[12px] leading-tight font-semibold md:hidden" style={{ color }}>
-        {name}
-      </span>
-      <div
-        className="hidden h-[34px] w-[92px] flex-none items-center rounded-[3px] px-2 text-[13px] font-semibold text-bg md:flex"
-        style={{ background: color }}
-      >
-        {name}
-      </div>
-      <div className="grid min-w-0 grid-cols-4 gap-[3px] md:flex-1">
-        {first ? filled : empty}
-        {first ? empty : filled}
-      </div>
-    </div>
+    <p className="m-0 font-mono text-[13px] text-dim">
+      {PHRASES.key} {names[0]} {scale.name}: the first half ends on{' '}
+      <span className="text-pink">{ending(call)}</span>, the second half ends on{' '}
+      <span className="text-blue">{ending(response)}</span>, the root.
+    </p>
   );
 }
 
-/** Four bars: the call in bars 1–2, the response in bars 3–4. */
+/**
+ * Call and response at three sizes: 4 bars (2 + 2), 8 bars (4 + 4) and 16 bars (8 + 8, each 8
+ * a call and a response of its own). "Hear it" plays the phrase that is drawn.
+ */
 export function CallResponseChart() {
-  const C = CALL_RESPONSE;
+  const [size, setSize] = useState<PhraseSize>(4);
+  const now = useSyncExternalStore(subscribeCallResponse, callResponsePlaying, () => null);
+  const chart = useRef<HTMLDivElement>(null);
+  const playing = now === size;
+  const view = PHRASE_VIEWS.find((v) => v.size === size) ?? PHRASE_VIEWS[0]!;
+
+  useEffect(() => stopCallResponse, []);
+  usePlayhead(chart, playing);
+
+  const pick = (next: PhraseSize) => {
+    // Changing the length stops the sound: the chart must match what you hear.
+    if (now !== null && now !== 'combined') stopCallResponse();
+    setSize(next);
+  };
+
   return (
-    <div className="min-w-0 rounded-[4px] border border-line bg-panel p-3 md:p-5">
-      <div role="img" aria-label={C.ariaLabel} className="flex flex-col gap-1">
-        <div className="flex gap-2.5">
-          <div className="hidden w-[92px] flex-none md:block" />
-          <div className="grid min-w-0 flex-1 grid-cols-4 font-mono text-[12px] text-dim">
-            {C.bars.map((b) => (
-              <span key={b}>{b}</span>
-            ))}
-          </div>
+    <div className="flex min-w-0 flex-col gap-4 rounded-[4px] border border-line bg-panel p-3 md:p-5">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5">
+        <div role="group" aria-label={PHRASES.pick} className="flex flex-wrap items-center gap-1.5">
+          {PHRASE_VIEWS.map((v) => (
+            <OptionButton key={v.size} on={v.size === size} onClick={() => pick(v.size)}>
+              {v.label}
+            </OptionButton>
+          ))}
         </div>
-        <Row {...C.call} first />
-        <Row {...C.response} first={false} />
+        <span className="font-mono text-[12px] text-dim">{view.split}</span>
+        <button
+          type="button"
+          aria-pressed={playing}
+          aria-label={`${playing ? PHRASES.stop : PHRASES.hear}: ${view.label}`}
+          onClick={() => toggleCallResponse(size)}
+          className="opt ml-auto border-amber bg-transparent font-semibold whitespace-nowrap text-amber hover:border-amber"
+        >
+          {playing ? PHRASES.stop : PHRASES.hear}
+        </button>
+      </div>
+
+      <LaneChart bars={view.size} lanes={view.lanes} label={view.ariaLabel} chartRef={chart} />
+
+      <div className="flex flex-col gap-2 border-t border-line pt-4">
+        <span className="font-mono text-[12px] tracking-[0.1em] text-blue">
+          {SOURCE_LABEL.added}
+        </span>
+        <ul className="m-0 flex list-disc flex-col gap-1.5 p-0 pl-5 text-[15px] text-dim">
+          {view.notes.map((n) => (
+            <li key={n}>{n}</li>
+          ))}
+          <li>{PHRASES.heard}</li>
+        </ul>
+        <Endings size={size} />
       </div>
     </div>
   );

@@ -45,6 +45,20 @@ describe('drum mixer meters', () => {
     expect(meterLevels(1 + HIT_DECAY, 1).k).toBe(0);
   });
 
+  it('meters the clap, shaker and perc strips, and Main follows them', () => {
+    noteMeterHit('cl', 1, 0.8);
+    noteMeterHit('sh', 1, 0.5);
+    noteMeterHit('pc', 1, 0.6);
+    const l = meterLevels(1, 1);
+    expect(l.cl).toBeCloseTo(0.8);
+    expect(l.sh).toBeCloseTo(0.5);
+    expect(l.pc).toBeCloseTo(0.6);
+    expect(l.k).toBe(0);
+    expect(l.m).toBeCloseTo(0.8);
+    clearMeterHits();
+    expect(meterLevels(1, 1).cl).toBe(0);
+  });
+
   it('ignores silent hits and clears on stop', () => {
     noteMeterHit('s', 1, 0);
     expect(meterLevels(1, 1).s).toBe(0);

@@ -12,6 +12,8 @@ import {
   LIVE_GRID_TIPS,
   LIVE_GRID_TITLE,
   RHYTHM_TERMS,
+  ROW_TIPS,
+  ROW_TIPS_TITLE,
 } from '@/content/drums';
 
 export const metadata: Metadata = { title: 'Drum patterns' };
@@ -28,6 +30,7 @@ export default function DrumsPage() {
         intro="Pick a style, press play, then click any step to change it. Set the tempo in the bar at the top and balance the sounds in the mixer."
       >
         <DrumMachine />
+        <TipCards id="row-tips" title={ROW_TIPS_TITLE} tips={ROW_TIPS} />
         <TipCards id="build-ways" title={BUILD_WAYS_TITLE} tips={BUILD_WAYS} />
       </Section>
 

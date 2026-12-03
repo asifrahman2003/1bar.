@@ -1,6 +1,6 @@
 import { getAudioContext, masterBus } from './context';
 import { StepScheduler } from './scheduler';
-import { chordStab, kick, noiseHit, snare } from './voices';
+import { chordStab, clap, kick, noiseHit } from './voices';
 import { claimPlayback, releasePlayback } from './exclusive';
 import { diatonicChords } from '@/theory/chords';
 import { SCALES } from '@/theory/scales';
@@ -151,13 +151,13 @@ const listeners = new Set<() => void>();
 
 const emit = () => listeners.forEach((l) => l());
 
-/** The I chord of the current key, using the Chords page's seventh and root settings. */
+/** The I chord of the current key, using the Chords page's chord type and House stack. */
 function demoChord(): readonly number[] {
   const t = useTransport.getState();
   const c = useChords.getState();
   const scale = SCALES[t.scaleIndex];
   if (!scale) return FALLBACK_CHORD;
-  const chord = diatonicChords(t.root, scale, { seventh: c.seventh, doubleRoot: c.doubleRoot })[0];
+  const chord = diatonicChords(t.root, scale, { type: c.chordType, doubleRoot: c.doubleRoot })[0];
   return chord?.midi ?? FALLBACK_CHORD;
 }
 
@@ -212,7 +212,7 @@ export function startGridDemo(id: string, demo: GridDemo): void {
         if (ev.kick) kick(ac, time, 0.8, dest);
         if (ev.hat !== null) noiseHit(ac, time, 'highpass', 8000, 0.03, ev.hat, dest);
         if (ev.chord !== null) chordStab(ac, time, demoChord(), ev.chord, 0.9, dest);
-        if (ev.clap !== null) snare(ac, time, ev.clap, dest);
+        if (ev.clap !== null) clap(ac, time, ev.clap, dest);
       } catch (e) {
         console.error(e);
       }

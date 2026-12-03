@@ -1,0 +1,119 @@
+export const meta = {
+  id: 'tension-strings',
+  title: 'Tension: strings',
+  group: 'live-synths',
+  order: 50,
+  source: 'Study guide',
+  intro:
+    'Tension is a physical model of a string. You choose what sets the string moving (a bow, a hammer or a plectrum), then shape the string, the damper, the finger and fret, the pickup and the body it sits in. It can sound like a guitar, a harp, a clavinet, a cello, or none of them. It comes with Live 12 Standard and Suite. It is the deepest of the three physical models, so my notes go section by section before the patches.',
+  tip: 'Think of it as one instrument, not a row of effects. Change the bow and you may have to change the damper too.',
+  keys: [
+    ['Hot-Swap a preset', 'Q'],
+    ['Show or hide the Info View', 'Shift ?'],
+  ],
+};
+
+## What it is
+
+- **A modelled string.** No samples and no oscillators. Tension calculates a string, what excites it, what damps it and the body that carries the sound.
+- **When to reach for it.** Plucked and struck strings with a human feel, bowed drones, odd basses, and string sounds that no instrument makes.
+- **Edition.** Live 12 Standard and Suite.
+- **Fair warning.** <Hl>Some settings make no sound at all, and some are very loud.</Hl> The parts act on each other like a real instrument. Keep the Volume down while you explore.
+- **Best first step.** Open a preset close to what you want, and change one section at a time.
+
+<SynthFlow synth="Tension" />
+
+## The layout
+
+- **Two tabs.** String and Filter/Global.
+- **String tab.** Exciter, Damper, String, Vibrato, Termination, Pickup and Body. Every section except String has an on switch.
+- **Filter/Global tab.** Filter with its envelope and LFO, MPE, Keyboard, Unison and Portamento.
+- **Names.** These are the names in the Live 12 manual. Check them against your copy of Live; older versions spelled the first section differently.
+
+<DeviceMap synth="Tension" />
+
+## The exciter
+
+- **Type.** Bow, Hammer, Hammer (bouncing) or Plectrum.
+- **Bow.** Force is how hard the bow presses; Friction is how much it grips. The note sustains as long as you hold the key.
+- **Hammer.** Mass and Stiffness of the hammer. Heavier and softer is duller.
+- **Plectrum.** Protrusion is how much of the pick catches the string; Stiffness is how hard the pick is.
+- **Velocity, Position and Damping.** On every type: how fast the exciter moves, where along the string it acts, and how much it soaks up.
+- **Position matters.** Near the end of the string is thin and bright; near the middle is round and hollow.
+- **Fix. Pos.** Keeps the contact point at the same place whatever note you play.
+- **Vel and Key.** Sliders that tie each control to how hard and how high you play.
+
+<ExciterTypesDiagram />
+
+## String, damper and termination
+
+- **Decay.** How long the string rings.
+- **Ratio.** How the decay is shared between the held note and the release.
+- **Inharm.** Pulls the upper overtones out of tune, like a stiff piano string.
+- **Damping.** How fast the highs die away. Higher is duller.
+- **Damper.** The felt that stops the string, as in a piano. Mass, Stiffness, Velocity, Position and Damping. With Gated on, the damper lifts while the key is down and falls when you let go.
+- **Termination.** The finger and the fret. Finger Mass, Finger Stiff and Fret Stiff. Soft settings give a loosely fretted, buzzy note.
+- **Vibrato.** Delay, Attack, Rate and Amount, with < Mod for the mod wheel and Error for some randomness.
+
+## Pickup, body and filter
+
+- **Pickup.** One control, Position. It works like the pickup selector on an electric guitar: one end is brighter and thinner, the other fuller.
+- **Body.** The box the string is mounted on. Choose a type and a size from XS to XL. Bigger bodies resonate lower.
+- **Body controls.** Decay, Low Cut, High Cut, and Str/Body: <Hl>the balance between the bare string and the sound of the body.</Hl>
+- **Filter.** On the Filter/Global tab, between the string and the body. Low-pass, band-pass, notch, high-pass and formant, in gentler and steeper versions, with Freq and Res.
+- **Filter envelope.** Attack, Decay, Sustain and Release, with Vel sliders.
+- **Filter LFO.** Sine, triangle, rectangular and two random shapes, with Rate, Attack and Delay.
+- **How modulation is assigned.** The filter's Freq and Res each have sliders for LFO, envelope and key. Elsewhere it is the Vel and Key sliders beside each control. There is no matrix.
+
+## Global
+
+- **Keyboard.** Octave, Semi and Detune, Voices, Stretch, Error and Priority (High, Low or Last).
+- **Unison.** Two or four stacked voices, with Detune and Delay.
+- **Portamento.** Time, Legato (slide only when notes overlap) and Prop. (longer slides for bigger jumps).
+- **MPE.** Pressure and Slide, each with two destinations, and a per-note bend range.
+
+## Recipe: a plucked string
+
+1. **Start.** Load Tension's default sound, with Volume turned down a little.
+2. **Exciter.** Plectrum. Protrusion and Stiffness around the middle. Position towards one end.
+3. **String.** Decay medium to long. Damping low for a steel string, higher for nylon.
+4. **Damper.** On, with Gated on, so notes stop when you let go.
+5. **Body.** On. Try the types and sizes until it sounds like a box you believe.
+6. **Touch.** Raise the Vel slider on the exciter's Velocity so hard notes are louder.
+
+## Recipe: a bowed pad
+
+1. **Exciter.** Bow. Force and Friction around the middle. If it squeals or goes silent, move them a little at a time.
+2. **String.** Decay long.
+3. **Damper.** Off, or very light, so the bow can keep the string moving.
+4. **Vibrato.** On. Delay about half a second, so it arrives on held notes.
+5. **Unison.** On, two or four voices, small Detune.
+6. **Filter.** A low-pass with the Freq at 1 to 2 kHz, to take the scrape off the top.
+7. **Body.** A large size, Str/Body towards the body.
+
+## Recipe: a struck string
+
+1. **Exciter.** Hammer. Mass in the middle, Stiffness high for a bright strike.
+2. **String.** Decay long, a little Inharm.
+3. **Damper.** On, Gated on.
+4. **Pickup.** On. Move Position until it sounds like a clavinet or an electric piano.
+5. **Try.** Hammer (bouncing) on the same patch, for a dulcimer-like rattle.
+
+## Recipe: a bass
+
+1. **Keyboard.** Octave down one or two.
+2. **Exciter.** Plectrum, Stiffness low, Position near the middle for a round note.
+3. **String.** Decay medium, Damping fairly high.
+4. **Termination.** On. Lower Fret Stiff slightly for a little buzz.
+5. **Pickup.** On, towards the fuller end.
+6. **Voices.** One, with Portamento and Legato on for slides.
+7. **The notes.** [Bassline](/notes#bassline).
+
+## Tips and common mistakes
+
+- **Silence.** Often the exciter cannot move the string: too little Force, or too much damping. Start again from a preset.
+- **Very loud.** Turn Volume down before changing the exciter type.
+- **Notes ring over each other.** Turn the Damper on with Gated, or shorten Decay.
+- **Changing one thing changed everything.** That is how the model works. Go back one step and move less.
+- **CPU.** Unison and many voices cost the most.
+- **Where next.** Back to [Choosing a Live synth](/notes#choosing-a-live-synth).

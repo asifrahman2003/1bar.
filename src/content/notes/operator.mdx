@@ -1,0 +1,133 @@
+export const meta = {
+  id: 'operator',
+  title: 'Operator: FM synthesis',
+  group: 'live-synths',
+  order: 46,
+  source: 'Study guide',
+  intro:
+    'Operator looked like the hardest synth in Live until I understood one idea: an oscillator can bend another oscillator instead of being heard. Operator has four oscillators, A to D, and eleven ways to connect them. It also has a filter, an LFO and a pitch envelope, so it works as a plain subtractive synth too. Operator is Suite only. My notes cover the idea, each section, and four patches.',
+  tip: 'On an oscillator that bends another, Level is a brightness knob, not a volume knob.',
+  keys: [
+    ['Hot-Swap a preset', 'Q'],
+    ['Show or hide the Info View', 'Shift ?'],
+  ],
+};
+
+## What it is
+
+- **FM.** Frequency modulation. One oscillator moves the pitch of another, hundreds of times a second. You do not hear a wobble: you hear a new, brighter tone.
+- **Carrier and modulator.** My words for the two jobs; the manual does not use them. <Hl>A carrier is an oscillator you hear. A modulator is one that bends another.</Hl>
+- **When to reach for it.** Bells, electric pianos, glassy plucks, hard and clear basses, metallic percussion. Also simple sine subs.
+- **Edition.** Suite only. In Standard, use Drift or Analog for basses and bells, or a free FM synth such as Surge XT.
+- **It is three synths.** FM when oscillators bend each other, additive when they all sound side by side, and subtractive when you pick a bright wave and use the filter.
+
+<FmDepthDiagram />
+
+## The layout
+
+- **Shell and display.** Eight sections around the outside, the shell, and a display in the middle. Click a section and the display shows its envelope and extra controls.
+- **Left.** The four oscillators, A to D, each with Coarse, Fine, Fixed and Level.
+- **Right.** LFO, Filter, Pitch and the global section, bottom right.
+- **The algorithm.** Click the global section and the display shows eleven small pictures. Each is one way to connect the oscillators. Signals flow from the top of a picture to the bottom.
+- **Fold it.** The triangle at the top left of the device hides the display when you only need the shell.
+
+<DeviceMap synth="Operator" />
+
+<OperatorAlgorithmsDiagram />
+
+## Oscillators
+
+- **Coarse.** The oscillator's pitch as a whole-number multiple of the note you play. 1 is the note, 2 is an octave up, 3 an octave and a fifth. Whole numbers sound in tune with each other.
+- **Fine.** Fractions between the whole numbers. They sound out of tune with the note, which is how you get bells and clangs.
+- **Fixed.** The oscillator ignores the keyboard and stays at one frequency, set with Freq and Multi. It can go down to 0.1 Hz. Use it for drums and for effects that should not follow the notes.
+- **Level.** On a carrier, how loud. On a modulator, how much it bends: more Level, more harmonics.
+- **Wave.** In the display. Sine is the FM classic. There are also saws, squares and triangles in several versions, two rougher sines (Sine 4 Bit and Sine 8 Bit), two noises, and User, where you draw the harmonics yourself.
+- **Feedback.** The oscillator bends itself, moving a sine towards a saw-like buzz. It only works on an oscillator that no other oscillator is bending.
+- **Phase and R.** Where the wave starts on each note, and whether it restarts at all.
+- **Osc < Vel.** Velocity changes the oscillator's frequency. With Q on, it jumps in whole numbers, like turning Coarse.
+
+## Envelopes
+
+- **Seven of them.** One per oscillator, plus one each for the filter, the pitch and the LFO.
+- **Oscillator envelopes.** Attack, Decay, Release, with Initial, Peak and Sustain levels. <Hl>A modulator's envelope shapes the brightness over the note; a carrier's envelope shapes the volume.</Hl>
+- **Vel and Key.** Each oscillator's level can follow how hard and how high you play. Vel on a modulator makes hard notes brighter, like a real instrument.
+- **Filter and pitch envelopes.** They add an End level and slopes for each stage.
+- **Loop.** Loop repeats the envelope while you hold the key. Beat repeats it at a beat value. Sync does the same, locked to the song's sixteenth notes. Trigger ignores when you let go, so every note is the same length.
+- **Time.** In the global section. It makes every envelope faster or slower at once. Time < Key shortens them for high notes.
+
+## Filter and shaper
+
+- **Type.** Low-pass, high-pass, band-pass, notch and Morph, at 12 or 24 dB. Morph slides through all four with the Morph control.
+- **Circuit.** Clean, or one of four models of analogue filters: OSR, MS2, SMP and PRD. They sound different when pushed. The non-Clean ones get a Drive control.
+- **Freq and Res.** Cutoff and resonance, in the shell.
+- **Envelope and tracking.** In the display: the filter envelope and its amount, Freq < Vel and Freq < Key.
+- **Shaper.** A waveshaper in the filter's display, with a curve chooser, Shp. Drive and Dry/Wet. At 0% Dry/Wet it does nothing.
+- **Tone.** Not in the filter: it is in the global section. It turns the brightness of the whole synth down. Use it when FM gets harsh at the top.
+
+## LFO and pitch
+
+- **LFO.** Rate and Amount in the shell. The range is Low, Hi or Sync. Hi runs fast enough to be another FM modulator.
+- **Shapes.** The usual LFO waves, plus S&H (steps to random values) and Noise.
+- **Where it goes.** In the LFO's display, Dest. A has a button for each oscillator and for the filter. Dest. B is a menu with one more target and its own amount.
+- **Pitch Env.** A switch and an amount in the Pitch section, with the envelope in the display. A fast drop at the start gives a kick drum or a zap.
+- **Spread.** Plays two detuned voices per note, left and right. Wide, and heavy on the CPU.
+- **Transpose, and Glide.** Glide has a switch (G) and a Time.
+
+## Global and modulation
+
+- **Voices.** Up to 32. Set it to 1 for a mono bass or lead: overlapping notes then change pitch without restarting.
+- **Volume and Pan.** With Pan < Key and Pan < Rnd to spread notes across the stereo field.
+- **Routing table.** In the global display: Velocity, Key, Aftertouch, Pitch Bend and Mod Wheel each have two destination menus with amounts.
+- **How modulation is assigned.** <Hl>Choose a destination from a menu next to the source, then set the amount.</Hl> The same list of targets serves the routing table, the LFO's Dest. B and the pitch envelope.
+- **Useful targets.** FM Drive (the bend amount of every modulator at once), Filter Frequency, OSC Volume A to D, LFO Rate, Tone and Time.
+- **Interpolation and Antialias.** Quality switches. Leave them on unless you want it rougher or need the CPU.
+
+<SynthFlow synth="Operator" />
+
+## Recipe: an FM bass
+
+1. **Start.** Load Operator's default sound. I hear only oscillator A, a sine. That is already a sub bass.
+2. **Algorithm.** Pick one where B sits directly above A. The stack does it.
+3. **Oscillators.** A: Coarse 1. B: Coarse 1, Wave on Sine.
+4. **Bring in B.** Raise B's Level from nothing while you play low notes. Somewhere between −25 and −10 dB the sine grows an edge.
+5. **Make it pluck.** B's envelope: Attack 0, Decay 150 to 400 ms, Sustain right down. The edge now fades on each note.
+6. **A's envelope.** Attack 0, Sustain high, Release short.
+7. **One voice.** Voices 1, Glide on with a short Time for slides.
+8. **Variations.** B's Coarse on 2 is hollower; a little Feedback on B is dirtier. <Hl>Keep A at Coarse 1 so the low note stays solid.</Hl>
+
+## Recipe: an FM bell
+
+1. **Algorithm.** B above A again.
+2. **Out of tune on purpose.** A: Coarse 1. B: Coarse 3, then raise Fine until it clangs. Try B at Coarse 4 or 7 as well.
+3. **Level.** B's Level around −20 to −10 dB.
+4. **Long decays.** A: Attack 0, Decay 2 to 4 s, Sustain right down, Release 2 to 3 s. B: the same but a little shorter, so the bell gets purer as it rings.
+5. **Touch.** Raise Vel on B, so hard notes are brighter.
+6. **Play it high.** Bells sit above C3. Add reverb.
+
+## Recipe: an electric piano
+
+1. **Algorithm.** The one with two pairs: B above A, and D above C.
+2. **The body.** A: Coarse 1. B: Coarse 1, Level low, around −30 to −20 dB.
+3. **The tine.** C: Coarse 1. D: a high Coarse, around 10 to 14, Level low, with a short Decay of 100 to 300 ms and Sustain right down. That is the "ting" at the start.
+4. **Carrier envelopes.** A and C: Attack 0, Decay 2 to 3 s, Sustain low, Release about 300 ms.
+5. **Velocity.** Raise Vel on B and D. Soft notes are round; hard notes bark.
+6. **Finish.** Chorus-Ensemble or Auto Pan-Tremolo after it. For a modelled electric piano, see [Electric](/notes#electric).
+
+## Recipe: a subtractive pad
+
+1. **Algorithm.** The one with all four side by side, so nothing bends anything.
+2. **Waves.** A and B on a saw. Raise B's Fine a little so the two beat slowly. Bring B's Level up to match A.
+3. **Filter.** On. Low-pass, 24 dB, Freq around 1 kHz, low Res.
+4. **Envelopes.** A and B: Attack 0.5 to 1.5 s, Sustain high, Release 2 s.
+5. **Movement.** LFO on a slow sine in the Low range. In Dest. A, light FIL only, and keep Amount small.
+6. **Width.** Raise Spread.
+
+## Tips and common mistakes
+
+- **It got harsh.** A modulator's Level is too high. Pull it back, or lower Tone.
+- **Out of tune.** Check Fine on every oscillator, and Coarse on the carriers.
+- **I turned an oscillator up and heard nothing.** In that algorithm it is a modulator. It only changes the oscillator below it, and that one must be up too.
+- **Too quiet or far too loud.** Several carriers add up. Watch the Volume.
+- **Feedback does nothing.** Another oscillator is bending that one. Use Feedback on the top of a stack.
+- **Saving CPU.** Turn off the filter and LFO when you do not use them, keep Voices at 6 to 12 for chords, and go easy on Spread.
+- **Where next.** [Wavetable](/notes#wavetable), or back to [Choosing a Live synth](/notes#choosing-a-live-synth).

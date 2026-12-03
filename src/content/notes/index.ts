@@ -38,6 +38,19 @@ import * as phaseMicsAndStereo from './phase-mics-and-stereo.mdx';
 import * as recordingSessions from './recording-sessions.mdx';
 import * as studioTerms from './studio-terms.mdx';
 import * as live13 from './live-13.mdx';
+import * as tensionAndDrops from './tension-and-drops.mdx';
+import * as padsAndAtmosphere from './pads-and-atmosphere.mdx';
+import * as speechAndFoundSound from './speech-and-found-sound.mdx';
+import * as choosingALiveSynth from './choosing-a-live-synth.mdx';
+import * as drift from './drift.mdx';
+import * as analog from './analog.mdx';
+import * as operator from './operator.mdx';
+import * as wavetable from './wavetable.mdx';
+import * as meld from './meld.mdx';
+import * as collision from './collision.mdx';
+import * as tensionStrings from './tension-strings.mdx';
+import * as electric from './electric.mdx';
+import * as synthWords from './synth-words.mdx';
 import { NOTE_GROUPS, parseNoteMeta, type NoteListItem, type NoteMeta } from './meta';
 
 /**
@@ -94,6 +107,19 @@ const MODULES: Record<string, MdxModule> = {
   'recording-sessions.mdx': recordingSessions,
   'studio-terms.mdx': studioTerms,
   'live-13.mdx': live13,
+  'tension-and-drops.mdx': tensionAndDrops,
+  'pads-and-atmosphere.mdx': padsAndAtmosphere,
+  'speech-and-found-sound.mdx': speechAndFoundSound,
+  'choosing-a-live-synth.mdx': choosingALiveSynth,
+  'drift.mdx': drift,
+  'analog.mdx': analog,
+  'operator.mdx': operator,
+  'wavetable.mdx': wavetable,
+  'meld.mdx': meld,
+  'collision.mdx': collision,
+  'tension-strings.mdx': tensionStrings,
+  'electric.mdx': electric,
+  'synth-words.mdx': synthWords,
 };
 
 const groupRank = (g: NoteMeta['group']) => NOTE_GROUPS.findIndex((x) => x.id === g);

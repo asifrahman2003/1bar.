@@ -42,6 +42,69 @@ describe('melody length and grid', () => {
   });
 });
 
+describe('melody slots', () => {
+  beforeEach(() =>
+    useChords.setState({
+      melodySlots: [null, null, null],
+      melodyHow: -1,
+      melodyCall: null,
+    }),
+  );
+
+  it('start empty, and recalling an empty slot does nothing', () => {
+    expect(useChords.getState().melodySlots).toEqual([null, null, null]);
+    useChords.getState().loadMelody(1);
+    expect(useChords.getState().melody).toEqual(DEFAULT_MELODY);
+  });
+
+  it('keep a melody with its length and idea, and bring it back', () => {
+    const two = [...DEFAULT_MELODY, ...Array<number>(16).fill(REST)];
+    useChords.setState({ melody: two, melodyBars: 2, melodyHow: 3 });
+    useChords.getState().keepMelody(0);
+    useChords.setState({ melody: [...DEFAULT_MELODY].reverse(), melodyBars: 1, melodyHow: 5 });
+    useChords.getState().keepMelody(2);
+    expect(useChords.getState().melodySlots[1]).toBeNull();
+
+    useChords.getState().loadMelody(0);
+    let c = useChords.getState();
+    expect(c.melody).toEqual(two);
+    expect(c.melodyBars).toBe(2);
+    expect(c.melodyHow).toBe(3);
+
+    useChords.getState().loadMelody(2);
+    c = useChords.getState();
+    expect(c.melody).toEqual([...DEFAULT_MELODY].reverse());
+    expect(c.melodyBars).toBe(1);
+  });
+
+  it('keep a copy, so editing the grid leaves the slot alone', () => {
+    useChords.getState().keepMelody(0);
+    const m = [...useChords.getState().melody];
+    m[0] = 5;
+    useChords.setState({ melody: m });
+    expect(useChords.getState().melodySlots[0]!.melody[0]).toBe(DEFAULT_MELODY[0]);
+  });
+
+  it('keep the melody a Counter-melody answers', () => {
+    const call = [...DEFAULT_MELODY];
+    useChords.setState({ melodyCall: call });
+    useChords.getState().keepMelody(1);
+    useChords.setState({ melodyCall: null });
+    useChords.getState().loadMelody(1);
+    expect(useChords.getState().melodyCall).toEqual(call);
+  });
+
+  it('ignore slots that do not exist', () => {
+    useChords.getState().keepMelody(3);
+    useChords.getState().keepMelody(-1);
+    expect(useChords.getState().melodySlots).toEqual([null, null, null]);
+  });
+
+  it('match the loop by default', () => {
+    expect(useChords.getState().melodyMatchLoop).toBe(true);
+  });
+});
+
 describe('the editable chord loop', () => {
   const MAJOR = SCALES.findIndex((s) => s.name === 'Major');
   const MINOR = SCALES.findIndex((s) => s.name === 'Minor');
@@ -162,7 +225,7 @@ describe('smooth voicing', () => {
   beforeEach(() => {
     useTransport.setState({ scaleIndex: MINOR, root: 9 });
     c().loadProgression(0);
-    useChords.setState({ seventh: false, doubleRoot: true, smoothVoicing: true });
+    useChords.setState({ chordType: 'triad', doubleRoot: true, smoothVoicing: true });
   });
 
   it('is on by default', () => {
@@ -184,5 +247,47 @@ describe('smooth voicing', () => {
       [48, 52, 55, 60],
       [55, 59, 62, 67],
     ]);
+  });
+});
+
+describe('chord type', () => {
+  const MINOR = SCALES.findIndex((s) => s.name === 'Minor');
+  const c = useChords.getState;
+  const notes = () => {
+    const scale = SCALES[MINOR]!;
+    return loopChordNotes(activeLoop(c(), scale).degrees, 9, scale, c());
+  };
+
+  beforeEach(() => {
+    useTransport.setState({ scaleIndex: MINOR, root: 9 });
+    c().loadProgression(0);
+    useChords.setState({ chordType: 'triad', doubleRoot: false, smoothVoicing: false });
+  });
+
+  it('starts as triads, so the page opens as before', () => {
+    expect(useChords.getInitialState().chordType).toBe('triad');
+    expect(useChords.getInitialState().doubleRoot).toBe(true);
+  });
+
+  it('changes what the loop plays, keeping the progression and the House stack', () => {
+    const degrees = [...c().degrees];
+    c().set({ chordType: 'add9' });
+    // Am(add9) F(add9) C(add9) G(add9) in root position: the 9th on top.
+    expect(notes()).toEqual([
+      [57, 60, 64, 71],
+      [53, 57, 60, 67],
+      [48, 52, 55, 62],
+      [55, 59, 62, 69],
+    ]);
+    c().set({ chordType: 'sus4', doubleRoot: true });
+    // F has no sus4 in A minor (B is a tritone above F), so it plays F.
+    expect(notes()).toEqual([
+      [57, 62, 64, 69],
+      [53, 57, 60, 65],
+      [48, 53, 55, 60],
+      [55, 60, 62, 67],
+    ]);
+    expect(c().degrees).toEqual(degrees);
+    expect(c().progEdited).toBe(false);
   });
 });

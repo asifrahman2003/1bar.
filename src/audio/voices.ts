@@ -1,4 +1,13 @@
 import { midiToFreq } from '@/theory/notes';
+import type { DrumRow } from '@/content/drumPatterns';
+
+/** A drum voice: play one hit at `t` at `velocity` (0–1) into `dest`. */
+export type DrumVoice = (
+  ac: BaseAudioContext,
+  t: number,
+  velocity: number,
+  dest: AudioNode,
+) => void;
 
 /**
  * Small synthesised voices. Everything is built from oscillators and filtered
@@ -30,6 +39,12 @@ export const DRUM_RECIPES = {
   snare: { filter: 'bandpass', freq: 1800, length: 0.18 },
   closedHat: { filter: 'highpass', freq: 7000, length: 0.05 },
   openHat: { filter: 'highpass', freq: 6000, length: 0.3 },
+  /** `bursts` short noise bursts `gap` apart, then a tail: the whole hit lasts `length`. */
+  clap: { filter: 'bandpass', freq: 1200, bursts: 3, gap: 0.011, length: 0.2 },
+  /** Bright noise that swells in over `attack` before it fades, so it has no click. */
+  shaker: { filter: 'bandpass', freq: 6500, attack: 0.012, length: 0.08 },
+  /** A sine whose pitch falls from `from` to `to` in `sweep`: a conga-like hit. */
+  perc: { from: 520, to: 300, sweep: 0.04, length: 0.16 },
 } as const;
 
 /** Sine kick with a fast pitch drop. */
@@ -47,7 +62,7 @@ export function kick(ac: BaseAudioContext, t: number, velocity: number, dest: Au
   o.stop(t + k.length + 0.05);
 }
 
-/** Filtered noise burst: snares, claps and hats. */
+/** Filtered noise burst: snares and hats. */
 export function noiseHit(
   ac: BaseAudioContext,
   t: number,
@@ -78,6 +93,78 @@ export const closedHat = (ac: BaseAudioContext, t: number, v: number, d: AudioNo
   noiseHit(ac, t, CLOSED.filter, CLOSED.freq, CLOSED.length, 0.4 * v, d);
 export const openHat = (ac: BaseAudioContext, t: number, v: number, d: AudioNode) =>
   noiseHit(ac, t, OPEN.filter, OPEN.freq, OPEN.length, 0.4 * v, d);
+
+/**
+ * Hand clap: a few noise bursts a few milliseconds apart (several hands landing), then a
+ * short tail. One noise source; the gain envelope makes the bursts.
+ */
+export function clap(ac: BaseAudioContext, t: number, velocity: number, dest: AudioNode): void {
+  if (velocity <= 0) return;
+  const c = DRUM_RECIPES.clap;
+  const vol = 0.6 * velocity;
+  const s = ac.createBufferSource();
+  const f = ac.createBiquadFilter();
+  const g = ac.createGain();
+  s.buffer = noiseBuffer(ac);
+  f.type = c.filter;
+  f.frequency.value = c.freq;
+  f.Q.value = 1.2;
+  // Each burst jumps to full level and drops fast; the last one is left to ring out.
+  for (let i = 0; i < c.bursts; i++) {
+    const at = t + i * c.gap;
+    g.gain.setValueAtTime(vol, at);
+    if (i < c.bursts - 1) g.gain.exponentialRampToValueAtTime(vol * 0.15, at + c.gap * 0.9);
+  }
+  g.gain.exponentialRampToValueAtTime(0.001, t + c.length);
+  s.connect(f).connect(g).connect(dest);
+  s.start(t);
+  s.stop(t + c.length + 0.02);
+}
+
+/** Shaker: bright noise with a soft attack, so it brushes in where a hat would tick. */
+export function shaker(ac: BaseAudioContext, t: number, velocity: number, dest: AudioNode): void {
+  if (velocity <= 0) return;
+  const r = DRUM_RECIPES.shaker;
+  const s = ac.createBufferSource();
+  const f = ac.createBiquadFilter();
+  const g = ac.createGain();
+  s.buffer = noiseBuffer(ac);
+  f.type = r.filter;
+  f.frequency.value = r.freq;
+  f.Q.value = 0.9;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.32 * velocity, t + r.attack);
+  g.gain.exponentialRampToValueAtTime(0.001, t + r.length);
+  s.connect(f).connect(g).connect(dest);
+  s.start(t);
+  s.stop(t + r.length + 0.02);
+}
+
+/** Perc: a short sine with a fast pitch drop, like a conga. */
+export function perc(ac: BaseAudioContext, t: number, velocity: number, dest: AudioNode): void {
+  if (velocity <= 0) return;
+  const p = DRUM_RECIPES.perc;
+  const o = ac.createOscillator();
+  const g = ac.createGain();
+  o.frequency.setValueAtTime(p.from, t);
+  o.frequency.exponentialRampToValueAtTime(p.to, t + p.sweep);
+  g.gain.setValueAtTime(0.6 * velocity, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + p.length);
+  o.connect(g).connect(dest);
+  o.start(t);
+  o.stop(t + p.length + 0.05);
+}
+
+/** The voice each drum-machine row plays. */
+export const DRUM_VOICES: Readonly<Record<DrumRow, DrumVoice>> = {
+  k: kick,
+  s: snare,
+  cl: clap,
+  c: closedHat,
+  o: openHat,
+  sh: shaker,
+  pc: perc,
+};
 
 /** A soft sawtooth chord with a closing low-pass, used for every chord preview. */
 export function chordStab(

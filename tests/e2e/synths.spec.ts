@@ -381,6 +381,158 @@ test.describe('Synths page', () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
+  test('the eight synth roles are in order, each with what it does and how to make it', async ({
+    page,
+  }) => {
+    await page.goto('/synths');
+    const roles = page.getByRole('list', { name: 'Eight ways to use a synth' });
+    const cards = roles.getByRole('listitem');
+    await expect(cards).toHaveCount(8);
+    await expect(roles.getByRole('heading', { level: 3 })).toHaveText([
+      'Bass',
+      'Lead',
+      'Pad',
+      'Pluck',
+      'Chords and stabs',
+      'Arpeggio',
+      'FX and risers',
+      'Percussion',
+    ]);
+    for (let i = 0; i < 8; i++) {
+      await expect(cards.nth(i)).toContainText('Make it:');
+      await expect(cards.nth(i)).toContainText('In Live:');
+      await expect(cards.nth(i).getByRole('button').first()).toBeVisible();
+    }
+    await expect(cards.nth(0)).toContainText('Creates the low-end groove and energy.');
+    await expect(cards.nth(7)).toContainText('unusual rhythmic sounds');
+    // The new cards are marked, and the ones the synth cannot do properly say so.
+    await expect(cards.filter({ hasText: 'ADDED' })).toHaveCount(2);
+    await expect(cards.nth(6)).toContainText('On this page:');
+    await expect(cards.nth(7)).toContainText('no pitch envelope');
+    // Suite instruments are tagged inside the cards.
+    await expect(cards.nth(2)).toContainText('SUITE');
+
+    // The two that are not synth roles sit under their own heading, one level down.
+    const more = page.getByRole('list', { name: 'Keys and vocal chops' });
+    await expect(more.getByRole('heading', { level: 4 })).toHaveText(['Keys', 'Vocal chop']);
+    await expect(more.getByRole('button')).toHaveCount(1);
+    await expect(page.getByRole('heading', { level: 3, name: 'Sub bass' })).toHaveCount(0);
+  });
+
+  test('"Hear the idea" sets the synth for the role', async ({ page }) => {
+    await page.goto('/synths');
+    // Bass has two layers, so two buttons.
+    await page.getByRole('button', { name: 'Hear the idea: Bass, sub bass' }).click();
+    await expect(page.getByRole('button', { name: 'Sine', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expect(page.getByRole('button', { name: 'Octave down' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await page.getByRole('button', { name: 'Hear the idea: Chords and stabs' }).click();
+    await expect(page.getByRole('button', { name: 'Saw', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expect(page.getByRole('slider', { name: /^SUSTAIN/ })).toHaveValue('0');
+    await expect(page.getByRole('slider', { name: /^ENV AMOUNT/ })).not.toHaveValue('0');
+    await page.getByRole('button', { name: 'Hear the idea: FX and risers' }).click();
+    await expect(page.getByRole('slider', { name: /^ATTACK/ })).toHaveValue('100');
+    await expect(page.getByRole('slider', { name: /^ENV AMOUNT/ })).toHaveValue('100');
+  });
+
+  test('the Arpeggio card starts and stops the Arp loop', async ({ page }) => {
+    await page.goto('/synths');
+    // Start from another pattern: the card brings the Arp back.
+    const patterns = page.getByRole('group', { name: 'Loop pattern' });
+    await patterns.getByRole('button', { name: 'Long note' }).click();
+    const arp = page.getByRole('button', { name: 'Hear the idea: Arpeggio' });
+    await expect(arp).toHaveAttribute('aria-pressed', 'false');
+    await arp.click();
+    await expect(arp).toHaveAttribute('aria-pressed', 'true');
+    await expect(arp).toHaveText('Stop the loop');
+    await expect(patterns.getByRole('button', { name: 'Arp', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expect(page.getByRole('button', { name: 'Stop', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await arp.click();
+    await expect(arp).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.getByRole('button', { name: 'Play loop' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+  });
+
+  test('the new presets sit with the others and set the controls', async ({ page }) => {
+    await page.goto('/synths');
+    for (const name of ['Sub bass', 'Stab', 'Riser', 'Zap']) {
+      await expect(page.getByRole('button', { name, exact: true })).toBeVisible();
+    }
+    await page.getByRole('button', { name: 'Zap', exact: true }).click();
+    await expect(page.getByRole('slider', { name: /^ENV AMOUNT/ })).toHaveValue('100');
+    await expect(page.getByRole('slider', { name: /^SUSTAIN/ })).toHaveValue('0');
+  });
+
+  test('which synths to learn first: five in order, Suite ones tagged', async ({ page }) => {
+    await page.goto('/synths');
+    await expect(
+      page.getByRole('heading', { level: 3, name: 'Which synths to learn first' }),
+    ).toBeVisible();
+    const list = page.getByRole('list', { name: 'Five synths, in the order to learn them' });
+    const rows = list.getByRole('listitem');
+    await expect(rows).toHaveCount(5);
+    await expect(list.getByRole('link')).toHaveText([
+      'Drift',
+      'Analog',
+      'Operator',
+      'Wavetable',
+      'Meld',
+    ]);
+    for (const [i, suite] of [false, false, true, true, true].entries()) {
+      await expect(rows.nth(i).getByText('SUITE', { exact: false })).toHaveCount(suite ? 1 : 0);
+      // The visible route, as well as the one the SUITE tag reads to screen readers.
+      await expect(rows.nth(i).getByText('In Live Standard:', { exact: true })).toHaveCount(
+        suite ? 1 : 0,
+      );
+    }
+    await expect(rows.nth(2)).toContainText('Basslines, plucks, bells, percussion.');
+    // Each name goes to its card further down.
+    await list.getByRole('link', { name: 'Operator' }).click();
+    await expect(page).toHaveURL(/#instrument-operator$/);
+    await expect(page.locator('#instrument-operator')).toBeInViewport();
+  });
+
+  test('the roles and the learn-first list fit a phone without sideways scrolling', async ({
+    page,
+  }) => {
+    for (const width of [375, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/synths');
+      const list = page.getByRole('list', { name: 'Five synths, in the order to learn them' });
+      await list.scrollIntoViewIfNeeded();
+      await expect(list.getByRole('listitem')).toHaveCount(5);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
+      for (const el of [
+        list,
+        page.getByRole('list', { name: 'Eight ways to use a synth' }),
+        page.getByRole('button', { name: 'Zap', exact: true }),
+      ]) {
+        const box = await el.boundingBox();
+        expect(box!.x).toBeGreaterThanOrEqual(0);
+        expect(box!.x + box!.width).toBeLessThanOrEqual(width);
+      }
+    }
+  });
+
   test("Live's instruments are grouped, with the Drum Synths as a compact list", async ({
     page,
   }) => {

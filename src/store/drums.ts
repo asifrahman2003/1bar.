@@ -1,19 +1,30 @@
 import { create } from 'zustand';
-import { DRUM_PATTERNS, patternToHits, type DrumHits, type DrumRow } from '@/content/drumPatterns';
+import {
+  DRUM_PATTERNS,
+  DRUM_ROW_IDS,
+  patternToHits,
+  type DrumHits,
+  type DrumRow,
+} from '@/content/drumPatterns';
 import { clampSwing } from '@/audio/swing';
 import { STEPS_PER_BAR, clampBars, resizeLoop, type Bars, type GridRes } from '@/theory/grid';
 
-/** Mixer strips: the four drum rows, the chords and the main output. */
+/** Mixer strips: the seven drum rows, the chords and the main output. */
 export type StripId = DrumRow | 'ch' | 'm';
 /** Strips that can be soloed. Main has only a mute. */
 export type SoloId = Exclude<StripId, 'm'>;
 
-/** Fader defaults from the prototype. Main at 0.9 is the level the master bus already plays at. */
+/**
+ * Fader defaults. Kick, snare, hats, chords and Main are from the prototype; clap, shaker and
+ * perc were added with their rows. Main at 0.9 is the level the master bus already plays at. */
 export const DEFAULT_VOLUME: Readonly<Record<StripId, number>> = {
   k: 0.9,
   s: 0.8,
+  cl: 0.8,
   c: 0.6,
   o: 0.6,
+  sh: 0.5,
+  pc: 0.6,
   ch: 0.8,
   m: 0.9,
 };
@@ -49,6 +60,9 @@ export interface DrumsState {
 
 const clamp01 = (v: number) => (Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0);
 const emptyRow = (bars: number) => Array<boolean>(STEPS_PER_BAR * bars).fill(false);
+/** Build every row of the grid from a function of its id. */
+const eachRow = (make: (row: DrumRow) => boolean[]): DrumHits =>
+  Object.fromEntries(DRUM_ROW_IDS.map((row) => [row, make(row)])) as DrumHits;
 
 export const useDrums = create<DrumsState>()((set, get) => ({
   patternIndex: 0,
@@ -77,14 +91,13 @@ export const useDrums = create<DrumsState>()((set, get) => ({
   },
   clear: () => {
     const b = get().bars;
-    set({ hits: { k: emptyRow(b), s: emptyRow(b), c: emptyRow(b), o: emptyRow(b) } });
+    set({ hits: eachRow(() => emptyRow(b)) });
   },
   setBars: (n) => {
     const bars = clampBars(n);
     if (bars === get().bars) return;
     const h = get().hits;
-    const fit = (row: boolean[]) => resizeLoop(row, bars, false);
-    set({ bars, hits: { k: fit(h.k), s: fit(h.s), c: fit(h.c), o: fit(h.o) } });
+    set({ bars, hits: eachRow((row) => resizeLoop(h[row], bars, false)) });
   },
   setGrid: (grid) => set({ grid }),
   setVolume: (id, v) => set({ volume: { ...get().volume, [id]: clamp01(v) } }),

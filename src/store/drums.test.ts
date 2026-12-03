@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { DRUM_PATTERNS, patternToHits } from '@/content/drumPatterns';
+import { DRUM_PATTERNS, DRUM_ROW_IDS, patternToHits } from '@/content/drumPatterns';
 import {
   DEFAULT_VOLUME,
   chordOutputGain,
@@ -39,8 +39,37 @@ describe('drums store', () => {
     expect(rowGain(useDrums.getState(), 's')).toBe(0);
   });
 
-  it('starts at the prototype fader levels', () => {
-    expect(useDrums.getState().volume).toEqual({ k: 0.9, s: 0.8, c: 0.6, o: 0.6, ch: 0.8, m: 0.9 });
+  it('starts at the prototype fader levels, with the added rows beside them', () => {
+    expect(useDrums.getState().volume).toEqual({
+      k: 0.9,
+      s: 0.8,
+      cl: 0.8,
+      c: 0.6,
+      o: 0.6,
+      sh: 0.5,
+      pc: 0.6,
+      ch: 0.8,
+      m: 0.9,
+    });
+  });
+
+  it('has hits for all seven rows', () => {
+    useDrums.getState().selectPattern(0);
+    expect(Object.keys(useDrums.getState().hits)).toEqual([...DRUM_ROW_IDS]);
+    expect(DRUM_ROW_IDS).toEqual(['k', 's', 'cl', 'c', 'o', 'sh', 'pc']);
+  });
+
+  it('mutes and solos the clap, shaker and perc like any other row', () => {
+    const d = useDrums.getState();
+    expect(rowGain(d, 'cl')).toBe(0.8);
+    expect(rowGain(d, 'sh')).toBe(0.5);
+    expect(rowGain(d, 'pc')).toBe(0.6);
+    d.toggleSolo('sh');
+    expect(rowGain(useDrums.getState(), 'sh')).toBe(0.5);
+    expect(rowGain(useDrums.getState(), 'cl')).toBe(0);
+    expect(rowGain(useDrums.getState(), 'k')).toBe(0);
+    useDrums.getState().toggleMute('sh');
+    expect(rowGain(useDrums.getState(), 'sh')).toBe(0);
   });
 
   it('clamps fader levels to 0–1', () => {
@@ -70,8 +99,10 @@ describe('length and grid', () => {
     useDrums.getState().setBars(2);
     const { bars, hits } = useDrums.getState();
     expect(bars).toBe(2);
-    expect(hits.k).toHaveLength(32);
-    expect(hits.k.slice(16)).toEqual(hits.k.slice(0, 16));
+    for (const row of DRUM_ROW_IDS) {
+      expect(hits[row], row).toHaveLength(32);
+      expect(hits[row].slice(16), row).toEqual(hits[row].slice(0, 16));
+    }
   });
 
   it('repeats the existing bars, edits included, when lengthening again', () => {
@@ -131,6 +162,7 @@ describe('length and grid', () => {
     useDrums.getState().clear();
     const { hits } = useDrums.getState();
     expect(hits.k).toHaveLength(64);
+    for (const row of DRUM_ROW_IDS) expect(hits[row], row).toHaveLength(64);
     expect(Object.values(hits).flat().some(Boolean)).toBe(false);
   });
 });
@@ -191,13 +223,15 @@ describe('setRowRhythm', () => {
     s.selectPattern(0);
     s.setBars(2);
     const kickBefore = [...useDrums.getState().hits.k];
-    s.setRowRhythm('s', [0, 3, 6, 8, 11, 14]);
-    const clap = useDrums.getState().hits.s;
+    const snareBefore = [...useDrums.getState().hits.s];
+    s.setRowRhythm('cl', [0, 3, 6, 8, 11, 14]);
+    const clap = useDrums.getState().hits.cl;
     expect(clap).toHaveLength(32);
     expect(clap.flatMap((on, i) => (on ? [i] : []))).toEqual([
       0, 3, 6, 8, 11, 14, 16, 19, 22, 24, 27, 30,
     ]);
     expect(useDrums.getState().hits.k).toEqual(kickBefore);
+    expect(useDrums.getState().hits.s).toEqual(snareBefore);
     s.setBars(1);
   });
 });

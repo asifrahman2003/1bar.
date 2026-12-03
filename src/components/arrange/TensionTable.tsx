@@ -1,19 +1,37 @@
-import { TENSION, TENSION_ROWS } from '@/content/arrange';
+'use client';
 
-/** A small mark for the techniques the build-and-drop demo plays, naming its lane. */
-function DemoMark({ lane }: { lane: string }) {
+import { useEffect, useSyncExternalStore } from 'react';
+import { TENSION, TENSION_ROWS, type TensionRow } from '@/content/arrange';
+import {
+  stopTensionDemo,
+  subscribeTensionDemo,
+  tensionDemoKind,
+  toggleTensionDemo,
+} from '@/audio/tensionDemo';
+
+/** Plays one technique on its own: four bars, then a bar of drop. */
+function HearButton({ row, playing }: { row: TensionRow; playing: boolean }) {
   return (
-    <span className="inline-flex items-center gap-1.5 self-start rounded-[3px] border border-line px-1.5 py-0.5 font-mono text-[11px] leading-tight text-blue">
-      <svg aria-hidden="true" width="8" height="8" viewBox="0 0 12 12">
-        <path d="M3 1.5v9l7.5-4.5z" fill="currentColor" />
-      </svg>
-      {TENSION.demoHint}: {lane}
-    </span>
+    <button
+      type="button"
+      aria-pressed={playing}
+      aria-label={`${playing ? TENSION.stop : TENSION.hear}: ${row.technique}`}
+      onClick={() => toggleTensionDemo(row.demo)}
+      className="opt self-start border-amber bg-transparent font-semibold whitespace-nowrap text-amber hover:border-amber"
+    >
+      {playing ? TENSION.stop : TENSION.hear}
+    </button>
   );
 }
 
-/** The owner's "What creates tension" table. A table from 768px, cards below. */
+/**
+ * The owner's "What creates tension" table, with how to do each one in Live and an example
+ * of each on its own. A table from 768px, cards below.
+ */
 export function TensionTable() {
+  const now = useSyncExternalStore(subscribeTensionDemo, tensionDemoKind, () => null);
+  useEffect(() => stopTensionDemo, []);
+
   return (
     <div className="flex flex-col gap-3 rounded-[4px] border border-line bg-panel p-4 md:p-5">
       <span className="font-mono text-[12px] tracking-[0.1em] text-amber">{TENSION.kicker}</span>
@@ -21,9 +39,10 @@ export function TensionTable() {
       <table className="hidden w-full table-fixed border-collapse text-left md:table">
         <caption className="sr-only">{TENSION.title}</caption>
         <colgroup>
-          <col className="w-[28%]" />
-          <col className="w-[40%]" />
-          <col className="w-[32%]" />
+          <col className="w-[19%]" />
+          <col className="w-[24%]" />
+          <col />
+          <col className="w-[92px]" />
         </colgroup>
         <thead>
           <tr className="font-mono text-[12px] tracking-[0.1em] text-dim">
@@ -33,7 +52,7 @@ export function TensionTable() {
               </th>
             ))}
             <th scope="col" className="py-2 font-normal">
-              <span className="sr-only">In the demo</span>
+              <span className="sr-only">Example</span>
             </th>
           </tr>
         </thead>
@@ -44,7 +63,10 @@ export function TensionTable() {
                 {r.technique}
               </th>
               <td className="py-3 pr-4 text-[14px] text-dim">{r.what}</td>
-              <td className="py-3">{r.demoLane ? <DemoMark lane={r.demoLane} /> : null}</td>
+              <td className="py-3 pr-4 text-[14px] text-dim">{r.how}</td>
+              <td className="py-3 text-right">
+                <HearButton row={r} playing={now === r.demo} />
+              </td>
             </tr>
           ))}
         </tbody>
@@ -53,12 +75,17 @@ export function TensionTable() {
       <ul aria-label={TENSION.title} className="flex flex-col md:hidden">
         {TENSION_ROWS.map((r) => (
           <li key={r.technique} className="flex flex-col gap-1.5 border-t border-line py-3">
-            <h4 className="font-sans text-[16px] font-semibold tracking-normal">{r.technique}</h4>
-            <p className="text-[14px] text-dim">{r.what}</p>
-            {r.demoLane ? <DemoMark lane={r.demoLane} /> : null}
+            <div className="flex items-center justify-between gap-3">
+              <h4 className="font-sans text-[16px] font-semibold tracking-normal">{r.technique}</h4>
+              <HearButton row={r} playing={now === r.demo} />
+            </div>
+            <p className="text-[14px]">{r.what}</p>
+            <p className="text-[14px] text-dim">{r.how}</p>
           </li>
         ))}
       </ul>
+
+      <p className="m-0 border-t border-line pt-3 text-[13px] text-dim">{TENSION.hint}</p>
     </div>
   );
 }

@@ -1,0 +1,93 @@
+export const meta = {
+  id: 'electric',
+  title: 'Electric: electric pianos',
+  group: 'live-synths',
+  order: 51,
+  source: 'Study guide',
+  intro:
+    'Electric is a physical model of the electric pianos of the 1970s. A hammer hits a metal fork, a pickup turns the movement into sound, and a damper stops it when you let go. It is the smallest of Live’s physical models and the easiest to learn, and it sits well under house chords. It comes with Live 12 Standard and Suite. My notes cover the four sections and three patches.',
+  tip: 'The pickup is the tone control. Close and pushed hard it barks; further away it is clean and bell-like.',
+  keys: [
+    ['Hot-Swap a preset', 'Q'],
+    ['Show or hide the Info View', 'Shift ?'],
+  ],
+};
+
+## What it is
+
+- **A modelled electric piano.** No samples. Every part of the instrument is calculated as you play, so it responds to touch the way the real ones do.
+- **When to reach for it.** Soft chords, neo-soul and deep house keys, and bell-like lines.
+- **Edition.** Live 12 Standard and Suite.
+- **The chain.** <Hl>Hammer, fork, pickup, with a damper to stop the note.</Hl>
+- **The fork.** It has two parts. The tine is the thin bar the hammer hits: the bright "ting". The tone bar is the heavy tuned bar: the body of the note.
+
+<SynthFlow synth="Electric" />
+
+## The layout
+
+- **Four sections.** Hammer, Fork, Damper/Pickup and Global.
+- **Switching.** Click a section's icon to see its controls.
+
+<DeviceMap synth="Electric" />
+
+## Hammer
+
+- **Stiffness.** How hard the hammer's tip is. Higher is brighter; lower is mellower.
+- **Force.** How hard it hits. Low is soft; high is hard, and drives the pickup more.
+- **Vel and Key.** On both. <Hl>Vel on Force is what makes hard notes bark and soft notes stay round.</Hl>
+- **Noise.** The thud of the hammer on the fork, with its own Pitch, Decay and Key.
+
+## Fork
+
+- **Tine.** Color balances its high and low overtones. Decay is how long it rings while you hold a note. Key sets how its level changes up the keyboard.
+- **Tone.** The tone bar, with its own Decay.
+- **Release.** For both parts: how long the note takes to stop after you let go.
+- **Balance.** More tine is bell-like; more tone bar is warmer and rounder.
+
+## Damper and pickup
+
+- **Symmetry.** Where the pickup sits, up or down, against the tine. It changes the mix of overtones a lot. Sweep it slowly and listen.
+- **Distance.** How far the pickup is from the tine. Closer is more overdriven.
+- **R and W.** Two pickup models. R is electro-dynamic and W is electro-static; in practice, two different classic electric piano characters. Try both on every patch.
+- **Input and Output.** Input is how hard the fork drives the pickup, so it sets the distortion. Output is the level after it. Low Input with high Output is clean; high Input with low Output is dirty at the same loudness.
+- **Damper.** Tone, Level and Att/Rel set the small noise the damper makes: how bright, how loud, and whether you hear it at the start of the note, the end, or both.
+
+## Global
+
+- **Volume and Voices.** Output level, and how many notes can ring at once.
+- **Semi and Detune.** Tuning in semitones and cents.
+- **Stretch.** Stretch tuning: high notes slightly sharp and low notes slightly flat, as on a real piano. At 0% it is exactly in tune.
+- **Pitch Bend and Note PB.** The bend range, for the whole synth and per note with MPE.
+- **How modulation is assigned.** There are no LFOs or spare envelopes. The Vel and Key sliders are the modulation. Movement comes from effects after it.
+
+## Recipe: soft house chords
+
+1. **Start.** Load Electric's default sound.
+2. **Hammer.** Stiffness low to middle. Force in the middle, with some Vel.
+3. **Fork.** Tine Decay long, Color towards the low side. Release medium.
+4. **Pickup.** Distance fairly far, Input low, Output up to make up the level.
+5. **After it.** Chorus-Ensemble, then a little reverb.
+6. **Chords.** Play sevenths and ninths from [House chords](/notes#house-chords).
+
+## Recipe: a bark
+
+1. **Hammer.** Stiffness higher. Raise Vel on Force.
+2. **Pickup.** Distance close, Input up, Output down to match.
+3. **Play.** Soft notes stay clean; hit hard and the note growls. That contrast is the sound.
+4. **After it.** Auto Pan-Tremolo for the classic wobble from side to side.
+
+## Recipe: bells
+
+1. **Fork.** Tine Color towards the high side, Tine Decay long.
+2. **Hammer.** Stiffness high, Noise low.
+3. **Pickup.** Sweep Symmetry until the top of the note rings clearly. Keep Input low.
+4. **Play it high.** Above C3, with a long reverb.
+
+## Tips and common mistakes
+
+- **It distorts on chords.** Lower Input, or move the pickup away.
+- **Too dull.** Raise the hammer's Stiffness and the tine's Color.
+- **Notes cut off.** Raise Voices, or lengthen Release.
+- **It sounds plain.** The famous electric piano records are full of chorus, phaser and tremolo. Add Chorus-Ensemble, Phaser-Flanger or Auto Pan-Tremolo.
+- **Compare.** [Operator](/notes#operator) builds an electric piano from FM; this one models the real thing.
+- **Where next.** [Collision](/notes#collision), or back to [Choosing a Live synth](/notes#choosing-a-live-synth).

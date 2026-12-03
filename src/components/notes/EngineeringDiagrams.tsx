@@ -1,15 +1,14 @@
 import {
   compress,
   echoes,
-  eqGain,
   gainReduction,
   noteSeconds,
   polar,
   saturate,
-  type EqShape,
   type PolarPattern,
   type Saturation,
 } from '@/theory/engineering';
+import { bandDb, type EqType } from '@/theory/eq';
 import {
   Caption,
   Figure,
@@ -26,6 +25,8 @@ import {
 /*
  * Drawings for the Audio engineering notes. Every curve comes from `src/theory/engineering.ts`,
  * so the pictures show what the maths says: a 4:1 compressor really turns 12 dB over into 3.
+ * The EQ shapes use the real filters in `src/theory/eq.ts`; the rest of the EQ note's drawings
+ * are in `EqDiagrams.tsx`.
  */
 
 /* ------------------------------------------------------------------ signal flow */
@@ -97,7 +98,7 @@ const eqY = (db: number) => EQ_BOX.mid - (db / 12) * (EQ_BOX.mid - EQ_BOX.top);
 const EQ_SHAPES: readonly {
   name: string;
   use: string;
-  shape: EqShape;
+  shape: EqType;
   freq: number;
   gain?: number;
   q?: number;
@@ -106,7 +107,7 @@ const EQ_SHAPES: readonly {
   {
     name: 'High-pass',
     use: 'Clear rumble from all but bass and kick.',
-    shape: 'highpass',
+    shape: 'lowcut12',
     freq: 100,
     color: 'var(--color-blue)',
   },
@@ -147,7 +148,7 @@ const EQ_SHAPES: readonly {
   {
     name: 'Low-pass',
     use: 'Darken a sound or push it back.',
-    shape: 'lowpass',
+    shape: 'highcut12',
     freq: 5000,
     color: 'var(--color-amber)',
   },
@@ -160,7 +161,9 @@ function EqCurve({ s }: { s: (typeof EQ_SHAPES)[number] }) {
     EQ_BOX.x1 - EQ_BOX.x0,
     EQ_BOX.mid,
     1,
-    (t) => EQ_BOX.mid - eqY(eqGain(s.shape, 20 * Math.pow(1000, t), s.freq, s.gain ?? 0, s.q ?? 1)),
+    (t) =>
+      EQ_BOX.mid -
+      eqY(bandDb({ type: s.shape, freq: s.freq, gain: s.gain, q: s.q }, 20 * Math.pow(1000, t))),
     140,
   );
   return (
@@ -200,7 +203,7 @@ function EqCurve({ s }: { s: (typeof EQ_SHAPES)[number] }) {
   );
 }
 
-/** The six EQ shapes you will use, and the frequency bands with what each sounds like. */
+/** The six EQ shapes you will use, each drawn from the real filter. */
 export function EqShapesDiagram() {
   return (
     <Figure
@@ -217,95 +220,6 @@ export function EqShapesDiagram() {
           </Caption>
         </div>
       ))}
-    </Figure>
-  );
-}
-
-const BANDS = [
-  { name: 'Sub', lo: 20, hi: 60, sounds: 'felt more than heard', color: 'var(--color-violet)' },
-  {
-    name: 'Bass',
-    lo: 60,
-    hi: 250,
-    sounds: 'weight, the kick and bass notes',
-    color: 'var(--color-blue)',
-  },
-  {
-    name: 'Low mids',
-    lo: 250,
-    hi: 500,
-    sounds: 'warmth, or mud when it builds up',
-    color: 'var(--color-green)',
-  },
-  {
-    name: 'Mids',
-    lo: 500,
-    hi: 2000,
-    sounds: 'body of most instruments and voices',
-    color: 'var(--color-lime)',
-  },
-  {
-    name: 'Upper mids',
-    lo: 2000,
-    hi: 5000,
-    sounds: 'presence and bite; harsh if pushed',
-    color: 'var(--color-yellow)',
-  },
-  {
-    name: 'Highs',
-    lo: 5000,
-    hi: 10000,
-    sounds: 'clarity, and S sounds in vocals',
-    color: 'var(--color-amber)',
-  },
-  { name: 'Air', lo: 10000, hi: 20000, sounds: 'sparkle and space', color: 'var(--color-pink)' },
-] as const;
-const pctHz = (hz: number) => `${logHz(hz) * 100}%`;
-const hz = (n: number) => (n >= 1000 ? `${n / 1000}k` : `${n}`);
-
-/** The seven bands engineers name, on one log axis, with what each sounds like. */
-export function FrequencyBandsDiagram() {
-  return (
-    <Figure
-      title="The frequency bands, and what they sound like"
-      layout="one"
-      label={`The frequency range split into seven bands, as engineers name them: ${BANDS.map((b) => `${b.name}, ${hz(b.lo)} to ${hz(b.hi)} hertz: ${b.sounds}`).join('; ')}.`}
-    >
-      <div className="relative flex h-7 overflow-hidden rounded-[3px]">
-        {BANDS.map((b) => (
-          <span
-            key={b.name}
-            className="absolute inset-y-0 border-r border-bg"
-            style={{
-              left: pctHz(b.lo),
-              width: `calc(${pctHz(b.hi)} - ${pctHz(b.lo)})`,
-              background: b.color,
-            }}
-          />
-        ))}
-      </div>
-      <ul className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(220px,100%),1fr))] gap-x-5 gap-y-1.5 p-0">
-        {BANDS.map((b) => (
-          <li key={b.name} className="flex gap-2 text-[14px]">
-            <span
-              aria-hidden="true"
-              className="mt-1.5 size-2.5 flex-none rounded-[2px]"
-              style={{ background: b.color }}
-            />
-            <span>
-              <Name>{b.name}</Name>{' '}
-              <span className="font-mono text-[12px] text-dim">
-                {hz(b.lo)}–{hz(b.hi)} Hz
-              </span>
-              <span className="block text-dim">{b.sounds}</span>
-            </span>
-          </li>
-        ))}
-      </ul>
-      <Caption>
-        The edges are a rough guide, not hard lines. Use them to put a name to what you hear, then
-        find it with a narrow boost on EQ Eight swept across the range.
-      </Caption>
     </Figure>
   );
 }

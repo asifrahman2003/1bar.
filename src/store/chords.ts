@@ -3,6 +3,7 @@ import { DEFAULT_MELODY, REST, type Melody } from '@/theory/melody';
 import { clampBars, resizeLoop, stepsPerCell, type Bars, type GridRes } from '@/theory/grid';
 import { progressionsFor } from '@/theory/progressions';
 import { CHORD_RHYTHMS } from '@/theory/rhythms';
+import type { ChordType } from '@/theory/chords';
 import { SCALES, type Scale } from '@/theory/scales';
 import {
   addSlot,
@@ -19,6 +20,19 @@ import {
   toggleHit,
 } from '@/theory/loop';
 import { useTransport } from './transport';
+
+/** A melody kept in one of the A, B, C slots, with what made it. */
+export interface MelodySlot {
+  melody: Melody;
+  bars: Bars;
+  /** Which idea wrote it, or -1. */
+  how: number;
+  /** The melody a Counter-melody answers, so "Another one" can answer it again. */
+  call: Melody | null;
+}
+
+/** How many melodies can be kept side by side. */
+export const MELODY_SLOTS = 3;
 
 /** Fields only the loop actions may change, so `degrees` and `rhythm` stay in step with the flags. */
 type LoopFields =
@@ -39,12 +53,15 @@ type Actions =
   | 'stretchHit'
   | 'nudgeHit'
   | 'removeHit'
-  | 'followScale';
+  | 'followScale'
+  | 'keepMelody'
+  | 'loadMelody';
 
 export interface ChordsState {
   /** Selected scale degree (0–6). */
   degree: number;
-  seventh: boolean;
+  /** What the chord grid and the loop build on each degree: triad, 7th, add9, sus2, sus4 or 9th. */
+  chordType: ChordType;
   /** Double the root an octave up. */
   doubleRoot: boolean;
   /**
@@ -76,6 +93,12 @@ export interface ChordsState {
   melodyGrid: GridRes;
   /** Which generator made the current melody, or -1. */
   melodyHow: number;
+  /** New ideas are as long as the chord loop (1–4 bars), so they cover every chord. */
+  melodyMatchLoop: boolean;
+  /** The melody the current Counter-melody answers, or null. */
+  melodyCall: Melody | null;
+  /** Melodies kept side by side (A, B, C). Null is an empty slot. */
+  melodySlots: readonly (MelodySlot | null)[];
   /** Play the drums under the loop. */
   drumsInLoop: boolean;
 
@@ -105,6 +128,10 @@ export interface ChordsState {
   removeHit: (step: number) => void;
   /** Called when the scale changes: an unedited progression switches to that scale's preset. */
   followScale: (scale: Scale) => void;
+  /** Keep the melody in slot `i` (0 = A), replacing what was there. */
+  keepMelody: (i: number) => void;
+  /** Put the melody kept in slot `i` back in the grid, with its length. */
+  loadMelody: (i: number) => void;
 }
 
 const scaleNow = () => SCALES[useTransport.getState().scaleIndex]!;
@@ -127,7 +154,7 @@ export const useChords = create<ChordsState>()((set, get) => {
 
   return {
     degree: 0,
-    seventh: false,
+    chordType: 'triad',
     doubleRoot: true,
     smoothVoicing: true,
     progIndex: 0,
@@ -142,6 +169,9 @@ export const useChords = create<ChordsState>()((set, get) => {
     melodyBars: 1,
     melodyGrid: 16,
     melodyHow: -1,
+    melodyMatchLoop: true,
+    melodyCall: null,
+    melodySlots: Array.from({ length: MELODY_SLOTS }, () => null),
     drumsInLoop: true,
     set: (patch) => set(patch),
     setMelodyBars: (n) => {
@@ -194,6 +224,28 @@ export const useChords = create<ChordsState>()((set, get) => {
       // Your own progression stays. It may now be one of this scale's presets.
       const pi = progressionPresetIndex(c.degrees, presets);
       if (pi >= 0) set({ progIndex: pi, progEdited: false });
+    },
+    keepMelody: (i) => {
+      const c = get();
+      if (i < 0 || i >= MELODY_SLOTS) return;
+      const melodySlots = [...c.melodySlots];
+      melodySlots[i] = {
+        melody: [...c.melody],
+        bars: c.melodyBars,
+        how: c.melodyHow,
+        call: c.melodyCall,
+      };
+      set({ melodySlots });
+    },
+    loadMelody: (i) => {
+      const slot = get().melodySlots[i];
+      if (!slot) return;
+      set({
+        melody: [...slot.melody],
+        melodyBars: slot.bars,
+        melodyHow: slot.how,
+        melodyCall: slot.call,
+      });
     },
   };
 });

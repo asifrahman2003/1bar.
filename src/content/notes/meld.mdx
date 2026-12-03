@@ -1,0 +1,133 @@
+export const meta = {
+  id: 'meld',
+  title: 'Meld: two engines',
+  group: 'live-synths',
+  order: 48,
+  source: 'Study guide',
+  intro:
+    'Meld came with Live 12, and it is the strangest of Live’s synths. It is two complete synths, engine A and engine B, in one device. Each engine has one oscillator, and you choose what kind of oscillator it is from a list of about two dozen: basic shapes, swarms, FM, noise, even rain and bubbles. Two knobs then steer whatever you chose. Meld is Suite only. My notes cover the two engines, the modulation matrix, and four patches.',
+  tip: 'Make engine A the sound and engine B the character: a clear tone in one, a texture in the other.',
+  keys: [
+    ['Hot-Swap a preset', 'Q'],
+    ['Show or hide the Info View', 'Shift ?'],
+  ],
+};
+
+## What it is
+
+- **Two engines.** A and B. Each has its own oscillator, filter, Amp envelope, Mod envelope, two LFOs and its own modulation settings.
+- **Macro oscillators.** You do not build a tone from waves and tuning. <Hl>You pick an oscillator type, and its two knobs change the things that matter for that type.</Hl>
+- **When to reach for it.** Layered pads, textures, drones, odd leads and basses, and sounds that are half noise.
+- **Edition.** Suite only. In Standard, use Drift, Analog or Collision, or layer two instruments in an Instrument Rack.
+- **MPE.** Meld is built for MPE controllers, but everything works without one.
+
+<MeldEnginesDiagram />
+
+## The layout
+
+- **Engines.** At the left, A above B. Each has an on switch, a type menu, tuning (oct, st, ct) and its two macro knobs. Turning an engine off also turns off its filter.
+- **The centre.** Tabs A, B and Settings across the top. A and B choose which engine you are looking at; under them are Envelopes, LFOs, Matrix, MIDI and MPE.
+- **Filters.** To the right of the centre, A above B. A filter can be off while its engine stays on.
+- **Mix.** Pan, Tone and a level for each engine, with Limit above them.
+- **Global.** At the far right: Poly or Mono with a voice count, Spread, Stack, Drive and Volume.
+- **Bigger view.** The expand button in the device's title bar shows the whole Modulation Matrix.
+
+<DeviceMap synth="Meld" />
+
+## The oscillators
+
+- **Tuning.** Each oscillator has octaves, semitones and cents.
+- **Plain tones.** Basic Shapes (Shape, Tone) slides between sine, triangle, saw and square. Dual Basic Shapes (Shape, Detune) adds a detuned copy. Sub (Tone, Aux) is for low end.
+- **Thick ones.** Swarm Sine, Swarm Triangle, Swarm Saw and Swarm Square (Motion, Spacing): many copies moving against each other. Spacing spreads them from a unison out towards chords.
+- **Hard ones.** Square Sync (Freq 1, Freq 2) and Square 5th (5th Amt, P Width).
+- **FM ones.** Simple Fm and Harmonic Fm (Amount, Ratio), Fold Fm (Amount, Shape) and Squelch (Amount, Feedback).
+- **Rough and retro.** Noisy Shapes (Shape, Rough), Chip (Tone, Rate), Bitgrunge (Freq, Mult), Extratone (Pitch, Env Amount) and Tarp (Decay, Tone).
+- **Noise and nature.** Filtered Noise (Freq, Width), Noise Loop (Rate, Fade), Crackle (Density, Intensity), Rain (Tone, Rate) and Bubble (Density, Spread).
+- **Two special ones.** Chord (Shape, Inversion) plays four saws as a chord from one key. Shepard's Pi (Rate, Width) seems to rise or fall for ever.
+- **Scale-aware.** Some types are marked ♭♯ in the list. With Use Current Scale on, those follow the scale set in Live.
+
+## Filters
+
+- **One per engine.** A frequency knob, a type menu, and two controls that change with the type. On the default SVF 12dB they are Q, the resonance, and L-B-H-N.
+- **Ordinary filters.** SVF at 12 or 24 dB, whose L-B-H-N control slides from low-pass through band-pass and high-pass to notch, and several analogue-style low-pass and high-pass models.
+- **Dirty ones.** LP Crunch, Filther and Redux add distortion or bit-crushing as part of the filter.
+- **Effects as filters.** Phaser, Vowel, and two comb filters (Comb + and Comb −).
+- **EQ.** Eq Peak and Eq Notch, to boost or cut one band.
+- **Resonators.** Plate Resonator and Membrane Resonator ring like a struck object. <Hl>A noise oscillator into a resonator filter turns hiss into a pitched tone.</Hl> They are scale-aware too.
+
+## Envelopes and LFOs
+
+- **Amp envelope.** Attack, Decay, Sustain and Release for that engine's volume, each with a slope.
+- **Modulation envelope.** The same stages plus Initial, Peak and Final levels. It does nothing until you give it a target in the Matrix.
+- **Loop modes.** Trigger, Loop and AD Loop, for envelopes that ignore the note length or repeat.
+- **Link.** A button links the envelopes of the two engines, so you edit both at once.
+- **LFO 1.** The complex one. Its type menu has Basic Shapes, Ramp, Wander, Alternate, Euclid and Pulsate, with two knobs that change with the type. Rate is in hertz or synced.
+- **LFO 1 FX.** Two slots, FX1 and FX2, that change LFO 1's signal before it is used. The result is a separate source in the Matrix.
+- **LFO 2.** A simple one: Sine, Tri, Saw Up, Saw Down, Rectangle or Random S&H.
+
+## The Modulation Matrix
+
+- **Where.** The Matrix tab, or the expanded view for all of it.
+- **How modulation is assigned.** <Hl>Click the control you want to move, then drag up or down in its row under a source.</Hl> Sources run across; targets run down.
+- **Per engine.** The A and B buttons switch between the two engines' settings. Copy to A and Copy to B copy one engine's modulation to the other, and X clears it.
+- **Rows come and go.** A clicked control gets a row for the moment. It stays only if you give it an amount.
+- **MIDI and MPE tabs.** The same rows with other sources: Velocity, Pitch and Random, Pitch Bend, Press and Modulation Wheel, and for MPE Note Pitch Bend, Slide and Press.
+- **The first thing to try.** LFO 1 to an oscillator's first macro knob.
+
+## Mix, global and settings
+
+- **Mix.** A level and Pan for each engine. Tone cuts lows when turned up and highs when turned down.
+- **Drive.** Saturation after the two engines are mixed.
+- **Limit.** A limiter after Drive, to catch peaks.
+- **Poly or Mono.** With Legato in Mono. In Poly, a menu sets 2 to 12 voices.
+- **Stack.** Plays several copies of the whole synth per note. Heavy on the CPU.
+- **Spread.** Sets the range of a modulation source called Spread, which gives each stacked voice, or each note of a chord, a different value. It does nothing until you give Spread a target in the Matrix, for example Pan or the oscillator's cents.
+- **Use Current Scale.** A switch in the device's title bar. The oscillators follow Live's scale, and tuning moves in scale steps.
+- **Settings tab.** Beside the A and B tabs. Osc Key Tracking (off holds the oscillator on one note, for drones and percussion), Phase Reset, and Glide: Porta slides, Gliss steps, and Glide Time must be above zero to hear either.
+
+## Recipe: a two-layer pad
+
+1. **Start.** Load Meld's default sound.
+2. **Engine A.** Swarm Saw. Motion around a third, Spacing low so it stays one note.
+3. **Filter A.** SVF 12 dB, on the low-pass side, the filter's frequency around 1 to 2 kHz.
+4. **Engine B.** Basic Shapes near sine, one octave down. No filter needed.
+5. **Envelopes.** Link them. Attack 0.8 to 1.5 s, Sustain high, Release 2 to 3 s.
+6. **Movement.** Matrix, engine A: LFO 1 to Motion and a little to the filter's frequency. LFO 1 on Wander or a slow Basic Shapes sine.
+7. **Balance.** B's level lower than A's in the Mix. <Hl>A is the shimmer, B is the warmth under it.</Hl>
+
+## Recipe: a bass with an edge
+
+1. **Voice.** Mono, Legato on. In Settings, Porta with a short Glide Time.
+2. **Engine A.** Sub. Tone low for a clean sine. This is the weight; leave its filter off.
+3. **Engine B.** Fold Fm or Square Sync, at the same octave. This is the edge.
+4. **Filter B.** A low-pass with some drive, the filter's frequency around 400 to 900 Hz.
+5. **Modulation envelope B.** Attack 0, Decay 200 to 400 ms, Sustain low. In the Matrix, send it to B's first macro knob and to the filter's frequency.
+6. **Mix.** Raise B's Tone a little to keep its lows out of A's way. Add a little Drive.
+
+## Recipe: pitched rain
+
+1. **Engine A.** Rain. Set Rate for how dense the drops are.
+2. **Filter A.** Plate Resonator or Membrane Resonator. Play a few keys: the drops now ring at the note.
+3. **Scale.** Turn on Use Current Scale, and set a scale in Live, so the resonator stays in key.
+4. **Engine B.** Filtered Noise, quiet, with a slow LFO 2 on its Freq, for air.
+5. **Envelopes.** Slow Attack and long Release on both.
+6. **Use.** A bed under a breakdown. See the atmosphere layers in [Pads and atmosphere](/notes#pads-and-atmosphere).
+
+## Recipe: a chord stab from one key
+
+1. **Engine A.** Chord. Shape chooses the kind of chord; Inversion reorders its notes.
+2. **Filter A.** A 24 dB low-pass, the filter's frequency low.
+3. **Modulation envelope A.** Attack 0, Decay 200 to 300 ms, Sustain right down, sent to the filter's frequency in the Matrix.
+4. **Amp envelope A.** Attack 0, Decay about 400 ms, Sustain low, short Release.
+5. **Engine B.** Off, or a Sub an octave down for weight.
+6. **Careful.** Every key plays the same kind of chord, which will not always fit the key of the song. Check each note against [House chords](/notes#house-chords).
+
+## Tips and common mistakes
+
+- **Start with one engine.** Turn B off, make A sound right, then add B.
+- **Nothing moves.** Modulation envelope and the LFOs do nothing until they have an amount in the Matrix.
+- **I am editing the wrong engine.** Check the A and B buttons on the tab.
+- **Spread does nothing.** It is a modulation source. Give it a target in the Matrix.
+- **CPU.** Stack copies both engines for every note. Use it sparingly.
+- **Too loud.** Two engines add up. Balance them in the Mix before reaching for Limit.
+- **Where next.** The physical models, starting with [Electric](/notes#electric), or back to [Choosing a Live synth](/notes#choosing-a-live-synth).
