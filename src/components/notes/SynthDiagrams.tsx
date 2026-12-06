@@ -1,3 +1,11 @@
+/**
+ * @file src/components/notes/SynthDiagrams.tsx
+ * @author Asifur Rahman
+ * @description Small static diagrams for the synth notes: the signal path (oscillator, filter,
+ * envelope and the LFO) and the ADSR envelope panel. Exports `SignalPath`, `Envelope` and
+ * `EnvelopeStage`.
+ */
+
 import type { ReactNode } from 'react';
 
 const STAGES = [
@@ -51,6 +59,8 @@ export function Envelope({ children }: { children: ReactNode }) {
           viewBox="0 0 400 190"
           className="h-auto w-full"
         >
+          {/* A drawn shape, not computed: y 160 is silence and y 20 full level; the stages end at
+              x 90 (A), 160 (D), 290 (S, the key is held) and 390 (R). */}
           <path
             d="M10 160 L90 20 L160 80 L290 80 L390 160"
             fill="none"
@@ -97,6 +107,7 @@ export function Envelope({ children }: { children: ReactNode }) {
   );
 }
 
+/** One stage in the ADSR panel: its name as a `<dt>`, what it does as a `<dd>`. */
 export function EnvelopeStage({ name, children }: { name: string; children: ReactNode }) {
   return (
     <div>

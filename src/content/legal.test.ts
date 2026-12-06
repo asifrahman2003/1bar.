@@ -1,3 +1,11 @@
+/**
+ * @file src/content/legal.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `src/content/legal.ts`: the Privacy page lists exactly the files that
+ * use browser storage (found by scanning `src/`), and every info page has a route, title, intro and
+ * blocks.
+ */
+
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';

@@ -1,3 +1,10 @@
+/**
+ * @file src/components/chords/LoopVoicing.tsx
+ * @author Asifur Rahman
+ * @description Smooth voicing for the chord loop: the notes each loop chord plays, the toggle, and
+ * a keyboard view. Exports `useNoteName`, `chordBefore`, `VoicedNotes`, `VoicingToggle`,
+ * `LoopKeyboard` and `LOOP_KEYBOARD_ID`.
+ */
 'use client';
 
 import { useMemo, useState } from 'react';
@@ -15,6 +22,7 @@ import { useLoop, useLoopNotes } from './useLoop';
 /** Note name for a MIDI note, spelled for the key ("F♯", not "G♭" in G major). */
 export function useNoteName(): (midi: number) => string {
   const { root, scale, names } = useKey();
+  // Look up by pitch class, so the scale's spelling works in every octave.
   return useMemo(() => {
     const byPc = new Map(scale.intervals.map((iv, i) => [pc(root + iv), names[i]!]));
     return (midi: number) => byPc.get(pc(midi)) ?? '?';

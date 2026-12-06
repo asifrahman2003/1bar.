@@ -1,5 +1,7 @@
 /**
- * Loop length and grid resolution for the step grids (drum sequencer, melody sketch).
+ * @file src/theory/grid.ts
+ * @author Asifur Rahman
+ * @description Loop length and grid resolution for the step grids (drum sequencer, melody sketch).
  *
  * Everything is stored in 16th steps, 16 to a 4/4 bar. A loop is 1–4 bars, so
  * a row holds 16 × bars steps. The grid (1/8 or 1/16) is only the resolution
@@ -7,6 +9,7 @@
  * 2, 4 …), and notes on the other 16ths stay in the data and keep playing.
  */
 
+/** 16th steps in one 4/4 bar. */
 export const STEPS_PER_BAR = 16;
 
 export const BAR_CHOICES = [1, 2, 3, 4] as const;
@@ -34,6 +37,7 @@ export const stepsPerCell = (res: GridRes): number => STEPS_PER_BAR / res;
 export function loopIndex(bar: number, step: number, bars: number): number {
   const len = STEPS_PER_BAR * Math.max(1, Math.floor(bars));
   const abs = bar * STEPS_PER_BAR + step;
+  // The double modulo keeps the index in range for negative steps too.
   return ((abs % len) + len) % len;
 }
 

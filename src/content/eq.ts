@@ -1,15 +1,17 @@
-import type { EqBand, EqType, SpectrumModel } from '@/theory/eq';
-import { FREQ_BANDS } from './synths';
-
-/*
- * Data for the drawings in the "EQ in depth" note: what each frequency band sounds like, where
- * each part of a track sits, six worked EQ settings and a map of EQ Eight's controls.
+/**
+ * @file src/content/eq.ts
+ * @author Asifur Rahman
+ * @description Data for the drawings in the "EQ in depth" note: what each frequency band sounds
+ * like, where each part of a track sits, six worked EQ settings and a map of EQ Eight's controls.
  *
  * Frequencies are conventions, not laws: every figure here is a range or a starting point to
  * adjust by ear. The band names and edges are the Synths page's (`FREQ_BANDS`), so the site has
  * one frequency map. EQ Eight's control names were checked against the Live 12 manual, "Live
  * Audio Effect Reference", and its pictures of the device.
  */
+
+import type { EqBand, EqType, SpectrumModel } from '@/theory/eq';
+import { FREQ_BANDS } from './synths';
 
 /** 55 → "55 Hz", 3500 → "3.5 kHz". */
 export function formatHz(hz: number): string {
@@ -68,6 +70,7 @@ export const EQ_EIGHT_DEFAULT: readonly { type: EqType; on: boolean }[] = [
 
 export interface BandGuide {
   name: string;
+  /** Band edges in hertz, copied from `FREQ_BANDS`. */
   lo: number;
   hi: number;
   color: string;

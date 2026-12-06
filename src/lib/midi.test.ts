@@ -1,3 +1,12 @@
+/**
+ * @file src/lib/midi.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `midi`: variable-length quantities, the file header, tempo
+ * and note events, event order, drum, chord-loop and melody notes, multi-bar clips and file
+ * names.
+ *
+ * Some tests read the bytes back, so they check the file format, not just the note lists.
+ */
 import { describe, expect, it } from 'vitest';
 import {
   GM_DRUMS,

@@ -1,3 +1,11 @@
+/**
+ * @file src/content/stabs.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `src/content/stabs.ts`: the stab rows stay inside one bar with unique
+ * ids, the off-beat stabs fall between the kicks, and `stepPosition` writes positions as Live does
+ * (1.1.1).
+ */
+
 import { describe, expect, it } from 'vitest';
 import { STAB_ROWS, stepPosition } from './stabs';
 

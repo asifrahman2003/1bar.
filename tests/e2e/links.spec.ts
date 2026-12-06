@@ -1,10 +1,12 @@
-import { expect, test, type Page } from '@playwright/test';
-
 /**
- * Every internal link lands where it should: a page link opens at the top, and a
- * #section link puts its section just below the sticky header (also on direct loads),
- * even when content above it changes size while the page settles.
+ * @file tests/e2e/links.spec.ts
+ * @author Asifur Rahman
+ * @description End-to-end tests for internal links. Every internal link lands where it should:
+ * a page link opens at the top, and a #section link puts its section just below the sticky
+ * header (also on direct loads), even when content above it changes size while the page settles.
  */
+
+import { expect, test, type Page } from '@playwright/test';
 
 const ROUTES = [
   '/',
@@ -46,6 +48,7 @@ for (const width of [1440, 390]) {
   test(`every internal link lands at the top or on its section (${width}px)`, async ({ page }) => {
     test.setTimeout(240_000);
     await page.setViewportSize({ width, height: 900 });
+    // Reduced motion turns off smooth scrolling and reveals, so positions settle sooner.
     await page.emulateMedia({ reducedMotion: 'reduce' });
 
     // Collect each distinct internal link once, with a page it appears on.
@@ -66,11 +69,14 @@ for (const width of [1440, 390]) {
     const problems: string[] = [];
     for (const [key, { src, href }] of links) {
       await page.goto(src);
+      // Start a little way down, so "opened at the top" is a real check and not the default.
       await page.evaluate(() => window.scrollTo(0, 400));
       await page
         .locator(`main a[href="${href}"], footer a[href="${href}"]`)
         .first()
         .evaluate((a: HTMLElement) => a.click());
+      // A fixed wait: the scroll position can move after the URL changes (scroll reset, content
+      // above the target growing), so there is no single event to wait for.
       await page.waitForTimeout(1000);
       if (!key.includes('#')) {
         const y = await page.evaluate(() => window.scrollY);
@@ -103,6 +109,7 @@ for (const width of [1440, 390]) {
 test('opening a URL with a #section lands on it after the page settles', async ({ page }) => {
   for (const url of ['/chords#melody', '/drums#gridbasics', '/notes#decibels-and-headroom']) {
     await page.goto(url);
+    // Let late content above the target settle, so this checks where the section ends up.
     await page.waitForTimeout(1500);
     const r = await hashLanding(page);
     expect(r.found, url).toBe(true);

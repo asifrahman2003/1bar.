@@ -1,3 +1,11 @@
+/**
+ * @file src/content/drumPatterns.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `src/content/drumPatterns.ts`: every drum style has valid steps (0 to
+ * 15, unique, in order) on all seven rows, sensible kicks, claps, percs and shakers, and
+ * `patternToHits` repeats it across bars.
+ */
+
 import { describe, expect, it } from 'vitest';
 import { DRUM_PATTERNS, DRUM_ROWS, DRUM_ROW_IDS, patternToHits } from './drumPatterns';
 

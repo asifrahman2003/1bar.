@@ -1,3 +1,9 @@
+/**
+ * @file src/components/chords/LoopBuilder.tsx
+ * @author Asifur Rahman
+ * @description The loop builder panel on the Chords page. Exports `LoopBuilder`, plus `LoopButton`
+ * and `BeatLabels`, which the melody sketch and the chords-on-the-grid lesson reuse.
+ */
 'use client';
 
 import { useState, type CSSProperties, type ReactNode } from 'react';
@@ -54,8 +60,10 @@ export function LoopBuilder() {
   const running = mode === 'loop';
   const len = degrees.length;
   const rhythm = CHORD_RHYTHMS[rhythmIndex]!;
+  // Which chord and bar are sounding, from the transport's playhead; -1 while stopped.
   const nowChord = running && step >= 0 && len ? chordIndexAt(bar, step, changeEvery, len) : -1;
   const barNow = running && step >= 0 ? bar : -1;
+  // The bar map shows eight bars at a time and pages along with the playhead.
   const firstBar = barNow < 0 ? 0 : barNow - (barNow % 8);
   const change = CHANGE_OPTIONS.find((c) => c.steps === changeEvery) ?? CHANGE_OPTIONS[1]!;
   const bars = loopBars(len, changeEvery);

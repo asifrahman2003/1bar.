@@ -1,3 +1,10 @@
+/**
+ * @file tests/e2e/rhythm.spec.ts
+ * @author Asifur Rahman
+ * @description End-to-end tests that rhythm content lives where it is used: Chords on the grid is
+ * on the Chords page and feeds the loop builder, and syncopation can go on the clap row.
+ */
+
 import { expect, test } from '@playwright/test';
 
 test.describe('rhythm lives where it is used', () => {

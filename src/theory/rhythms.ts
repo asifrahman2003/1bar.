@@ -1,3 +1,10 @@
+/**
+ * @file src/theory/rhythms.ts
+ * @author Asifur Rahman
+ * @description Preset one-bar chord rhythms and the "Change chord every" options, in 16th steps,
+ * plus a helper to draw a rhythm as hit, held and rest cells.
+ */
+
 export interface ChordRhythm {
   name: string;
   /** 16th steps in the bar where the chord is struck. */
@@ -7,6 +14,7 @@ export interface ChordRhythm {
   note: string;
 }
 
+/** The preset one-bar chord rhythms offered on the Chords page. */
 export const CHORD_RHYTHMS: readonly ChordRhythm[] = [
   {
     name: 'Held',
@@ -41,6 +49,7 @@ export const CHORD_RHYTHMS: readonly ChordRhythm[] = [
   },
 ];
 
+/** One "Change chord every" choice: its length in 16th steps, its label and a note on its feel. */
 export interface ChangeOption {
   steps: number;
   label: string;

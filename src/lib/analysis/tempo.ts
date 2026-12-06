@@ -1,14 +1,18 @@
 /**
- * Tempo: a spectral-flux onset envelope, its autocorrelation, and a comb over 70–180 BPM
- * that prefers 115–135 BPM (most dance music). Also finds where the beats fall.
+ * @file src/lib/analysis/tempo.ts
+ * @author Asifur Rahman
+ * @description Tempo: a spectral-flux onset envelope, its autocorrelation, and a comb over
+ * 70–180 BPM that prefers 115–135 BPM (most dance music). Also finds where the beats fall.
  */
 import { PowerSpectrum, nextPowerOfTwo } from './fft';
 
+/** The tempo range searched, in BPM. */
 export const BPM_MIN = 70;
 export const BPM_MAX = 180;
 /** The range a dance-music track most likely sits in. */
 export const PREFERRED: readonly [number, number] = [115, 135];
 
+/** The onset strength over time, sampled at `rate` frames per second. */
 export interface OnsetEnvelope {
   env: Float32Array;
   /** Envelope frames per second. */
@@ -25,6 +29,7 @@ export function onsetEnvelope(
   sampleRate: number,
   onProgress?: (fraction: number) => void,
 ): OnsetEnvelope {
+  // A hop of 10 ms gives 100 envelope frames per second.
   const hop = Math.max(1, Math.round(sampleRate / 100));
   const size = nextPowerOfTwo(sampleRate * 0.02); // about 21 ms
   const ps = new PowerSpectrum(size);
@@ -37,6 +42,8 @@ export function onsetEnvelope(
     const p = ps.compute(mono, f * hop);
     let flux = 0;
     for (let k = 1; k < maxBin; k++) {
+      // Log-compressed magnitude, so quiet onsets count as well as loud ones. Only rises count
+      // (half-wave rectified): a note starting, not one fading.
       const v = Math.log1p(1000 * Math.sqrt(p[k]!));
       const d = v - prev[k]!;
       if (f > 0 && d > 0) flux += d;
@@ -47,6 +54,7 @@ export function onsetEnvelope(
   }
   // Subtract a 0.5 s moving average, keep what pokes above it.
   const env = new Float32Array(count);
+  // 25 frames either side at 100 frames per second: a 0.5 s window.
   const half = 25;
   let run = 0;
   let lo = 0;
@@ -81,6 +89,7 @@ export function autocorrelate(x: Float32Array, maxLag: number): Float64Array {
   for (let lag = 0; lag <= maxLag && lag < n; lag++) {
     let s = 0;
     for (let i = 0; i + lag < n; i++) s += d[i]! * d[i + lag]!;
+    // Divide by the number of products, not n, so long lags are not penalised (unbiased).
     ac[lag] = s / (n - lag);
   }
   const zero = ac[0]! || 1;
@@ -88,6 +97,7 @@ export function autocorrelate(x: Float32Array, maxLag: number): Float64Array {
   return ac;
 }
 
+/** The autocorrelation at a fractional lag, linearly interpolated. */
 const at = (ac: Float64Array, lag: number): number => {
   const i = Math.floor(lag);
   const a = ac[i] ?? 0;
@@ -113,9 +123,11 @@ function comb(ac: Float64Array, rate: number, bpm: number, beats: number): numbe
 export function tempoPrior(bpm: number): number {
   const [lo, hi] = PREFERRED;
   const oct = bpm < lo ? Math.log2(lo / bpm) : bpm > hi ? Math.log2(bpm / hi) : 0;
+  // Standard deviation 0.35 octaves: a tempo an octave outside the range scores about 0.017.
   return Math.exp(-0.5 * (oct / 0.35) ** 2);
 }
 
+/** The tempo estimate. `bpm` is 0 when the track is too short to tell. */
 export interface TempoResult {
   bpm: number;
   /** 0–1: how clearly the beat stands out. */
@@ -125,6 +137,7 @@ export interface TempoResult {
 }
 
 /** Doubling and halving, kept to one decimal, for the ×2 and ÷2 buttons. */
+// × 2 then round to tenths is round(bpm × 20) / 10; ÷ 2 likewise is round(bpm × 5) / 10.
 export const doubleTempo = (bpm: number): number => Math.round(bpm * 20) / 10;
 export const halveTempo = (bpm: number): number => Math.round(bpm * 5) / 10;
 
@@ -132,6 +145,7 @@ export const halveTempo = (bpm: number): number => Math.round(bpm * 5) / 10;
 export function beatPhase(env: Float32Array, period: number): number {
   let best = 0;
   let bestScore = -1;
+  // Try offsets a quarter of a frame (2.5 ms) apart, sampling the envelope between frames.
   for (let phi = 0; phi < period; phi += 0.25) {
     let s = 0;
     for (let t = phi; t < env.length - 1; t += period) {
@@ -191,5 +205,6 @@ export function estimateTempo({ env, rate }: OnsetEnvelope): TempoResult {
   return { bpm, confidence, firstBeat: beatPhase(env, period) / rate };
 }
 
+/** A word for a tempo confidence (0–1). */
 export const tempoConfidenceLabel = (c: number): 'High' | 'Medium' | 'Low' =>
   c >= 0.6 ? 'High' : c >= 0.3 ? 'Medium' : 'Low';

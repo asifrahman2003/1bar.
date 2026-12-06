@@ -1,3 +1,10 @@
+/**
+ * @file src/audio/gridDemo.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `gridDemo`: grid timing (bar and step lengths, triplets,
+ * beat positions), the events on each step for grid, chord-rhythm and percussion demos, and the
+ * playhead.
+ */
 import { describe, expect, it } from 'vitest';
 import {
   barSeconds,

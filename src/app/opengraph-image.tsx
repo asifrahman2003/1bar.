@@ -1,6 +1,15 @@
+/**
+ * @file src/app/opengraph-image.tsx
+ * @author Asifur Rahman
+ * @description The link-preview image for the whole site, drawn as a 1200x630 PNG: the `1bar.`
+ * wordmark, one bar of a house beat as coloured steps, and the tagline.
+ */
+
 import { ImageResponse } from 'next/og';
 import { SITE } from '@/content/site';
 
+// File-convention exports: Next.js finds this file by its name, generates the PNG and adds
+// the og:image tags (with this alt text and size) to every page.
 export const alt = `${SITE.wordmark} ${SITE.tagline}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
@@ -16,6 +25,8 @@ const ROWS = [
 ];
 
 export default function OpengraphImage() {
+  // ImageResponse (Satori) supports a subset of CSS: only flex layout, so every element with
+  // children sets display: flex, and colours are literal values, not CSS variables.
   return new ImageResponse(
     <div
       style={{

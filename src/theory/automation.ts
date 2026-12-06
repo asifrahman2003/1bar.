@@ -1,5 +1,7 @@
 /**
- * Automation shapes as pure functions of time.
+ * @file src/theory/automation.ts
+ * @author Asifur Rahman
+ * @description Automation shapes as pure functions of time.
  *
  * A shape takes a position from 0 (the start) to 1 (the end) and returns a
  * level from 0 (the bottom of the lane) to 1 (the top). The drawings on the
@@ -43,6 +45,7 @@ export const earlyRush: ShapeFn = (t) => 1 - (1 - clamp01(t)) ** 3;
 /** Slow, fast in the middle, slow again. */
 export const sCurve: ShapeFn = (t) => {
   const x = clamp01(t);
+  // Smootherstep, 6x⁵ − 15x⁴ + 10x³: flat at both ends.
   return x * x * x * (x * (x * 6 - 15) + 10);
 };
 

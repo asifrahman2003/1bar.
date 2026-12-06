@@ -1,10 +1,7 @@
-import { getAudioContext, masterBus } from './context';
-import { chordStab, clap, closedHat, kick, noiseHit, openHat } from './voices';
-import type { Chord } from '@/theory/chords';
-import type { DrumRow } from '@/content/drumPatterns';
-
 /**
- * The 4×4 pads in the Home hero, ported from the prototype's renderVals():
+ * @file src/audio/homePads.ts
+ * @author Asifur Rahman
+ * @description The 4×4 pads in the Home hero, ported from the prototype's renderVals():
  *
  * - row 1: scale notes 1, 3, 5 and the octave;
  * - row 2: four chords from the key (i VI III VII in minor, I V vi IV in major);
@@ -13,14 +10,21 @@ import type { DrumRow } from '@/content/drumPatterns';
  *
  * Every pad is a one-shot, so nothing here claims playback.
  */
+import { getAudioContext, masterBus } from './context';
+import { chordStab, clap, closedHat, kick, noiseHit, openHat } from './voices';
+import type { Chord } from '@/theory/chords';
+import type { DrumRow } from '@/content/drumPatterns';
 
+/** The drum sounds a pad can play. */
 export type PadVoice = 'hat' | 'open' | 'clap' | 'rim' | 'kick';
 
+/** What a pad plays: notes (a chord or one note), a drum hit, or nothing. */
 export type PadSound =
   | { kind: 'notes'; midis: readonly number[]; dur: number }
   | { kind: 'drum'; voice: PadVoice }
   | { kind: 'none' };
 
+/** One pad in the grid. */
 export interface Pad {
   label: string;
   /** 0–3, top to bottom. Picks the pad colour. */
@@ -53,6 +57,7 @@ export function buildPads(
 ): Pad[] {
   const n = intervals.length;
   const has = n === 7 && chords.length === 7;
+  // A major third (4 semitones) from root to third marks a major key.
   const isMajor = has && intervals[2]! - intervals[0]! === 4;
   const degrees: readonly number[] = has
     ? isMajor
@@ -63,6 +68,7 @@ export function buildPads(
   const noteMidi = (i: number) => 60 + rootPc + (i < n ? intervals[i]! : 12);
 
   const pads: Pad[] = [];
+  // Degrees 1, 3, 5 and the octave (index n is one past the last scale note).
   for (const r of [0, 2, 4, n]) {
     const i = Math.min(r, n);
     pads.push({
@@ -111,6 +117,7 @@ export function playPad(pad: Pad): void {
     else if (s.voice === 'hat') closedHat(ac, t, 1, out);
     else if (s.voice === 'open') openHat(ac, t, 1, out);
     else if (s.voice === 'clap') clap(ac, t, 1, out);
+    // Rim: a very short, bright band of noise.
     else noiseHit(ac, t, 'bandpass', 3200, 0.04, 0.6, out);
   }
 }

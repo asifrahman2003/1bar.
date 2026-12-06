@@ -1,6 +1,8 @@
 /**
- * Compares your bounce with the reference after matching loudness, band by band, and
- * turns the differences into plain rules with a Live move for each.
+ * @file src/lib/analysis/compare.ts
+ * @author Asifur Rahman
+ * @description Compares your bounce with the reference after matching loudness, band by band,
+ * and turns the differences into plain rules with a Live move for each.
  */
 import { isRelative, type KeyGuess } from './key';
 
@@ -8,6 +10,7 @@ import { isRelative, type KeyGuess } from './key';
 export interface CompareSide {
   /** Integrated loudness in LUFS. */
   lufs: number;
+  /** True peak in dBTP. */
   truePeak: number;
   /** Power per frequency-map band in dB, in FREQ_BANDS order (Sub … Air). */
   bands: readonly number[];
@@ -29,8 +32,10 @@ export const GROUPS = [
   { id: 'air', bands: [6], range: '6–20 kHz' },
 ] as const;
 
+/** One of the band groups in `GROUPS`. */
 export type GroupId = (typeof GROUPS)[number]['id'];
 
+/** One finding, as data; the page turns each kind into plain words and a Live move. */
 export type Rule =
   | { kind: 'loudness'; diff: number }
   | { kind: 'band'; group: GroupId; range: string; diff: number }
@@ -44,16 +49,18 @@ export type Rule =
       relative: boolean;
     };
 
+/** The result of `compare()`. */
 export interface Comparison {
   /** Bounce minus reference per band, in dB, after loudness matching. */
   bandDiffs: number[];
   rules: Rule[];
 }
 
+/** Adds levels in dB as powers (not as dB), then converts back: two equal bands sum to +3 dB. */
 const powerSum = (dbs: readonly number[]): number =>
   10 * Math.log10(dbs.reduce((a, d) => a + Math.pow(10, d / 10), 0));
 
-/** True when the difference is big enough to mention. */
+/** True when the difference is too small to mention. */
 export const isClose = (diff: number): boolean => Math.abs(diff) < CLOSE_DB;
 
 /**
@@ -68,6 +75,7 @@ export function rolloffEarlier(
 ): number | null {
   const refPeak = Math.max(...ref.db);
   let from: number | null = null;
+  // Walk down from the top; the first bin where the bounce is no longer 3 dB under ends the run.
   for (let i = ref.freqs.length - 1; i >= 0; i--) {
     const f = ref.freqs[i]!;
     if (f < 4000) break;
@@ -77,7 +85,8 @@ export function rolloffEarlier(
     if (d > -3) break;
     from = f;
   }
-  // Only call it a roll-off if it covers a real stretch (more than a third of an octave below 16 kHz).
+  // Only call it a roll-off if it covers a real stretch (more than a third of an octave below
+  // 16 kHz).
   return from !== null && from < 16000 / Math.pow(2, 1 / 3) ? from : null;
 }
 
@@ -99,6 +108,7 @@ export function compare(ref: CompareSide, bounce: CompareSide): Comparison {
   const hz = rolloffEarlier(ref.spectrum, bounce.spectrum, offset);
   if (hz !== null) rules.push({ kind: 'rolloff', hz });
 
+  // -1 dBTP is the usual ceiling for streaming, so lossy encoding does not clip.
   if (bounce.truePeak > -1) rules.push({ kind: 'truePeak', dbtp: bounce.truePeak });
 
   if (ref.bpm > 0 && bounce.bpm > 0 && Math.abs(ref.bpm - bounce.bpm) >= 0.5) {

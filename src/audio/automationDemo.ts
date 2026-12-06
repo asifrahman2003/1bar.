@@ -1,10 +1,8 @@
-import { getAudioContext, masterBus } from './context';
-import { claimPlayback, releasePlayback } from './exclusive';
-import { sampleShape, type ShapeFn } from '@/theory/automation';
-import { useTransport } from '@/store/transport';
-
 /**
- * The "Hear it" player for the automation shapes on the Arrange page.
+ * @file src/audio/automationDemo.ts
+ * @author Asifur Rahman
+ * @description The "Hear it" player for the automation shapes on the Arrange page, plus the pure
+ * maths that turns a shape into an AudioParam curve.
  *
  * It holds one saw chord for two bars at the site tempo and lets the shape
  * drive one control: the cutoff of a low-pass filter, or the volume. A soft
@@ -14,6 +12,10 @@ import { useTransport } from '@/store/transport';
  * The whole curve is written onto the AudioParam up front, on the audio clock.
  * Nothing is timed with setTimeout except the clean-up at the end.
  */
+import { getAudioContext, masterBus } from './context';
+import { claimPlayback, releasePlayback } from './exclusive';
+import { sampleShape, type ShapeFn } from '@/theory/automation';
+import { useTransport } from '@/store/transport';
 
 // ---------------------------------------------------------------------------
 // Pure maths
@@ -38,10 +40,10 @@ export const CUTOFF_MAX = 7000;
 /** Where the filter sits when the shape drives the volume instead. */
 export const CUTOFF_OPEN = 2400;
 
-/** Gap between the click and the first sound. */
+/** Gap between the click and the first sound, in seconds. */
 export const LEAD = 0.06;
 
-/** How long the last kick rings after the two bars. */
+/** How long the last kick rings after the two bars, in seconds. */
 export const TAIL = 0.45;
 
 /** The chord: A minor 7 (A1 A2 C3 E3 G3 in Live's octave numbers). */
@@ -76,6 +78,7 @@ export function shapeProgress(now: number, start: number, seconds: number): numb
   return f > 1 ? null : f;
 }
 
+/** Equal temperament: MIDI 69 is A at 440 Hz, and each semitone is a factor of 2^(1/12). */
 const midiHz = (midi: number): number => 440 * 2 ** ((midi - 69) / 12);
 
 // ---------------------------------------------------------------------------
@@ -176,6 +179,7 @@ export function startAutomationDemo(id: string, fn: ShapeFn, target: AutomationT
     const curve = automationCurve(fn, target);
     const first = curve[0] ?? 0;
     if (target === 'filter') {
+      // Set the first value now too: the curve only takes over at `start`.
       filter.frequency.value = first;
       filter.frequency.setValueCurveAtTime(curve, start, seconds);
       level.gain.value = 1;
@@ -192,12 +196,14 @@ export function startAutomationDemo(id: string, fn: ShapeFn, target: AutomationT
     pad.gain.linearRampToValueAtTime(0, end + 0.06);
 
     for (const midi of DEMO_CHORD) {
+      // Two saws per note, 12 cents apart, for a wider, chorused sound.
       for (const cents of [-6, 6]) {
         const osc = ac.createOscillator();
         const amp = ac.createGain();
         osc.type = 'sawtooth';
         osc.frequency.value = midiHz(midi);
         osc.detune.value = cents;
+        // Ten oscillators sum together, so each one is quiet.
         amp.gain.value = 0.05;
         osc.connect(amp);
         amp.connect(filter);
@@ -221,6 +227,7 @@ export function startAutomationDemo(id: string, fn: ShapeFn, target: AutomationT
       endTimer = null;
       if (run === current) stopAutomationDemo();
     },
+    // Milliseconds: the lead-in, the shape and the last kick's tail.
     (LEAD + seconds + TAIL) * 1000,
   );
   emit();

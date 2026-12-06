@@ -1,6 +1,15 @@
+/**
+ * @file src/store/synth.ts
+ * @author Asifur Rahman
+ * @description Zustand store for the Synths page synth: every parameter in `SynthParams` plus
+ * actions to set a knob, apply a preset or reset. `synthParams()` returns the plain parameters for
+ * the audio code.
+ */
+
 import { create } from 'zustand';
 import { DEFAULT_SYNTH, type SynthParams } from '@/theory/synth';
 
+/** The numeric parameters a knob or slider sets. */
 export type SynthKnob =
   | 'cut'
   | 'res'

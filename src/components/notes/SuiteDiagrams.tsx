@@ -1,12 +1,13 @@
+/**
+ * @file src/components/notes/SuiteDiagrams.tsx
+ * @author Asifur Rahman
+ * @description The "What Live Suite adds" note: a map of the Suite-only devices by the job they do,
+ * and a card for each one with what it is, what to try first and the Live Standard route. Both read
+ * `src/content/suite.ts`, which a test keeps in step with the Suite list in `editions.ts`.
+ */
+
 import { SUITE_GUIDE_WITH_STANDARD, SUITE_JOBS, type SuiteKind } from '@/content/suite';
 import { Caption, Figure, Name } from './figureKit';
-
-/*
- * The "What Live Suite adds" note: a map of the Suite-only devices by the job they do, and a
- * card for each one with what it is, what to try first and the Live Standard route.
- * Both read `src/content/suite.ts`, which a test keeps in step with the Suite list in
- * `editions.ts`.
- */
 
 const JOB_COLOR: Readonly<Record<(typeof SUITE_JOBS)[number], string>> = {
   'New synth sounds': 'var(--color-amber)',

@@ -1,4 +1,9 @@
-/** Copy and data for the Drums page, ported word for word from reference/prototype/Drums.dc.html. */
+/**
+ * @file src/content/drums.ts
+ * @author Asifur Rahman
+ * @description Copy and data for the Drums page, ported word for word from
+ * reference/prototype/Drums.dc.html.
+ */
 
 import { DRUM_ROWS, DRUM_ROW_IDS, type DrumRow } from './drumPatterns';
 
@@ -147,7 +152,7 @@ export const GRID_OPTIONS: readonly GridOption[] = [
   },
 ];
 
-/** The grid the demo opens on (1/16). */
+/** The grid the demo opens on (1/16): an index into `GRID_OPTIONS`. */
 export const DEFAULT_GRID = 2;
 
 export const GRID_PANEL = { title: 'The grid', play: 'Hear two bars' };

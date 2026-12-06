@@ -1,3 +1,11 @@
+/**
+ * @file src/lib/analysis/analyse.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `analyse`: a whole synthetic track end to end (tempo,
+ * loudness, bands and sections) and mixing channels to mono.
+ *
+ * Inputs are synthetic signals from `testSignals.ts`, so the expected answers are known.
+ */
 import { describe, expect, it } from 'vitest';
 import { analyse, mixToMono } from './analyse';
 import { partsSignal } from './testSignals';

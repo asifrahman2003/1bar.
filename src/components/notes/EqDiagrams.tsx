@@ -1,3 +1,13 @@
+/**
+ * @file src/components/notes/EqDiagrams.tsx
+ * @author Asifur Rahman
+ * @description Drawings for the "EQ in depth" note. Every curve is computed from the biquad filters
+ * in `src/theory/eq.ts`, so a band drawn at 300 Hz, −4 dB, Q 1.4 is what that setting does.
+ *
+ * The displays are HTML with a stretched SVG inside: the curves scale with the box, while the
+ * axis labels and the band dots stay at the site's own text sizes at 375px and at 1440px.
+ */
+
 import type { ReactNode } from 'react';
 import {
   BAND_GUIDE,
@@ -34,14 +44,6 @@ import {
 } from '@/theory/eq';
 import { Caption, Figure, Name, Tiny, logHz } from './figureKit';
 
-/*
- * Drawings for the "EQ in depth" note. Every curve is computed from the biquad filters in
- * `src/theory/eq.ts`, so a band drawn at 300 Hz, −4 dB, Q 1.4 is what that setting does.
- *
- * The displays are HTML with a stretched SVG inside: the curves scale with the box, while the
- * axis labels and the band dots stay at the site's own text sizes at 375px and at 1440px.
- */
-
 /* ------------------------------------------------------------------ words */
 
 const spokenHz = (hz: number) =>
@@ -67,6 +69,7 @@ const spokenBand = (band: ExampleBand, i: number) =>
 
 /** The SVG's own units. It is stretched to its box, so only the proportions matter. */
 const VB = { w: 1000, h: 400 } as const;
+// 261 frequencies spaced evenly on the log axis, one per drawn point of every curve.
 const FREQS = logFrequencies(260);
 const xOf = (f: number) => logHz(f) * VB.w;
 const pct = (f: number) => `${(logHz(f) * 100).toFixed(2)}%`;
@@ -94,6 +97,8 @@ const areaPath = (gain: (f: number) => number, r: DbRange) =>
 const SPECTRUM_RANGE: DbRange = { top: -4, bottom: -76 };
 
 /** Steps inside one drawn point. An analyser shows the loudest thing in each pixel. */
+// Neighbouring points differ by a factor of 1000 ** (1 / 260), so these sit at ±1/8 and ±3/8
+// of the way to the next point.
 const SUB_STEPS = [-0.375, -0.125, 0.125, 0.375].map((k) => Math.pow(1000, k / 260));
 
 function spectrumPath(level: (f: number) => number, close: boolean): string {

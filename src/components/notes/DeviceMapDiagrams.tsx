@@ -1,14 +1,18 @@
+/**
+ * @file src/components/notes/DeviceMapDiagrams.tsx
+ * @author Asifur Rahman
+ * @description A map of one Live synth: its sections as numbered boxes in roughly the places they
+ * sit in the device, with the real control names, and a legend that says what each section does,
+ * why you would touch it and when.
+ *
+ * It is a schematic in the site's own style, not a copy of the device. On a narrow screen the boxes
+ * stack in reading order. Data: `content/deviceMaps.ts`.
+ */
+
 import type { CSSProperties } from 'react';
 import { deviceMap } from '@/content/deviceMaps';
 import { biquadMagnitude, logPosition } from '@/theory/synth';
 import { Caption, Figure, Name, Pane, SMALL, Tiny } from './figureKit';
-
-/*
- * A map of one Live synth: its sections as numbered boxes in roughly the places they sit in
- * the device, with the real control names, and a legend that says what each section does, why
- * you would touch it and when. It is a schematic in the site's own style, not a copy of the
- * device. On a narrow screen the boxes stack in reading order. Data: `content/deviceMaps.ts`.
- */
 
 const Num = ({ n }: { n: number }) => (
   <span className="flex size-[18px] flex-none items-center justify-center rounded-[3px] bg-amber font-mono text-[11px] leading-none font-bold text-bg">

@@ -1,3 +1,10 @@
+/**
+ * @file tests/e2e/home.spec.ts
+ * @author Asifur Rahman
+ * @description End-to-end tests for the home page: the sixteen pads, the hero beat, the process
+ * stages and the lesson cards and links.
+ */
+
 import { expect, test } from '@playwright/test';
 
 test.describe('home', () => {

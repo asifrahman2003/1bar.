@@ -1,3 +1,9 @@
+/**
+ * @file src/components/motion/MotionProvider.tsx
+ * @author Asifur Rahman
+ * @description Wraps the app in Motion's MotionConfig so every Motion animation respects the
+ * visitor's reduced-motion setting. Exports MotionProvider.
+ */
 'use client';
 
 import { MotionConfig } from 'motion/react';

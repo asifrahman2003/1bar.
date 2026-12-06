@@ -1,3 +1,12 @@
+/**
+ * @file src/audio/synth.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `synth`: how a voice is built from the controls (detune,
+ * sub, filter envelope, key tracking, LFO sync), live changes to a sounding note, release, and
+ * silencing the loop's notes.
+ *
+ * The AudioContext is a fake that remembers every node, so the tests can look inside a voice.
+ */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 /* A tiny fake AudioContext that remembers every node, so the tests can look inside a voice. */
@@ -47,6 +56,8 @@ const fakeAc = {
   createConstantSource: make(made.constant),
 };
 
+// vi.mock is hoisted, but its factory only runs on first import. The modules under test are
+// loaded with `await import()` after the fakes above exist, so the factory can return them.
 vi.mock('./context', () => ({
   getAudioContext: () => fakeAc,
   masterBus: () => node(),

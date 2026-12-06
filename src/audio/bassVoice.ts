@@ -1,6 +1,13 @@
+/**
+ * @file src/audio/bassVoice.ts
+ * @author Asifur Rahman
+ * @description Synthesised bass sounds: the list of sounds shown in the UI (`BASS_SOUNDS`),
+ * a dedicated bass bus, a sidechain-style `duck()`, and `bassNote()` to play one note.
+ */
 import { midiToFreq } from '@/theory/notes';
 import { masterBus } from './context';
 
+/** The bass sounds, in the order `bassNote()` indexes them, with a one-line description each. */
 export const BASS_SOUNDS = [
   {
     name: 'Sub',
@@ -39,6 +46,7 @@ export function bassBus(ac: BaseAudioContext): GainNode {
 
 /** Dips the bass bus on a kick and lets it swell back, like a sidechained compressor. */
 export function duck(bus: GainNode, t: number): void {
+  // Cancel any swell still running from the last kick, then drop to about -18 dB at once.
   bus.gain.cancelScheduledValues(t);
   bus.gain.setValueAtTime(0.12, t);
   bus.gain.linearRampToValueAtTime(1, t + 0.16);
@@ -58,6 +66,7 @@ export function bassNote(
   gain = 1,
 ): void {
   const f = midiToFreq(midi);
+  // Kept above zero: exponential ramps cannot reach or start from 0.
   const level = Math.max(0.0002, Math.min(1, gain));
   const voice = (
     type: OscillatorType,
@@ -78,12 +87,14 @@ export function bassNote(
     fl.Q.value = q;
     fl.frequency.setValueAtTime(cutoff, t);
     if (endCutoff) fl.frequency.exponentialRampToValueAtTime(endCutoff, t + Math.min(length, 0.35));
+    // 6 ms attack and 30 ms release: short enough to stay tight, long enough not to click.
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(vol, t + 0.006);
     g.gain.setValueAtTime(vol, t + Math.max(0.01, length - 0.03));
     g.gain.exponentialRampToValueAtTime(0.0001, t + length);
     o.connect(fl).connect(g).connect(dest);
     o.start(t);
+    // Stop just after the fade so the node is freed without cutting the tail.
     o.stop(t + length + 0.05);
   };
 

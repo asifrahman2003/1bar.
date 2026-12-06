@@ -1,3 +1,9 @@
+/**
+ * @file src/components/mix/PluginTable.tsx
+ * @author Asifur Rahman
+ * @description Free and paid plugins for each mixing job, beside the Live devices that already do
+ * it, with price and group filters. A table from 768px and cards below. Exports PluginTable.
+ */
 'use client';
 
 import { useState } from 'react';
@@ -145,6 +151,7 @@ export function PluginTable() {
   );
 }
 
+/** One job as a card, for phones, where the table's columns will not fit. */
 function PluginCard({
   job: j,
   showFree,

@@ -1,3 +1,9 @@
+/**
+ * @file src/components/drums/DrumMidiExport.tsx
+ * @author Asifur Rahman
+ * @description The "Download .mid" button for the drum machine. It writes every bar of the current
+ * beat on MIDI channel 10, mapped to a Drum Rack's default pads.
+ */
 'use client';
 
 import { DRUM_PATTERNS } from '@/content/drumPatterns';

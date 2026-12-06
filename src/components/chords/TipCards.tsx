@@ -1,3 +1,10 @@
+/**
+ * @file src/components/chords/TipCards.tsx
+ * @author Asifur Rahman
+ * @description A grid of tip cards for the Chords page, each tagged "My notes" or "Added". Exports
+ * `TipCards`.
+ */
+
 import type { Tip } from '@/content/chords';
 
 const SOURCE_LABEL = { added: 'Added', notes: 'My notes' } as const;

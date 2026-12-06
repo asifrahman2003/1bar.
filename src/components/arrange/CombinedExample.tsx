@@ -1,3 +1,10 @@
+/**
+ * @file src/components/arrange/CombinedExample.tsx
+ * @author Asifur Rahman
+ * @description The Arrange page's combined example: 16 bars of call and response with every other
+ * part, drawn with LaneChart and playable, plus how the section hands over and how to build it in
+ * Live.
+ */
 'use client';
 
 import Link from 'next/link';
@@ -23,6 +30,7 @@ export function CombinedExample() {
   const playing = now === 'combined';
   const chart = useRef<HTMLDivElement>(null);
 
+  // Leaving the page stops the sound.
   useEffect(() => stopCallResponse, []);
   usePlayhead(chart, playing);
 

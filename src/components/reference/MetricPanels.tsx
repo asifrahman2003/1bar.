@@ -1,3 +1,10 @@
+/**
+ * @file src/components/reference/MetricPanels.tsx
+ * @author Asifur Rahman
+ * @description The measurement panels on the Reference page: loudness, tempo and key, one column or
+ * block per analysed track. Also exports TrackName and the useLoaded hook that the other result
+ * panels share.
+ */
 'use client';
 
 import {
@@ -34,6 +41,8 @@ type Loaded = { id: SlotId; slot: Slot & { result: NonNullable<Slot['result']> }
 
 /** The slots that have a result, reference first. */
 export function useLoaded(): Loaded[] {
+  // Select each slot object, not a filtered array: a new array on every call would re-render
+  // forever. The list is built after the selectors.
   const reference = useReference((s) => s.slots.reference);
   const bounce = useReference((s) => s.slots.bounce);
   const out: Loaded[] = [];

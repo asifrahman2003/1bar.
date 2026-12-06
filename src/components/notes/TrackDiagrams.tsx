@@ -1,3 +1,13 @@
+/**
+ * @file src/components/notes/TrackDiagrams.tsx
+ * @author Asifur Rahman
+ * @description Drawings for the "Make a track" notes: the first beat, the house chord stack, the
+ * bassline, Simpler's modes, the arrangement, the vocal chain, the mix moves, and saving and stems.
+ *
+ * Each one draws what its note says; where a drawing has to pick an example (a rhythm, which layers
+ * play in a section), its caption says it is one way of doing it.
+ */
+
 import type { ReactNode } from 'react';
 import {
   BAR_RULER,
@@ -12,13 +22,6 @@ import {
   plot,
   sampleBars,
 } from './figureKit';
-
-/*
- * Drawings for the "Make a track" notes: the first beat, the house chord stack, the bassline,
- * Simpler's modes, the arrangement, the vocal chain, the mix moves, and saving and stems.
- * Each one draws what its note says; where a drawing has to pick an example (a rhythm, which
- * layers play in a section), its caption says it is one way of doing it.
- */
 
 /* ------------------------------------------------------------------ the first beat */
 

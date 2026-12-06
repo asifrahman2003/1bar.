@@ -1,10 +1,12 @@
+/**
+ * @file src/components/notes/MicPhaseDiagrams.tsx
+ * @author Asifur Rahman
+ * @description Drawings for "Phase, mics and stereo": a delay as phase, comb filtering, the 3-to-1
+ * rule, the proximity effect and mid/side. The numbers come from `src/theory/engineering.ts`.
+ */
+
 import { bleedDb, combGain, phaseDegrees, proximityBoost, toMidSide } from '@/theory/engineering';
 import { Figure, Name, Pane, SMALL, TAU, logHz, plot } from './figureKit';
-
-/*
- * Drawings for "Phase, mics and stereo": a delay as phase, comb filtering, the 3-to-1 rule,
- * the proximity effect and mid/side. The numbers come from `src/theory/engineering.ts`.
- */
 
 /* ------------------------------------------------------------------ phase */
 

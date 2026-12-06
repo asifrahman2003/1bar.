@@ -1,3 +1,13 @@
+/**
+ * @file src/audio/automationDemo.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `automationDemo`: the pure maths (length, cutoff and gain
+ * mapping, curve, kick times, progress) and the player (what it writes onto the filter or volume,
+ * claiming and releasing playback, stopping itself, toggling and the playhead).
+ *
+ * The AudioContext is a small fake (no real audio), and timers are faked so the tests can step
+ * through a run.
+ */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 /* A tiny fake AudioContext: enough nodes and params for the player to build its sound. */
@@ -44,6 +54,8 @@ const fakeAc = {
 };
 const master = node();
 
+// vi.mock is hoisted, but its factory only runs on first import. The modules under test are
+// loaded with `await import()` after the fakes above exist, so the factory can return them.
 vi.mock('./context', () => ({
   getAudioContext: () => fakeAc,
   masterBus: () => master,

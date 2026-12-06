@@ -1,18 +1,22 @@
 /**
- * The editable chord loop: a progression of scale degrees and a one-bar chord
- * rhythm. Presets (progressions.ts, rhythms.ts) load into it, and every part of
- * the app that plays, draws or exports the loop reads it through `activeLoop`.
+ * @file src/theory/loop.ts
+ * @author Asifur Rahman
+ * @description The editable chord loop: a progression of scale degrees and a one-bar chord rhythm.
+ * Presets (progressions.ts, rhythms.ts) load into it, and every part of the app that plays, draws
+ * or exports the loop reads it through `activeLoop`.
  *
  * Only scale degrees are stored, so the loop follows the key and the scale.
  * The rhythm is one bar of 16 steps: each step holds how many 16ths a chord
  * struck there rings, or 0 when nothing is struck.
  */
+
 import { diatonicChords, type ChordType } from './chords';
 import type { Progression } from './progressions';
 import { CHORD_RHYTHMS, type ChordRhythm } from './rhythms';
 import type { Scale } from './scales';
 import { voiceLead } from './voicing';
 
+/** A progression holds 2–8 chords. The rhythm is one bar of 16ths. */
 export const MIN_CHORDS = 2;
 export const MAX_CHORDS = 8;
 export const RHYTHM_STEPS = 16;
@@ -101,6 +105,7 @@ export function capSteps(steps: ChordSteps): number[] {
   const out = Array.from({ length: RHYTHM_STEPS }, (_, i) =>
     Math.max(0, Math.round(steps[i] ?? 0)),
   );
+  // Walk backwards, so each hit knows where the next one starts.
   let next = RHYTHM_STEPS;
   for (let i = RHYTHM_STEPS - 1; i >= 0; i--) {
     if (!out[i]) continue;

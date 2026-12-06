@@ -1,3 +1,10 @@
+/**
+ * @file src/components/info/ContactForm.test.ts
+ * @author Asifur Rahman
+ * @description Vitest tests for mailtoLink in ContactForm.tsx: recipient, subject and body of the
+ * generated email link.
+ */
+
 import { describe, expect, it } from 'vitest';
 import { SITE } from '@/content/site';
 

@@ -1,17 +1,18 @@
+/**
+ * @file src/audio/snareRollDemo.ts
+ * @author Asifur Rahman
+ * @description The snare roll on its own, for the Arrange page: the same roll the build-and-drop
+ * demo plays, over a quiet kick so you can hear it double in speed against the beat, then one
+ * kick where the drop would land. Four bars and a beat; it stops itself.
+ *
+ * It is short and fixed, so every hit is put on the audio clock up front. The tempo is read
+ * once at the start: a roll that changed speed half-way would stop being an example.
+ */
 import { getAudioContext, masterBus } from './context';
 import { claimPlayback, releasePlayback } from './exclusive';
 import { kick, noiseHit } from './voices';
 import { BUILD_BARS, buildTiming, snareRoll } from './buildDemo';
 import { useTransport } from '@/store/transport';
-
-/**
- * The snare roll on its own, for the Arrange page: the same roll the build-and-drop demo plays,
- * over a quiet kick so you can hear it double in speed against the beat, then one kick where the
- * drop would land. Four bars and a beat; it stops itself.
- *
- * It is short and fixed, so every hit is put on the audio clock up front. The tempo is read
- * once at the start: a roll that changed speed half-way would stop being an example.
- */
 
 const ID = 'snare-roll';
 
@@ -42,6 +43,7 @@ let endTimer: ReturnType<typeof setTimeout> | null = null;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 
+/** Stops the example and silences hits already scheduled. */
 export function stopSnareRoll(): void {
   releasePlayback(ID);
   if (endTimer) clearTimeout(endTimer);
@@ -51,16 +53,19 @@ export function stopSnareRoll(): void {
   if (!was) return;
   // Fade the bus, so hits already on the clock are not heard.
   const now = was.ac.currentTime;
+  // setTargetAtTime gives a 10 ms exponential fade with no click; disconnect once it is silent.
   was.bus.gain.setTargetAtTime(0, now, 0.01);
   setTimeout(() => was.bus.disconnect(), 200);
   emit();
 }
 
+/** Plays the example once from the start. Call from a user gesture. */
 export function startSnareRoll(): void {
   const ac = getAudioContext();
   if (!ac) return;
   stopSnareRoll();
   claimPlayback(ID, stopSnareRoll);
+  // A bus of its own, so stopping can fade just this example.
   const bus = ac.createGain();
   bus.connect(masterBus(ac));
   const { bar } = buildTiming(useTransport.getState().bpm);
@@ -76,11 +81,13 @@ export function startSnareRoll(): void {
       endTimer = null;
       if (run === current) stopSnareRoll();
     },
+    // Milliseconds: the start delay plus the example, and 250 ms for the last tail.
     (0.08 + ROLL_BARS * bar) * 1000 + 250,
   );
   emit();
 }
 
+/** Starts the example, or stops it if it is playing. */
 export function toggleSnareRoll(): void {
   if (run) stopSnareRoll();
   else startSnareRoll();
@@ -89,6 +96,7 @@ export function toggleSnareRoll(): void {
 /** True while the example plays. Stable between changes, for useSyncExternalStore. */
 export const snareRollPlaying = (): boolean => run !== null;
 
+/** Subscribe to start and stop, for useSyncExternalStore. Returns the unsubscribe function. */
 export function subscribeSnareRoll(listener: () => void): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);

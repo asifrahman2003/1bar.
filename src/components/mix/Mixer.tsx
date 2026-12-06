@@ -1,3 +1,12 @@
+/**
+ * @file src/components/mix/Mixer.tsx
+ * @author Asifur Rahman
+ * @description The working mixer on the Mix page: eight track strips, two returns and the main bus,
+ * playing a four-bar demo loop through the mixDemo audio graph. Exports Mixer.
+ *
+ * Each strip, slider and status line subscribes to only the store fields it shows, so moving one
+ * fader or a new step re-renders that piece and not the whole mixer.
+ */
 'use client';
 
 import type { CSSProperties } from 'react';
@@ -9,8 +18,10 @@ import { MIX_DEMO_INFO, startMixDemo, stopMixDemo, stripHot } from '@/audio/mixD
 import { stopPlayback } from '@/audio/engine';
 import styles from './mix.module.css';
 
+// Handlers read mixer actions at click time, so controls do not subscribe to the whole store.
 const m = useMixer.getState;
 
+/** Starts the demo loop; stopPlayback is passed in to stop any other player first. */
 function startDemo() {
   startMixDemo(stopPlayback);
 }
@@ -26,6 +37,7 @@ function MixStatus() {
   );
 }
 
+/** A send knob to the reverb (A) or delay (B) return, for track strip `i`. */
 function SendSlider({ i, which, name }: { i: number; which: 'A' | 'B'; name: string }) {
   const v = useMixer((s) => (which === 'A' ? s.sendA[i] : s.sendB[i]) ?? 0);
   return (
@@ -52,6 +64,7 @@ const STRIP_BTN = 'opt opt-key opt-ghost h-9 min-w-0 flex-1 px-0';
 function Strip({ i }: { i: number }) {
   const { name, color } = MIX_STRIPS[i]!;
   const isTrack = i < TRACK_COUNT;
+  // Every selector returns a primitive, so a strip re-renders only when its own values change.
   const vol = useMixer((s) => s.volume[i] ?? 0);
   const muted = useMixer((s) => !!s.mute[i]);
   const soloed = useMixer((s) => !!s.solo[i]);
@@ -100,6 +113,7 @@ function Strip({ i }: { i: number }) {
           aria-hidden="true"
           className={`${styles.meter} flex h-full w-2 items-end overflow-hidden rounded-[2px] bg-bg`}
         >
+          {/* The meter level is a CSS transition on --lvl, not per-frame React state. */}
           <span
             className={`${styles.meterFill} w-full transition-[height,width] duration-[220ms] ease-out`}
             style={
@@ -202,6 +216,7 @@ export function Mixer() {
               className="opt opt-ghost font-semibold"
               onClick={() => {
                 m().applyMove(i, mv.preset);
+                // Read the mode now, not from render, so a quick second click sees the change.
                 if (useTransport.getState().mode !== 'mix') startDemo();
               }}
             >

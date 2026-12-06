@@ -1,3 +1,12 @@
+/**
+ * @file src/components/synths/SynthModules.tsx
+ * @author Asifur Rahman
+ * @description The synth playground on the Synths page: presets, four device panels (Oscillator,
+ * Filter, Envelope and LFO) and the PlayKeys keyboard. Exports SynthModules.
+ *
+ * Every control writes to the useSynth store. The audio engine reads it when a note starts and
+ * applies most changes to notes that are already sounding, so the panels and the sound agree.
+ */
 'use client';
 
 import { useMemo } from 'react';
@@ -43,6 +52,8 @@ const GREEN = 'var(--color-green)';
 const BLUE = 'var(--color-blue)';
 const VIOLET = 'var(--color-violet)';
 
+// Click handlers call the store's actions through getState(), so they need no subscription and
+// never act on values from an older render. Each panel subscribes to one field per selector.
 const s = useSynth.getState;
 
 /** Two sliders side by side, so a panel gains two controls for the height of one. */
@@ -81,6 +92,7 @@ function Oscillator() {
   const res = useSynth((x) => x.res);
   const detune = useSynth((x) => x.detune);
   const sub = useSynth((x) => x.sub);
+  // Recomputed only when a control that shapes the harmonics moves, not for detune or sub.
   const levels = useMemo(
     () => filteredHarmonics({ wave, oct, ft, cut, res }),
     [wave, oct, ft, cut, res],

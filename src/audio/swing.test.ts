@@ -1,3 +1,9 @@
+/**
+ * @file src/audio/swing.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `swing`: straight at 0%, only the off-16ths move, a full
+ * triplet shuffle at 100%, linear scaling and clamping.
+ */
 import { describe, expect, it } from 'vitest';
 import { clampSwing, isOffSixteenth, swingDelay } from './swing';
 import { sixteenth } from './scheduler';

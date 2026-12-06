@@ -1,5 +1,7 @@
 /**
- * Which Live 12 devices need Live Suite, and what to use in Live Standard instead.
+ * @file src/content/editions.ts
+ * @author Asifur Rahman
+ * @description Which Live 12 devices need Live Suite, and what to use in Live Standard instead.
  *
  * Source: Ableton's edition comparison. It now shows Live 13, but Ableton only ever moves
  * devices down from Suite into Standard, never up, so everything Suite-only in Live 13 was

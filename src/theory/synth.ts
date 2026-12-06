@@ -1,7 +1,9 @@
 /**
- * Pure maths for the Synths page: control curves, waveform samples, harmonics,
- * the biquad filter's frequency response, and the ADSR and LFO graphs.
- * No Web Audio here, so all of it runs in tests.
+ * @file src/theory/synth.ts
+ * @author Asifur Rahman
+ * @description Pure maths for the Synths page: control curves, waveform samples, harmonics, the
+ * biquad filter's frequency response, and the ADSR and LFO graphs. No Web Audio here, so all of it
+ * runs in tests.
  */
 
 export type Wave = 'sine' | 'triangle' | 'square' | 'sawtooth';
@@ -50,6 +52,7 @@ export const SYNTH_EXTRAS_OFF = {
   div: 3,
 } as const satisfies Partial<SynthParams>;
 
+/** The synth's starting patch: the prototype's settings, with the newer controls off. */
 export const DEFAULT_SYNTH: SynthParams = {
   wave: 'sawtooth',
   ft: 'lowpass',
@@ -156,10 +159,12 @@ export const filterQLinear = (ft: FilterKind, res: number): number =>
 
 /** One sample of a waveform at phase 0–1, in -1…1. */
 export function sampleWave(type: Wave, phase: number): number {
+  // Wrap into 0–1, negative phases included.
   const ph = ((phase % 1) + 1) % 1;
   if (type === 'sine') return Math.sin(2 * Math.PI * ph);
   if (type === 'square') return ph < 0.5 ? 1 : -1;
   if (type === 'sawtooth') return 2 * ph - 1;
+  // Triangle: up from 0 to 1, down to -1, then back up to 0.
   return ph < 0.25 ? 4 * ph : ph < 0.75 ? 2 - 4 * ph : 4 * ph - 4;
 }
 
@@ -198,6 +203,8 @@ export const wavePath = (type: Wave): string => pathOf(wavePoints(type));
 
 /** Relative level of harmonics 1…n for each waveform (fundamental = 1). */
 export function harmonics(type: Wave, n = 12): number[] {
+  // Textbook Fourier series: a saw has every harmonic at 1/k, a square the odd ones at 1/k and a
+  // triangle the odd ones at 1/k².
   const out: number[] = [];
   for (let k = 1; k <= n; k++) {
     const odd = k % 2 === 1;
@@ -242,6 +249,7 @@ export function biquadMagnitude(
   const a0 = 1 + al;
   const a1 = -2 * cs;
   const a2 = 1 - al;
+  // |H|² written with cos ω and cos 2ω, so no complex numbers are needed. f stays below Nyquist.
   const w = (2 * Math.PI * Math.min(f, sampleRate / 2 - 1)) / sampleRate;
   const c1 = Math.cos(w);
   const c2 = Math.cos(2 * w);
@@ -271,6 +279,7 @@ export function filterPoints(p: Pick<SynthParams, 'ft' | 'cut' | 'res'>): [numbe
   for (let i = 0; i <= 100; i++) {
     const f = F_MIN * Math.pow(F_MAX / F_MIN, i / 100);
     const db = 20 * Math.log10(Math.max(filterMagnitude(p, f), 1e-6));
+    // 105 px for 60 dB: +18 dB sits at y = 6 and -42 dB at y = 111, clamped inside the box.
     pts.push([i * 4, Math.max(4, Math.min(118, 6 + ((18 - db) / 60) * 105))]);
   }
   return pts;
@@ -286,6 +295,7 @@ export function filteredHarmonics(
   p: Pick<SynthParams, 'wave' | 'oct' | 'ft' | 'cut' | 'res'>,
   n = 12,
 ): number[] {
+  // Equal temperament from A = 440 Hz at MIDI 69.
   const f0 = 440 * Math.pow(2, (HARMONICS_BASE_MIDI + 12 * p.oct - 69) / 12);
   return harmonics(p.wave, n).map((a, i) => Math.min(1, a * filterMagnitude(p, f0 * (i + 1))));
 }
@@ -295,6 +305,8 @@ export function adsrPoints(p: Pick<SynthParams, 'a' | 'd' | 's' | 'r'>): [number
   const at = envSeconds(p.a);
   const dt = envSeconds(p.d);
   const rt = envSeconds(p.r);
+  // Pixels per second, so the whole envelope spans x = 10…390. Full level is y = 14, silence is
+  // y = 110.
   const k = 380 / (at + dt + ONE_SHOT_HOLD + rt);
   const sy = 14 + (1 - p.s / 100) * 96;
   const x1 = 10 + at * k;

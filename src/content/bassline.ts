@@ -1,3 +1,11 @@
+/**
+ * @file src/content/bassline.ts
+ * @author Asifur Rahman
+ * @description Copy for the editable bassline in the Bass page's builder, plus the generator and
+ * modifier buttons that write or change a line. The ids match the moves in
+ * `src/theory/bassline.ts`.
+ */
+
 import type { BassGeneratorId, BassModifierId } from '@/theory/bassline';
 
 /** Copy for the editable bassline in the Bass page's builder. */

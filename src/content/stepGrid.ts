@@ -1,3 +1,10 @@
+/**
+ * @file src/content/stepGrid.ts
+ * @author Asifur Rahman
+ * @description Copy for the Length and Grid options shared by the step grids: the drum sequencer
+ * and the melody sketch.
+ */
+
 /** Copy for the Length and Grid options on the drum sequencer and the melody sketch. */
 export const STEP_GRID_COPY = {
   length: 'Length',

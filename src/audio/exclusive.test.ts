@@ -1,3 +1,9 @@
+/**
+ * @file src/audio/exclusive.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `exclusive`: claiming stops the previous owner, a player
+ * can claim again without being stopped, and only the owner can release.
+ */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { claimPlayback, playbackOwner, releasePlayback, stopAllPlayback } from './exclusive';
 

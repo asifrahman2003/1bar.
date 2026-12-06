@@ -1,11 +1,16 @@
+/**
+ * @file src/components/notes/AudioDiagrams.tsx
+ * @author Asifur Rahman
+ * @description Static diagrams for the "Audio basics" notes: waves, harmonics, sample rate,
+ * headroom, panning and phase.
+ *
+ * Each figure is one `role="img"` with a full description in `aria-label`; the drawings and
+ * captions inside it are for sighted readers. SVG text is kept to a few short labels so it stays
+ * legible at 375px.
+ */
+
 import type { ReactNode } from 'react';
 import { harmonics, wavePath, type Wave } from '@/theory/synth';
-
-/*
- * Static diagrams for the "Audio basics" notes. Each figure is one `role="img"` with a
- * full description in `aria-label`; the drawings and captions inside it are for sighted readers.
- * SVG text is kept to a few short labels so it stays legible at 375px.
- */
 
 const FONT = { fontFamily: 'var(--font-mono)', fontSize: 12 } as const;
 
@@ -264,6 +269,7 @@ const METERS: readonly { name: string; db: number; color: string }[] = [
   { name: 'Master, after Limiter', db: -1, color: 'var(--color-amber)' },
 ];
 const FLOOR_DB = -36;
+/** dBFS to a CSS percentage along the meter: FLOOR_DB at 0%, 0 dBFS at 100%. */
 const pct = (db: number) => `${((db - FLOOR_DB) / -FLOOR_DB) * 100}%`;
 /** A dB figure with a typographic minus, as in the rest of the site's copy. */
 const minus = (db: number) => (db < 0 ? `−${-db}` : String(db));
@@ -324,6 +330,7 @@ const PANS: readonly { name: string; from: number; to: number; color: string }[]
   { name: 'Chords, pads', from: -0.6, to: 0.6, color: 'var(--color-green)' },
   { name: 'Reverb return', from: -0.95, to: 0.95, color: 'var(--color-violet)' },
 ];
+/** Pan from −1 (hard left) to +1 (hard right) as a CSS left position. */
 const panPct = (p: number) => `${((p + 1) / 2) * 100}%`;
 
 /** Where parts of a typical mix sit between left and right. */

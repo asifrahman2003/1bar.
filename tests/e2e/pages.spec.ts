@@ -1,3 +1,11 @@
+/**
+ * @file tests/e2e/pages.spec.ts
+ * @author Asifur Rahman
+ * @description End-to-end smoke tests across the site: no horizontal overflow on any route at 375,
+ * 390, 768 and 1440px, one h1 per page, and a few key interactions (transport, chords,
+ * drum steps).
+ */
+
 import { expect, test } from '@playwright/test';
 
 const ROUTES = [
@@ -18,6 +26,7 @@ const ROUTES = [
   '/privacy',
   '/terms',
 ];
+// The phone, tablet and desktop widths the layout must fit.
 const WIDTHS = [375, 390, 768, 1440];
 
 for (const route of ROUTES) {

@@ -1,3 +1,11 @@
+/**
+ * @file src/components/sampling/Acapella.tsx
+ * @author Asifur Rahman
+ * @description Acapella content for the Sampling page: where acapellas come from, the hook-chopping
+ * lesson and what the vocal does in each section. Exports AcapellaSources, HookLesson and
+ * TrackPlaces.
+ */
+
 import { Panel } from '@/components/ui/Panel';
 import { ACAPELLA_SOURCES, HOOK_LESSON, HOOK_MOVES, TRACK_PLACES } from '@/content/sampling';
 import { LinkedText } from './LinkedText';

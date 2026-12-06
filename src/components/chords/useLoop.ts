@@ -1,3 +1,12 @@
+/**
+ * @file src/components/chords/useLoop.ts
+ * @author Asifur Rahman
+ * @description Hooks for the chord loop that plays: `useLoop` returns the active loop (edited or a
+ * preset) and `useLoopNotes` returns its chords as the MIDI notes that sound.
+ *
+ * Both use the same theory helpers as the audio engine and the .mid export, so what you see,
+ * hear and download always match.
+ */
 'use client';
 
 import { useMemo } from 'react';

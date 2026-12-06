@@ -1,3 +1,9 @@
+/**
+ * @file src/components/ui/StepGrid.tsx
+ * @author Asifur Rahman
+ * @description The shared step sequencer grid used by the drum, chord, bass and melody editors.
+ * Exports StepGrid and the StepGridRow and StepGridCell types.
+ */
 'use client';
 
 import {
@@ -142,7 +148,9 @@ export function StepGrid(props: StepGridProps) {
     return () => ro.disconnect();
   }, [labelWidth, minBar]);
 
-  // Playhead: mark the cell that covers the current step, and its bar.
+  // Playhead: mark the cell that covers the current step, and its bar. The transport store is
+  // read with subscribe() rather than a selector, so a step changes data attributes, not state.
+  // The modes array is joined to a string so a new array with the same modes doesn't re-subscribe.
   const modes = playModes.join(' ');
   useEffect(() => {
     const el = scroller.current;

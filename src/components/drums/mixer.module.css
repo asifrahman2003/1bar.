@@ -1,9 +1,12 @@
-/*
- * Drum mixer strips. Desktop: nine vertical strips side by side (Tailwind classes in
+/**
+ * @file src/components/drums/mixer.module.css
+ * @author Asifur Rahman
+ * @description Drum mixer strips. Desktop: nine vertical strips side by side (Tailwind classes in
  * DrumMixer.tsx). Phones: one row per strip, so nothing scrolls sideways:
  *   name ........ M S
  *   volume fader  value
  *   meter
+ *
  * The rAF loop writes the meter level to --lvl; the bar scales up on desktop, right on phones.
  */
 .meterFill {

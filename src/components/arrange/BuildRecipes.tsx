@@ -1,3 +1,9 @@
+/**
+ * @file src/components/arrange/BuildRecipes.tsx
+ * @author Asifur Rahman
+ * @description Breakdown, build-up and drop recipes from the Arrange page content, each shown as a
+ * device panel with numbered steps.
+ */
 import { Panel } from '@/components/ui/Panel';
 import { RECIPES } from '@/content/arrange';
 import { StepList } from './Cards';

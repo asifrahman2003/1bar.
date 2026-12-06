@@ -1,3 +1,9 @@
+/**
+ * @file src/components/ui/OptionButton.tsx
+ * @author Asifur Rahman
+ * @description The small toggle button used for every picker on the site. Exports OptionButton.
+ */
+
 import type { CSSProperties, ReactNode } from 'react';
 
 interface OptionButtonProps {

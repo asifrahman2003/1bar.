@@ -1,3 +1,11 @@
+/**
+ * @file tests/e2e/choices.spec.ts
+ * @author Asifur Rahman
+ * @description End-to-end tests for long option lists: they become dropdowns on a phone and stay
+ * chips on desktop, drum styles are grouped by family, and the play button sits right-most in its
+ * panel.
+ */
+
 import { expect, test } from '@playwright/test';
 
 test.describe('long option lists on a phone', () => {

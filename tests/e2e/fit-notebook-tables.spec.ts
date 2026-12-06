@@ -1,3 +1,10 @@
+/**
+ * @file tests/e2e/fit-notebook-tables.spec.ts
+ * @author Asifur Rahman
+ * @description End-to-end tests that the notebook-style tables (instrument groups, Drum Synths,
+ * sound categories, the stock setup and the worked example note) fit a phone.
+ */
+
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
 /** True when the element and every ancestor up to <main> fit without scrolling sideways. */
@@ -9,6 +16,7 @@ const fits = (el: Locator) =>
     return true;
   });
 
+/** How far the page is wider than the viewport; 0 or less means no sideways scroll. */
 const pageOverflow = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 

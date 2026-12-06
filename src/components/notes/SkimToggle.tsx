@@ -1,3 +1,10 @@
+/**
+ * @file src/components/notes/SkimToggle.tsx
+ * @author Asifur Rahman
+ * @description The "Skim" button at the top of a note, which turns skim mode on and off. Exports
+ * `SkimToggle`, a client component; the state itself lives in `skim.ts`.
+ */
+
 'use client';
 
 import { setSkim, useSkim } from './skim';

@@ -1,3 +1,12 @@
+/**
+ * @file src/lib/analysis/tempo.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `tempo`: detecting click-track tempos (short clips, over a
+ * drone, fractional BPM), preferring the dance range, the first beat, ×2 and ÷2, the prior,
+ * and clips too short to tell.
+ *
+ * Inputs are synthetic signals from `testSignals.ts`, so the expected answers are known.
+ */
 import { describe, expect, it } from 'vitest';
 import { doubleTempo, estimateTempo, halveTempo, onsetEnvelope, tempoPrior } from './tempo';
 import { clickTrack, mixInto, sine } from './testSignals';

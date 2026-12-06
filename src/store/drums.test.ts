@@ -1,3 +1,10 @@
+/**
+ * @file src/store/drums.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `store/drums.ts`: swing, pattern loading and toggling, loop length
+ * and grid, the mute, solo and Main gain maths, and `setRowRhythm`.
+ */
+
 import { beforeEach, describe, expect, it } from 'vitest';
 import { DRUM_PATTERNS, DRUM_ROW_IDS, patternToHits } from '@/content/drumPatterns';
 import {

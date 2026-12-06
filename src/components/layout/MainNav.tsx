@@ -1,3 +1,13 @@
+/**
+ * @file src/components/layout/MainNav.tsx
+ * @author Asifur Rahman
+ * @description The desktop main nav (from 821px): grouped dropdown menus and plain links built from
+ * `NAV` in src/content/site.ts, with an amber highlight that slides to the current page. Exports
+ * MainNav.
+ *
+ * A client component: it tracks hover, focus and keyboard state for the menus, and moves the
+ * highlight by writing styles to a ref rather than through React state.
+ */
 'use client';
 
 import Link from 'next/link';
@@ -39,13 +49,13 @@ function ActivePill() {
 const SLIDE =
   'transform 320ms cubic-bezier(0.22, 1, 0.36, 1), width 320ms cubic-bezier(0.22, 1, 0.36, 1)';
 
+/** The last menu opens leftwards from its right edge, so it stays inside narrow windows. */
+const lastGroup = NAV.filter((e) => e.kind === 'group').at(-1)?.id;
+
 /**
  * The desktop main nav: Write, Build and Finish open small menus of their pages; Library and
  * My notes are plain links. Hidden below 821px, where MobileMenu takes over.
  */
-/** The last menu opens leftwards from its right edge, so it stays inside narrow windows. */
-const lastGroup = NAV.filter((e) => e.kind === 'group').at(-1)?.id;
-
 export function MainNav() {
   const pathname = usePathname();
   const reduce = useReducedMotion();
@@ -62,7 +72,8 @@ export function MainNav() {
   /** The group that hover opened, so a click soon after keeps it open instead of closing it. */
   const hoverOpened = useRef<string | null>(null);
 
-  // Following a link closes the menu.
+  // Following a link closes the menu. Set during render (React's pattern for adjusting state
+  // when an input changes), so the old menu never paints on the new page.
   if (lastPath !== pathname) {
     setLastPath(pathname);
     setOpenId(null);
@@ -151,6 +162,8 @@ export function MainNav() {
   const group = (g: NavGroup, alignRight: boolean) => {
     const open = openId === g.id;
     const active = g.items.some((item) => isCurrent(item.href, pathname));
+    // Hover opens and closes only for a real mouse. On touch, pointerenter fires with the tap,
+    // and opening there would make the click that follows close the menu again.
     const hover = (e: React.PointerEvent, next: string | null) => {
       if (e.pointerType !== 'mouse' || !window.matchMedia('(pointer: fine)').matches) return;
       clearTimer();

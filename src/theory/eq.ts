@@ -1,8 +1,10 @@
-/*
- * Real filter maths for the EQ drawings: the magnitude response of the standard biquad filters
- * from Robert Bristow-Johnson's "Audio EQ Cookbook", the formulas most digital EQs start from.
- * A band is one biquad, or four in a row for the 48 dB per octave cuts, and an EQ's curve is the
- * sum of its bands in dB.
+/**
+ * @file src/theory/eq.ts
+ * @author Asifur Rahman
+ * @description Real filter maths for the EQ drawings: the magnitude response of the standard biquad
+ * filters from Robert Bristow-Johnson's "Audio EQ Cookbook", the formulas most digital EQs start
+ * from. A band is one biquad, or four in a row for the 48 dB per octave cuts, and an EQ's curve is
+ * the sum of its bands in dB.
  *
  * These are the textbook filters, not Ableton's code: EQ Eight's curves will be close, not
  * identical. Good enough to draw what a setting really does.
@@ -45,6 +47,7 @@ export function biquad(
   const w0 = (2 * Math.PI * freq) / sampleRate;
   const cos = Math.cos(w0);
   const alpha = Math.sin(w0) / (2 * q);
+  // The cookbook's A is the square root of the linear gain: a peak or shelf reaches A², gainDb.
   const A = Math.pow(10, gainDb / 40);
   const pass = { a0: 1 + alpha, a1: -2 * cos, a2: 1 - alpha };
   switch (shape) {
@@ -218,6 +221,7 @@ const toPower = (db: number) => Math.pow(10, db / 10);
  * the same every time it is drawn.
  */
 export function spectrumDb(model: SpectrumModel, f: number): number {
+  // Sounds add as power, not as dB: sum every part as power, then convert back once.
   let power = toPower(model.floor ?? -90);
   for (const h of model.humps ?? []) {
     const octaves = Math.log2(f / h.f);
@@ -228,6 +232,7 @@ export function spectrumDb(model: SpectrumModel, f: number): number {
     const nearest = Math.round(f / n.f0);
     // An analyser's peaks are a fixed number of hertz wide, so they look broad in the bass.
     const width = Math.max(3, n.f0 * 0.07);
+    // Only the harmonics either side of f are close enough to matter.
     for (const k of [nearest - 1, nearest, nearest + 1]) {
       if (k < 1 || k * n.f0 > (n.upTo ?? 20000)) continue;
       const level = n.db - n.tilt * Math.log2(k);

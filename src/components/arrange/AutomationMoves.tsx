@@ -1,3 +1,9 @@
+/**
+ * @file src/components/arrange/AutomationMoves.tsx
+ * @author Asifur Rahman
+ * @description Cards for the Arrange page's automation moves: which shape to draw, on which
+ * control, and why. Each card is tagged with its source (the owner's notes or added).
+ */
 import { MOVES, MOVE_LABELS, SOURCE_LABEL, type AutomationMove } from '@/content/arrange';
 
 function MoveCard({ move }: { move: AutomationMove }) {

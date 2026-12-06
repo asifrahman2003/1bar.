@@ -1,10 +1,14 @@
-import { eqGain } from '@/theory/engineering';
-import { Caption, Figure, Name, Pane, SMALL, Tiny, logHz, plot, sampleBars } from './figureKit';
-
-/*
- * Drawings for "Recording sessions": comping takes, room tone, reamping and ringing out a room.
+/**
+ * @file src/components/notes/SessionDiagrams.tsx
+ * @author Asifur Rahman
+ * @description Drawings for "Recording sessions": comping takes, room tone, reamping and ringing
+ * out a room.
+ *
  * Box-and-label drawings are HTML so their text stays at the site's sizes.
  */
+
+import { eqGain } from '@/theory/engineering';
+import { Caption, Figure, Name, Pane, SMALL, Tiny, logHz, plot, sampleBars } from './figureKit';
 
 /* ------------------------------------------------------------------ comping */
 

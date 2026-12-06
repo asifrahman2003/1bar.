@@ -1,3 +1,10 @@
+/**
+ * @file src/app/reference/page.tsx
+ * @author Asifur Rahman
+ * @description The Reference page (`/reference`): drop in a reference track and your bounce, read
+ * the analysis (tempo, loudness, key, sections), compare the two, and tips.
+ */
+
 import type { Metadata } from 'next';
 import { Compare } from '@/components/reference/Compare';
 import { DropSlots } from '@/components/reference/DropSlots';

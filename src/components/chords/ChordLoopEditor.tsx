@@ -1,3 +1,12 @@
+/**
+ * @file src/components/chords/ChordLoopEditor.tsx
+ * @author Asifur Rahman
+ * @description The editing tools behind "Edit this loop" in the loop builder. Exports `ChordSlots`
+ * (the clickable chord blocks), `ProgressionTools` (pick, add and remove chords) and `RhythmEditor`
+ * (one bar of chord rhythm on a step grid).
+ *
+ * Rhythm is stored per sixteenth step: a number above zero is a hit and its length in steps.
+ */
 'use client';
 
 import { useState, type KeyboardEvent, type MouseEvent } from 'react';
@@ -24,6 +33,7 @@ const MIN_BAR = { 16: 458, 8: 240 } as const;
 const PLAY_MODES = ['loop'] as const;
 const LABEL = 'font-mono text-[11px] uppercase tracking-[0.1em] text-dim';
 
+// Preview a chord only while the loop is stopped; a playing loop already sounds the change.
 const hear = (midis: readonly number[], dur = 0.9) => {
   if (useTransport.getState().mode !== 'loop') previewChord(midis, dur);
 };
@@ -83,6 +93,7 @@ export function ChordSlots({ slot, onSlot, nowChord }: SlotProps & { nowChord: n
 export function ProgressionTools({ slot, onSlot }: SlotProps) {
   const k = useKey();
   const { degrees, hasChords } = useLoop();
+  // Store actions are called through getState, so click handlers never act on stale render values.
   const c = useChords.getState;
 
   if (!hasChords) return <p className="text-[14px] text-dim">{COPY.noChords}</p>;
@@ -214,6 +225,7 @@ export function RhythmEditor() {
       return;
     }
     c().strike(s);
+    // Read the rhythm back from the store: `rhythm` above is still the pre-click render value.
     const on = (useChords.getState().rhythm[s] ?? 0) > 0;
     setSelected(on ? s : -1);
     if (on) hearHit(s);

@@ -1,4 +1,14 @@
 /**
+ * @file src/content/drumPatterns.ts
+ * @author Asifur Rahman
+ * @description The drum styles for the Drums page sequencer: the seven drum rows, the style
+ * families and one bar of steps per row for each style, plus `patternToHits` to repeat a pattern
+ * across bars.
+ *
+ * Steps are 16th notes, 0 to 15 in a 4/4 bar. drumPatterns.test.ts checks every pattern.
+ */
+
+/**
  * The drum-machine rows, in the order they are played and shown in the mixer: kick, snare,
  * clap, closed hat, open hat, shaker and perc.
  */
@@ -16,6 +26,7 @@ export type DrumFamily = (typeof DRUM_FAMILIES)[number];
 export interface DrumPattern {
   name: string;
   family: DrumFamily;
+  /** The style's typical tempo, in beats per minute. */
   bpm: number;
   note: string;
   /** Steps (0–15) for kick, snare, clap, closed hat, open hat, shaker and perc. */

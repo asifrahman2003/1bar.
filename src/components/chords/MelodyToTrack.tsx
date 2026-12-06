@@ -1,3 +1,9 @@
+/**
+ * @file src/components/chords/MelodyToTrack.tsx
+ * @author Asifur Rahman
+ * @description The steps under the melody grid for taking the sketch into a track in Live. Exports
+ * `MelodyToTrack`.
+ */
 'use client';
 
 import type { ReactNode } from 'react';

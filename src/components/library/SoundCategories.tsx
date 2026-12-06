@@ -1,3 +1,10 @@
+/**
+ * @file src/components/library/SoundCategories.tsx
+ * @author Asifur Rahman
+ * @description The eleven sound categories under Live's Sounds label, as a table from 768px and as
+ * cards on phones. Exports SoundCategories, a server component.
+ */
+
 import { LIBRARY_COPY, SOUND_CATEGORIES } from '@/content/library';
 
 const COPY = LIBRARY_COPY.browser.categories;

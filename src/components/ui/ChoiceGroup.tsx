@@ -1,3 +1,9 @@
+/**
+ * @file src/components/ui/ChoiceGroup.tsx
+ * @author Asifur Rahman
+ * @description A set of named options that shows as the site's small chips on desktop and as a
+ * native dropdown on phones. Exports ChoiceGroup and the Choice type.
+ */
 'use client';
 
 import { useId, type CSSProperties } from 'react';
@@ -65,6 +71,7 @@ export function ChoiceGroup<T>({
   const id = useId();
   const labelId = `${id}-label`;
   const selectId = `${id}-select`;
+  // Short lists stay as chips at every width; only long ones switch to a dropdown below 821px.
   const useSelect = options.length >= minForSelect;
   const selected = action ? -1 : options.findIndex((o) => o.value === value);
   const shown = resetSelect ? -1 : selected;

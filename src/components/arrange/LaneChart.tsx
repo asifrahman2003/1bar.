@@ -1,3 +1,12 @@
+/**
+ * @file src/components/arrange/LaneChart.tsx
+ * @author Asifur Rahman
+ * @description LaneChart draws bars of coloured clip blocks over a bar ruler, like Live's
+ * Arrangement View, and usePlayhead moves its playheads while the call-and-response demo plays.
+ *
+ * Charts longer than eight bars stack into rows of eight below 1024px, so they fit a phone instead
+ * of scrolling sideways.
+ */
 'use client';
 
 import { useEffect, type RefObject } from 'react';
@@ -122,6 +131,7 @@ export function usePlayhead(chart: RefObject<HTMLDivElement | null>, playing: bo
   useEffect(() => {
     if (!playing) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // Each row has its own playhead; data-from and data-bars say which bars that row covers.
     const heads = Array.from(chart.current?.querySelectorAll<HTMLElement>('[data-head]') ?? []).map(
       (el) => ({ el, from: Number(el.dataset.from), bars: Number(el.dataset.bars) }),
     );

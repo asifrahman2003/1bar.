@@ -1,3 +1,10 @@
+/**
+ * @file src/theory/bass.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `theory/bass.ts`: the preset patterns stay in one bar and keep their
+ * character, and each bass role gives the right MIDI note.
+ */
+
 import { describe, expect, it } from 'vitest';
 import { BASS_PATTERNS, bassBaseMidi, bassCells, bassNoteFor, SCALES } from './index';
 

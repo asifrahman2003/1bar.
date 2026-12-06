@@ -1,3 +1,11 @@
+/**
+ * @file src/components/layout/BackToTop.tsx
+ * @author Asifur Rahman
+ * @description A floating Back to top button that appears once the page is scrolled down. Exports
+ * BackToTop.
+ *
+ * A client component: it listens to window scroll to decide when to show itself.
+ */
 'use client';
 
 import { useEffect, useState } from 'react';

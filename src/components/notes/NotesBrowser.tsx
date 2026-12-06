@@ -1,3 +1,14 @@
+/**
+ * @file src/components/notes/NotesBrowser.tsx
+ * @author Asifur Rahman
+ * @description The My notes browser: the grouped, folding list of notes beside the selected note,
+ * with Prev and Next. Exports `NotesBrowser`, a client component.
+ *
+ * The selected note lives in the URL hash so notes can be linked to. The note bodies are rendered
+ * on the server and passed in, so this file only picks which one to show. From 880px the list is a
+ * sticky side column that rides the page scroll; see the effect in the component.
+ */
+
 'use client';
 
 import {

@@ -1,3 +1,10 @@
+/**
+ * @file src/components/chords/ChordBlock.tsx
+ * @author Asifur Rahman
+ * @description The orange chord block (roman numeral over chord name) used in the loop builder and
+ * the starting-loop cards. Exports `ChordBlock`.
+ */
+
 interface ChordBlockProps {
   roman: string;
   name: string;

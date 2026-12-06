@@ -1,3 +1,10 @@
+/**
+ * @file src/store/synthLoop.ts
+ * @author Asifur Rahman
+ * @description Zustand store for the Synths page loop: the piano-roll notes, the pattern they came
+ * from, the note length, what plays along (drums, bass) and whether it is playing.
+ */
+
 import { create } from 'zustand';
 import { SYNTH_LOOPS, type SynthLoopNote } from '@/content/synths';
 import { setAllLengths, toggleCell, type NoteLength } from '@/theory/pianoRoll';
@@ -43,6 +50,7 @@ export const useSynthLoop = create<SynthLoopState>()((set, get) => ({
   },
   toggleCell: (key, step) => {
     const notes = toggleCell(get().notes, key, step, get().noteLen);
+    // toggleCell returns the same array when a click changes nothing, so only real edits count.
     if (notes !== get().notes) set({ notes, edited: true });
   },
   clear: () => set({ notes: [], edited: true }),

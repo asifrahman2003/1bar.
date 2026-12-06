@@ -1,3 +1,10 @@
+/**
+ * @file src/content/mixPlugins.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `src/content/mix.ts`: the plugin guide on the Mix page: its jobs and
+ * groups, free picks, maker links (https, makers' own sites only, no prices) and Live device names.
+ */
+
 import { describe, expect, it } from 'vitest';
 import { suiteOnly } from './editions';
 import { PLUGIN_GROUPS, PLUGIN_JOBS, PLUGIN_LIVE_DEVICES, PLUGINS_INTRO } from './mix';

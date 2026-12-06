@@ -1,3 +1,11 @@
+/**
+ * @file tests/e2e/mix.spec.ts
+ * @author Asifur Rahman
+ * @description End-to-end tests for the Mix page: the mixer strips and device chains, "try this"
+ * moves, EQ suggestions, the plugin table and its phone cards, safe external links, and no
+ * overflow.
+ */
+
 import { expect, test } from '@playwright/test';
 
 test.describe('Mix page', () => {

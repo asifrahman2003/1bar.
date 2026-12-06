@@ -1,6 +1,9 @@
 /**
- * The long-window pass over a track: the average spectrum, the per-frame features the
- * section finder uses, and fractional-octave smoothing for the spectrum graph.
+ * @file src/lib/analysis/spectrum.ts
+ * @author Asifur Rahman
+ * @description The long-window pass over a track: the average spectrum, the per-frame features
+ * the section finder uses, and fractional-octave smoothing for the spectrum graph. Also sums
+ * band levels.
  */
 import { PowerSpectrum } from './fft';
 
@@ -18,6 +21,7 @@ export interface FrameFeatures {
   centroid: Float32Array;
 }
 
+/** What `spectralPass` returns. */
 export interface SpectralPass {
   /** Average power in each FFT bin over the whole track. */
   avgPower: Float64Array;
@@ -26,6 +30,7 @@ export interface SpectralPass {
   frames: FrameFeatures;
 }
 
+/** Upper edge of the "low end" (kick and bass), in Hz. */
 export const LOW_END_HZ = 150;
 
 /**
@@ -47,6 +52,7 @@ export function spectralPass(
   const hopSize = opts.hopSize ?? size / 2;
   const ps = new PowerSpectrum(size);
   const binHz = sampleRate / size;
+  // Enough frames to reach the end; the last may run past it and is padded with silence.
   const count = Math.max(1, Math.ceil(Math.max(0, mono.length - size) / hopSize) + 1);
   const avg = new Float64Array(ps.bins);
   const power = new Float32Array(count);
@@ -55,6 +61,7 @@ export function spectralPass(
   const lowBin = Math.floor(LOW_END_HZ / binHz);
   const loBin = Math.max(1, Math.ceil(20 / binHz));
   const hiBin = Math.min(ps.bins - 1, Math.floor(20000 / binHz));
+  // Report progress about 50 times, not on every frame.
   const report = Math.max(1, Math.floor(count / 50));
 
   for (let f = 0; f < count; f++) {
@@ -113,6 +120,7 @@ export function smoothSpectrum(
   { points = 160, fraction = 6 }: { points?: number; fraction?: number } = {},
 ): { freqs: number[]; db: number[] } {
   const freqs = logGrid(points);
+  // Each point averages the bins within half a band either side: f / half to f · half.
   const half = Math.pow(2, 1 / (2 * fraction));
   const db = freqs.map((f) => {
     const lo = f / half;

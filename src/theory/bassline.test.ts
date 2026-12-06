@@ -1,3 +1,10 @@
+/**
+ * @file src/theory/bassline.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `theory/bassline.ts`: line data and length capping, editing, the
+ * generators and modifiers, the chords under the line, and MIDI export.
+ */
+
 import { describe, expect, it } from 'vitest';
 import { BASS_PATTERNS, bassBaseMidi, bassNoteFor } from './bass';
 import { SCALES } from './scales';

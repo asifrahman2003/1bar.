@@ -1,3 +1,11 @@
+/**
+ * @file src/components/info/ContactForm.tsx
+ * @author Asifur Rahman
+ * @description The contact form on the Contact page. Exports ContactForm and the mailtoLink helper.
+ *
+ * There is no backend: Send builds a mailto: link and opens the visitor's email app, so the site
+ * never receives or stores a message.
+ */
 'use client';
 
 import { useId, useState, type FormEvent } from 'react';
@@ -37,6 +45,7 @@ export function ContactForm() {
   return <Form />;
 }
 
+/** The form itself, rendered only once a contact address is configured. */
 function Form() {
   const id = useId();
   const [kind, setKind] = useState<Kind>('Suggestion');
@@ -45,6 +54,8 @@ function Form() {
   const [copied, setCopied] = useState(false);
   const [opened, setOpened] = useState(false);
 
+  // A real submit, so the browser checks `required` first. The link is rebuilt on each render
+  // and kept on the form as data-mailto.
   const send = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     window.location.href = e.currentTarget.getAttribute('data-mailto') ?? '';

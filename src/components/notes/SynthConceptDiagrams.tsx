@@ -1,16 +1,20 @@
-import type { ReactNode } from 'react';
-import { biquadMagnitude, logPosition, wavePoints } from '@/theory/synth';
-
-export { LfoTargets, OscillatorVoices } from './SynthConceptPlayers';
-
-/*
- * Original diagrams for the "Synth basics" note: one picture per idea in the owner's notes
- * (amplitude, frequency, oscillators, filter, timbre, envelopes, LFO, modulation, key tracking).
+/**
+ * @file src/components/notes/SynthConceptDiagrams.tsx
+ * @author Asifur Rahman
+ * @description Original diagrams for the "Synth basics" note: one picture per idea in the owner's
+ * notes (amplitude, frequency, oscillators, filter, timbre, envelopes, LFO, modulation, key
+ * tracking).
+ *
  * Like AudioDiagrams, each static figure is one `role="img"` with the full description in
  * `aria-label`; the drawings and captions inside it are for sighted readers. SVG text stays short
  * and sits in viewBoxes about 260 units wide, so it reads at 375px without growing huge at 1440.
  * The interactive ones (oscillator voices, LFO targets) live in SynthConceptPlayers.
  */
+
+import type { ReactNode } from 'react';
+import { biquadMagnitude, logPosition, wavePoints } from '@/theory/synth';
+
+export { LfoTargets, OscillatorVoices } from './SynthConceptPlayers';
 
 const FONT = { fontFamily: 'var(--font-mono)', fontSize: 12 } as const;
 const SMALL = { fontFamily: 'var(--font-mono)', fontSize: 10 } as const;

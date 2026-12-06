@@ -1,3 +1,11 @@
+/**
+ * @file src/content/notes/notes.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for the My notes content: loads each .mdx file the way a build-time index
+ * would, checks the note count per group, that each note's meta is valid and its body renders, and
+ * that links between notes point at notes that exist.
+ */
+
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { evaluate } from '@mdx-js/mdx';

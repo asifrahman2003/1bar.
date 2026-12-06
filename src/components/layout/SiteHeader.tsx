@@ -1,3 +1,12 @@
+/**
+ * @file src/components/layout/SiteHeader.tsx
+ * @author Asifur Rahman
+ * @description The sticky site header: wordmark, the desktop or mobile nav, and the transport on
+ * pages whose tempo and key drive the content. Exports SiteHeader.
+ *
+ * It also publishes its own height as the `--header-h` CSS variable, which sticky panels and anchor
+ * offsets use instead of a guessed number.
+ */
 'use client';
 
 import { usePathname } from 'next/navigation';
@@ -8,6 +17,7 @@ import { Transport } from './Transport';
 import { MainNav } from './MainNav';
 import { MobileMenu } from './MobileMenu';
 
+/** The sticky header on every page; a client component because it reads the current path. */
 export function SiteHeader() {
   const pathname = usePathname();
   const ref = useRef<HTMLElement>(null);

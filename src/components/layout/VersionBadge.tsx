@@ -1,3 +1,10 @@
+/**
+ * @file src/components/layout/VersionBadge.tsx
+ * @author Asifur Rahman
+ * @description The two-part version badge (number and stage) shown beside the wordmark and in the
+ * footer. Exports VersionBadge.
+ */
+
 import { SITE } from '@/content/site';
 
 /**

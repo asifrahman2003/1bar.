@@ -1,3 +1,9 @@
+/**
+ * @file src/components/synths/PlayKeys.tsx
+ * @author Asifur Rahman
+ * @description The playable part of the synth playground: eight keys, a one-bar loop with an
+ * editable piano roll, and drums and bass that can play along. Exports PlayKeys.
+ */
 'use client';
 
 import {
@@ -196,6 +202,8 @@ export function PlayKeys() {
     };
   }, [running]);
 
+  // Never leave a note hanging: release every key when the window loses focus or the tab is
+  // hidden, and stop the loop on unmount.
   useEffect(() => {
     const off = () => {
       synthAllNotesOff();
@@ -276,6 +284,7 @@ export function PlayKeys() {
               onContextMenu={(e) => e.preventDefault()}
               onPointerDown={(e: PointerEvent<HTMLButtonElement>) => {
                 if (e.button !== 0) return;
+                // Capture the pointer so the key still gets pointerup if the finger slides off.
                 e.currentTarget.setPointerCapture(e.pointerId);
                 press(i, k.midi, e.timeStamp);
               }}

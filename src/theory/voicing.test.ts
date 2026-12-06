@@ -1,3 +1,10 @@
+/**
+ * @file src/theory/voicing.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `theory/voicing.ts`: voice leading through common progressions, the
+ * voicing helpers, and `loopChordNotes` with smooth voicing on and off.
+ */
+
 import { describe, expect, it } from 'vitest';
 import { diatonicChords, type ChordOptions } from './chords';
 import { loopChordNotes } from './loop';

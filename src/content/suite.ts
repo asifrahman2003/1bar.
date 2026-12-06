@@ -1,11 +1,13 @@
-import { SUITE_ONLY, suiteOnly } from './editions';
-
-/*
- * What to do with each Suite-only device in Live Suite. The device list and the Live
- * Standard alternatives come from `editions.ts`; this adds what each one is, the job it is
- * best at, and one thing to try first. Written from Ableton's descriptions of the devices: check
- * the names of controls against Live itself.
+/**
+ * @file src/content/suite.ts
+ * @author Asifur Rahman
+ * @description What to do with each Suite-only device in Live Suite. The device list and the Live
+ * Standard alternatives come from `editions.ts`; this adds what each one is, the job it is best at,
+ * and one thing to try first. Written from Ableton's descriptions of the devices: check the names
+ * of controls against Live itself.
  */
+
+import { SUITE_ONLY, suiteOnly } from './editions';
 
 export type SuiteKind = 'Instrument' | 'Effect';
 

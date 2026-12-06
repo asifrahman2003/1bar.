@@ -1,3 +1,11 @@
+/**
+ * @file src/theory/chords.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `theory/chords.ts`: every chord type in C major and A minor,
+ * availability and fallbacks, spelling, chord tones for melodies and basslines, and the house
+ * stack.
+ */
+
 import { describe, expect, it } from 'vitest';
 import {
   CHORD_TYPES,

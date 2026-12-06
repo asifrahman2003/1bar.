@@ -1,3 +1,10 @@
+/**
+ * @file src/components/master/Loudness.tsx
+ * @author Asifur Rahman
+ * @description Loudness content for the Master page: a short LUFS primer and the per-platform
+ * loudness targets (a table from 768px, cards below). Exports LoudnessPrimer and LoudnessTable.
+ */
+
 import { Panel } from '@/components/ui/Panel';
 import {
   LOUDNESS_ADVICE,
@@ -118,6 +125,7 @@ export function LoudnessTable() {
   );
 }
 
+/** One platform as a card, for phones, where the table's columns will not fit. */
 function LoudnessCard({ row: r }: { row: LoudnessRow }) {
   return (
     <li className="flex flex-col gap-2.5 rounded-[4px] border border-line bg-panel p-4">

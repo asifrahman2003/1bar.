@@ -1,5 +1,8 @@
 /**
- * Meter data for the drum mixer.
+ * @file src/audio/drumMeters.ts
+ * @author Asifur Rahman
+ * @description Meter data for the drum mixer: the engine notes each hit, and the mixer reads the
+ * current level of every strip.
  *
  * The engine notes each hit with its AudioContext time and strip level. The
  * mixer's single rAF loop asks for the levels at the current audio time and
@@ -8,9 +11,11 @@
 
 import { DRUM_ROW_IDS, type DrumRow } from '@/content/drumPatterns';
 
+/** A mixer strip: one per drum row, plus 'ch' for Chords. */
 export type MeterId = DrumRow | 'ch';
 const METER_IDS: readonly MeterId[] = [...DRUM_ROW_IDS, 'ch'];
 
+/** One sound on one strip, as the meters see it. */
 export interface MeterHit {
   /** AudioContext time the sound starts. */
   at: number;
@@ -43,6 +48,7 @@ export function noteMeterHit(id: MeterId, at: number, gain: number, len = HIT_DE
   if (gain <= 0) return;
   const list = hits[id];
   list.push({ at, gain, len: Math.max(0.05, len) });
+  // Prune old hits as we go, so the lists stay short without a separate timer.
   const cutoff = at - KEEP;
   while (list.length && list[0]!.at + list[0]!.len < cutoff) list.shift();
 }

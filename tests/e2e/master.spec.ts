@@ -1,3 +1,11 @@
+/**
+ * @file tests/e2e/master.spec.ts
+ * @author Asifur Rahman
+ * @description End-to-end tests for the Finishing and mastering page: headings, the master chain,
+ * the loudness table, the checklist (saved across reloads, and working without storage), safe
+ * external links, and no overflow.
+ */
+
 import { expect, test } from '@playwright/test';
 
 const SECTIONS = [
@@ -85,6 +93,8 @@ test.describe('Finishing and mastering page', () => {
   });
 
   test('the checklist still works when storage is blocked', async ({ page }) => {
+    // Runs before the page's own scripts: any read of localStorage throws, as it can in
+    // private modes or with storage blocked.
     await page.addInitScript(() => {
       Object.defineProperty(window, 'localStorage', {
         get() {

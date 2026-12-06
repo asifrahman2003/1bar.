@@ -1,3 +1,12 @@
+/**
+ * @file src/components/layout/ScrollReset.tsx
+ * @author Asifur Rahman
+ * @description Scroll handling for client-side navigation: every page opens at the top after a link
+ * click, Back and Forward restore the old position, and #hash links land just below the sticky
+ * header. Exports ScrollReset.
+ *
+ * Mounted once in the root layout, before <main>. Pages should not add their own scroll code.
+ */
 'use client';
 
 import { usePathname } from 'next/navigation';

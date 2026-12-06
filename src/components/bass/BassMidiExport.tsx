@@ -1,3 +1,9 @@
+/**
+ * @file src/components/bass/BassMidiExport.tsx
+ * @author Asifur Rahman
+ * @description The "Download .mid" button for the bassline. It writes the real notes for the
+ * current key and chord loop, at the current tempo.
+ */
 'use client';
 
 import { currentBassHarmony } from '@/audio/engine';

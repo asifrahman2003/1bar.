@@ -1,3 +1,11 @@
+/**
+ * @file src/components/notes/GuideDiagrams.tsx
+ * @author Asifur Rahman
+ * @description Drawings for the study guides in My notes: reading a meter bar (MasterBar), building
+ * a drum kit, and the genres. They are this site's own drawings of the ideas, in its own colours,
+ * not pictures of any app.
+ */
+
 import { DRUM_PATTERNS, DRUM_ROWS } from '@/content/drumPatterns';
 import {
   GENRE_STRUCTURES,
@@ -9,12 +17,6 @@ import {
   type SectionRole,
 } from '@/content/genres';
 import { Caption, FONT, Figure, Name, Pane, SMALL, Tiny, plot } from './figureKit';
-
-/*
- * Drawings for the study guides in My notes: reading a meter bar (MasterBar), building a drum
- * kit, and the genres. They are this site's own drawings of the ideas, in its own colours, not
- * pictures of any app.
- */
 
 /* ------------------------------------------------------------------ the meter bar */
 
@@ -484,6 +486,7 @@ export function DrumRackDiagram() {
 
 /* ------------------------------------------------------------------ genres */
 
+/** A tempo as a CSS left position along the shared BPM axis (`TEMPO_AXIS`). */
 const bpmPct = (bpm: number) =>
   `${((bpm - TEMPO_AXIS.lo) / (TEMPO_AXIS.hi - TEMPO_AXIS.lo)) * 100}%`;
 

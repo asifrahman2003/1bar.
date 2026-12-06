@@ -1,3 +1,9 @@
+/**
+ * @file src/components/chords/MelodySketcher.tsx
+ * @author Asifur Rahman
+ * @description The melody sketch panel on the Chords page. Exports `MelodySketcher`: a scale-locked
+ * step grid with idea generators, modifiers, three keep slots and .mid export.
+ */
 'use client';
 
 import { useState, type CSSProperties } from 'react';
@@ -89,6 +95,7 @@ export function MelodySketcher() {
   const mode = useTransport((s) => s.mode);
   const [open, setOpen] = useState(false);
   const running = mode === 'loop';
+  // Handlers read the store through getState, so they always see the latest melody and settings.
   const c = useChords.getState;
 
   const n = k.scale.intervals.length;

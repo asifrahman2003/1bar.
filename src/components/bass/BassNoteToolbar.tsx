@@ -1,3 +1,8 @@
+/**
+ * @file src/components/bass/BassNoteToolbar.tsx
+ * @author Asifur Rahman
+ * @description The toolbar for the selected bass note: role, octave, accent, length and delete.
+ */
 'use client';
 
 import { OptionButton } from '@/components/ui/OptionButton';

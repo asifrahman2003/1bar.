@@ -1,7 +1,10 @@
-/*
- * The Packs that come with Live 12 Suite, grouped by the job they do: what is in each one and
- * when to reach for it. Written from Ableton's pack pages; contents change between versions, so
- * check a pack's own page in Live's browser for the exact list. Sizes are download sizes in MB.
+/**
+ * @file src/content/packs.ts
+ * @author Asifur Rahman
+ * @description The Packs that come with Live 12 Suite, grouped by the job they do: what is in each
+ * one and when to reach for it. Written from Ableton's pack pages; contents change between
+ * versions, so check a pack's own page in Live's browser for the exact list. Sizes are download
+ * sizes in MB.
  */
 
 export const PACK_JOBS = [

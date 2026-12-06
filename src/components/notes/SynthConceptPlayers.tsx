@@ -1,3 +1,15 @@
+/**
+ * @file src/components/notes/SynthConceptPlayers.tsx
+ * @author Asifur Rahman
+ * @description The interactive parts of the "Synth basics" note: `OscillatorVoices` and
+ * `LfoTargets`, client components that play through the site's synth.
+ *
+ * "Hear it" borrows the Synths page synth: it saves the synth store, sets the controls for the
+ * demo, plays, then puts the store back, so a visit to the notes never changes the owner's Synths
+ * page settings. Only one demo plays at a time; starting another (or leaving the note) stops the
+ * last one.
+ */
+
 'use client';
 
 import { useEffect, useSyncExternalStore, type ReactNode } from 'react';
@@ -17,13 +29,6 @@ import {
   type Wave,
 } from '@/theory/synth';
 import { HEAR_BUTTON } from '@/components/synths/WaveCards';
-
-/*
- * The interactive parts of the "Synth basics" note. "Hear it" borrows the Synths page synth:
- * it saves the synth store, sets the controls for the demo, plays, then puts the store back,
- * so a visit to the notes never changes the owner's Synths page settings.
- * Only one demo plays at a time; starting another (or leaving the note) stops the last one.
- */
 
 const NOTE_ID = 'notes-synth-demo';
 const HOLD_MS = 2000;

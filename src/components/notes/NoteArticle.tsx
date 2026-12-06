@@ -1,3 +1,14 @@
+/**
+ * @file src/components/notes/NoteArticle.tsx
+ * @author Asifur Rahman
+ * @description The body of one note in My notes: its label, title, intro, highlighted tip, optional
+ * video link, the MDX steps and the keyboard shortcuts it uses. Exports `NoteArticle`, a server
+ * component.
+ *
+ * The MDX is rendered with `noteMdxComponents`, so every figure a note uses is drawn here on the
+ * server; only the Skim toggle is a client component.
+ */
+
 import type { Note } from '@/content/notes';
 import { noteMdxComponents } from './noteMdxComponents';
 import { SkimToggle } from './SkimToggle';

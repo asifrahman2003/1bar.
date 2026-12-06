@@ -1,3 +1,10 @@
+/**
+ * @file src/components/sampling/VocalChain.tsx
+ * @author Asifur Rahman
+ * @description The vocal device chain on the Sampling page, left to right like Live's Device View.
+ * Exports VocalChain.
+ */
+
 import { Panel } from '@/components/ui/Panel';
 import { VOCAL_CHAIN, VOCAL_CHAIN_TIP } from '@/content/sampling';
 

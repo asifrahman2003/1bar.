@@ -1,3 +1,10 @@
+/**
+ * @file src/components/synths/LearnFirst.tsx
+ * @author Asifur Rahman
+ * @description The "learn these first" list on the Synths page: five of Live's synths in order,
+ * with what each is best for and why. Exports LearnFirst.
+ */
+
 import { LEARN_FIRST, LEARN_FIRST_COPY as COPY, instrumentAnchor } from '@/content/synths';
 import { suiteOnly } from '@/content/editions';
 import { SuiteTag } from '@/components/ui/SuiteTag';

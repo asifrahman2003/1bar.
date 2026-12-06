@@ -1,3 +1,10 @@
+/**
+ * @file src/app/synths/page.tsx
+ * @author Asifur Rahman
+ * @description The Synths page (`/synths`): a playable synth broken into modules, waveforms, sound
+ * roles and Live's instruments, synth types, and a frequency map.
+ */
+
 import type { CSSProperties } from 'react';
 import type { Metadata } from 'next';
 import { Section } from '@/components/ui/Section';

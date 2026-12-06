@@ -1,3 +1,10 @@
+/**
+ * @file src/content/editions.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `src/content/editions.ts`: tagging Suite-only device names inside
+ * text (whole words only) and a Standard alternative for every Suite device.
+ */
+
 import { describe, expect, it } from 'vitest';
 import { SUITE_ONLY, splitBySuiteDevices, suiteOnly } from './editions';
 

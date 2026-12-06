@@ -1,3 +1,11 @@
+/**
+ * @file src/store/drums.ts
+ * @author Asifur Rahman
+ * @description Zustand store for the Drums page: the step grid, its length and grid, swing, and the
+ * drum mixer. Also exports the gain maths (mute, solo, Main) the audio engine uses for drums and
+ * chords.
+ */
+
 import { create } from 'zustand';
 import {
   DRUM_PATTERNS,
@@ -64,6 +72,7 @@ const emptyRow = (bars: number) => Array<boolean>(STEPS_PER_BAR * bars).fill(fal
 const eachRow = (make: (row: DrumRow) => boolean[]): DrumHits =>
   Object.fromEntries(DRUM_ROW_IDS.map((row) => [row, make(row)])) as DrumHits;
 
+/** The Drums page store: the step grid, its length, the mixer strips and swing. */
 export const useDrums = create<DrumsState>()((set, get) => ({
   patternIndex: 0,
   hits: patternToHits(DRUM_PATTERNS[0]!),
@@ -79,6 +88,8 @@ export const useDrums = create<DrumsState>()((set, get) => ({
   toggle: (row, step) => {
     const len = STEPS_PER_BAR * get().bars;
     if (!Number.isInteger(step) || step < 0 || step >= len) return;
+    // resizeLoop returns a fresh, full-length copy of the row, so the flip below never mutates
+    // the previous state.
     const hits = { ...get().hits, [row]: resizeLoop(get().hits[row], get().bars, false) };
     hits[row][step] = !hits[row][step];
     set({ hits });

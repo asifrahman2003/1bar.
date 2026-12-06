@@ -1,3 +1,12 @@
+/**
+ * @file src/components/ui/SuiteTag.tsx
+ * @author Asifur Rahman
+ * @description Marks devices that need Live 12 Suite. Exports SuiteTag (the small "SUITE" tag) and
+ * WithSuiteTags, which tags every Suite-only device named in a string.
+ *
+ * The device list and each Standard alternative live in src/content/editions.ts.
+ */
+
 import { Fragment } from 'react';
 import { splitBySuiteDevices, type SuiteOnly } from '@/content/editions';
 

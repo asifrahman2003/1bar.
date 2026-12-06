@@ -1,3 +1,9 @@
+/**
+ * @file src/components/reference/Results.tsx
+ * @author Asifur Rahman
+ * @description Lays out every measurement for the loaded tracks as device panels: spectrum,
+ * loudness, tempo, key and sections. Exports Results.
+ */
 'use client';
 
 import { RESULTS_INTRO } from '@/content/reference';

@@ -1,9 +1,16 @@
 /**
- * Loudness as ITU-R BS.1770-4 and EBU R128 define it: integrated loudness (LUFS),
+ * @file src/lib/analysis/loudness.ts
+ * @author Asifur Rahman
+ * @description Loudness as ITU-R BS.1770-4 and EBU R128 define it: integrated loudness (LUFS),
  * loudness range (LRA, EBU Tech 3342), sample peak and an approximate true peak.
+ *
  * Pure maths on Float32Arrays, so it runs in a Web Worker and in Node tests.
  */
 
+/**
+ * Coefficients of one biquad filter stage, normalised so a0 = 1:
+ * y[n] = b0·x[n] + b1·x[n-1] + b2·x[n-2] - a1·y[n-1] - a2·y[n-2].
+ */
 export interface Biquad {
   b0: number;
   b1: number;
@@ -42,6 +49,7 @@ export function deriveKWeighting(sampleRate: number): [Biquad, Biquad] {
   const f0 = 1681.974450955533;
   const G = 3.999843853973347;
   const Q = 0.7071752369554196;
+  // Bilinear transform with the cutoff pre-warped, so it lands on the same frequency.
   const K = Math.tan((Math.PI * f0) / sampleRate);
   const Vh = Math.pow(10, G / 20);
   const Vb = Math.pow(Vh, 0.4996667741545416);
@@ -68,6 +76,7 @@ export function deriveKWeighting(sampleRate: number): [Biquad, Biquad] {
   return [shelf, hp];
 }
 
+/** What `measureLoudness` reports. */
 export interface LoudnessResult {
   /** Integrated loudness in LUFS; -Infinity when everything is below the -70 LUFS gate. */
   integrated: number;
@@ -86,7 +95,8 @@ function kWeightedSubBlocks(x: Float32Array, sampleRate: number, step: number): 
   const [s1, s2] = kWeighting(sampleRate);
   const n = Math.floor(x.length / step);
   const out = new Float64Array(n);
-  // Direct form I, in float64.
+  // Direct form I, in float64. The filter state carries across sub-blocks, so the whole
+  // channel is filtered as one signal.
   let x1 = 0;
   let x2 = 0;
   let y1 = 0;
@@ -113,6 +123,7 @@ function kWeightedSubBlocks(x: Float32Array, sampleRate: number, step: number): 
   return out;
 }
 
+/** BS.1770 loudness of a mean-square power. The -0.691 dB cancels K-weighting's gain at 1 kHz. */
 const toLufs = (meanSquare: number): number => -0.691 + 10 * Math.log10(meanSquare);
 
 /** Mean-square power of each window of `len` sub-blocks, summed over channels (all weights 1). */
@@ -120,6 +131,7 @@ function windows(subs: readonly Float64Array[], len: number, step: number): Floa
   const n = Math.max(0, (subs[0]?.length ?? 0) - len + 1);
   const out = new Float64Array(n);
   for (const s of subs) {
+    // A running sum: add the sub-block entering the window, drop the one leaving it.
     let run = 0;
     for (let j = 0; j < len - 1 && j < s.length; j++) run += s[j]!;
     for (let i = 0; i < n; i++) {
@@ -133,6 +145,8 @@ function windows(subs: readonly Float64Array[], len: number, step: number): Floa
 
 /** Gated integrated loudness of 400 ms block powers (BS.1770-4). */
 export function gatedLoudness(blocks: Float64Array): number {
+  // Two gates: an absolute one at -70 LUFS drops silence, then a relative one 10 LU under
+  // the loudness of what is left drops quiet passages.
   const ABS = -70;
   let sum = 0;
   let count = 0;
@@ -166,8 +180,10 @@ function percentile(sorted: readonly number[], p: number): number {
 
 /** Loudness range from 3 s short-term powers (EBU Tech 3342): P95 − P10 after gating. */
 export function loudnessRange(shortTerm: Float64Array): number | null {
+  // Same gating idea as integrated loudness, but the relative gate is 20 LU down.
   const abs = [...shortTerm].map(toLufs).filter((l) => l > -70);
   if (!abs.length) return null;
+  // Average as powers (undo toLufs), not as LUFS values.
   const mean = abs.reduce((a, l) => a + Math.pow(10, (l + 0.691) / 10), 0) / abs.length;
   const rel = toLufs(mean) - 20;
   const gated = abs.filter((l) => l > rel).sort((a, b) => a - b);
@@ -175,7 +191,8 @@ export function loudnessRange(shortTerm: Float64Array): number | null {
   return percentile(gated, 95) - percentile(gated, 10);
 }
 
-// 4× oversampling for true peak: a windowed-sinc interpolator, 16 taps per phase.
+// 4× oversampling for true peak: a windowed-sinc interpolator, 16 taps per phase. One kernel
+// for each of the three points between two samples (a quarter, a half and three quarters).
 const TP_TAPS = 8;
 const TP_KERNELS: readonly Float64Array[] = [0.25, 0.5, 0.75].map((f) => {
   const k = new Float64Array(2 * TP_TAPS);
@@ -207,6 +224,7 @@ export function samplePeak(x: Float32Array): number {
  */
 export function truePeak(x: Float32Array, peak = samplePeak(x)): number {
   let best = peak;
+  // 0.5 in linear amplitude is -6 dB.
   const floor = peak * 0.5;
   const last = x.length - 1;
   for (let n = 0; n < last; n++) {
@@ -224,6 +242,7 @@ export function truePeak(x: Float32Array, peak = samplePeak(x)): number {
   return best;
 }
 
+/** Linear amplitude to dB (dBFS when 1 is full scale). Silence is -Infinity. */
 export const toDb = (linear: number): number =>
   linear > 0 ? 20 * Math.log10(linear) : Number.NEGATIVE_INFINITY;
 
@@ -237,6 +256,7 @@ export function measureLoudness(
   onProgress?: (fraction: number) => void,
 ): LoudnessResult {
   const chans = channels.slice(0, 2);
+  // 100 ms sub-blocks: 4 make a 400 ms momentary block (75% overlap), 30 a 3 s short-term one.
   const step = Math.round(sampleRate * 0.1);
   const subs: Float64Array[] = [];
   let sp = 0;

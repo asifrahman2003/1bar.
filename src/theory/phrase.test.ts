@@ -1,3 +1,10 @@
+/**
+ * @file src/theory/phrase.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `theory/phrase.ts`: call-and-response structure at 4, 8 and 16 bars,
+ * the example melody, the helpers and the 16-bar worked example.
+ */
+
 import { describe, expect, it } from 'vitest';
 import {
   COMBINED,

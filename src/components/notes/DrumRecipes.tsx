@@ -1,17 +1,22 @@
+/**
+ * @file src/components/notes/DrumRecipes.tsx
+ * @author Asifur Rahman
+ * @description "What each drum is made of": the seven drum voices this site plays, drawn from the
+ * same recipe the audio code uses (`DRUM_RECIPES`), each with a button to hear it.
+ *
+ * All seven share one time axis, so you can see that a closed hat is the same idea as an open one,
+ * only shorter.
+ */
+
 'use client';
 
 import { getAudioContext, masterBus } from '@/audio/context';
 import { DRUM_RECIPES, clap, closedHat, kick, openHat, perc, shaker, snare } from '@/audio/voices';
 import { HEAR_BUTTON } from '@/components/synths/WaveCards';
 
-/*
- * "What each drum is made of": the seven drum voices this site plays, drawn from the same
- * recipe the audio code uses (`DRUM_RECIPES`), each with a button to hear it. All seven share
- * one time axis, so you can see that a closed hat is the same idea as an open one, only shorter.
- */
-
 /** The width of every drawing, in seconds. */
 const SPAN = 0.4;
+// Each drawing's viewBox is 200 wide: the time axis runs 184 units with an 8-unit margin each side.
 const X0 = 8;
 const W = 184;
 const tx = (seconds: number) => X0 + (seconds / SPAN) * W;

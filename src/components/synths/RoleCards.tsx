@@ -1,3 +1,9 @@
+/**
+ * @file src/components/synths/RoleCards.tsx
+ * @author Asifur Rahman
+ * @description The roles a synth plays in a song (bass, lead, pad and so on) as cards, each with
+ * buttons to hear it on the page's synth. Exports RoleCards.
+ */
 'use client';
 
 import { useSynth } from '@/store/synth';

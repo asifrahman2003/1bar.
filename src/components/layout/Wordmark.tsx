@@ -1,3 +1,10 @@
+/**
+ * @file src/components/layout/Wordmark.tsx
+ * @author Asifur Rahman
+ * @description The `1bar.` wordmark link to the home page, with a small animated level meter and
+ * the version badge. Exports Wordmark.
+ */
+
 import Link from 'next/link';
 import { SITE } from '@/content/site';
 import { VersionBadge } from './VersionBadge';

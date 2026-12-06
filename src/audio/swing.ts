@@ -1,5 +1,8 @@
 /**
- * 16th-note swing for the drum machine.
+ * @file src/audio/swing.ts
+ * @author Asifur Rahman
+ * @description 16th-note swing for the drum machine: how late each step plays for a given
+ * swing amount.
  *
  * Swing is a percentage, like a groove's Amount in Live:
  * - 0% is straight: every 16th lands on the grid.
@@ -10,6 +13,7 @@
  * each beat). The downbeats and the "and"s stay where they are.
  */
 
+/** The largest swing amount, in percent: a full triplet shuffle. */
 export const MAX_SWING = 100;
 
 /** Clamp and round a swing amount to a whole percentage between 0 and 100. */
@@ -17,6 +21,7 @@ export const clampSwing = (amount: number): number =>
   Number.isFinite(amount) ? Math.max(0, Math.min(MAX_SWING, Math.round(amount))) : 0;
 
 /** True for the off-16ths, the steps that swing delays. */
+// Math.abs so a negative step (counting backwards) still reads correctly.
 export const isOffSixteenth = (step: number): boolean => Math.abs(step) % 2 === 1;
 
 /**
@@ -28,5 +33,6 @@ export const isOffSixteenth = (step: number): boolean => Math.abs(step) % 2 === 
  */
 export function swingDelay(step: number, stepDuration: number, amount: number): number {
   if (!isOffSixteenth(step)) return 0;
+  // A full triplet shuffle puts the off-16th a third of a step late.
   return (clampSwing(amount) / MAX_SWING) * (stepDuration / 3);
 }

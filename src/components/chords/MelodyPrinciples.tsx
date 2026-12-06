@@ -1,3 +1,11 @@
+/**
+ * @file src/components/chords/MelodyPrinciples.tsx
+ * @author Asifur Rahman
+ * @description The owner's melody principles and the "notes vs sounds" layering table, shown under
+ * the melody sketch. Exports `MelodyPrinciples`.
+ *
+ * On phones the table becomes a list of cards, so nothing scrolls sideways.
+ */
 'use client';
 
 import { LAYERING, LAYER_ROWS, MELODY_PRINCIPLES } from '@/content/chords';

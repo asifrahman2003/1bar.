@@ -1,3 +1,9 @@
+/**
+ * @file src/components/home/HeroPads.tsx
+ * @author Asifur Rahman
+ * @description The tilted Pads device in the home hero: sixteen one-shot pads that follow the site
+ * key and light up with the drum machine while the beat plays.
+ */
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -18,12 +24,14 @@ export function HeroPads() {
     [k.root, k.scale.intervals, k.names, k.chords],
   );
   const playing = useTransport((s) => s.mode === 'drums');
+  // -1 while the drums are stopped, so the pads do not re-render as other players step.
   const step = useTransport((s) => (s.mode === 'drums' ? s.step : -1));
   const hits = useDrums((s) => s.hits);
   const bars = useDrums((s) => s.bars);
   const bar = useTransport((s) => s.bar);
 
   const [hit, setHit] = useState(-1);
+  // A tapped pad flashes for 150 ms; the timer is cleared on unmount.
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(
     () => () => {
@@ -74,6 +82,8 @@ export function HeroPads() {
               className="home-pad flex aspect-square min-h-14 min-w-0 items-end justify-start overflow-hidden rounded-[6px] p-2 text-left font-mono text-[12px] font-bold leading-tight text-bg"
               style={{
                 background: lit ? '#FFFFFF' : PAD_ROW_COLORS[p.row],
+                // Negative delays stagger the idle shimmer diagonally.
+                // It pauses while the beat plays.
                 animationDelay: `-${((i % 4) + Math.floor(i / 4)) * 0.3}s`,
                 animationPlayState: playing ? 'paused' : 'running',
               }}

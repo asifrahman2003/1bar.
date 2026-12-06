@@ -1,3 +1,10 @@
+/**
+ * @file src/components/info/InfoArticle.tsx
+ * @author Asifur Rahman
+ * @description The shared layout for the About, Contact, Privacy and Terms pages: title, an
+ * at-a-glance panel, then the sections as cards. Exports InfoArticle, a server component.
+ */
+
 import Link from 'next/link';
 import type { CSSProperties, ReactNode } from 'react';
 import { INFO_PAGES, LEGAL_UPDATED, type InfoBlock, type InfoPage } from '@/content/legal';

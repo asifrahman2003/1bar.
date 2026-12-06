@@ -1,3 +1,10 @@
+/**
+ * @file src/theory/engineering.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `theory/engineering.ts`: the compressor, EQ shapes, saturation,
+ * delay, polar patterns, phase and comb filtering, proximity effect, and true peak and quantizing.
+ */
+
 import { describe, expect, it } from 'vitest';
 import {
   bleedDb,

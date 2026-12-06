@@ -1,13 +1,15 @@
-import type { CutKind, HeldNote, ResonanceWord } from '@/theory/synthWords';
-
-/*
- * Data for the "Synth words" note: where to start on each part (filter, mono or poly, unison and
- * resonance), and the two small clips drawn as piano rolls.
+/**
+ * @file src/content/synthWords.ts
+ * @author Asifur Rahman
+ * @description Data for the "Synth words" note: where to start on each part (filter, mono or poly,
+ * unison and resonance), and the two small clips drawn as piano rolls.
  *
  * The numbers are conventions for house and techno, not rules. The low-cut ranges are the ones
  * in "EQ in depth" (`eq-in-depth.mdx`, Where to put what), and a test keeps the two in step.
  * Resonance is given in words because its numbers mean something different on every synth.
  */
+
+import type { CutKind, HeldNote, ResonanceWord } from '@/theory/synthWords';
 
 export type VoiceMode = 'Mono' | 'Poly' | 'Mono or poly';
 
@@ -136,7 +138,10 @@ export const FILTER_STARTS: readonly { part: string; kind: CutKind; hz: number }
 
 /* ------------------------------------------------------------------ the two piano rolls */
 
-/** One bar of melody in A minor, one note at a time: A3, C4, B3, E4, D4, C4 (MIDI 60 is C3). */
+/**
+ * One bar of melody in A minor, one note at a time: A3, C4, B3, E4, D4, C4 (MIDI 60 is C3).
+ * In both piano rolls, `start` and `length` are in 16th steps, so a bar is 16.
+ */
 export const MONO_LINE: readonly HeldNote[] = [
   { midi: 69, start: 0, length: 4 },
   { midi: 72, start: 4, length: 2 },

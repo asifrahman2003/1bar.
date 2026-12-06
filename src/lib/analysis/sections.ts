@@ -1,11 +1,17 @@
 /**
- * Section estimates: per-bar energy, low end and brightness, big changes between them,
- * and a heuristic label for each part. These are guesses from the audio, not markers.
+ * @file src/lib/analysis/sections.ts
+ * @author Asifur Rahman
+ * @description Section estimates: per-bar energy, low end and brightness, big changes between
+ * them, and a heuristic label for each part.
+ *
+ * These are guesses from the audio, not markers.
  */
 import type { FrameFeatures } from './spectrum';
 
+/** The labels a section can get. */
 export type SectionLabel = 'Intro' | 'Build' | 'Drop' | 'Breakdown' | 'Outro';
 
+/** Per-bar features, one entry per bar in each array. */
 export interface BarFeatures {
   /** Start time of each bar in seconds. */
   start: number[];
@@ -17,6 +23,7 @@ export interface BarFeatures {
   bright: number[];
 }
 
+/** One labelled section, in bars. */
 export interface Segment {
   /** First bar, counted from 0. */
   start: number;
@@ -25,6 +32,7 @@ export interface Segment {
   label: SectionLabel;
 }
 
+/** Power to dB, floored at -120 dB so silence does not give -Infinity. */
 const db = (p: number): number => 10 * Math.log10(Math.max(p, 1e-12));
 
 /**
@@ -56,6 +64,7 @@ export function barFeatures(
     for (let i = i0; i < i1; i++) {
       p += frames.power[i]!;
       l += frames.low[i]!;
+      // Weight each frame's centroid by its power, so quiet frames barely move the brightness.
       c += frames.centroid[i]! * frames.power[i]!;
     }
     const k = i1 - i0;
@@ -79,6 +88,7 @@ function normalise(v: readonly number[], minRange: number): number[] {
   return v.map((x) => Math.max(0, Math.min(1, (x - lo) / r)));
 }
 
+/** Mean of `v` from index `a` up to (not including) `b`; 0 for an empty range. */
 const mean = (v: readonly number[], a: number, b: number): number => {
   let s = 0;
   for (let i = a; i < b; i++) s += v[i]!;
@@ -88,8 +98,10 @@ const mean = (v: readonly number[], a: number, b: number): number => {
 /** Normalised per-bar curves (0–1) for drawing and for the section finder. */
 export function barCurves(f: BarFeatures): { energy: number[]; low: number[]; bright: number[] } {
   return {
+    // Minimum ranges: 6 dB of energy, 9 dB of low end, half an octave of brightness.
     energy: normalise(f.energy, 6),
     low: normalise(f.low, 9),
+    // Brightness in octaves (log2 Hz), so a move from 1 to 2 kHz counts like 4 to 8 kHz.
     bright: normalise(
       f.bright.map((h) => Math.log2(Math.max(h, 20))),
       0.5,
@@ -133,6 +145,8 @@ export function novelty(f: BarFeatures, window = 4): number[] {
   const { energy, low, bright } = barCurves(f);
   const n = energy.length;
   const out = new Array<number>(n).fill(0);
+  // Compare the mean of up to `window` bars after each bar line with the mean before it. The
+  // low end counts most, since it marks drops and breakdowns best.
   for (let b = 2; b <= n - 2; b++) {
     const a0 = Math.max(0, b - window);
     const a1 = Math.min(n, b + window);
@@ -153,6 +167,8 @@ export function detectSections(f: BarFeatures, threshold = 0.3): Segment[] {
   const n = f.energy.length;
   if (n === 0) return [];
   const nov = novelty(f);
+  // Candidate cuts: local maxima of novelty above the threshold, not in the first 4 bars,
+  // strongest first so the biggest changes win when two are too close.
   const peaks = nov
     .map((v, b) => ({ v, b }))
     .filter(
@@ -189,7 +205,8 @@ export function detectSections(f: BarFeatures, threshold = 0.3): Segment[] {
     const last = parts.length - 1;
     let label: SectionLabel;
     if (parts.length === 1) label = 'Drop';
-    // The first and last parts are an intro and outro unless they are as full as the part next door.
+    // The first and last parts are an intro and outro unless they are as full as the part next
+    // door.
     else if (i === 0)
       label =
         full(0) && p.energy >= Math.min(medianEnergy, parts[1]!.energy - 0.1) ? 'Drop' : 'Intro';

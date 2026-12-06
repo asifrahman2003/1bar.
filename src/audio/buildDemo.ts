@@ -1,3 +1,14 @@
+/**
+ * @file src/audio/buildDemo.ts
+ * @author Asifur Rahman
+ * @description The Arrange page's "build and drop" demo, ported from `playBuild` in the
+ * prototype: four bars of build-up (snare roll doubling in speed, a riser, a
+ * filter opening on the drums, reverb send rising, kick out for the last bar)
+ * and then one bar of drop.
+ *
+ * The timing maths is pure and tested. Playback runs on the look-ahead
+ * StepScheduler; long sweeps (riser, filter, send) are ramps on the audio clock.
+ */
 import { claimPlayback, releasePlayback } from './exclusive';
 import { getAudioContext, masterBus } from './context';
 import { StepScheduler, sixteenth } from './scheduler';
@@ -7,24 +18,17 @@ import { diatonicChord } from '@/theory/chords';
 import { midiToFreq, pc } from '@/theory/notes';
 import { SCALES } from '@/theory/scales';
 
-/**
- * The Arrange page's "build and drop" demo, ported from `playBuild` in the
- * prototype: four bars of build-up (snare roll doubling in speed, a riser, a
- * filter opening on the drums, reverb send rising, kick out for the last bar)
- * and then one bar of drop.
- *
- * The timing maths is pure and tested. Playback runs on the look-ahead
- * StepScheduler; long sweeps (riser, filter, send) are ramps on the audio clock.
- */
-
+/** The demo's fixed tempo. It does not follow the site tempo. */
 export const BUILD_BPM = 124;
 /** Bars of build-up before the drop. */
 export const BUILD_BARS = 4;
 /** Build plus one bar of drop. */
 export const DEMO_BARS = BUILD_BARS + 1;
+/** 16ths in a bar of 4/4. */
 export const STEPS_PER_BAR = 16;
 export const DEMO_STEPS = DEMO_BARS * STEPS_PER_BAR;
 
+/** The demo's timing at one tempo, in seconds. */
 export interface BuildTiming {
   /** Seconds per bar. */
   bar: number;
@@ -36,13 +40,17 @@ export interface BuildTiming {
   total: number;
 }
 
+/** Bar, beat, drop and total lengths at `bpm`. */
 export function buildTiming(bpm: number = BUILD_BPM): BuildTiming {
+  // Four beats of 60 / bpm seconds each.
   const bar = 240 / bpm;
   return { bar, beat: bar / 4, dropAt: BUILD_BARS * bar, total: DEMO_BARS * bar };
 }
 
+/** The sounds the demo uses. */
 export type BuildVoice = 'kick' | 'snare' | 'crash' | 'hat' | 'clap' | 'stab' | 'bass';
 
+/** One one-shot sound in the demo. */
 export interface BuildHit {
   voice: BuildVoice;
   /** Position in bars from the start: 0 is bar 1, 4 is beat 1 of the drop. */
@@ -68,6 +76,7 @@ export function snareRoll(): BuildHit[] {
   });
   for (let i = 0; i < 8; i++)
     hits.push({ voice: 'snare', at: 3 + i / 16, vol: 0.42, freq: 1800 + i * 60, dur: 0.07 });
+  // 14 of 16 possible 32nds: the last two are left out for the gap before the drop.
   for (let i = 0; i < 14; i++)
     hits.push({ voice: 'snare', at: 3.5 + i / 32, vol: 0.5, freq: 2400 + i * 120, dur: 0.05 });
   return hits;
@@ -96,6 +105,7 @@ export function buildHits(): BuildHit[] {
 }
 
 /** The 16th step (0–79) a hit falls in. */
+// The epsilon stops a float like 2.9999999 from landing a step early.
 export const stepOf = (hit: BuildHit): number => Math.floor(hit.at * STEPS_PER_BAR + 1e-9);
 
 /** How far into its step a hit sits, from 0 up to (not including) 1. */
@@ -142,6 +152,7 @@ export const bassMidiFor = (rootPc: number): number => 28 + pc(rootPc - 4);
 /* UI state                                                            */
 /* ------------------------------------------------------------------ */
 
+/** What the UI shows about the demo. */
 export interface BuildDemoState {
   playing: boolean;
   /** Bar being heard, 0–4 (4 is the drop), or -1. */
@@ -161,6 +172,7 @@ function setState(next: Partial<BuildDemoState>): void {
   listeners.forEach((l) => l());
 }
 
+/** Snapshot, server snapshot and subscribe, for useSyncExternalStore. */
 export const getBuildDemoState = (): BuildDemoState => state;
 export const getBuildDemoServerState = (): BuildDemoState => IDLE;
 export function subscribeBuildDemo(listener: () => void): () => void {
@@ -172,8 +184,10 @@ export function subscribeBuildDemo(listener: () => void): () => void {
 /* Playback                                                            */
 /* ------------------------------------------------------------------ */
 
+/** Seconds between the click and the first step. */
 const LEAD_IN = 0.08;
 
+/** Two seconds of white noise per context, looped under the riser. */
 const noiseLoops = new WeakMap<BaseAudioContext, AudioBuffer>();
 function noiseLoop(ac: BaseAudioContext): AudioBuffer {
   let b = noiseLoops.get(ac);
@@ -186,6 +200,10 @@ function noiseLoop(ac: BaseAudioContext): AudioBuffer {
   return b;
 }
 
+/**
+ * A synthetic reverb impulse response: 2.2 s of stereo noise that decays along a curve.
+ * Different noise in each channel gives the reverb its width.
+ */
 const impulses = new WeakMap<BaseAudioContext, AudioBuffer>();
 function impulse(ac: BaseAudioContext): AudioBuffer {
   let b = impulses.get(ac);
@@ -211,6 +229,7 @@ interface Run {
 
 let run: Run | null = null;
 
+/** Runs `fn` when audio time `at` is heard, for UI updates. Cleared on stop. */
 function later(r: Run, at: number, fn: () => void): void {
   const id = setTimeout(
     () => {
@@ -281,6 +300,7 @@ export function startBuildDemo(): void {
     const env = ac.createGain();
     env.gain.setValueAtTime(0.0001, t0);
     env.gain.exponentialRampToValueAtTime(R.peak, t0 + R.peakAt);
+    // Linear to reach 0 exactly: an exponential ramp cannot end at 0.
     env.gain.linearRampToValueAtTime(0, t0 + R.cutAt);
     noise.connect(bp);
     saw.connect(sawGain).connect(bp);
@@ -300,6 +320,7 @@ export function startBuildDemo(): void {
     send.gain.linearRampToValueAtTime(sw.send.bar3, t0 + sw.send.bar3At);
     send.gain.linearRampToValueAtTime(sw.send.peak, t0 + sw.send.peakAt);
     send.gain.linearRampToValueAtTime(0, tD);
+    // Kill the reverb tail too, in the last 60 ms, so the drop lands on silence.
     verbReturn.gain.setValueAtTime(1, tD - 0.06);
     verbReturn.gain.linearRampToValueAtTime(0, tD);
 
@@ -341,6 +362,7 @@ export function startBuildDemo(): void {
     stepsPerBar: STEPS_PER_BAR,
     onStep: (step, bar, time) => {
       if (done) return;
+      // Global step from the start (0–79); the scheduler itself only counts within a bar.
       const gs = bar * STEPS_PER_BAR + step;
       if (gs >= DEMO_STEPS) {
         done = true;
@@ -364,12 +386,14 @@ export function startBuildDemo(): void {
   scheduler.start(LEAD_IN);
 }
 
+/** Stops scheduling, fades `out` over `fade` seconds and frees the nodes. */
 function teardown(r: Run, fade: number): void {
   r.scheduler.stop();
   r.timers.forEach(clearTimeout);
   r.timers.clear();
   const now = r.ac.currentTime;
   const g = r.out.gain;
+  // Pin the current value first, so the fade starts from where the gain is now.
   g.cancelScheduledValues(now);
   g.setValueAtTime(g.value, now);
   g.linearRampToValueAtTime(0, now + fade);
@@ -392,6 +416,7 @@ function finish(r: Run): void {
   setState({ playing: false, bar: -1 });
 }
 
+/** Stops the demo early, with a short fade. */
 export function stopBuildDemo(): void {
   releasePlayback('build');
   const r = run;
@@ -401,6 +426,7 @@ export function stopBuildDemo(): void {
   setState({ playing: false, bar: -1 });
 }
 
+/** Starts the demo, or stops it if it is playing. */
 export function toggleBuildDemo(): void {
   if (run) stopBuildDemo();
   else startBuildDemo();

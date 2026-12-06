@@ -1,3 +1,10 @@
+/**
+ * @file src/theory/loop.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `theory/loop.ts`: `activeLoop`, the rhythm as steps, rhythm edits
+ * (strike, stretch, nudge, remove) and progression edits.
+ */
+
 import { describe, expect, it } from 'vitest';
 import {
   activeLoop,

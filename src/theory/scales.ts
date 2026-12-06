@@ -1,3 +1,10 @@
+/**
+ * @file src/theory/scales.ts
+ * @author Asifur Rahman
+ * @description Every scale in Ableton Live's scale list, with its intervals, group and a one-line
+ * feel, plus small helpers for finding and classifying scales.
+ */
+
 export interface Scale {
   /** Index into SCALE_GROUPS. */
   group: number;
@@ -9,6 +16,7 @@ export interface Scale {
   color?: string;
 }
 
+/** The headings the Chords page groups the scales under. `Scale.group` indexes this list. */
 export const SCALE_GROUPS = [
   'The seven modes',
   'Everyday extras',
@@ -233,11 +241,14 @@ export const SCALES: readonly Scale[] = [
   },
 ];
 
+/** The major scale: the yardstick for roman numerals (a degree that differs gets a ♭ or ♯). */
 export const MAJOR_INTERVALS = [0, 2, 4, 5, 7, 9, 11] as const;
 
+/** Seven-note scales are the only ones the chord grid builds chords on. */
 export const isHeptatonic = (s: Scale): boolean => s.intervals.length === 7;
 
 /** True when the scale has a major third, which decides which progression set to offer. */
 export const hasMajorThird = (s: Scale): boolean => isHeptatonic(s) && s.intervals[2] === 4;
 
+/** Index into SCALES for a scale name, or -1 when there is none. */
 export const scaleIndexByName = (name: string): number => SCALES.findIndex((s) => s.name === name);

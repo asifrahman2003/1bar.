@@ -1,3 +1,13 @@
+/**
+ * @file src/components/arrange/AutomationShapes.tsx
+ * @author Asifur Rahman
+ * @description The automation shapes gallery on the Arrange page. Each shape is drawn as a small
+ * automation lane and can be heard on a chosen control (filter, volume and so on) through the
+ * automation demo in src/audio/automationDemo.ts.
+ *
+ * A client component: it subscribes to the demo with useSyncExternalStore and moves a playhead with
+ * a rAF loop.
+ */
 'use client';
 
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
@@ -17,6 +27,7 @@ import {
   type AutomationShape,
 } from '@/content/arrange';
 
+/** Server snapshot for useSyncExternalStore: nothing plays during server rendering. */
 const noShape = () => null;
 
 /**
@@ -106,6 +117,7 @@ function ShapeCard({
 /** The automation shapes in groups. Each one is drawn as a small lane and can be heard. */
 export function AutomationShapes() {
   const [target, setTarget] = useState<AutomationTarget>('filter');
+  // The audio module owns which shape is playing; subscribing keeps every card's button in sync.
   const playingId = useSyncExternalStore(subscribeAutomationDemo, automationDemoId, noShape);
   const hint = SHAPE_TARGETS.find((t) => t.id === target)?.hint;
 

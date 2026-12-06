@@ -1,3 +1,10 @@
+/**
+ * @file src/app/sampling/page.tsx
+ * @author Asifur Rahman
+ * @description The Sampling and vocals page (`/sampling`): Simpler's modes and sampling tips,
+ * turning an acapella into a hook, and recording and processing vocals.
+ */
+
 import type { Metadata } from 'next';
 import { AcapellaSources, HookLesson, TrackPlaces } from '@/components/sampling/Acapella';
 import { SimplerModes } from '@/components/sampling/SimplerModes';

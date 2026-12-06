@@ -1,3 +1,9 @@
+/**
+ * @file src/components/motion/Reveal.tsx
+ * @author Asifur Rahman
+ * @description Scroll-reveal for below-the-fold blocks: fades and lifts content into place as it
+ * scrolls into view. Exports Reveal and the shared EASE_OUT curve.
+ */
 'use client';
 
 import { animate, inView, stagger } from 'motion';
@@ -46,6 +52,8 @@ function targetsOf(root: HTMLElement): HTMLElement[] {
 export function Reveal({ children, className, style, contents = false }: RevealProps) {
   const ref = useRef<HTMLDivElement>(null);
 
+  // A layout effect, so content below the fold is hidden before the browser paints and never
+  // flashes. The cleanup restores every inline style it set.
   useLayoutEffect(() => {
     const root = ref.current;
     if (!root || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;

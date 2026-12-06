@@ -1,3 +1,10 @@
+/**
+ * @file src/theory/liveSynths.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `theory/liveSynths.ts`: two-oscillator FM, the four-shape wavetable
+ * and the cycling envelope.
+ */
+
 import { describe, expect, it } from 'vitest';
 import { cyclingEnvelope, fmSample, fmSidebands, tableSample } from './liveSynths';
 

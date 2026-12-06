@@ -1,3 +1,13 @@
+/**
+ * @file src/audio/filterDemo.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `filterDemo`: the pulse timing, the resonance level
+ * compensation, the chord and sub notes, and the player (start, live control changes, stopping
+ * itself and for another player).
+ *
+ * The AudioContext is a small fake (no real audio), and timers are faked so the tests can step
+ * through a run.
+ */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 /* A tiny fake AudioContext: enough nodes and params for the demo to build its graph. */
@@ -49,6 +59,8 @@ const fakeAc = {
   createBuffer: (_c: number, len: number) => ({ getChannelData: () => new Float32Array(len) }),
 };
 
+// vi.mock is hoisted, but its factory only runs on first import. The modules under test are
+// loaded with `await import()` after the fakes above exist, so the factory can return them.
 vi.mock('./context', () => ({ getAudioContext: () => fakeAc, masterBus: () => node() }));
 
 const demo = await import('./filterDemo');

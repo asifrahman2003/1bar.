@@ -1,3 +1,9 @@
+/**
+ * @file src/components/mix/DeviceView.tsx
+ * @author Asifur Rahman
+ * @description The Mix page's device view: role, device chain, level and sends for the strip picked
+ * in the mixer. Exports DeviceView.
+ */
 'use client';
 
 import { Panel } from '@/components/ui/Panel';

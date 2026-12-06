@@ -1,3 +1,11 @@
+/**
+ * @file src/theory/melody.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `theory/melody.ts`: the chord under each step, melody lengths, every
+ * idea in general and one by one, re-pitching and re-timing, fitting to the chords, the modifiers,
+ * row MIDI notes and quantizing.
+ */
+
 import { describe, expect, it } from 'vitest';
 import {
   COUNTER_MELODY,

@@ -1,3 +1,9 @@
+/**
+ * @file src/audio/drumMeters.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `drumMeters`: how a hit's level rises and falls, the peak
+ * across hits, the per-strip and Main levels, clearing on stop, and the meter scale.
+ */
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   HIT_DECAY,

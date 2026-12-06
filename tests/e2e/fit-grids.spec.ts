@@ -1,3 +1,10 @@
+/**
+ * @file tests/e2e/fit-grids.spec.ts
+ * @author Asifur Rahman
+ * @description End-to-end tests that the step grids (drum sequencer, grid demos, bass builder,
+ * chord rhythm, melody grid and bar map) fit a phone without scrolling or clipping.
+ */
+
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
 /**
@@ -22,6 +29,7 @@ async function fits(target: Locator) {
   expect(worst).toBeLessThanOrEqual(1);
 }
 
+/** How many elements in <main> scroll sideways inside their own box. */
 const noInnerScrollers = (page: Page) =>
   page.evaluate(
     () =>

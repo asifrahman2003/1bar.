@@ -1,30 +1,40 @@
 /**
- * Browser side of the analyser: decodes a file with Web Audio (at 48 kHz, so the
- * published loudness filters apply), then runs the analysis in a Web Worker. Falls back
- * to the main thread, a stage at a time, if workers are unavailable. Nothing leaves the page.
+ * @file src/lib/analysis/runAnalysis.ts
+ * @author Asifur Rahman
+ * @description Browser side of the analyser: decodes a file with Web Audio (at 48 kHz, so the
+ * published loudness filters apply), then runs the analysis in a Web Worker.
+ *
+ * Falls back to the main thread, a stage at a time, if workers are unavailable. Nothing leaves
+ * the page.
  */
 import { analyse, type AnalysisInput, type AnalysisResult, type Stage } from './analyse';
 import type { WorkerMessage } from './analysis.worker';
 
 /** Longest stretch analysed, in seconds. */
 export const MAX_SECONDS = 15 * 60;
+/** Sample rate files are decoded at, in Hz. */
 export const ANALYSIS_RATE = 48000;
 
+/** A decoded file, ready for `runAnalysis`. */
 export interface DecodedAudio {
   channels: Float32Array[];
   sampleRate: number;
   /** Length of the whole file in seconds, even if only part was kept. */
   duration: number;
+  /** True when the file was longer than MAX_SECONDS and was cut. */
   truncated: boolean;
   /** Channels in the file. */
   channelCount: number;
 }
 
+/** Thrown when the browser cannot decode the file (unsupported or damaged). */
 export class DecodeError extends Error {}
 
 /** Decodes an audio file at 48 kHz and keeps the first two channels and 15 minutes. */
 export async function decodeAudio(file: Blob): Promise<DecodedAudio> {
   const data = await file.arrayBuffer();
+  // An offline context needs no user gesture and plays nothing. decodeAudioData resamples to
+  // the context's rate, so every file arrives at 48 kHz.
   const ctx = new OfflineAudioContext(1, 1, ANALYSIS_RATE);
   let audio: AudioBuffer;
   try {
@@ -48,11 +58,14 @@ export async function decodeAudio(file: Blob): Promise<DecodedAudio> {
   };
 }
 
+/** Yields to the event loop between stages, so the page can repaint the progress bar. */
 const nextTask = () => new Promise<void>((r) => setTimeout(r, 0));
 
+/** The analysis worker, or null where workers are missing or fail to start. */
 function createWorker(): Worker | null {
   if (typeof Worker === 'undefined') return null;
   try {
+    // This exact `new URL(..., import.meta.url)` form lets the bundler find and build the worker.
     return new Worker(new URL('./analysis.worker.ts', import.meta.url), { type: 'module' });
   } catch {
     return null;
@@ -92,6 +105,7 @@ export function runAnalysis(
       finish();
       reject(new Error(e.message || 'Worker failed'));
     };
+    // Transfer the sample buffers instead of copying them: a long track is hundreds of MB.
     worker.postMessage(
       input,
       input.channels.map((c) => c.buffer as ArrayBuffer),

@@ -1,14 +1,18 @@
+/**
+ * @file src/audio/filterDemo.ts
+ * @author Asifur Rahman
+ * @description The sound behind the filter explorer in the "Synth words" note: a held A minor
+ * chord of saw waves with a sub under it and a little noise on top, so there is something in
+ * every part of the spectrum, played through one low-pass or high-pass filter.
+ *
+ * The filter follows the explorer's controls while it plays, and the sound stops itself after a
+ * few bars.
+ */
 import { getAudioContext, masterBus } from './context';
 import { claimPlayback, releasePlayback } from './exclusive';
 import { midiToFreq } from '@/theory/notes';
 
-/**
- * The sound behind the filter explorer in the "Synth words" note: a held A minor chord of saw
- * waves with a sub under it and a little noise on top, so there is something in every part of
- * the spectrum, played through one low-pass or high-pass filter. The filter follows the
- * explorer's controls while it plays, and the sound stops itself after a few bars.
- */
-
+/** The explorer's controls, as the player reads them. */
 export interface FilterDemoSettings {
   type: 'lowpass' | 'highpass';
   /** Cutoff, in hertz. */
@@ -17,9 +21,9 @@ export interface FilterDemoSettings {
   qDb: number;
 }
 
-/** How long the sound plays before it stops itself. */
+/** How long the sound plays before it stops itself, in seconds. */
 export const FILTER_DEMO_SECONDS = 16;
-/** The chord pulses once a beat at 120 BPM. */
+/** The chord pulses once a beat at 120 BPM: one beat in seconds. */
 export const FILTER_DEMO_BEAT = 0.5;
 
 /** A0 as a sine, for the sub. MIDI 60 is C3, as in Live. */
@@ -36,6 +40,7 @@ export function filterDemoPulses(seconds = FILTER_DEMO_SECONDS, beat = FILTER_DE
  * The level after the filter. A resonant peak is a boost, so the level comes down by half the
  * peak's height in dB: a lot of resonance sounds sharper, not simply louder.
  */
+// Half the peak in dB is a factor of 10^(-qDb / 40) in amplitude (dB = 20·log10 of the gain).
 export const filterDemoGain = (qDb: number): number => 0.9 * Math.pow(10, -Math.max(0, qDb) / 40);
 
 // ---------------------------------------------------------------------------
@@ -56,6 +61,7 @@ let endTimer: ReturnType<typeof setTimeout> | null = null;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 
+/** Two seconds of white noise, looped for the "air" on top. */
 function noiseLoop(ac: AudioContext): AudioBuffer {
   const b = ac.createBuffer(1, Math.floor(ac.sampleRate * 2), ac.sampleRate);
   const d = b.getChannelData(0);
@@ -63,6 +69,7 @@ function noiseLoop(ac: AudioContext): AudioBuffer {
   return b;
 }
 
+/** Stops the sound with a short fade. */
 export function stopFilterDemo(): void {
   releasePlayback(ID);
   if (endTimer) clearTimeout(endTimer);
@@ -85,6 +92,7 @@ export function stopFilterDemo(): void {
   emit();
 }
 
+/** Starts the sound with the explorer's current settings. */
 export function startFilterDemo(settings: FilterDemoSettings): void {
   // Audio may only start from a gesture: this runs in a click handler.
   const ac = getAudioContext();
@@ -95,6 +103,7 @@ export function startFilterDemo(settings: FilterDemoSettings): void {
   const end = start + FILTER_DEMO_SECONDS;
 
   const out = ac.createGain();
+  // A 30 ms fade-in, so the start does not click.
   out.gain.setValueAtTime(0, ac.currentTime);
   out.gain.linearRampToValueAtTime(filterDemoGain(settings.qDb), start + 0.03);
   out.connect(masterBus(ac));
@@ -162,6 +171,8 @@ export function setFilterDemo(settings: FilterDemoSettings): void {
   if (!run) return;
   const now = run.ac.currentTime;
   if (run.filter.type !== settings.type) run.filter.type = settings.type;
+  // setTargetAtTime glides to the new value (20 ms time constant), so dragging a control does
+  // not zipper or click, and a new target simply replaces the old one.
   run.filter.frequency.setTargetAtTime(settings.hz, now, 0.02);
   run.filter.Q.setTargetAtTime(settings.qDb, now, 0.02);
   run.out.gain.setTargetAtTime(filterDemoGain(settings.qDb), now, 0.03);
@@ -170,6 +181,7 @@ export function setFilterDemo(settings: FilterDemoSettings): void {
 /** Whether the sound is playing. Stable between changes, for useSyncExternalStore. */
 export const filterDemoPlaying = (): boolean => run !== null;
 
+/** Subscribe to start and stop, for useSyncExternalStore. Returns the unsubscribe function. */
 export function subscribeFilterDemo(listener: () => void): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);

@@ -1,3 +1,10 @@
+/**
+ * @file src/app/template.tsx
+ * @author Asifur Rahman
+ * @description The App Router template that eases each new page in. Unlike a layout, a template
+ * re-mounts on every route change, which is what lets each page animate on arrival.
+ */
+
 'use client';
 
 import { motion } from 'motion/react';

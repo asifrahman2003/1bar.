@@ -1,3 +1,9 @@
+/**
+ * @file src/components/chords/StartingLoops.tsx
+ * @author Asifur Rahman
+ * @description The starting-loop cards on the Chords page, grouped by style. Exports
+ * `StartingLoops`.
+ */
 'use client';
 
 import { useChords } from '@/store/chords';
@@ -62,6 +68,7 @@ export function StartingLoops() {
                       aria-label={`Play ${p.title} and use it in the loop builder`}
                       onClick={() => {
                         useChords.getState().loadProgression(ix);
+                        // No preview while the loop runs: it picks up the new progression itself.
                         // The loop as it plays: voice-led when Smooth voicing is on.
                         if (!running)
                           previewSequence(

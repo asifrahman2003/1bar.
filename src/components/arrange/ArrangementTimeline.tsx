@@ -1,3 +1,10 @@
+/**
+ * @file src/components/arrange/ArrangementTimeline.tsx
+ * @author Asifur Rahman
+ * @description The Arrange page's club arrangement drawn as lanes, with an energy lane and a slow
+ * CSS playhead sweep. It has no state or effects (the sweep is pure CSS), so it needs no
+ * 'use client'.
+ */
 import type { CSSProperties } from 'react';
 import { TIMELINE, type TimelineSection } from '@/content/arrange';
 import styles from './arrange.module.css';

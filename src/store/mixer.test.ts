@@ -1,3 +1,10 @@
+/**
+ * @file src/store/mixer.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `store/mixer.ts`: the default strip, applying a mixing move over the
+ * default mix, and reset.
+ */
+
 import { beforeEach, describe, expect, it } from 'vitest';
 import { DEFAULT_STRIP, useMixer } from './mixer';
 import { MIX_MOVES, MIX_STRIPS } from '@/content/mix';

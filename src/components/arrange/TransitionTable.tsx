@@ -1,3 +1,9 @@
+/**
+ * @file src/components/arrange/TransitionTable.tsx
+ * @author Asifur Rahman
+ * @description The transition effects table on the Arrange page: what each effect is and where it
+ * goes. A table from 768px, cards below, so phones never scroll sideways.
+ */
 import { TRANSITION_HEAD, TRANSITIONS } from '@/content/arrange';
 
 /** Transition effects: what each one is and where it goes. A table from 768px, cards below. */

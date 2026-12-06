@@ -1,3 +1,10 @@
+/**
+ * @file src/components/mix/HiChord.tsx
+ * @author Asifur Rahman
+ * @description The HiChord gear card on the Mix page: what it is and how to use it with Live.
+ * Exports HiChord, a server component.
+ */
+
 import { GEAR } from '@/content/mix';
 
 /** HiChord: what it is, and five steps for using it with Live. */

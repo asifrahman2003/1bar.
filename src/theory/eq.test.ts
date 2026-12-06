@@ -1,3 +1,10 @@
+/**
+ * @file src/theory/eq.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `theory/eq.ts`: bells, cuts, shelves and notches against known
+ * cookbook values, summing bands, the biquad itself, and the stylised spectra.
+ */
+
 import { describe, expect, it } from 'vitest';
 import {
   bandDb,

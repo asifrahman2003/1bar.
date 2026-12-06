@@ -1,4 +1,8 @@
-/** Builds small test WAV files in memory for the Reference page tests. */
+/**
+ * @file tests/e2e/fixtures/wav.ts
+ * @author Asifur Rahman
+ * @description Builds small test WAV files in memory for the Reference page tests.
+ */
 
 /** Encodes channels of -1…1 floats as a 16-bit PCM WAV. */
 export function encodeWav(channels: Float32Array[], sampleRate: number): Buffer {

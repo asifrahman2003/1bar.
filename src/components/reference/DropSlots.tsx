@@ -1,3 +1,11 @@
+/**
+ * @file src/components/reference/DropSlots.tsx
+ * @author Asifur Rahman
+ * @description The two drop zones on the Reference page (reference track and your bounce), with
+ * progress, errors and the privacy note. Exports DropSlots.
+ *
+ * Files are decoded and analysed in the browser; nothing is uploaded.
+ */
 'use client';
 
 import { useEffect, useRef, useState, type CSSProperties, type DragEvent } from 'react';
@@ -5,8 +13,13 @@ import { ANALYSE_INTRO, DROP_COPY, SLOTS, type SlotId } from '@/content/referenc
 import { useReference } from './store';
 import { formatTime } from './format';
 
+/** File types the picker offers. Extensions too, for files the system gives no audio MIME type. */
 const ACCEPT = 'audio/*,.wav,.wave,.aif,.aiff,.mp3,.m4a,.aac,.flac,.ogg';
 
+/**
+ * One drop zone: drag a file onto it or pick one with the button (the file input itself is
+ * hidden and out of the tab order). Shows progress while analysing, then the result status.
+ */
 function DropSlot({ id }: { id: SlotId }) {
   const copy = SLOTS[id];
   const slot = useReference((s) => s.slots[id]);

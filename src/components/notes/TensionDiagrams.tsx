@@ -1,12 +1,16 @@
+/**
+ * @file src/components/notes/TensionDiagrams.tsx
+ * @author Asifur Rahman
+ * @description Drawings for "Tension, drops and space": the layers across a breakdown, build and
+ * drop, the snare roll that doubles, the beat of silence before the drop, and a bar with rests in
+ * it.
+ *
+ * Each one is an example, not a rule; the captions say so. Lanes and grids are HTML so their text
+ * stays at the site's sizes.
+ */
+
 import { rollHits } from '@/theory/studyGuides';
 import { BAR_RULER, Caption, Figure, Name, Pane, SMALL, Tiny } from './figureKit';
-
-/*
- * Drawings for "Tension, drops and space": the layers across a breakdown, build and drop, the
- * snare roll that doubles, the beat of silence before the drop, and a bar with rests in it.
- * Each one is an example, not a rule; the captions say so. Lanes and grids are HTML so their
- * text stays at the site's sizes.
- */
 
 /* ------------------------------------------------------------------ breakdown, build, gap, drop */
 

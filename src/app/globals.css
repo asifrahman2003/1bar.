@@ -1,3 +1,11 @@
+/**
+ * @file src/app/globals.css
+ * @author Asifur Rahman
+ * @description Global styles: the Tailwind import, the design tokens (`@theme static`), base
+ * styles, the shared component classes (`.panel`, `.opt`, `.btn-primary`, `.hl`, `.tag`, `.label`,
+ * `.fader`), keyframes, and a few page-scoped blocks (home motion, notes Skim mode).
+ */
+
 @import 'tailwindcss';
 
 /* Design tokens. Tailwind turns these into utilities: bg-panel, text-dim, border-line, font-mono… */
@@ -220,6 +228,10 @@
   }
 }
 
+/*
+ * Shared keyframes. Meters, playheads and pads animate with CSS transforms, not per-frame
+ * React state.
+ */
 @keyframes meter {
   from {
     transform: scaleY(0.35);
@@ -265,6 +277,10 @@
   }
 }
 
+/*
+ * Reduced motion: animations and transitions finish at once rather than being removed, so
+ * their end states still apply.
+ */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

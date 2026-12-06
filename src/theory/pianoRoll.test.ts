@@ -1,3 +1,10 @@
+/**
+ * @file src/theory/pianoRoll.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `theory/pianoRoll.ts`: finding, adding, removing and toggling notes
+ * on the one-bar piano roll, and setting every note length.
+ */
+
 import { describe, expect, it } from 'vitest';
 import {
   addNote,

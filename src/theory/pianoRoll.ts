@@ -1,6 +1,8 @@
 /**
- * Editing a one-bar piano roll: rows are keys, columns are 16th steps.
- * A row plays one note at a time, so notes on the same row never overlap.
+ * @file src/theory/pianoRoll.ts
+ * @author Asifur Rahman
+ * @description Editing a one-bar piano roll: rows are keys, columns are 16th steps. A row plays one
+ * note at a time, so notes on the same row never overlap.
  */
 
 /** One note: where it starts (16th step from 0), which row it is on, and its length in 16ths. */

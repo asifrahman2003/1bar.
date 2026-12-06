@@ -1,3 +1,9 @@
+/**
+ * @file src/components/home/Lessons.tsx
+ * @author Asifur Rahman
+ * @description Link cards to Ableton's free online lessons, each paired with the part of this site
+ * it backs up.
+ */
 import { LESSONS } from '@/content/home';
 
 /** Link cards to Ableton's free lessons, each paired with the part of this site it backs up. */

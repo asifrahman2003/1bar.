@@ -1,5 +1,8 @@
 /**
- * Types and groups for My notes. Safe to import from client components: it has no MDX imports.
+ * @file src/content/notes/meta.ts
+ * @author Asifur Rahman
+ * @description Types and groups for My notes. Safe to import from client components: it has no MDX
+ * imports.
  *
  * Each note lives in `src/content/notes/<id>.mdx`. The file starts with one
  * `export const meta = { ... }` block (the fields of `NoteMeta`), followed by a plain Markdown

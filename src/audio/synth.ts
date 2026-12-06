@@ -1,24 +1,9 @@
-import { getAudioContext, masterBus } from './context';
-import { synthParams, useSynth } from '@/store/synth';
-import { useTransport } from '@/store/transport';
-import { midiToFreq } from '@/theory/notes';
-import {
-  ONE_SHOT_HOLD,
-  VOICE_PEAK,
-  cutoffHz,
-  detuneVoices,
-  envSeconds,
-  envelopeLevel,
-  filterEnvCents,
-  filterQdB,
-  keyTrackCents,
-  lfoRateHz,
-  subGain,
-  type SynthParams,
-} from '@/theory/synth';
-
 /**
- * The Synths page voice: oscillators → filter → amp envelope → LFO tremolo → main bus.
+ * @file src/audio/synth.ts
+ * @author Asifur Rahman
+ * @description The Synths page voice: oscillators → filter → amp envelope → LFO tremolo → main
+ * bus. Exports held notes (`synthNoteOn`/`synthNoteOff`), one-shots and the loop's scheduled
+ * notes.
  *
  * Three sources feed the filter, each through its own gain: the oscillator, a detuned copy of
  * it (silent when Detune is 0) and a sine one octave below (silent when Sub is 0).
@@ -38,7 +23,26 @@ import {
  * you can play it over the drum loop. The Synths page loop (`synthLoop.ts`) schedules
  * its notes here with `scheduleSynthNote`, and it does claim playback.
  */
+import { getAudioContext, masterBus } from './context';
+import { synthParams, useSynth } from '@/store/synth';
+import { useTransport } from '@/store/transport';
+import { midiToFreq } from '@/theory/notes';
+import {
+  ONE_SHOT_HOLD,
+  VOICE_PEAK,
+  cutoffHz,
+  detuneVoices,
+  envSeconds,
+  envelopeLevel,
+  filterEnvCents,
+  filterQdB,
+  keyTrackCents,
+  lfoRateHz,
+  subGain,
+  type SynthParams,
+} from '@/theory/synth';
 
+/** One sounding note: its nodes, and the envelope settings it started with. */
 interface Voice {
   ac: AudioContext;
   start: number;
@@ -70,7 +74,9 @@ interface Voice {
   released: boolean;
 }
 
+/** Polyphony limit: more voices than this and the oldest makes room. */
 const MAX_VOICES = 12;
+/** Time constant, in seconds, for live control changes (about 50 ms to settle). */
 const SMOOTH = 0.015;
 
 /** Voices whose key is still down, by key id. */
@@ -81,6 +87,10 @@ const sounding = new Set<Voice>();
 const scheduled = new Set<Voice>();
 let subscribed = false;
 
+/**
+ * Sets an AudioParam: smoothly for a live change (setTargetAtTime does not click and a new
+ * target replaces the old one), or exactly at `at` when a voice is being built.
+ */
 function setParam(param: AudioParam, value: number, at: number, smooth: boolean): void {
   if (smooth) param.setTargetAtTime(value, at, SMOOTH);
   else param.setValueAtTime(value, at);
@@ -109,12 +119,13 @@ function applyControls(v: Voice, p: SynthParams, at: number, smooth: boolean): v
   // Tremolo swings the gain between 1 - depth and 1.
   setParam(v.trem.gain, p.lfo === 'vol' ? 1 - 0.5 * dep : 1, at, smooth);
   setParam(v.lfoVol.gain, p.lfo === 'vol' ? 0.5 * dep : 0, at, smooth);
-  // Vibrato: up to a semitone either way.
+  // Vibrato: up to a semitone (100 cents) either way.
   setParam(v.lfoPitch.gain, p.lfo === 'pitch' ? dep * 100 : 0, at, smooth);
   // Wobble: the cutoff swings up to 85% either side of the knob.
   setParam(v.lfoFilter.gain, p.lfo === 'filter' ? dep * cut * 0.85 : 0, at, smooth);
 }
 
+/** Subscribes to the synth and transport stores on the first note, so live changes reach voices. */
 function subscribeOnce(): void {
   if (subscribed) return;
   subscribed = true;
@@ -133,15 +144,19 @@ function subscribeOnce(): void {
 /** Everything in a voice that was started and has to be stopped. */
 const sources = (v: Voice): AudioScheduledSourceNode[] => [v.osc, v.osc2, v.sub, v.lfo, v.env];
 
+/** Start the release at `at`, from the level the envelope has reached by then. */
 function release(v: Voice, at: number): void {
   if (v.released) return;
   v.released = true;
   const when = Math.max(at, v.start);
+  // Work the level out from the envelope: the release can be scheduled ahead (one-shots, the
+  // loop), so gain.value, the level now, would be wrong.
   const env = envelopeLevel(when - v.start, v.attack, v.decay, v.sustain);
   const level = Math.max(VOICE_PEAK * env, 0.0001);
   // Read the release now, so moving the knob while holding a note counts.
   const r = envSeconds(useSynth.getState().r);
   const g = v.amp.gain;
+  // Drop the rest of the attack/decay ramps and pin the level, so the release starts from it.
   g.cancelScheduledValues(when);
   g.setValueAtTime(level, when);
   g.linearRampToValueAtTime(0.0001, when + r);
@@ -170,6 +185,7 @@ function startVoice(midi: number, at?: number): Voice | null {
   if (!ac) return null;
   if (sounding.size >= MAX_VOICES) {
     // Make room: let a held note go, or cut short one that is already fading.
+    // A Set iterates in insertion order, so the first value is the oldest voice.
     const oldest = sounding.values().next().value;
     if (oldest) {
       if (oldest.released) choke(oldest, ac.currentTime);
@@ -177,6 +193,7 @@ function startVoice(midi: number, at?: number): Voice | null {
     }
   }
   const p = synthParams();
+  // 10 ms ahead, so every node is set up before the note starts.
   const t = at ?? ac.currentTime + 0.01;
   const attack = envSeconds(p.a);
   const decay = envSeconds(p.d);
@@ -238,6 +255,7 @@ function startVoice(midi: number, at?: number): Voice | null {
   v.lfoPitch.connect(v.sub.detune);
   v.lfo.connect(v.lfoFilter).connect(v.filter.frequency);
 
+  // When the voice ends, forget it and unplug its nodes so they can be garbage collected.
   v.osc.onended = () => {
     sounding.delete(v);
     scheduled.delete(v);

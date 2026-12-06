@@ -1,3 +1,10 @@
+/**
+ * @file src/content/master.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `src/content/master.ts`: the loudness table (platforms, targets,
+ * ceilings and sources), the master chain and the export options.
+ */
+
 import { describe, expect, it } from 'vitest';
 import { suiteOnly } from './editions';
 import {

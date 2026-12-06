@@ -1,3 +1,10 @@
+/**
+ * @file src/components/mix/mix.module.css
+ * @author Asifur Rahman
+ * @description Scoped styles for the Mix page: the EQ curve draw-in animation and the phone layout
+ * of the mixer strips.
+ */
+
 /* The EQ curve draws itself from left to right when it appears or the track changes. */
 .curve {
   animation: eq-draw 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;

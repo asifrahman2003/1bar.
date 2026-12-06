@@ -1,3 +1,9 @@
+/**
+ * @file src/lib/analysis/sections.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `sections`: finding breakdowns, drops, builds and intros
+ * from bar features, ignoring a track that barely changes, and averaging frames into bars.
+ */
 import { describe, expect, it } from 'vitest';
 import { barFeatures, detectSections, type BarFeatures } from './sections';
 import type { FrameFeatures } from './spectrum';

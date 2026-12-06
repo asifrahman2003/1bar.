@@ -1,3 +1,10 @@
+/**
+ * @file src/components/chords/ChordsSection.tsx
+ * @author Asifur Rahman
+ * @description A Chords page section whose heading can follow the key. Exports `ChordsSection`, a
+ * variant of the shared `Section` layout that accepts a ReactNode title.
+ */
+
 import type { CSSProperties, ReactNode } from 'react';
 import { Reveal } from '@/components/motion/Reveal';
 

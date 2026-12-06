@@ -1,3 +1,10 @@
+/**
+ * @file src/components/synths/parts.tsx
+ * @author Asifur Rahman
+ * @description Small building blocks shared by the synth panels: Graph (an SVG curve in a dark
+ * well), HarmonicBars, Slider and the OPTION_ROW class string.
+ */
+
 import type { CSSProperties } from 'react';
 
 interface GraphProps {

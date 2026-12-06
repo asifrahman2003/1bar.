@@ -1,3 +1,9 @@
+/**
+ * @file src/components/home/Hero.tsx
+ * @author Asifur Rahman
+ * @description The landing hero on the home page: a DAW-style grid, drifting waves, a slow amber
+ * playhead, the headline, the calls to action and the playable pads. The motion is CSS only.
+ */
 'use client';
 
 import Link from 'next/link';
@@ -6,6 +12,7 @@ import { HERO } from '@/content/home';
 import { useTransport } from '@/store/transport';
 import { HeroPads } from './HeroPads';
 
+/** The three background waves: an SVG path each, drifting at its own speed via CSS animation. */
 const WAVES = [
   {
     top: '6%',
@@ -35,6 +42,7 @@ const WAVES = [
 
 /** Landing hero: DAW grid, drifting waves, a slow amber playhead and the playable pads. */
 export function Hero() {
+  // A boolean selector, so the hero re-renders on play and stop, not on every step.
   const playing = useTransport((s) => s.mode === 'drums');
 
   return (

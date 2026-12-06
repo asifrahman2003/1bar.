@@ -1,3 +1,9 @@
+/**
+ * @file src/audio/snareRollDemo.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `snareRollDemo`: the roll doubling in speed, the gap before
+ * the drop, the kicks under it and the playhead.
+ */
 import { describe, expect, it } from 'vitest';
 import { BUILD_BARS, snareRoll } from './buildDemo';
 import { ROLL_BARS, rollFraction, rollKicks } from './snareRollDemo';

@@ -1,3 +1,10 @@
+/**
+ * @file src/app/contact/page.tsx
+ * @author Asifur Rahman
+ * @description The Contact page (`/contact`): the Contact copy from `src/content/legal`, with the
+ * contact form below it.
+ */
+
 import type { Metadata } from 'next';
 import { ContactForm } from '@/components/info/ContactForm';
 import { InfoArticle } from '@/components/info/InfoArticle';

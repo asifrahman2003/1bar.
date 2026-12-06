@@ -1,3 +1,10 @@
+/**
+ * @file src/app/mix/page.tsx
+ * @author Asifur Rahman
+ * @description The Mix page (`/mix`): a working mixer with device chains, EQ suggestions per track,
+ * plugins and when to use them, and hardware that plugs into the DAW.
+ */
+
 import type { Metadata } from 'next';
 import { DeviceView } from '@/components/mix/DeviceView';
 import { EqSuggestions } from '@/components/mix/EqSuggestions';

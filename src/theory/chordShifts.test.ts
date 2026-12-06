@@ -1,3 +1,10 @@
+/**
+ * @file src/theory/chordShifts.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `chordShifts` in `theory/chords.ts`: Shift values for Live's Chord
+ * device, the six-note cap and an empty chord.
+ */
+
 import { describe, expect, it } from 'vitest';
 import { SCALES, chordShifts, diatonicChord, scaleIndexByName } from './index';
 

@@ -1,8 +1,8 @@
-import type { CSSProperties, ReactNode } from 'react';
-
-/*
- * Shared parts for the drawings in My notes. A figure is a panel with a mono title and one
- * `role="img"` whose `aria-label` says everything the picture shows; the drawings and captions
+/**
+ * @file src/components/notes/figureKit.tsx
+ * @author Asifur Rahman
+ * @description Shared parts for the drawings in My notes. A figure is a panel with a mono title and
+ * one `role="img"` whose `aria-label` says everything the picture shows; the drawings and captions
  * inside it are for sighted readers.
  *
  * Two rules keep the drawings legible at every width:
@@ -12,6 +12,9 @@ import type { CSSProperties, ReactNode } from 'react';
  *    so its text stays at the site's own sizes.
  */
 
+import type { CSSProperties, ReactNode } from 'react';
+
+/** SVG text styles, in viewBox units: 12 for labels and 10 for small print at a ~260 width. */
 export const FONT = { fontFamily: 'var(--font-mono)', fontSize: 12 } as const;
 export const SMALL = { fontFamily: 'var(--font-mono)', fontSize: 10 } as const;
 export const TAU = Math.PI * 2;
@@ -38,6 +41,7 @@ export const sine = (x0: number, w: number, y0: number, h: number, cycles: numbe
   plot(x0, w, y0, h, (t) => Math.sin(TAU * cycles * t), Math.max(24, Math.round(cycles * 24)));
 
 /** A point on a log frequency axis from 20 Hz to 20 kHz, as 0…1. */
+// 20 kHz / 20 Hz = 1000, so a log to base 1000 maps the audible range onto 0…1.
 export const logHz = (hz: number): number => Math.log(hz / 20) / Math.log(1000);
 
 /**
@@ -48,6 +52,7 @@ export function sampleBars(count: number, hits: readonly number[], ring = 0.12):
   return Array.from({ length: count }, (_, i) => {
     const t = i / count;
     const level = Math.max(...hits.map((h) => (t >= h ? Math.exp(-(t - h) / ring) : 0)), 0.06);
+    // Never below 0.62, so quiet bars stay visible; sin·cos gives a fixed, uneven texture.
     const rough = 0.62 + 0.38 * Math.abs(Math.sin(i * 12.9898) * Math.cos(i * 4.1414));
     return Math.min(1, level * rough);
   });
@@ -59,6 +64,10 @@ const GRID = {
   three: 'grid grid-cols-[repeat(auto-fit,minmax(min(200px,100%),1fr))] gap-5',
 } as const;
 
+/**
+ * A titled figure panel. Its one `role="img"` carries `label`, the full description for screen
+ * readers, so the drawings inside can stay `aria-hidden`.
+ */
 export function Figure({
   title,
   label,
@@ -114,6 +123,7 @@ export const Caption = ({ children }: { children: ReactNode }) => (
   <p className="m-0 text-[14px] text-dim">{children}</p>
 );
 
+/** A bold lead-in for a caption. */
 export const Name = ({ children }: { children: ReactNode }) => (
   <strong className="font-semibold text-ink">{children}</strong>
 );

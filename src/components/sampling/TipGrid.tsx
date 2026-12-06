@@ -1,3 +1,10 @@
+/**
+ * @file src/components/sampling/TipGrid.tsx
+ * @author Asifur Rahman
+ * @description A grid of technique cards for the Sampling page, each marked as from the owner's
+ * notes or added. Exports TipGrid.
+ */
+
 import type { Tip, TipSource } from '@/content/sampling';
 import { LinkedText } from './LinkedText';
 

@@ -1,3 +1,10 @@
+/**
+ * @file tests/e2e/drums.spec.ts
+ * @author Asifur Rahman
+ * @description End-to-end tests for the Drums page: tips and rhythm basics, the grid demos and
+ * syncopation, the sequencer (rows, swing, length and grid) and the drum mixer.
+ */
+
 import { expect, test } from '@playwright/test';
 
 test.describe('Drums page', () => {
@@ -111,6 +118,7 @@ test.describe('Drums page', () => {
     // A new row is editable like the others.
     const perc = steps.getByRole('button', { name: 'Perc, 1.2.4', exact: true });
     await expect(perc).toHaveAttribute('aria-pressed', 'false');
+    // Retry the click: before hydration the step does nothing.
     await expect(async () => {
       await perc.click();
       await expect(perc).toHaveAttribute('aria-pressed', 'true', { timeout: 1000 });

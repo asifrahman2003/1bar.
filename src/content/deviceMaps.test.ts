@@ -1,3 +1,11 @@
+/**
+ * @file src/content/deviceMaps.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `src/content/deviceMaps.ts`: one map per Live synth, which maps were
+ * checked against the device, a sound grid in which every area is one rectangle, and the what, why
+ * and when of each section.
+ */
+
 import { describe, expect, it } from 'vitest';
 import { DEVICE_MAPS, deviceMap } from './deviceMaps';
 import { LIVE_SYNTHS } from './liveSynths';

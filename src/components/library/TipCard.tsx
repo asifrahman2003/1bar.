@@ -1,3 +1,10 @@
+/**
+ * @file src/components/library/TipCard.tsx
+ * @author Asifur Rahman
+ * @description Tip cards for the Library page, each labelled with where the tip came from. Exports
+ * TipCard and TipGrid.
+ */
+
 import type { Tip } from '@/content/library';
 import { TIP_SOURCE } from '@/content/library';
 

@@ -1,3 +1,13 @@
+/**
+ * @file src/components/notes/LiveSynthDiagrams.tsx
+ * @author Asifur Rahman
+ * @description Drawings for the "Live's synths" notes. They explain how each instrument is put
+ * together; they are not pictures of the devices.
+ *
+ * The map, the job chart and every signal-flow drawing read `src/content/liveSynths.ts`; the curves
+ * come from `src/theory/liveSynths.ts`.
+ */
+
 import { Fragment, type ReactNode } from 'react';
 import {
   EXCITER_TYPES,
@@ -13,12 +23,6 @@ import {
 } from '@/content/liveSynths';
 import { cyclingEnvelope, fmSample, tableSample } from '@/theory/liveSynths';
 import { Caption, Figure, FONT, Name, Pane, plot, SMALL, Tiny } from './figureKit';
-
-/*
- * Drawings for the "Live's synths" notes. They explain how each instrument is put together;
- * they are not pictures of the devices. The map, the job chart and every signal-flow drawing
- * read `src/content/liveSynths.ts`; the curves come from `src/theory/liveSynths.ts`.
- */
 
 const KIND_COLOR: Readonly<Record<SynthKind, string>> = {
   Subtractive: 'var(--color-amber)',

@@ -1,12 +1,18 @@
 /**
- * Key estimation: a chromagram (energy per pitch class, A4 = 440 Hz) summed over the
- * track, correlated with the Krumhansl–Kessler major and minor profiles in all 24 keys.
+ * @file src/lib/analysis/key.ts
+ * @author Asifur Rahman
+ * @description Key estimation: a chromagram (energy per pitch class, A4 = 440 Hz) summed over
+ * the track, correlated with the Krumhansl–Kessler major and minor profiles in all 24 keys.
+ *
+ * "A4 = 440 Hz" is the scientific name for MIDI 69; Live labels the same note A3.
  */
 import { ROOT_NAMES, scaleNoteNames } from '@/theory/notes';
 import { SCALES } from '@/theory/scales';
 
+/** The two modes the profiles cover. */
 export type KeyMode = 'major' | 'minor';
 
+/** One candidate key and how well it fits. */
 export interface KeyGuess {
   /** Tonic pitch class, 0 = C. */
   root: number;
@@ -23,6 +29,7 @@ export const MINOR_PROFILE = [
   6.33, 2.68, 3.52, 5.38, 2.6, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17,
 ] as const;
 
+/** Only peaks between these frequencies (Hz) count: below is mostly kick, above mostly noise. */
 const CHROMA_LO = 50;
 const CHROMA_HI = 5000;
 
@@ -32,6 +39,7 @@ const CHROMA_HI = 5000;
  * magnitude goes to its nearest pitch class, less the further it is from the note.
  */
 export function addChroma(chroma: Float64Array, power: Float64Array, binHz: number): void {
+  // Leave room for the neighbour bins the peak test and interpolation read.
   const lo = Math.max(2, Math.ceil(CHROMA_LO / binHz));
   const hi = Math.min(power.length - 2, Math.floor(CHROMA_HI / binHz));
   let max = 0;
@@ -46,17 +54,22 @@ export function addChroma(chroma: Float64Array, power: Float64Array, binHz: numb
     const b = Math.log(p);
     const c = Math.log(power[k + 1]! + 1e-30);
     const den = a - 2 * b + c;
+    // Offset of the parabola's vertex from bin k, in bins (−0.5 to 0.5). With no downward
+    // curvature (den ≥ 0) there is no vertex to find, so the peak stays at k.
     const delta = den < 0 ? (0.5 * (a - c)) / den : 0;
     const f = (k + delta) * binHz;
+    // Fractional MIDI note: 69 is 440 Hz, 12 semitones per doubling.
     const midi = 69 + 12 * Math.log2(f / 440);
     const near = Math.round(midi);
     const weight = 1 - 2 * Math.abs(midi - near); // 1 on the note, 0 a quarter-tone away
     if (weight <= 0) continue;
     const pcIdx = ((near % 12) + 12) % 12;
+    // Magnitude (√power), so a few very loud partials do not swamp the rest.
     chroma[pcIdx] = chroma[pcIdx]! + Math.sqrt(p) * weight;
   }
 }
 
+/** Pearson correlation of two equal-length lists: −1 to 1, or 0 when either is flat. */
 function pearson(x: readonly number[], y: readonly number[]): number {
   const n = x.length;
   const mx = x.reduce((a, v) => a + v, 0) / n;
@@ -90,6 +103,7 @@ export function estimateKey(chroma: ArrayLike<number>): KeyGuess[] {
 /** True when two keys share the same notes (A minor and C major). */
 export const isRelative = (a: Omit<KeyGuess, 'score'>, b: Omit<KeyGuess, 'score'>): boolean =>
   a.mode !== b.mode &&
+  // The relative major sits three semitones above the minor tonic.
   (a.mode === 'minor' ? (a.root + 3) % 12 === b.root : (b.root + 3) % 12 === a.root);
 
 /** A rough confidence from the gap between the best and the next key. */

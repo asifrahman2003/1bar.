@@ -1,3 +1,10 @@
+/**
+ * @file tests/e2e/bass.spec.ts
+ * @author Asifur Rahman
+ * @description End-to-end tests for the Bassline builder on the Bass page: it starts simple, the
+ * edit toggle reveals the tools and keeps edits, and two bars show a bar 2 ruler.
+ */
+
 import { expect, test } from '@playwright/test';
 
 test.describe('Bassline builder', () => {
@@ -59,6 +66,7 @@ test.describe('Bassline builder', () => {
   test('two bars show the bar 2 ruler and a generator explains itself', async ({ page }) => {
     await page.goto('/bass');
     const builder = page.getByRole('region', { name: 'Bassline builder' });
+    // Retry the first click: before hydration the button does nothing.
     await expect(async () => {
       await builder.getByRole('button', { name: 'Edit this bassline' }).click({ timeout: 1000 });
       await expect(builder.getByRole('group', { name: 'Length' })).toBeVisible({ timeout: 1000 });

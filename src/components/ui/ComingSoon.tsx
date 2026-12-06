@@ -1,3 +1,10 @@
+/**
+ * @file src/components/ui/ComingSoon.tsx
+ * @author Asifur Rahman
+ * @description Placeholder for a page that is still being ported from the prototype. Exports
+ * ComingSoon, which names the prototype file and the sections still to build.
+ */
+
 import Link from 'next/link';
 
 interface ComingSoonProps {

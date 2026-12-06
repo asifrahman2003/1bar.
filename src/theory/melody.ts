@@ -1,3 +1,11 @@
+/**
+ * @file src/theory/melody.ts
+ * @author Asifur Rahman
+ * @description The melody sketch: a grid of scale rows, 16 steps per bar, 1–4 bars. Covers the
+ * chord under each step, the melody ideas (generators) and modifiers, fitting a line to the chords,
+ * re-pitching and re-timing, and quantizing to the grid.
+ */
+
 import { MAX_BARS, STEPS_PER_BAR, clampBars, resizeLoop, type Bars, type GridRes } from './grid';
 import { chordToneSteps, type ChordType } from './chords';
 import { chordIndexAt } from './progressions';
@@ -8,6 +16,7 @@ import { chordIndexAt } from './progressions';
  */
 export type Melody = number[];
 
+/** A step with no note. */
 export const REST = -1;
 /** An empty melody of `length` steps (one bar by default). */
 export const emptyMelody = (length = STEPS_PER_BAR): Melody => Array.from({ length }, () => REST);
@@ -37,6 +46,7 @@ export interface MelodyContext {
   current?: Melody;
 }
 
+/** Random source from 0 (inclusive) to 1 (exclusive), like Math.random. Tests pass a fixed one. */
 export type Rng = () => number;
 
 /** A home chord for scales without seven notes: the root and the notes nearest a third and a fifth. */
@@ -53,6 +63,7 @@ function homeChord(intervals: readonly number[]): number[] {
     }
     return best;
   };
+  // 3.5 semitones sits between a minor and a major third, so either counts as near.
   const third = nearest(3.5, -1);
   const fifth = nearest(7, third);
   return [0, third, fifth].filter((r) => r >= 0);
@@ -80,6 +91,8 @@ export function melodyContext(
       ? list.map((d) => chordToneSteps({ intervals }, ((Math.round(d) % 7) + 7) % 7, chordType))
       : [homeChord(intervals)];
   const minorThird = seven && intervals[2] === 3;
+  // Drop the two tense notes: the 2nd and 6th of a minor-type scale, the 4th and 7th of a major
+  // one.
   const pentatonic = seven ? (minorThird ? [0, 2, 3, 4, 6, n] : [0, 1, 2, 4, 5, n]) : null;
   const ctx: MelodyContext = {
     scaleSize: n,
@@ -161,7 +174,9 @@ export function lastNote(m: Melody): number {
   return -1;
 }
 
+/** A random element of `a`. */
 const pick = <T>(a: readonly T[], rng: Rng): T => a[Math.floor(rng() * a.length)]!;
+/** The middle row of a grid with `n` scale notes. */
 const mid = (n: number) => Math.round(n / 2);
 /** Rows strictly inside the grid (not the lowest or highest), or all of them if none are. */
 const inner = (rows: readonly number[], n: number) => {
@@ -244,6 +259,7 @@ function arcLine(
   const m = emptyMelody(length);
   const N = onsets.length;
   if (!N) return m;
+  // With three or more notes the peak is never the first or the last one.
   const peak = N < 3 ? N - 1 : Math.max(1, Math.min(N - 2, Math.round((N - 1) * peakAt)));
   const low = pick([0, 1, 2], rng);
   const high = clampRow(low + pick([4, 5, 6], rng), n);
@@ -854,6 +870,7 @@ export function newRhythm(count: number, bars: number, rng: Rng, cell = 1): numb
   const pool = [...slots];
   while (chosen.length < per && pool.length) {
     const total = pool.reduce((a, s) => a + stepWeight(s), 0);
+    // Weighted pick: a random point along the summed weights, then the slot it falls in.
     let x = rng() * total;
     let i = 0;
     for (; i < pool.length - 1; i++) {
@@ -916,6 +933,8 @@ export const MELODY_MODIFIERS: readonly MelodyModifier[] = [
     run: (m, _n, step = 1) => {
       const len = m.length;
       const out = emptyMelody(len);
+      // The cell from i to i + step mirrors to the one starting at len − step − i, wrapped into
+      // range.
       m.forEach((r, i) => (out[(((len - step - i) % len) + len) % len] = r));
       return out;
     },
@@ -930,7 +949,10 @@ export const MELODY_MODIFIERS: readonly MelodyModifier[] = [
   { name: 'Clear', run: (m) => emptyMelody(m.length) },
 ];
 
-/** MIDI notes for each melody row, starting from the root in the octave above middle C. */
+/**
+ * MIDI notes for each melody row: the root in the octave from middle C (MIDI 60, C3 in Live)
+ * up, and the last row the root an octave higher.
+ */
 export function melodyRowMidis(rootPc: number, intervals: readonly number[]): number[] {
   const out: number[] = [];
   for (let i = 0; i <= intervals.length; i++)

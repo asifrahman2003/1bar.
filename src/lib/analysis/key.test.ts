@@ -1,3 +1,11 @@
+/**
+ * @file src/lib/analysis/key.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `key`: sines land in the right pitch class, an A-minor
+ * progression and a major scale are recognised, and relative keys are matched.
+ *
+ * Inputs are synthetic signals from `testSignals.ts`, so the expected answers are known.
+ */
 import { describe, expect, it } from 'vitest';
 import { addChroma, estimateKey, isRelative } from './key';
 import { spectralPass } from './spectrum';

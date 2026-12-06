@@ -1,3 +1,10 @@
+/**
+ * @file src/components/chords/MelodyTests.tsx
+ * @author Asifur Rahman
+ * @description The "Seven ways to test a melody" checklist on the Chords page. Exports
+ * `MelodyTests`.
+ */
+
 import { MELODY_TESTS, MELODY_TESTS_NOTE, MELODY_TESTS_TITLE } from '@/content/chords';
 
 /** "Seven ways to test a melody": a numbered checklist. */

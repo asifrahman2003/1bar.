@@ -1,3 +1,10 @@
+/**
+ * @file src/components/sampling/LinkedText.tsx
+ * @author Asifur Rahman
+ * @description Renders a line of copy with one phrase turned into a link. Exports LinkedText, used
+ * on the Sampling and Master pages.
+ */
+
 import Link from 'next/link';
 import type { InlineLink } from '@/content/sampling';
 

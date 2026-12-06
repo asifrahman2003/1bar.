@@ -1,12 +1,15 @@
+/**
+ * @file src/components/notes/StudioDiagrams.tsx
+ * @author Asifur Rahman
+ * @description Drawings for the Sound design, House and Audio basics notes that had none: sidechain
+ * ducking, phrases, isolating a reference with EQ, file sizes, audio against MIDI, buffer size and
+ * speaker placement.
+ *
+ * Numbers in them are worked out here from the same facts the notes state, not typed in.
+ */
+
 import { FREQ_LANES } from '@/content/synths';
 import { Caption, Figure, Name, Pane, SMALL, Tiny, logHz, sampleBars } from './figureKit';
-
-/*
- * Drawings for the Sound design, House and Audio basics notes that had none: sidechain
- * ducking, phrases, isolating a reference with EQ, file sizes, audio against MIDI, buffer size
- * and speaker placement. Numbers in them are worked out here from the same facts the notes
- * state, not typed in.
- */
 
 /* ------------------------------------------------------------------ sidechain */
 

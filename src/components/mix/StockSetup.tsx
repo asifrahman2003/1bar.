@@ -1,3 +1,10 @@
+/**
+ * @file src/components/mix/StockSetup.tsx
+ * @author Asifur Rahman
+ * @description The owner's stock-plugin setup: which Live device covers each part of a track. A
+ * table from 768px, cards below. Exports StockSetup, a server component.
+ */
+
 import { STOCK_ROWS, STOCK_SETUP, type StockRow } from '@/content/mix';
 import { WithSuiteTags } from '@/components/ui/SuiteTag';
 

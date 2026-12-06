@@ -1,32 +1,37 @@
+/**
+ * @file src/audio/tensionDemo.ts
+ * @author Asifur Rahman
+ * @description The Arrange page's "What creates tension" examples: each technique on its own.
+ * Four bars of a simple groove with one technique doing the work, then one bar of drop so you
+ * hear what it leads to. Everything is in A minor at the page tempo.
+ *
+ * `tensionEvents` is pure and says what plays when (tested); the player puts those events and
+ * the two long sweeps (riser, filter) on the audio clock up front and stops itself.
+ */
 import { getAudioContext, masterBus } from './context';
 import { claimPlayback, releasePlayback } from './exclusive';
 import { chordStab, kick, noiseHit, synthNote } from './voices';
 import { BUILD_BARS, buildTiming, snareRoll } from './buildDemo';
 import { useTransport } from '@/store/transport';
 
-/**
- * The Arrange page's "What creates tension" examples: each technique on its own. Four bars of
- * a simple groove with one technique doing the work, then one bar of drop so you hear what it
- * leads to. Everything is in A minor at the page tempo.
- *
- * `tensionEvents` is pure and says what plays when (tested); the player puts those events and
- * the two long sweeps (riser, filter) on the audio clock up front and stops itself.
- */
-
+/** The tension techniques, one example each. */
 export type TensionKind = 'riser' | 'filter' | 'roll' | 'repeat' | 'remove' | 'silence';
 
 /** Four bars of build and one bar of drop. */
 export const TENSION_BARS = BUILD_BARS + 1;
 
+/** The sounds the examples use. */
 export type TensionVoice = 'kick' | 'hat' | 'bass' | 'stab' | 'lead' | 'snare';
 
+/** One sound in an example. */
 export interface TensionEvent {
   voice: TensionVoice;
   /** Position in bars from the start: 4 is beat 1 of the drop. */
   at: number;
   vol: number;
-  /** Length in bars, for pitched voices. */
+  /** Length in bars, for pitched voices. For the snare, its length in seconds. */
   len?: number;
+  /** MIDI note for the lead (60 = C3, as in Live). */
   midi?: number;
   /** Filter frequency for the snare. */
   freq?: number;
@@ -37,6 +42,7 @@ export const TENSION_CHORD: readonly number[] = [57, 60, 64, 69];
 const BASS = 33;
 const MOTIF = [69, 72, 76, 72, 69, 72, 74, 72];
 
+/** Which parts of the groove play in a bar, and how loud. */
 interface Layers {
   kick?: boolean;
   hat?: boolean;
@@ -135,6 +141,7 @@ let endTimer: ReturnType<typeof setTimeout> | null = null;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 
+/** Two seconds of white noise, looped under the riser. */
 function noiseLoop(ac: AudioContext): AudioBuffer {
   const b = ac.createBuffer(1, Math.floor(ac.sampleRate * 2), ac.sampleRate);
   const d = b.getChannelData(0);
@@ -142,6 +149,7 @@ function noiseLoop(ac: AudioContext): AudioBuffer {
   return b;
 }
 
+/** Stops the example: fades the bus so hits already scheduled are not heard. */
 export function stopTensionDemo(): void {
   releasePlayback(ID);
   if (endTimer) clearTimeout(endTimer);
@@ -162,6 +170,7 @@ export function stopTensionDemo(): void {
   emit();
 }
 
+/** Plays one example once from the start. Call from a user gesture. */
 export function startTensionDemo(kind: TensionKind): void {
   const ac = getAudioContext();
   if (!ac) return;
@@ -176,6 +185,7 @@ export function startTensionDemo(kind: TensionKind): void {
   const stabs = ac.createBiquadFilter();
   stabs.type = 'lowpass';
   stabs.Q.value = 1.5;
+  // Exponential, so the filter opens evenly in pitch, as a cutoff knob turned by hand sounds.
   stabs.frequency.setValueAtTime(kind === 'filter' ? 260 : 18000, start);
   if (kind === 'filter') stabs.frequency.exponentialRampToValueAtTime(14000, drop);
   stabs.connect(bus);
@@ -213,6 +223,7 @@ export function startTensionDemo(kind: TensionKind): void {
         noiseHit(ac, t, 'highpass', 7000, 0.05, e.vol, bus);
         break;
       case 'snare':
+        // The roll's `len` is already in seconds.
         noiseHit(ac, t, 'bandpass', e.freq ?? 1800, e.len ?? 0.08, e.vol, bus);
         break;
       case 'stab':
@@ -246,6 +257,7 @@ export function startTensionDemo(kind: TensionKind): void {
       endTimer = null;
       if (run === current) stopTensionDemo();
     },
+    // Milliseconds: the lead-in and the example, plus 250 ms for the last tail.
     (0.08 + TENSION_BARS * bar) * 1000 + 250,
   );
   emit();
@@ -260,6 +272,7 @@ export function toggleTensionDemo(kind: TensionKind): void {
 /** The example that is playing, or null. Stable between changes, for useSyncExternalStore. */
 export const tensionDemoKind = (): TensionKind | null => run?.kind ?? null;
 
+/** Subscribe to start and stop, for useSyncExternalStore. Returns the unsubscribe function. */
 export function subscribeTensionDemo(listener: () => void): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);

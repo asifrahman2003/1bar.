@@ -1,3 +1,10 @@
+/**
+ * @file src/store/bass.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `store/bass.ts`: loading presets, click and shift-click edits, length
+ * and grid changes, and the generators and modifiers.
+ */
+
 import { beforeEach, describe, expect, it } from 'vitest';
 import { BASS_PATTERNS } from '@/theory/bass';
 import { patternLine, type Kicks } from '@/theory/bassline';

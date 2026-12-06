@@ -1,3 +1,10 @@
+/**
+ * @file src/app/arrange/page.tsx
+ * @author Asifur Rahman
+ * @description The Arrangement page (`/arrange`): from an 8-bar loop to a full track, with the
+ * build and drop demo, tension techniques and transitions, automation, and call and response.
+ */
+
 import type { Metadata } from 'next';
 import type { CSSProperties } from 'react';
 import Link from 'next/link';

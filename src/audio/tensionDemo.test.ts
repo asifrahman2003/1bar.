@@ -1,3 +1,10 @@
+/**
+ * @file src/audio/tensionDemo.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `tensionDemo`: every technique's events (the shared drop,
+ * removing parts, the silence, the repeating melody, the filter stabs, the roll) and the
+ * playhead.
+ */
 import { describe, expect, it } from 'vitest';
 import { BUILD_BARS } from './buildDemo';
 import { TENSION_BARS, tensionEvents, tensionFraction, type TensionKind } from './tensionDemo';

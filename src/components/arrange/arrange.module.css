@@ -1,4 +1,9 @@
-/* Arrange page animations. Scoped by CSS modules; all off under prefers-reduced-motion. */
+/**
+ * @file src/components/arrange/arrange.module.css
+ * @author Asifur Rahman
+ * @description Arrange page animations: the timeline sweep and the build demo overlay (fill, run,
+ * flash). Scoped by CSS modules; all off under prefers-reduced-motion.
+ */
 
 /* Slow playhead across the arrangement timeline. */
 .sweep {

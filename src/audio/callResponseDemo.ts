@@ -1,3 +1,13 @@
+/**
+ * @file src/audio/callResponseDemo.ts
+ * @author Asifur Rahman
+ * @description The Arrange page's call-and-response examples. The three phrase sizes play a short
+ * melody (the call on a lead, the response on a second sound an octave lower) over a quiet kick.
+ * The worked example plays a whole 16-bar section: lead, answer, bass, drums and fills.
+ *
+ * `callResponseEvents` is pure and says what plays when (tested). The player reads the tempo
+ * and key once at the start, puts every event on the audio clock and stops itself.
+ */
 import { getAudioContext, masterBus } from './context';
 import { claimPlayback, releasePlayback } from './exclusive';
 import { clap, closedHat, kick, noiseHit, openHat, synthNote } from './voices';
@@ -16,20 +26,14 @@ import {
 } from '@/theory/phrase';
 import { SCALES } from '@/theory/scales';
 
-/**
- * The Arrange page's call-and-response examples. The three phrase sizes play a short melody
- * (the call on a lead, the response on a second sound an octave lower) over a quiet kick. The
- * worked example plays a whole 16-bar section: lead, answer, bass, drums and fills.
- *
- * `callResponseEvents` is pure and says what plays when (tested). The player reads the tempo
- * and key once at the start, puts every event on the audio clock and stops itself.
- */
-
+/** Which example: a phrase size in bars, or the worked 16-bar section. */
 export type CallResponseId = PhraseSize | 'combined';
 
+/** The sounds the examples use. */
 export type CallResponseVoice =
   'kick' | 'hat' | 'openHat' | 'clap' | 'snare' | 'crash' | 'bass' | 'call' | 'response';
 
+/** One sound in an example. */
 export interface CallResponseEvent {
   voice: CallResponseVoice;
   /** Position in bars from the start: 0 is beat 1 of bar 1. */
@@ -50,6 +54,7 @@ const melodyEvents = (notes: readonly PhraseNote[]): CallResponseEvent[] =>
 
 /** A phrase on its own: the melody over a quiet kick that drops out for the beat before a fill mark ends. */
 function phraseEvents(size: PhraseSize): CallResponseEvent[] {
+  // The last beat (0.25 bar) of each fill mark: positions in bars, as the kicks below use.
   const gaps = new Set(phraseFills(size).map((f) => f.from + f.bars - 0.25));
   const out = melodyEvents(phraseMelody(size));
   for (let i = 0; i < size * 4; i++) {
@@ -117,6 +122,7 @@ export function barPosition(
 // ---------------------------------------------------------------------------
 
 const ID = 'call-response';
+/** Seconds between the click and the first sound. */
 const LEAD_IN = 0.08;
 
 interface Run {
@@ -132,6 +138,7 @@ let endTimer: ReturnType<typeof setTimeout> | null = null;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 
+/** Stops the example and silences notes already scheduled. */
 export function stopCallResponse(): void {
   releasePlayback(ID);
   if (endTimer) clearTimeout(endTimer);
@@ -145,6 +152,7 @@ export function stopCallResponse(): void {
   emit();
 }
 
+/** Plays an example once from the start. Call from a user gesture. */
 export function startCallResponse(id: CallResponseId): void {
   const ac = getAudioContext();
   if (!ac) return;
@@ -152,6 +160,7 @@ export function startCallResponse(id: CallResponseId): void {
   claimPlayback(ID, stopCallResponse);
   const { bpm, root, scaleIndex } = useTransport.getState();
   const { bar } = buildTiming(bpm);
+  // Fall back to natural minor if the scale index is out of range.
   const intervals = SCALES[scaleIndex]?.intervals ?? [0, 2, 3, 5, 7, 8, 10];
   const tonic = leadTonicMidi(root);
   const bass = bassMidiFor(root);
@@ -163,6 +172,7 @@ export function startCallResponse(id: CallResponseId): void {
 
   for (const e of callResponseEvents(id)) {
     const t = start + e.at * bar;
+    // Event lengths are in bars; the voices want seconds.
     const dur = (e.len ?? 0.1) * bar;
     switch (e.voice) {
       case 'kick':
@@ -221,6 +231,7 @@ export function startCallResponse(id: CallResponseId): void {
       endTimer = null;
       if (run === current) stopCallResponse();
     },
+    // Milliseconds: the lead-in and the example, plus 250 ms for the last tail.
     (LEAD_IN + callResponseBars(id) * bar) * 1000 + 250,
   );
   emit();
@@ -235,6 +246,7 @@ export function toggleCallResponse(id: CallResponseId): void {
 /** The example that is playing, or null. Stable between changes, for useSyncExternalStore. */
 export const callResponsePlaying = (): CallResponseId | null => run?.id ?? null;
 
+/** Subscribe to start and stop, for useSyncExternalStore. Returns the unsubscribe function. */
 export function subscribeCallResponse(listener: () => void): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);

@@ -1,3 +1,10 @@
+/**
+ * @file src/theory/grid.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `theory/grid.ts`: `loopIndex`, `resizeLoop` (Duplicate Loop
+ * behaviour), visible and hidden cells, and the position helpers.
+ */
+
 import { describe, expect, it } from 'vitest';
 import {
   cellSteps,

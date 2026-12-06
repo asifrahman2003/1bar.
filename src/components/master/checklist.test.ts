@@ -1,3 +1,10 @@
+/**
+ * @file src/components/master/checklist.test.ts
+ * @author Asifur Rahman
+ * @description Vitest tests for the final-checklist helpers in checklist.ts: parsing, saving,
+ * toggling and progress counting, plus a sanity check on the checklist content.
+ */
+
 import { describe, expect, it } from 'vitest';
 import { CHECKLIST } from '@/content/master';
 import { checklistProgress, parseChecked, serializeChecked, toggleChecked } from './checklist';

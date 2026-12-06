@@ -1,3 +1,11 @@
+/**
+ * @file src/app/layout.tsx
+ * @author Asifur Rahman
+ * @description The root layout that wraps every page: fonts, site-wide metadata, the header,
+ * footer, skip link, scroll handling and Vercel Analytics. Exports `metadata`, `viewport` and the
+ * default `RootLayout`.
+ */
+
 import type { Metadata, Viewport } from 'next';
 import { Analytics } from '@vercel/analytics/next';
 import { Bricolage_Grotesque, Inter, JetBrains_Mono } from 'next/font/google';
@@ -10,6 +18,8 @@ import { SITE } from '@/content/site';
 import { SITE_URL } from '@/lib/siteUrl';
 import './globals.css';
 
+// next/font self-hosts the fonts at build time. Each one is exposed as a CSS variable, which
+// the `--font-*` tokens in globals.css point at.
 const display = Bricolage_Grotesque({
   subsets: ['latin'],
   variable: '--font-bricolage',
@@ -18,6 +28,9 @@ const display = Bricolage_Grotesque({
 const sans = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
 const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrains', display: 'swap' });
 
+// Site-wide metadata. Each page's own `metadata` merges into this one, and its title fills
+// the `%s` in the template below. metadataBase turns relative URLs (like the OG image) into
+// absolute ones for link previews.
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   // The home tab says what the site is, for search results and bookmarks. Shared links keep the tagline.
@@ -36,6 +49,7 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image' },
 };
 
+// Colours the browser UI on phones to match the page background.
 export const viewport: Viewport = { themeColor: '#1A1A1A' };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

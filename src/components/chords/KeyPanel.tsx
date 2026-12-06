@@ -1,3 +1,9 @@
+/**
+ * @file src/components/chords/KeyPanel.tsx
+ * @author Asifur Rahman
+ * @description The Key panel on the Chords page: root note and mode pickers, plus the current
+ * scale's notes. Exports `KeyPanel`.
+ */
 'use client';
 
 import { Panel } from '@/components/ui/Panel';
@@ -11,6 +17,7 @@ import { useKey } from './useKey';
 /** Root and mode picker. Sets the key for the whole site (it is the same state as the transport). */
 export function KeyPanel() {
   const k = useKey();
+  // A new scale has a new chord row, so the selection goes back to the first chord.
   const pickScale = (i: number) => {
     useTransport.getState().setScale(i);
     useChords.getState().set({ degree: 0 });

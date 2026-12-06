@@ -1,3 +1,11 @@
+/**
+ * @file src/store/chords.ts
+ * @author Asifur Rahman
+ * @description Zustand store for the Chords page: the chord grid options, the editable chord loop
+ * (progression and rhythm) and the melody sketch with its A, B, C slots. Actions wrap the pure
+ * edits in `theory/loop.ts`.
+ */
+
 import { create } from 'zustand';
 import { DEFAULT_MELODY, REST, type Melody } from '@/theory/melody';
 import { clampBars, resizeLoop, stepsPerCell, type Bars, type GridRes } from '@/theory/grid';
@@ -134,15 +142,19 @@ export interface ChordsState {
   loadMelody: (i: number) => void;
 }
 
+// Reads the scale when an action runs, not when the store is made: the scale can change any time.
 const scaleNow = () => SCALES[useTransport.getState().scaleIndex]!;
+/** The rhythm the loop opens on: index 2 in CHORD_RHYTHMS, Off-beat stabs. */
 const START_RHYTHM = 2;
 
+/** The Chords page store. The engine reads it with getState() on every step. */
 export const useChords = create<ChordsState>()((set, get) => {
   /** A new progression. When it is one of the presets, it counts as that preset. */
   const editDegrees = (degrees: number[]) => {
     const pi = progressionPresetIndex(degrees, progressionsFor(scaleNow()));
     set(pi >= 0 ? { degrees, progIndex: pi, progEdited: false } : { degrees, progEdited: true });
   };
+  /** A new rhythm. Like a progression, it counts as a preset when it matches one. */
   const editRhythm = (rhythm: number[]) => {
     if (sameSteps(rhythm, get().rhythm)) return;
     const ri = rhythmPresetIndex(rhythm);

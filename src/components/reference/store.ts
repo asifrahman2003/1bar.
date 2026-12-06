@@ -1,3 +1,14 @@
+/**
+ * @file src/components/reference/store.ts
+ * @author Asifur Rahman
+ * @description The Zustand store for the Reference page: one slot each for the reference track and
+ * your bounce, holding the file, analysis progress, results and the tempo in use. Exports
+ * useReference and the Slot type.
+ *
+ * Each slot runs at most one analysis at a time. Loading a new file or clearing the slot aborts the
+ * job in progress, and every await checks that its job is still live before writing, so a slow,
+ * stale analysis can never overwrite a newer one.
+ */
 'use client';
 
 import { create } from 'zustand';
@@ -54,9 +65,12 @@ interface ReferenceState {
 /** Decoding takes this share of the progress bar; the analysis the rest. */
 const DECODE_SHARE = 0.12;
 
+/** The analysis in progress for each slot. Kept outside the store: it is not view state. */
 const jobs: Partial<Record<SlotId, AbortController>> = {};
 
+/** The Reference page store: both slots and the spectrum's match-loudness option. */
 export const useReference = create<ReferenceState>()((set, get) => {
+  // Replaces one slot with a new object, so selectors on the other slot keep their reference.
   const patch = (id: SlotId, p: Partial<Slot>) =>
     set((s) => ({ slots: { ...s.slots, [id]: { ...s.slots[id], ...p } } }));
 
@@ -68,6 +82,7 @@ export const useReference = create<ReferenceState>()((set, get) => {
       jobs[id]?.abort();
       const job = new AbortController();
       jobs[id] = job;
+      // False once a newer load or a clear has replaced this job: check after every await.
       const live = () => !job.signal.aborted;
       patch(id, {
         ...EMPTY,

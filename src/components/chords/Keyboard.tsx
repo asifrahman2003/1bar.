@@ -1,3 +1,11 @@
+/**
+ * @file src/components/chords/Keyboard.tsx
+ * @author Asifur Rahman
+ * @description The piano keyboard used on the Chords page. Exports `Keyboard`, plus `keyboardRange`
+ * and `keyboardSpan` for sizing it to fit a set of notes.
+ *
+ * Octave numbers follow Ableton Live: MIDI 60 is C3.
+ */
 'use client';
 
 import { midiLabel, octaveOf } from '@/theory/notes';
@@ -22,6 +30,7 @@ export function Keyboard({ from = 48, octaves = 2, highlight }: KeyboardProps) {
     WHITE_SEMIS.forEach((semi, wi) => {
       const midi = from + o * 12 + semi;
       whites.push({ midi });
+      // No black key after E and B. Its left edge is a percentage, so the keyboard scales freely.
       if (wi !== 2 && wi !== 6)
         blacks.push({ midi: midi + 1, left: ((o * 7 + wi + 1) / totalWhites) * 100 });
     });
@@ -38,6 +47,8 @@ export function Keyboard({ from = 48, octaves = 2, highlight }: KeyboardProps) {
         aria-label={`Piano keyboard, ${range}, with ${[...highlight.values()].join(' ') || 'no notes'} highlighted`}
         className="relative flex h-[180px] gap-[2px]"
       >
+        {/* The keys are a mouse and touch extra: the role="img" label above already names the
+            highlighted notes, so the keys stay out of the tab order and the accessibility tree. */}
         {whites.map(({ midi }) => {
           const hit = highlight.get(midi);
           return (

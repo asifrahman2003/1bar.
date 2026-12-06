@@ -1,5 +1,7 @@
 /**
- * An editable bassline: 16 steps per bar, 1–4 bars.
+ * @file src/theory/bassline.ts
+ * @author Asifur Rahman
+ * @description An editable bassline: 16 steps per bar, 1–4 bars.
  *
  * Each step is empty or the start of a note. A note stores a ROLE (root,
  * fifth, octave, approach), never a pitch, so the line keeps following the
@@ -7,10 +9,12 @@
  * length are "held". Lengths are kept so a note never overlaps the next one
  * and never runs past the end of the loop.
  */
+
 import { bassNoteFor, type BassPattern, type BassRole } from './bass';
 import { STEPS_PER_BAR, loopIndex } from './grid';
 import type { MidiNote } from '@/lib/midi';
 
+/** Octave shift of one note: down one, none, or up one. */
 export type BassOctave = -1 | 0 | 1;
 
 export interface BassNote {
@@ -25,6 +29,7 @@ export interface BassNote {
 
 export type BassLine = (BassNote | null)[];
 
+/** Random source from 0 (inclusive) to 1 (exclusive), like Math.random. Tests pass a fixed one. */
 export type Rng = () => number;
 
 /** The order a click cycles through. After the approach note the cell is cleared. */
@@ -33,6 +38,7 @@ export const ROLE_CYCLE: readonly BassRole[] = ['R', '5', '8', 'A'];
 /** Notes on the 8th-note grid are accented, the 16ths in between are softer. */
 export const defaultAccent = (step: number): boolean => step % 2 === 0;
 
+/** A bass note. Its accent defaults to whether `step` falls on the 8th-note grid. */
 export const note = (
   role: BassRole,
   length: number,
@@ -49,6 +55,7 @@ export const emptyLine = (length = STEPS_PER_BAR): BassLine => Array.from({ leng
  */
 export function capLengths(line: BassLine): BassLine {
   const out = [...line];
+  // Walk backwards, so each note knows where the next one starts.
   let next = out.length;
   for (let i = out.length - 1; i >= 0; i--) {
     const n = out[i];
@@ -206,6 +213,7 @@ export function exportBars(lineBars: number, chordCount: number, changeEvery: nu
   const a = STEPS_PER_BAR * Math.max(1, lineBars);
   const b = chordCount > 1 ? chordCount * Math.max(1, changeEvery) : a;
   const gcd = (x: number, y: number): number => (y === 0 ? x : gcd(y, x % y));
+  // The line and the chord loop line up again after the least common multiple of their lengths.
   const lcm = (a / gcd(a, b)) * b;
   const bars = lcm / STEPS_PER_BAR;
   return bars <= 32 ? bars : Math.max(1, lineBars);
@@ -275,6 +283,7 @@ export function lockToTheKick(c: WriteContext): BassLine {
   for (let s = 0; s < len; s++) {
     if (any ? !kickAt(c.kicks, s) : s % 4 !== 0) continue;
     const role: BassRole = s % STEPS_PER_BAR === 0 || c.rng() < 0.65 ? 'R' : '5';
+    // Ask for two beats; capLengths then ends it at the next kick.
     line[s] = note(role, 8, s);
   }
   return capLengths(line);
@@ -399,6 +408,7 @@ export function varyLastBar(line: BassLine, rng: Rng, cell = 1): BassLine {
   for (let s = half; s < len; s++) out[s] = null;
   const shapes = FILLS[cell === 2 ? 2 : 1];
   const shape = shapes[Math.floor(rng() * shapes.length)] ?? shapes[0]!;
+  // The offset in the bar decides the accent, as bars are 16 steps.
   for (const [o, role, length] of shape) out[start + o] = note(role, length, o);
   return capLengths(out);
 }

@@ -1,3 +1,17 @@
+/**
+ * @file src/audio/synthLoop.ts
+ * @author Asifur Rahman
+ * @description The Synths page loop: one bar of a pattern, played through the page's synth until
+ * stopped. It is there so you can turn the knobs with both hands free.
+ *
+ * The shared look-ahead scheduler calls `onStep` a moment before each 16th. Every step reads
+ * the tempo and the loop's notes from the stores, and every note reads the synth controls
+ * when it is scheduled, so nothing here acts on stale settings. Editing the piano roll, or
+ * switching the drums and bass on, is heard on the next step.
+ *
+ * Drums and a bass can play along. Only one player runs at a time on the site, so they are
+ * scheduled here, from the same step callback, and not by the Drums and Bass page engine.
+ */
 import { getAudioContext, masterBus } from './context';
 import { StepScheduler, sixteenth } from './scheduler';
 import { claimPlayback, releasePlayback } from './exclusive';
@@ -11,19 +25,6 @@ import { useSynthLoop } from '@/store/synthLoop';
 import { drumOutputGain, useDrums } from '@/store/drums';
 import { PLAY_KEYS, type SynthLoopNote } from '@/content/synths';
 import { DRUM_ROW_IDS, type DrumHits, type DrumRow } from '@/content/drumPatterns';
-
-/**
- * The Synths page loop: one bar of a pattern, played through the page's synth until stopped.
- * It is there so you can turn the knobs with both hands free.
- *
- * The shared look-ahead scheduler calls `onStep` a moment before each 16th. Every step reads
- * the tempo and the loop's notes from the stores, and every note reads the synth controls
- * when it is scheduled, so nothing here acts on stale settings. Editing the piano roll, or
- * switching the drums and bass on, is heard on the next step.
- *
- * Drums and a bass can play along. Only one player runs at a time on the site, so they are
- * scheduled here, from the same step callback, and not by the Drums and Bass page engine.
- */
 
 // ---------------------------------------------------------------------------
 // Pure helpers
@@ -62,6 +63,7 @@ export interface LoopMark {
 
 /** The step that is sounding at `now`, or null before the first one starts. */
 export function stepAt(now: number, marks: readonly LoopMark[]): number | null {
+  // Marks run ahead of `now` (they are scheduled early), so take the latest one already started.
   let cur: LoopMark | undefined;
   for (const m of marks) if (m.time <= now && (!cur || m.time >= cur.time)) cur = m;
   return cur ? cur.step : null;
@@ -113,6 +115,7 @@ const ID = 'synth-loop';
 
 let scheduler: StepScheduler | null = null;
 let clock: AudioContext | null = null;
+/** Recently scheduled steps, so the UI can tell which one is heard now. */
 let marks: LoopMark[] = [];
 /** Where the drums and bass play, made for each run so stopping can silence them at once. */
 let backing: GainNode | null = null;
@@ -149,6 +152,7 @@ export function startSynthLoop(): void {
     now: () => ac.currentTime,
     stepDuration: () => sixteenth(useTransport.getState().bpm),
     onStep: (step, bar, time) => {
+      // A late tick from a scheduler that has since been replaced: ignore it.
       if (scheduler !== sched) return;
       marks.push({ step, time });
       if (marks.length > 32) marks.shift();
@@ -181,6 +185,7 @@ export function startSynthLoop(): void {
   sched.start();
 }
 
+/** Starts the loop, or stops it if it is running. */
 export function toggleSynthLoop(): void {
   if (scheduler) stopSynthLoop();
   else startSynthLoop();

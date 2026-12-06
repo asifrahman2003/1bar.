@@ -1,3 +1,12 @@
+/**
+ * @file src/components/master/FinalChecklist.tsx
+ * @author Asifur Rahman
+ * @description The pre-release checklist on the Master page, with ticks saved in this browser.
+ * Exports FinalChecklist.
+ *
+ * The saved ticks live in localStorage and are read through useSyncExternalStore, so tabs stay in
+ * sync and the server render (no ticks) never mismatches on hydration.
+ */
 'use client';
 
 import { useMemo, useSyncExternalStore } from 'react';

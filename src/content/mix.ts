@@ -1,6 +1,8 @@
 /**
- * Copy and data for the Mix page.
- * Ported word for word from reference/prototype/Mix.dc.html.
+ * @file src/content/mix.ts
+ * @author Asifur Rahman
+ * @description Copy and data for the Mix page. Ported word for word from
+ * reference/prototype/Mix.dc.html.
  */
 
 import type { Tip } from './sampling';

@@ -1,3 +1,10 @@
+/**
+ * @file src/components/arrange/SnareRoll.tsx
+ * @author Asifur Rahman
+ * @description The snare roll example on the Arrange page: four bars of hits that double in speed
+ * each bar, the kick underneath, the gap before the drop, and a button that plays exactly what is
+ * drawn.
+ */
 'use client';
 
 import { useEffect, useRef, useSyncExternalStore } from 'react';
@@ -29,6 +36,7 @@ export function SnareRoll() {
   const playing = useSyncExternalStore(subscribeSnareRoll, snareRollPlaying, () => false);
   const head = useRef<HTMLDivElement>(null);
 
+  // Leaving the page stops the sound.
   useEffect(() => stopSnareRoll, []);
 
   // One rAF loop moves the playhead through a ref; React does not re-render per frame.

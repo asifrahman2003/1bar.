@@ -1,3 +1,11 @@
+/**
+ * @file src/content/synths.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `src/content/synths.ts`: the synth roles and their buttons, the synth
+ * presets, and the synths to learn first, including agreement with `editions.ts` on which need
+ * Suite.
+ */
+
 import { describe, expect, it } from 'vitest';
 import {
   INSTRUMENTS,

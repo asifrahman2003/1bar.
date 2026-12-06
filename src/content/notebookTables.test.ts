@@ -1,3 +1,11 @@
+/**
+ * @file src/content/notebookTables.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `library.ts`, `mix.ts` and `synths.ts`: the tables added from the
+ * owner's notebook: Live 12 instruments and their editions, the Drum Synths, sound categories, the
+ * stock setup and the Time by Carlita chords.
+ */
+
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';

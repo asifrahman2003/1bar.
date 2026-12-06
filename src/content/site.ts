@@ -1,3 +1,12 @@
+/**
+ * @file src/content/site.ts
+ * @author Asifur Rahman
+ * @description Site-wide settings and navigation: the name, wordmark, version and owner (`SITE`),
+ * the grouped main nav (`NAV`), the footer columns and the pages that show the transport.
+ *
+ * A new page goes into `NAV` with `ready: false`, then flips to `ready: true` once it is built.
+ */
+
 export const SITE = {
   name: 'Onebar',
   /** The wordmark, used in browser tab titles and link previews. */

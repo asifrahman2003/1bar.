@@ -1,3 +1,10 @@
+/**
+ * @file src/components/synths/FrequencyMap.tsx
+ * @author Asifur Rahman
+ * @description The frequency map on the Synths page: EQ bands and the rough home of each part of a
+ * track, 20 Hz to 20 kHz on a log axis, plus tip cards. Exports FrequencyMap.
+ */
+
 import { FREQ_BANDS, FREQ_LANES, FREQ_LANES_LABEL, FREQ_TICKS, FREQ_TIPS } from '@/content/synths';
 import { logPosition } from '@/theory/synth';
 

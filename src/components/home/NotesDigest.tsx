@@ -1,3 +1,9 @@
+/**
+ * @file src/components/home/NotesDigest.tsx
+ * @author Asifur Rahman
+ * @description The home page digest of the owner's notebooks: four note cards in the order you make
+ * a track, links to every group of notes, and Live keyboard shortcuts.
+ */
 import Link from 'next/link';
 import type { CSSProperties, ReactNode } from 'react';
 import { NOTE_GROUPS, NOTE_LIST } from '@/content/notes';

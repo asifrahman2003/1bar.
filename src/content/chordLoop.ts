@@ -1,3 +1,10 @@
+/**
+ * @file src/content/chordLoop.ts
+ * @author Asifur Rahman
+ * @description Copy for the editable chord loop on the Chords page: the progression and
+ * chord-rhythm editors, the voicing options and the melody sketch options.
+ */
+
 /** Copy for the editable chord loop (Chords page loop builder) and the melody sketch options. */
 export const CHORD_LOOP_COPY = {
   editOpen: 'Edit this loop',

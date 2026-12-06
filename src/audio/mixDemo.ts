@@ -1,3 +1,13 @@
+/**
+ * @file src/audio/mixDemo.ts
+ * @author Asifur Rahman
+ * @description The Mix page's working mixer: eight track strips with two sends each, a
+ * convolution reverb return, a feedback delay return, and a main bus. It plays
+ * a fixed four-bar groove at 124 BPM so changes are easy to hear.
+ *
+ * The mixer store drives the graph: `applyMix` copies faders, sends, mutes and solos onto the
+ * gain nodes, and `stripHot` decides which meters light on each step.
+ */
 import { claimPlayback, releasePlayback } from './exclusive';
 import { getAudioContext } from './context';
 import { StepScheduler, sixteenth } from './scheduler';
@@ -5,17 +15,12 @@ import { clap, kick, noiseHit, synthNote } from './voices';
 import { DELAY, MAIN, REVERB, TRACK_COUNT, useMixer, type MixerState } from '@/store/mixer';
 import { useTransport } from '@/store/transport';
 
-/**
- * The Mix page's working mixer: eight track strips with two sends each, a
- * convolution reverb return, a feedback delay return, and a main bus. It plays
- * a fixed four-bar groove at 124 BPM so changes are easy to hear.
- */
-
 const DEMO_BPM = 124;
 
 /** What the mixer's title strip reports about the demo loop. */
 export const MIX_DEMO_INFO = { key: 'A minor', bpm: DEMO_BPM, bars: 4 } as const;
 
+/** The mixer's audio nodes, one entry per track in each array (0–7). */
 interface MixGraph {
   main: GainNode;
   ins: GainNode[];
@@ -26,8 +31,13 @@ interface MixGraph {
   dlyReturn: GainNode;
 }
 
+// Built once per context and kept: the reverb and delay tails survive stop and start.
 const graphs = new WeakMap<AudioContext, MixGraph>();
 
+/**
+ * A synthetic reverb impulse response: stereo noise fading out along (1 - t)^decay. A bigger
+ * `decay` dies away faster. Different noise per channel gives the reverb its width.
+ */
 function impulse(ac: AudioContext, seconds: number, decay: number): AudioBuffer {
   const len = Math.floor(ac.sampleRate * seconds);
   const buf = ac.createBuffer(2, len, ac.sampleRate);
@@ -41,6 +51,7 @@ function impulse(ac: AudioContext, seconds: number, decay: number): AudioBuffer 
 function buildGraph(ac: AudioContext): MixGraph {
   const existing = graphs.get(ac);
   if (existing) return existing;
+  // The mixer has its own main bus straight to the speakers, not the shared master bus.
   const main = ac.createGain();
   main.connect(ac.destination);
 
@@ -50,6 +61,7 @@ function buildGraph(ac: AudioContext): MixGraph {
   conv.buffer = impulse(ac, 1.8, 2.6);
   const revHp = ac.createBiquadFilter();
   revHp.type = 'highpass';
+  // Cut the lows going into the reverb so it does not muddy the kick and bass.
   revHp.frequency.value = 400;
   revIn.connect(revHp).connect(conv).connect(revReturn).connect(main);
 
@@ -62,6 +74,8 @@ function buildGraph(ac: AudioContext): MixGraph {
   feedback.gain.value = 0.38;
   lp.type = 'lowpass';
   lp.frequency.value = 3200;
+  // The feedback loop: each repeat goes back through the low-pass, so echoes get darker and
+  // quieter (0.38 per pass) until they fade out.
   dlyIn.connect(delay).connect(lp).connect(feedback).connect(delay);
   lp.connect(dlyReturn).connect(main);
 
@@ -73,6 +87,7 @@ function buildGraph(ac: AudioContext): MixGraph {
     const b = ac.createGain();
     input.connect(fader);
     fader.connect(main);
+    // Post-fader sends: turning a track down turns its reverb and delay down too.
     fader.connect(a).connect(revIn);
     fader.connect(b).connect(dlyIn);
     g.ins.push(input);
@@ -84,6 +99,10 @@ function buildGraph(ac: AudioContext): MixGraph {
   return g;
 }
 
+/**
+ * Copies the mixer store onto the graph. Mute wins, then solo: when any track is soloed, every
+ * track that is not is silent. The returns get a little extra gain so their effect is clear.
+ */
 export function applyMix(
   g: MixGraph,
   m: Pick<MixerState, 'volume' | 'sendA' | 'sendB' | 'mute' | 'solo'>,
@@ -99,7 +118,10 @@ export function applyMix(
   g.main.gain.value = m.mute[MAIN] ? 0 : m.volume[MAIN]!;
 }
 
-/** The four-bar song the mixer plays (A minor: Am, F, C, G). */
+/**
+ * The four-bar song the mixer plays (A minor: Am, F, C, G). Notes are MIDI numbers (60 = C3,
+ * as in Live); hits are 16th steps in the bar; lead and vox are [step, note] pairs per bar.
+ */
 export const MIX_PARTS = {
   bass: [33, 29, 36, 31],
   bassHits: [2, 3, 6, 10, 11, 14],
@@ -178,6 +200,7 @@ export function trackHitAt(track: number, globalStep: number): boolean {
   }
 }
 
+/** The parts of the mixer store that decide whether a meter lights. */
 type MeterInput = Pick<MixerState, 'volume' | 'sendA' | 'sendB' | 'mute' | 'solo' | 'step'>;
 
 /** Whether track `i` (0–7) can be heard: not muted, not silenced by a solo, fader up. */
@@ -206,8 +229,13 @@ export function stripHot(i: number, m: MeterInput): boolean {
 
 let scheduler: StepScheduler | null = null;
 let unsubscribe: (() => void) | null = null;
+/** Pending meter updates, cleared on stop. */
 const uiTimers = new Set<ReturnType<typeof setTimeout>>();
 
+/**
+ * Starts the demo loop. `stopOthers` stops the drum/loop engine (passed in to avoid an import
+ * cycle with engine.ts). Mixer changes apply live through a store subscription.
+ */
 export function startMixDemo(stopOthers: () => void): void {
   const ac = getAudioContext();
   if (!ac || scheduler) return;
@@ -223,6 +251,7 @@ export function startMixDemo(stopOthers: () => void): void {
   scheduler = new StepScheduler({
     now: () => ac.currentTime,
     stepDuration: () => sd,
+    // One scheduler "bar" is the whole four-bar song, so `gs` is the step in the song (0–63).
     stepsPerBar: 64,
     onStep: (gs, _loop, t) => {
       const bar = Math.floor(gs / 16) % 4;
@@ -285,6 +314,7 @@ export function startMixDemo(stopOthers: () => void): void {
       } catch (e) {
         console.error(e);
       }
+      // Light the meters when the step is heard, not when it is scheduled.
       const id = setTimeout(
         () => {
           uiTimers.delete(id);
@@ -298,6 +328,7 @@ export function startMixDemo(stopOthers: () => void): void {
   scheduler.start();
 }
 
+/** Stops the demo loop and the meters. Effect tails ring out naturally. */
 export function stopMixDemo(): void {
   releasePlayback('mix');
   if (!scheduler) return;

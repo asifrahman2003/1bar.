@@ -1,3 +1,10 @@
+/**
+ * @file tests/e2e/synths.spec.ts
+ * @author Asifur Rahman
+ * @description End-to-end tests for the Synths page: wave, filter and LFO controls, presets, the
+ * playable loop and editable piano roll, play-along drums and bass, and fitting a phone.
+ */
+
 import { expect, test } from '@playwright/test';
 
 test.describe('Synths page', () => {

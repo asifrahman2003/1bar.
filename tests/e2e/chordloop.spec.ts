@@ -1,3 +1,11 @@
+/**
+ * @file tests/e2e/chordloop.spec.ts
+ * @author Asifur Rahman
+ * @description End-to-end tests for the editable chord loop on the Chords page: presets, editing
+ * chords and rhythm hits, starting loops, the Bass page following the progression, smooth
+ * voicing, and the melody options.
+ */
+
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
 const loopBuilder = (page: Page) =>

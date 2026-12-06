@@ -1,3 +1,9 @@
+/**
+ * @file src/components/chords/MidiExport.tsx
+ * @author Asifur Rahman
+ * @description The "Download .mid" button for the chord loop and the melody sketch. Exports
+ * `MidiExport`; the encoding itself lives in `src/lib/midi.ts`.
+ */
 'use client';
 
 import { currentChordLoop, currentLoop } from '@/audio/engine';

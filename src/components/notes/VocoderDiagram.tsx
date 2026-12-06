@@ -1,3 +1,10 @@
+/**
+ * @file src/components/notes/VocoderDiagram.tsx
+ * @author Asifur Rahman
+ * @description The vocoder figure for the "Robot vocals" note: your voice (the modulator) and a
+ * synth (the carrier) going into Vocoder, as three coloured blocks. Exports `VocoderDiagram`.
+ */
+
 const STAGES = [
   {
     n: 1,

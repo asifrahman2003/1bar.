@@ -1,3 +1,9 @@
+/**
+ * @file src/lib/analysis/compare.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `compare`: band differences after loudness matching, what
+ * counts as close, early high roll-off, and the tempo, key and true-peak rules.
+ */
 import { describe, expect, it } from 'vitest';
 import { ruleText } from '@/content/reference';
 import { compare, type CompareSide, type Rule } from './compare';

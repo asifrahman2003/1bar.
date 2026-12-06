@@ -1,3 +1,10 @@
+/**
+ * @file src/content/chords.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `src/content/chords.ts`: the Chords page content: Live's MIDI
+ * effects, the scale notes, the melody principles and the layering table.
+ */
+
 import { describe, expect, it } from 'vitest';
 import {
   FX_COMPARISONS,

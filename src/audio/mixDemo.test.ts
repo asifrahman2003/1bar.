@@ -1,3 +1,9 @@
+/**
+ * @file src/audio/mixDemo.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `mixDemo`: which tracks hit on which steps, and when each
+ * strip meter lights (mutes, solos and sends to the returns).
+ */
 import { describe, expect, it } from 'vitest';
 import { stripHot, trackHitAt } from './mixDemo';
 import { DELAY, MAIN, REVERB } from '@/store/mixer';

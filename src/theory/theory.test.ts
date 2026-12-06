@@ -1,3 +1,10 @@
+/**
+ * @file src/theory/theory.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for the core theory through `theory/index.ts`: Live's scale list, note
+ * spelling, diatonic chords, note labels, progressions and the loop, and the starting loops.
+ */
+
 import { describe, expect, it } from 'vitest';
 import {
   CHORD_RHYTHMS,

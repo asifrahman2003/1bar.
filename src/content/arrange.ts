@@ -1,5 +1,7 @@
 /**
- * Copy and data for the Arrange page, ported word for word from
+ * @file src/content/arrange.ts
+ * @author Asifur Rahman
+ * @description Copy and data for the Arrange page, ported word for word from
  * reference/prototype/Arrange.dc.html.
  */
 

@@ -1,3 +1,10 @@
+/**
+ * @file tests/e2e/navigation.spec.ts
+ * @author Asifur Rahman
+ * @description End-to-end tests for scroll position on navigation (new pages open at the top, #hash
+ * links land on their section, Back restores the position) and for scroll-reveal motion.
+ */
+
 import { expect, test, type Page } from '@playwright/test';
 
 const scrollY = (page: Page) => page.evaluate(() => window.scrollY);
@@ -9,6 +16,7 @@ async function navTo(page: Page, group: string, link: string) {
   await nav.getByRole('link', { name: link }).click();
 }
 
+/** Jump down the page (no smooth scroll) and wait until the browser is really there. */
 async function scrollDown(page: Page, y = 2000) {
   await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), y);
   await expect.poll(() => scrollY(page)).toBeGreaterThan(500);
@@ -79,6 +87,7 @@ test.describe('motion', () => {
     const ctx = await browser.newContext({ reducedMotion: 'reduce' });
     const page = await ctx.newPage();
     await page.goto('/drums');
+    // Wait for hydration and lazy chunks, so any reveal that would hide content has run.
     await page.waitForLoadState('networkidle');
     const hidden = await page.evaluate(
       () =>

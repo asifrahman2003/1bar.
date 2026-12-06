@@ -1,3 +1,10 @@
+/**
+ * @file src/components/ui/Section.tsx
+ * @author Asifur Rahman
+ * @description A page section with the small coloured tag, a heading and an intro line. Exports
+ * Section, which also reveals its heading and content on scroll.
+ */
+
 import type { CSSProperties, ReactNode } from 'react';
 import { Reveal } from '@/components/motion/Reveal';
 

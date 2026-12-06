@@ -1,3 +1,11 @@
+/**
+ * @file src/content/eq.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `src/content/eq.ts`: Hz and dB formatting, the seven bands, where
+ * each part sits, the six worked examples and the EQ Eight map, each checked against the "EQ in
+ * depth" note's text.
+ */
+
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';

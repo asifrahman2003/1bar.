@@ -1,6 +1,8 @@
-/*
- * A map of each Live synth for the "Live's synths" notes: the device's sections in roughly
- * the places they sit in Live, each with its real control names, and for each one what it
+/**
+ * @file src/content/deviceMaps.ts
+ * @author Asifur Rahman
+ * @description A map of each Live synth for the "Live's synths" notes: the device's sections in
+ * roughly the places they sit in Live, each with its real control names, and for each one what it
  * does, why you would touch it and when.
  *
  * These are schematic maps in the site's own style, not copies of Ableton's interface.

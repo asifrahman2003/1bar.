@@ -1,3 +1,9 @@
+/**
+ * @file src/components/arrange/TensionTable.tsx
+ * @author Asifur Rahman
+ * @description The "What creates tension" table from the owner's notes, with how to do each
+ * technique in Live and a short playable example of each. A table from 768px, cards below.
+ */
 'use client';
 
 import { useEffect, useSyncExternalStore } from 'react';
@@ -30,6 +36,7 @@ function HearButton({ row, playing }: { row: TensionRow; playing: boolean }) {
  */
 export function TensionTable() {
   const now = useSyncExternalStore(subscribeTensionDemo, tensionDemoKind, () => null);
+  // Leaving the page stops the sound.
   useEffect(() => stopTensionDemo, []);
 
   return (

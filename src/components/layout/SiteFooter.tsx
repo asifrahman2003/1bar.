@@ -1,9 +1,17 @@
+/**
+ * @file src/components/layout/SiteFooter.tsx
+ * @author Asifur Rahman
+ * @description The site footer: wordmark, description, link columns from `FOOTER_COLUMNS`, the
+ * author credit and version badge. Exports SiteFooter, a server component.
+ */
+
 import Link from 'next/link';
 import { FOOTER_COLUMNS, SITE } from '@/content/site';
 import { VersionBadge } from './VersionBadge';
 
 const external = (href: string) => /^https?:\/\//.test(href);
 
+/** The footer on every page. External links open in a new tab and say so to screen readers. */
 export function SiteFooter() {
   return (
     <footer className="border-t border-line bg-inset">

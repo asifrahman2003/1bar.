@@ -1,3 +1,9 @@
+/**
+ * @file src/components/library/SampleSources.tsx
+ * @author Asifur Rahman
+ * @description Sample-source link cards for the Library page, filterable by how you pay for them.
+ * Exports SampleSources.
+ */
 'use client';
 
 import { useState, type CSSProperties } from 'react';

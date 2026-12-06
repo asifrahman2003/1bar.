@@ -1,10 +1,20 @@
+/**
+ * @file src/components/synths/SynthTypesTable.tsx
+ * @author Asifur Rahman
+ * @description The "Five kinds of synth" table: subtractive, additive, FM, wavetable and sampling,
+ * each with a small drawing of the idea. Exports SynthTypesTable.
+ */
+
 import { SYNTH_TYPES } from '@/content/synths';
 import { WithSuiteTags } from '@/components/ui/SuiteTag';
 import { SynthTypeArt } from './SynthTypeArt';
 
 const HEAD = 'px-4 py-3 font-normal';
 
-/** Subtractive, additive, FM, wavetable and sampling, each with a small drawing of the idea. A table from 768px, cards below. */
+/**
+ * Subtractive, additive, FM, wavetable and sampling, each with a small drawing of the idea.
+ * A table from 768px, cards below.
+ */
 export function SynthTypesTable() {
   return (
     <>

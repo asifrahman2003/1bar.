@@ -1,3 +1,11 @@
+/**
+ * @file tests/e2e/melody.spec.ts
+ * @author Asifur Rahman
+ * @description End-to-end tests for melody ideas in the melody sketch: grouping, writing notes over
+ * the whole loop, keeping the rhythm, slots, taking the idea into a track, and fitting a
+ * phone.
+ */
+
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
 const sketch = (page: Page) => page.getByRole('region', { name: 'Melody sketch', exact: true });
@@ -147,6 +155,7 @@ for (const width of [375, 390]) {
       const mel = sketch(page);
       const select = mel.getByRole('combobox', { name: 'Write a new idea' });
       await expect(select.locator('optgroup')).toHaveCount(5);
+      // Retry the pick: before hydration the select changes without React seeing it.
       await expect(async () => {
         await select.selectOption({ label: 'Trance 16ths' });
         await expect(mel.getByText('Trance 16ths: the notes', { exact: false })).toBeVisible({

@@ -1,7 +1,16 @@
+/**
+ * @file src/theory/chords.ts
+ * @author Asifur Rahman
+ * @description Diatonic chords built from a scale's own notes: triads, 7ths, add9, sus2, sus4 and
+ * 9ths, with their names, roman numerals, MIDI notes and spelling. Also works out where a chord
+ * type is not available and what it falls back to, and the Shift values for Live's Chord device.
+ */
+
 import { pc } from './notes';
 import { MAJOR_INTERVALS, type Scale } from './scales';
 import { scaleNoteNames } from './notes';
 
+/** Roman numerals for degrees 0–6. Minor chords are written in lower case. */
 const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'] as const;
 
 /** Triad quality by (third, fifth) in semitones above the root. */
@@ -49,6 +58,7 @@ const NINTH_QUALITY: Record<string, string> = {
  */
 export type ChordType = 'triad' | 'seventh' | 'add9' | 'sus2' | 'sus4' | 'ninth';
 
+/** Every chord type, in the order the Chords page offers them. */
 export const CHORD_TYPES: readonly ChordType[] = [
   'triad',
   'seventh',
@@ -230,6 +240,7 @@ export function diatonicChord(
   const midi = [baseMidi + pcs[degree]!];
   const noteNames = [names[degree]!];
   for (let i = 1; i < idx.length; i++) {
+    // Each note is the nearest one above the note below it.
     midi.push(midi[i - 1]! + pc(pcs[idx[i]!]! - pcs[idx[i - 1]!]!));
     noteNames.push(names[idx[i]!]!);
   }
@@ -266,6 +277,7 @@ export function diatonicChord(
   }
   const tones = [...noteNames];
 
+  // A degree lower or higher than in the major scale gets a ♭ or ♯ in front of its numeral.
   const shift = iv[degree]! - MAJOR_INTERVALS[degree]!;
   const prefix = shift < 0 ? '♭' : shift > 0 ? '♯' : '';
   const numeral = minor ? NUMERALS[degree]!.toLowerCase() : NUMERALS[degree]!;

@@ -1,3 +1,9 @@
+/**
+ * @file src/components/ui/ToolsReveal.tsx
+ * @author Asifur Rahman
+ * @description An animated open and close for a block of editing tools, and the button that drives
+ * it. Exports ToolsReveal and RevealToggle.
+ */
 'use client';
 
 import type { ReactNode } from 'react';
@@ -18,6 +24,8 @@ interface ToolsRevealProps {
 export function ToolsReveal({ open, id, children }: ToolsRevealProps) {
   const reduce = useReducedMotion();
   return (
+    // The id stays on a box with no layout of its own, so the toggle's aria-controls always
+    // points at an element, even while the tools are closed and unmounted.
     <div id={id} className="contents">
       <AnimatePresence initial={false}>
         {open ? (

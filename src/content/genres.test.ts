@@ -1,3 +1,11 @@
+/**
+ * @file src/content/genres.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `src/content/genres.ts`: tempo ranges stay on the axis, structures
+ * count in 4-bar phrases, the pop structure from the notes, and every groove exists on the Drums
+ * page.
+ */
+
 import { describe, expect, it } from 'vitest';
 import { DRUM_PATTERNS } from './drumPatterns';
 import {

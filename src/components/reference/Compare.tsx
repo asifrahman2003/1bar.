@@ -1,3 +1,9 @@
+/**
+ * @file src/components/reference/Compare.tsx
+ * @author Asifur Rahman
+ * @description The comparison step of the Reference page: band-by-band differences between the
+ * reference and your bounce, and plain rules for what to change in Live. Exports Compare.
+ */
 'use client';
 
 import { COMPARE_INTRO, ruleText } from '@/content/reference';

@@ -1,5 +1,7 @@
-/*
- * Live 13: what Ableton has announced, and which of my notes each feature changes.
+/**
+ * @file src/content/live13.ts
+ * @author Asifur Rahman
+ * @description Live 13: what Ableton has announced, and which of my notes each feature changes.
  * Taken from Ableton's "What's new in Live 13" page (ableton.com/en/live), checked on
  * `LIVE13.checked`. Press reports add detail that Ableton has not confirmed; that is left out.
  *

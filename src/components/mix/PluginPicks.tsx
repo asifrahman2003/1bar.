@@ -1,3 +1,10 @@
+/**
+ * @file src/components/mix/PluginPicks.tsx
+ * @author Asifur Rahman
+ * @description Cells for the plugin table: third-party plugin picks with links, and the Live
+ * devices that do the same job. Exports PluginPicks and LiveDevices.
+ */
+
 import Link from 'next/link';
 import { LINK_CLASS } from '@/components/master/shared';
 import { WithSuiteTags } from '@/components/ui/SuiteTag';

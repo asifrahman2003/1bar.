@@ -1,3 +1,11 @@
+/**
+ * @file src/audio/scheduler.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `StepScheduler`: step spacing, the look-ahead window, bar
+ * counting, live tempo changes and stopping.
+ *
+ * The clock and timers are driven by hand, so no real time passes.
+ */
 import { describe, expect, it } from 'vitest';
 import { StepScheduler, sixteenth } from './scheduler';
 

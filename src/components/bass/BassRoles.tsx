@@ -1,3 +1,9 @@
+/**
+ * @file src/components/bass/BassRoles.tsx
+ * @author Asifur Rahman
+ * @description Four coloured blocks that show the bass roles (root, fifth, octave, approach) over
+ * the first chords of the loop, with the notes spelled for the current key.
+ */
 'use client';
 
 import { useKey } from '@/components/chords/useKey';

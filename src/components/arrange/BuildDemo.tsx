@@ -1,3 +1,11 @@
+/**
+ * @file src/components/arrange/BuildDemo.tsx
+ * @author Asifur Rahman
+ * @description The playable four-bar build-up and drop on the Arrange page, drawn as lanes (kick,
+ * snare roll, filter and other curves, bass and hook). Playback lives in src/audio/buildDemo.ts;
+ * the overlay that tracks it is CSS animation driven by custom properties, so React does not re-
+ * render per frame.
+ */
 'use client';
 
 import { useEffect, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
@@ -16,6 +24,7 @@ import {
 } from '@/audio/buildDemo';
 import styles from './arrange.module.css';
 
+// Computed once at module load: the demo's hits and timing never change.
 const HITS = buildHits();
 const KICKS = HITS.filter((h) => h.voice === 'kick');
 const SNARES = HITS.filter((h) => h.voice === 'snare');
@@ -62,6 +71,7 @@ export function BuildDemo() {
   useEffect(() => () => stopBuildDemo(), []);
 
   const status = !playing ? '' : bar < 0 ? '' : bar >= BUILD_BARS ? 'Drop' : `Bar ${bar + 1} of 4`;
+  // The overlay animates in CSS; these custom properties line its timing up with the audio clock.
   const overlayVars = {
     '--arr-total': `${TIMING.total.toFixed(3)}s`,
     '--arr-lead': `${leadIn.toFixed(3)}s`,
@@ -169,6 +179,7 @@ export function BuildDemo() {
           </Lane>
 
           {playing ? (
+            // A new `key` per run remounts the overlay, so its CSS animations restart from zero.
             <div
               key={run}
               aria-hidden="true"

@@ -1,3 +1,11 @@
+/**
+ * @file src/theory/synth.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `theory/synth.ts`: control curves, waveforms and harmonics, the
+ * biquad response, envelope and LFO, the extra controls, LFO shapes on the graph and the frequency
+ * axis.
+ */
+
 import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_SYNTH,

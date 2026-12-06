@@ -1,3 +1,12 @@
+/**
+ * @file src/components/synths/InstrumentCards.tsx
+ * @author Asifur Rahman
+ * @description Live's instruments as small device panels with coloured title strips, grouped by
+ * kind, with the drum synths in one compact panel. Exports InstrumentCards.
+ *
+ * Suite-only instruments get a "Suite only" strip and a line naming the Live Standard alternative.
+ */
+
 import type { CSSProperties } from 'react';
 import {
   DRUM_SYNTHS,

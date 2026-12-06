@@ -1,3 +1,10 @@
+/**
+ * @file src/theory/position.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `theory/position.ts`: Live-style bar.beat and bar.beat.sixteenth
+ * labels and the ruler.
+ */
+
 import { describe, expect, it } from 'vitest';
 import { beatLabel, beatLabels, rulerLabel, stepLabel } from './position';
 

@@ -1,3 +1,9 @@
+/**
+ * @file src/components/library/BrowserMap.tsx
+ * @author Asifur Rahman
+ * @description The Library page's map of Live's browser sidebar: pick a label to see what it holds,
+ * when to use it and a tip. Exports BrowserMap.
+ */
 'use client';
 
 import { useCallback, useRef, useState, type CSSProperties } from 'react';
@@ -28,6 +34,7 @@ export function BrowserMap() {
   const pick = useCallback((name: BrowserLabelName) => {
     setCurrent(name);
     // When the panel is off screen (on phones it sits below the list), bring it into view.
+    // The short delay lets the new label render first, so the measured position is current.
     window.setTimeout(() => {
       const el = detailRef.current;
       if (!el) return;

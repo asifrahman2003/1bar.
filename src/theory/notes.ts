@@ -1,3 +1,10 @@
+/**
+ * @file src/theory/notes.ts
+ * @author Asifur Rahman
+ * @description Note names and pitch numbers: pitch classes, MIDI to frequency, Live-style octave
+ * labels (MIDI 60 = C3) and key-aware spelling, so F major shows B♭, not A♯.
+ */
+
 /** Pitch-class names used where there is no key to spell against (flats, like Live's key picker). */
 export const ROOT_NAMES = [
   'C',
@@ -14,12 +21,14 @@ export const ROOT_NAMES = [
   'B',
 ] as const;
 
+/** The seven letter names and the pitch class of each natural note, in step. */
 const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'] as const;
 const NATURAL_PCS = [0, 2, 4, 5, 7, 9, 11] as const;
 
 /** Wraps any integer into 0–11. */
 export const pc = (n: number): number => ((n % 12) + 12) % 12;
 
+/** Equal temperament, tuned to A = 440 Hz at MIDI 69 (A3 in Live, A4 in scientific pitch). */
 export const midiToFreq = (midi: number): number => 440 * Math.pow(2, (midi - 69) / 12);
 
 /**
@@ -28,6 +37,7 @@ export const midiToFreq = (midi: number): number => 440 * Math.pow(2, (midi - 69
  */
 export const LIVE_OCTAVE_OFFSET = -2;
 
+/** Live's octave number for a MIDI note: 60 gives 3, 48 gives 2. */
 export const octaveOf = (midi: number): number => Math.floor(midi / 12) + LIVE_OCTAVE_OFFSET;
 
 /** "A2" style label, in Live's octave numbering. */
@@ -50,6 +60,7 @@ export function spellHeptatonic(rootPc: number, intervals: readonly number[]): s
       for (let i = 0; i < 7; i++) {
         const li = (L + i) % 7;
         const notePc = pc(rootPc + intervals[i]!);
+        // Signed semitones from the plain letter, folded into -6…5: how many sharps or flats.
         const d = ((notePc - NATURAL_PCS[li]! + 18) % 12) - 6;
         cost += Math.abs(d);
         names.push(LETTERS[li]! + accidental(d));
@@ -61,6 +72,7 @@ export function spellHeptatonic(rootPc: number, intervals: readonly number[]): s
   return best.names;
 }
 
+/** Parent scales that lend their spelling to scales with more or fewer than seven notes. */
 const MAJOR = [0, 2, 4, 5, 7, 9, 11];
 const NATURAL_MINOR = [0, 2, 3, 5, 7, 8, 10];
 

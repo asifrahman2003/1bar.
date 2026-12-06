@@ -1,3 +1,10 @@
+/**
+ * @file tests/e2e/sampling.spec.ts
+ * @author Asifur Rahman
+ * @description End-to-end tests for the Sampling and vocals page: its three sections and the link
+ * from "record your own" to the vocal steps.
+ */
+
 import { expect, test } from '@playwright/test';
 
 test.describe('Sampling and vocals page', () => {

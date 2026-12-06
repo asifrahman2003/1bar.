@@ -1,3 +1,10 @@
+/**
+ * @file src/store/synth.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `store/synth.ts`: the default patch, partial presets, the newer knobs
+ * and `synthParams()`.
+ */
+
 import { afterEach, describe, expect, it } from 'vitest';
 import { synthParams, useSynth } from './synth';
 import { DEFAULT_SYNTH } from '@/theory/synth';

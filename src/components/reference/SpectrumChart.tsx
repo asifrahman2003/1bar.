@@ -1,3 +1,10 @@
+/**
+ * @file src/components/reference/SpectrumChart.tsx
+ * @author Asifur Rahman
+ * @description The average spectrum of each loaded track on a log frequency axis, over the same
+ * bands as the Synths page frequency map. Exports SpectrumChart, with an option to line the curves
+ * up by loudness.
+ */
 'use client';
 
 import { FREQ_BANDS, FREQ_TICKS } from '@/content/synths';

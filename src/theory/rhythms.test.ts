@@ -1,3 +1,10 @@
+/**
+ * @file src/theory/rhythms.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for the "Change chord every" options in `theory/rhythms.ts` and the chord
+ * timing in `theory/progressions.ts`.
+ */
+
 import { describe, expect, it } from 'vitest';
 import { CHANGE_OPTIONS } from './rhythms';
 import { chordIndexAt, loopBars } from './progressions';

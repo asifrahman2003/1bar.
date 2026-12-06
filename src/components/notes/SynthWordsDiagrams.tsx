@@ -1,3 +1,12 @@
+/**
+ * @file src/components/notes/SynthWordsDiagrams.tsx
+ * @author Asifur Rahman
+ * @description Drawings for the closer looks in "Synth words": a melody and chords as two piano
+ * rolls (mono and poly), one note as 1, 3 and 7 unison copies, and the table of starting points for
+ * each part. The clips and the table are data in `content/synthWords.ts`; the waves and the counts
+ * are computed in `theory/synthWords.ts`.
+ */
+
 import {
   MONO_LINE,
   PART_GUIDE,
@@ -20,13 +29,6 @@ import {
   type HeldNote,
 } from '@/theory/synthWords';
 import { BAR_RULER, Caption, Figure, Name, Pane, SMALL, Tiny, plot } from './figureKit';
-
-/*
- * Drawings for the closer looks in "Synth words": a melody and chords as two piano rolls (mono
- * and poly), one note as 1, 3 and 7 unison copies, and the table of starting points for each
- * part. The clips and the table are data in `content/synthWords.ts`; the waves and the counts
- * are computed in `theory/synthWords.ts`.
- */
 
 /* ------------------------------------------------------------------ mono and poly */
 

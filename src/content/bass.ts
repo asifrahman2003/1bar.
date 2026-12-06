@@ -1,3 +1,11 @@
+/**
+ * @file src/content/bass.ts
+ * @author Asifur Rahman
+ * @description Copy for the Bass page's info cards and step lists: which notes the bass plays, how
+ * it sits with the kick, how to shape its sound, and how to layer and mix it. Also exports the
+ * shared `InfoCard` and `Step` types that other pages reuse.
+ */
+
 export interface InfoCard {
   /** 'notes' = from the owner's notebooks, 'added' = added guidance. */
   source: 'notes' | 'added';

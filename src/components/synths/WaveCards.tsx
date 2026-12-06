@@ -1,3 +1,9 @@
+/**
+ * @file src/components/synths/WaveCards.tsx
+ * @author Asifur Rahman
+ * @description The four basic waveforms (sine, triangle, square and saw) as cards with their shape,
+ * harmonics and a button to hear each. Exports WaveCards and the shared HEAR_BUTTON class string.
+ */
 'use client';
 
 import { useSynth } from '@/store/synth';

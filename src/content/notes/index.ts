@@ -1,3 +1,13 @@
+/**
+ * @file src/content/notes/index.ts
+ * @author Asifur Rahman
+ * @description Every note, in side-list order. Server-only in practice: importing this pulls in
+ * every MDX body. Client components should import from `./meta` instead.
+ *
+ * Exports `NOTES` (each note's parsed meta and MDX component) and `NOTE_LIST` (just the fields
+ * the side list needs), and re-exports everything in `./meta`.
+ */
+
 import type { MDXContent } from 'mdx/types';
 import * as makeYourFirstBeat from './make-your-first-beat.mdx';
 import * as houseChords from './house-chords.mdx';
@@ -53,11 +63,6 @@ import * as electric from './electric.mdx';
 import * as synthWords from './synth-words.mdx';
 import { NOTE_GROUPS, parseNoteMeta, type NoteListItem, type NoteMeta } from './meta';
 
-/**
- * Every note, in side-list order. Server-only in practice: importing this pulls in every
- * MDX body. Client components should import from `./meta` instead.
- */
-
 export * from './meta';
 
 export interface Note {
@@ -67,6 +72,8 @@ export interface Note {
 
 type MdxModule = { default: MDXContent };
 
+// Every .mdx note must be imported above and listed here, or it will not appear on /notes.
+// notes.test.ts counts the .mdx files, so update its count too.
 const MODULES: Record<string, MdxModule> = {
   'make-your-first-beat.mdx': makeYourFirstBeat,
   'house-chords.mdx': houseChords,

@@ -1,3 +1,10 @@
+/**
+ * @file tests/e2e/fit-arrange-synths.spec.ts
+ * @author Asifur Rahman
+ * @description End-to-end tests that the Arrangement charts and the Synths tables fit a phone
+ * without sideways scrolling, and that the tables come back from 768px.
+ */
+
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
 /** True when the element and every ancestor up to <main> fit without scrolling sideways. */
@@ -23,6 +30,7 @@ const innerScrollers = (page: Page) =>
       .map((el) => el.getAttribute('aria-label') ?? el.className.toString()),
   );
 
+/** How far the page is wider than the viewport; 0 or less means no sideways scroll. */
 const pageOverflow = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 

@@ -1,4 +1,9 @@
-/** Copy and data for the Home page, word for word from the prototype (reference/prototype/Main.dc.html). */
+/**
+ * @file src/content/home.ts
+ * @author Asifur Rahman
+ * @description Copy and data for the Home page, word for word from the prototype
+ * (reference/prototype/Main.dc.html).
+ */
 
 export const HERO = {
   kicker: 'FROM FIRST LOOP TO FINISHED TRACK',

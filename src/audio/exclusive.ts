@@ -1,8 +1,11 @@
 /**
- * Only one thing plays at a time: the drum/loop engine, the Mix demo, or any
- * page demo (rhythm grid, build and drop, synth). Each player claims playback
- * when it starts and releases it when it stops. Claiming stops the previous
- * owner first, so pages never have to know about each other.
+ * @file src/audio/exclusive.ts
+ * @author Asifur Rahman
+ * @description Only one thing plays at a time: the drum/loop engine, the Mix demo, or any
+ * page demo (rhythm grid, build and drop, synth).
+ *
+ * Each player claims playback when it starts and releases it when it stops. Claiming stops the
+ * previous owner first, so pages never have to know about each other.
  */
 
 interface Owner {
@@ -16,6 +19,7 @@ let current: Owner | null = null;
 export function claimPlayback(id: string, stop: () => void): void {
   if (current && current.id !== id) {
     const prev = current;
+    // Clear first: the old owner's stop() calls releasePlayback(), which must find no match.
     current = null;
     prev.stop();
   }

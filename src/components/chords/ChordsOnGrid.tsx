@@ -1,3 +1,10 @@
+/**
+ * @file src/components/chords/ChordsOnGrid.tsx
+ * @author Asifur Rahman
+ * @description The "chords on the grid" lesson: one chord in four rhythms, each with a demo
+ * playhead and a "Use this rhythm" button that loads it into the loop builder. Exports
+ * `ChordsOnGrid`.
+ */
 'use client';
 
 import Link from 'next/link';

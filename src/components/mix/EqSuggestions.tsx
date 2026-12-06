@@ -1,3 +1,9 @@
+/**
+ * @file src/components/mix/EqSuggestions.tsx
+ * @author Asifur Rahman
+ * @description Suggested EQ curves on the Mix page: pick a track to see a sketched curve and the
+ * moves that make it. Exports EqSuggestions.
+ */
 'use client';
 
 import { inView } from 'motion';

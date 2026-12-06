@@ -1,3 +1,10 @@
+/**
+ * @file src/content/live13.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `src/content/live13.ts`: every Live 13 feature has a group, a
+ * Standard route when it needs Suite, and a link to a note that exists, by its real title.
+ */
+
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';

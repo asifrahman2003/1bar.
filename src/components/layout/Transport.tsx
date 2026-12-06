@@ -1,3 +1,9 @@
+/**
+ * @file src/components/layout/Transport.tsx
+ * @author Asifur Rahman
+ * @description The Live-style transport bar: play, tempo, tap, key, scale and song position, all
+ * bound to the transport store. Exports Transport.
+ */
 'use client';
 
 import { useState } from 'react';
@@ -17,12 +23,14 @@ const mobileOnly = 'min-[821px]:hidden';
  * Below 821px it is a compact strip (play, tempo, a key summary) and More shows the rest.
  */
 export function Transport() {
+  // One primitive per selector, so the bar only re-renders when a shown value changes.
   const bpm = useTransport((s) => s.bpm);
   const root = useTransport((s) => s.root);
   const scaleIndex = useTransport((s) => s.scaleIndex);
   const mode = useTransport((s) => s.mode);
   const step = useTransport((s) => s.step);
   const bar = useTransport((s) => s.bar);
+  // Actions are read at click time, so the buttons do not subscribe to the store.
   const t = useTransport.getState;
   const [more, setMore] = useState(false);
 

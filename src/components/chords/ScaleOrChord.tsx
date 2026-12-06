@@ -1,3 +1,9 @@
+/**
+ * @file src/components/chords/ScaleOrChord.tsx
+ * @author Asifur Rahman
+ * @description The "scale or chord?" explainer on the Chords page. Exports `ScaleOrChord`, which
+ * lights the selected chord's notes inside the current scale.
+ */
 'use client';
 
 import { useChords } from '@/store/chords';

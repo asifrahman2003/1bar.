@@ -1,3 +1,11 @@
+/**
+ * @file src/components/chords/MidiEffects.tsx
+ * @author Asifur Rahman
+ * @description The MIDI effects section of the Chords page. Exports `MidiEffects`: Live's MIDI
+ * effects as device cards, a suggested chain, the owner's comparisons and the rest of the devices.
+ *
+ * Chord and Scale settings are worked out for the current key and selected chord.
+ */
 'use client';
 
 import type { CSSProperties } from 'react';

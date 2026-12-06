@@ -1,5 +1,11 @@
-/** Synthetic test signals for the analysis tests. Deterministic: no Math.random. */
+/**
+ * @file src/lib/analysis/testSignals.ts
+ * @author Asifur Rahman
+ * @description Synthetic test signals for the analysis tests: sines, a click track, a chord
+ * progression and a track in parts. Deterministic: no Math.random.
+ */
 
+/** A sine of `freq` Hz lasting `seconds`, at amplitude `amp` (1 = full scale). */
 export function sine(freq: number, seconds: number, sampleRate: number, amp = 1, phase = 0) {
   const n = Math.round(seconds * sampleRate);
   const x = new Float32Array(n);
@@ -12,6 +18,7 @@ export function lcg(seed = 1) {
   let s = seed >>> 0;
   return () => {
     s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+    // Scale the 32-bit state to -1 … 1.
     return s / 2 ** 31 - 1;
   };
 }
@@ -42,6 +49,7 @@ export function mixInto(a: Float32Array, b: Float32Array, gain = 1, offset = 0) 
   return a;
 }
 
+/** MIDI note to Hz: 69 is A at 440 Hz. */
 const hz = (midi: number) => 440 * Math.pow(2, (midi - 69) / 12);
 
 /**
@@ -65,6 +73,7 @@ export function aMinorProgression(sampleRate: number, chordSeconds = 2) {
     for (const m of notes) {
       const f = hz(m);
       for (let i = 0; i < n; i++) {
+        // A 400-sample fade at each end, so chord changes do not click.
         const fade = Math.min(1, i / 400, (n - i) / 400);
         x[c * n + i] = x[c * n + i]! + 0.15 * fade * Math.sin((2 * Math.PI * f * i) / sampleRate);
       }
@@ -89,6 +98,7 @@ export function partsSignal(parts: { bars: number; full: boolean }[], sampleRate
       const t = i / sampleRate;
       let v = 0.05 * (Math.sin(2 * Math.PI * 440 * t) + Math.sin(2 * Math.PI * 523.25 * t));
       if (p.full) {
+        // Kick: a 55 Hz thump restarting on every beat and decaying over about 80 ms.
         const sinceBeat = ((i - from) % beat) / sampleRate;
         v += 0.5 * Math.exp(-sinceBeat / 0.08) * Math.sin(2 * Math.PI * 55 * sinceBeat);
         v += 0.25 * Math.sin(2 * Math.PI * 55 * t);

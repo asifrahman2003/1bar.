@@ -1,9 +1,19 @@
+/**
+ * @file tests/e2e/reference.spec.ts
+ * @author Asifur Rahman
+ * @description End-to-end tests for the Reference page: no overflow, the drop zones, analysing a
+ * generated WAV in the browser, comparing a bounce with the reference, bad files, and
+ * finding a breakdown and drop.
+ */
+
 import { expect, test, type Page } from '@playwright/test';
 import { clickAndDrone, partsTrack } from './fixtures/wav';
 
+/** How far the page is wider than the viewport; 0 or less means no sideways scroll. */
 const overflow = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 
+/** Drop a generated click-and-drone WAV into one of the slots, as if picked from disk. */
 async function analyse(
   page: Page,
   slot: 'Reference track' | 'Your bounce',

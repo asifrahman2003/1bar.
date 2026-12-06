@@ -1,3 +1,13 @@
+/**
+ * @file src/components/bass/BassBuilder.tsx
+ * @author Asifur Rahman
+ * @description The Bassline builder panel on the Bass page: preset patterns, an editable step grid
+ * with the kick row above it, sound choice and the chord loop the bass follows. Exports
+ * BassBuilder.
+ *
+ * Every note is stored as a role (root, fifth, octave, approach) rather than a pitch, so edits keep
+ * following the chords when the key or loop changes.
+ */
 'use client';
 
 import {
@@ -102,6 +112,7 @@ export function BassBuilder() {
   const playing = useTransport((s) => s.mode === 'bass');
   const [editing, setEditing] = useState(false);
   const [selected, setSelected] = useState(-1);
+  // Actions are read through getState() in handlers, so the component does not subscribe to them.
   const b = useBass.getState;
 
   const prog = progEdited ? undefined : k.progressions[progIndex];
@@ -116,7 +127,9 @@ export function BassBuilder() {
   const cells = lineCells(line);
   const kicks = { row: kickRow, bars: drumBars };
 
+  /** Preview one note after an edit, unless the bassline is already playing. */
   const hear = (step: number) => {
+    // Fresh from the store: the line may have changed in this same click.
     const n = useBass.getState().line[step];
     if (n && useTransport.getState().mode !== 'bass') previewBassNote(n, step);
   };
@@ -206,6 +219,7 @@ export function BassBuilder() {
     },
   ];
 
+  // Click cycles a cell's role; Shift+click stretches the note before it up to this step.
   const onCell = (row: string, s: number, e: MouseEvent<HTMLButtonElement>) => {
     if (row !== 'bass') return;
     if (e.shiftKey) {
@@ -219,6 +233,7 @@ export function BassBuilder() {
     }
   };
 
+  // Keyboard editing: Delete removes the note under the cell, Shift+Left/Right changes its length.
   const onKey = (row: string, s: number, e: KeyboardEvent<HTMLButtonElement>) => {
     if (row !== 'bass') return;
     const at = noteAt(useBass.getState().line, s);

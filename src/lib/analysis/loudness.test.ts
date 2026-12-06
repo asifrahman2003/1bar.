@@ -1,3 +1,10 @@
+/**
+ * @file src/lib/analysis/loudness.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `loudness`: the K-weighting coefficients, the BS.1770
+ * reference readings for sines, mono handling, both gates, silence, true peak and loudness
+ * range.
+ */
 import { describe, expect, it } from 'vitest';
 import { deriveKWeighting, kWeighting, measureLoudness } from './loudness';
 import { sine } from './testSignals';

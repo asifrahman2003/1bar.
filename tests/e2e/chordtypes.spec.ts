@@ -1,3 +1,11 @@
+/**
+ * @file tests/e2e/chordtypes.spec.ts
+ * @author Asifur Rahman
+ * @description End-to-end tests for chord types on the Chords page: triads by default, add9 and
+ * other types renaming the cards, fallbacks for unavailable types, playback after a switch, and
+ * fitting small screens.
+ */
+
 import { expect, test, type Page } from '@playwright/test';
 
 const grid = (page: Page) => page.getByRole('region', { name: 'Chords in this key' });

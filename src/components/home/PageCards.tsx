@@ -1,3 +1,8 @@
+/**
+ * @file src/components/home/PageCards.tsx
+ * @author Asifur Rahman
+ * @description The grid of page cards under the home hero, one device-panel style link per page.
+ */
 import Link from 'next/link';
 import { PAGE_CARDS } from '@/content/home';
 

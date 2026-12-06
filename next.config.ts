@@ -1,3 +1,10 @@
+/**
+ * @file next.config.ts
+ * @author Asifur Rahman
+ * @description Next.js config: strict mode, MDX support for the notes, and a build-log line that
+ * says whether the contact address is set.
+ */
+
 import createMDX from '@next/mdx';
 import type { NextConfig } from 'next';
 

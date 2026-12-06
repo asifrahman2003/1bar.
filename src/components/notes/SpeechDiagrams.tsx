@@ -1,11 +1,14 @@
+/**
+ * @file src/components/notes/SpeechDiagrams.tsx
+ * @author Asifur Rahman
+ * @description Drawings for "Speech, clips and found sound": the chain from a recording to a part
+ * of the track, phrases placed in the gaps of a breakdown, and the telephone EQ curve.
+ *
+ * Box-and-label drawings are HTML so their text stays at the site's sizes.
+ */
+
 import { bandPassGain } from '@/theory/studyGuides';
 import { Caption, Figure, Name, Pane, SMALL, Tiny, logHz, plot } from './figureKit';
-
-/*
- * Drawings for "Speech, clips and found sound": the chain from a recording to a part of the
- * track, phrases placed in the gaps of a breakdown, and the telephone EQ curve. Box-and-label
- * drawings are HTML so their text stays at the site's sizes.
- */
 
 /* ------------------------------------------------------------------ from clip to track */
 

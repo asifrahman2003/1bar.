@@ -1,3 +1,10 @@
+/**
+ * @file src/components/ui/InfoCards.tsx
+ * @author Asifur Rahman
+ * @description Shared guide layouts: InfoCards (a grid of cards, each tagged as from my notes or
+ * added) and StepList (a numbered list of steps in a panel).
+ */
+
 import type { InfoCard, Step } from '@/content/bass';
 
 /** A grid of guide cards, each tagged as from my notes or added. */

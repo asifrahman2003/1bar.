@@ -1,3 +1,10 @@
+/**
+ * @file src/theory/synthWords.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `theory/synthWords.ts`: the low cut and high cut slider, resonance
+ * and descriptions, unison detune and pan, and counting the voices a clip needs.
+ */
+
 import { describe, expect, it } from 'vitest';
 import {
   CUTOFF_STEPS,

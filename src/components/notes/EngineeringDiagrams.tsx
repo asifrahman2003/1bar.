@@ -1,3 +1,14 @@
+/**
+ * @file src/components/notes/EngineeringDiagrams.tsx
+ * @author Asifur Rahman
+ * @description Drawings for the Audio engineering notes. Every curve comes from
+ * `src/theory/engineering.ts`, so the pictures show what the maths says: a 4:1 compressor really
+ * turns 12 dB over into 3.
+ *
+ * The EQ shapes use the real filters in `src/theory/eq.ts`; the rest of the EQ note's drawings are
+ * in `EqDiagrams.tsx`.
+ */
+
 import {
   compress,
   echoes,
@@ -21,13 +32,6 @@ import {
   plot,
   sampleBars,
 } from './figureKit';
-
-/*
- * Drawings for the Audio engineering notes. Every curve comes from `src/theory/engineering.ts`,
- * so the pictures show what the maths says: a 4:1 compressor really turns 12 dB over into 3.
- * The EQ shapes use the real filters in `src/theory/eq.ts`; the rest of the EQ note's drawings
- * are in `EqDiagrams.tsx`.
- */
 
 /* ------------------------------------------------------------------ signal flow */
 
@@ -91,6 +95,7 @@ export function SignalFlowDiagram() {
 /* ------------------------------------------------------------------ EQ */
 
 const EQ_BOX = { x0: 6, x1: 194, mid: 34, top: 6, bottom: 62 } as const;
+/** Frequency to x on a log axis: 20 Hz at the left of the box, 20 kHz at the right. */
 const eqX = (f: number) => EQ_BOX.x0 + logHz(f) * (EQ_BOX.x1 - EQ_BOX.x0);
 /** dB to y: ±12 dB fills the box; deeper cuts are clipped by the box. */
 const eqY = (db: number) => EQ_BOX.mid - (db / 12) * (EQ_BOX.mid - EQ_BOX.top);
@@ -538,8 +543,11 @@ export function SaturationDiagram() {
 
 /* ------------------------------------------------------------------ masking */
 
+/** A bell on a log-frequency axis: 1 at `centre`, falling away over about `width` octaves. */
 const bump = (f: number, centre: number, width: number) =>
   Math.exp(-((Math.log2(f / centre) / width) ** 2));
+// Sketched spectra, not measured ones: a kick's thump near 55 Hz and click near 3.5 kHz, and a
+// bass around 90 Hz. Carving cuts a narrow dip in the bass right where the kick's thump sits.
 const kickSpectrum = (f: number) => bump(f, 55, 0.55) + 0.3 * bump(f, 3500, 0.8);
 const bassSpectrum = (f: number, carved: boolean) =>
   0.85 * bump(f, 90, 0.9) * (carved ? 1 - 0.75 * bump(f, 55, 0.35) : 1) + 0.15 * bump(f, 700, 1);

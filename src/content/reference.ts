@@ -1,4 +1,9 @@
-/** Copy and data for the Reference page: the reference track analyser. */
+/**
+ * @file src/content/reference.ts
+ * @author Asifur Rahman
+ * @description Copy and data for the Reference page: the reference track analyser.
+ */
+
 import type { InfoCard } from './bass';
 import type { GroupId, Rule } from '@/lib/analysis/compare';
 import type { Stage } from '@/lib/analysis/analyse';

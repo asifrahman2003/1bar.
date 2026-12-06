@@ -1,3 +1,9 @@
+/**
+ * @file src/components/home/ProcessStages.tsx
+ * @author Asifur Rahman
+ * @description The nine production stages on the home page. Picking a stage shows its steps, a tip
+ * and a link to the page that covers it.
+ */
 'use client';
 
 import Link from 'next/link';

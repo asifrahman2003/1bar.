@@ -1,3 +1,9 @@
+/**
+ * @file src/components/arrange/Cards.tsx
+ * @author Asifur Rahman
+ * @description Shared building blocks for the Arrange page: SourceCard, CardGrid, StepList,
+ * LessonBox and SubHeading. None of them holds state, so they need no 'use client'.
+ */
 import { SOURCE_LABEL, type Card, type Lesson, type Step } from '@/content/arrange';
 
 type Heading = 'h3' | 'h4';

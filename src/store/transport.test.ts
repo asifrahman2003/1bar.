@@ -1,3 +1,10 @@
+/**
+ * @file src/store/transport.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `store/transport.ts` (BPM clamping, tap tempo, wrapping key and scale
+ * selectors) and for drum mute and solo gain from `store/drums.ts`.
+ */
+
 import { describe, expect, it } from 'vitest';
 import { clampBpm, useTransport } from './transport';
 import { rowGain } from './drums';

@@ -1,16 +1,22 @@
 /**
- * A small radix-2 FFT and the windowed power spectrum built on it.
+ * @file src/lib/analysis/fft.ts
+ * @author Asifur Rahman
+ * @description A small radix-2 FFT and the windowed power spectrum built on it.
+ *
  * Pure maths on typed arrays, so it runs in a Web Worker and in Node tests.
  */
 
+/** Precomputed tables for one FFT size: the bit-reversal order and the twiddle factors. */
 interface Plan {
   rev: Uint32Array;
   cos: Float64Array;
   sin: Float64Array;
 }
 
+// Cached by size: the analysis runs thousands of FFTs of the same length.
 const plans = new Map<number, Plan>();
 
+// A power of two has a single bit set, so clearing the lowest set bit leaves 0.
 const isPowerOfTwo = (n: number): boolean => n > 0 && (n & (n - 1)) === 0;
 
 /** The smallest power of two that is at least `n`. */
@@ -42,6 +48,7 @@ export function fft(re: Float64Array, im: Float64Array): void {
   const n = re.length;
   if (!isPowerOfTwo(n) || im.length !== n) throw new Error(`FFT size must be a power of two`);
   const { rev, cos, sin } = plan(n);
+  // Reorder into bit-reversed index order, so the butterflies below can work in place.
   for (let i = 0; i < n; i++) {
     const j = rev[i]!;
     if (j > i) {
@@ -53,6 +60,7 @@ export function fft(re: Float64Array, im: Float64Array): void {
       im[j] = ti;
     }
   }
+  // Butterfly passes: merge pairs of size/2 transforms into transforms of `size`.
   for (let size = 2; size <= n; size <<= 1) {
     const half = size >> 1;
     const step = n / size;
@@ -64,6 +72,7 @@ export function fft(re: Float64Array, im: Float64Array): void {
         const s = sin[k]!;
         const br = re[b]!;
         const bi = im[b]!;
+        // t = x[b] · e^(-2πik/n): a complex multiply by the conjugate twiddle (c - is).
         const tr = br * c + bi * s;
         const ti = bi * c - br * s;
         const ar = re[a]!;
@@ -77,7 +86,10 @@ export function fft(re: Float64Array, im: Float64Array): void {
   }
 }
 
-/** A periodic Hann window, the usual choice for spectral analysis. */
+/**
+ * A periodic Hann window, the usual choice for spectral analysis. Periodic (divide by n, not
+ * n - 1) is the form meant for FFT frames.
+ */
 export function hann(n: number): Float64Array {
   const w = new Float64Array(n);
   for (let i = 0; i < n; i++) w[i] = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / n);
@@ -97,6 +109,7 @@ export class PowerSpectrum {
   private readonly scale: number;
   readonly power: Float64Array;
 
+  /** `size` is the frame length in samples; it must be a power of two. */
   constructor(size: number) {
     if (!isPowerOfTwo(size)) throw new Error('FFT size must be a power of two');
     this.size = size;
@@ -120,6 +133,7 @@ export class PowerSpectrum {
       im[i] = 0;
     }
     fft(re, im);
+    // A real signal's spectrum is symmetric, so bins 0 to n/2 hold everything.
     for (let k = 0; k < this.bins; k++) {
       const r = re[k]!;
       const m = im[k]!;

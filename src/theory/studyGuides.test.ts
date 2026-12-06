@@ -1,3 +1,10 @@
+/**
+ * @file src/theory/studyGuides.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `theory/studyGuides.ts`: drum roll hits, note levels with release,
+ * the spread pad voicing and the telephone band-pass.
+ */
+
 import { describe, expect, it } from 'vitest';
 import { bandPassGain, noteLevel, rollHits, spreadVoicing, type NoteShape } from './studyGuides';
 

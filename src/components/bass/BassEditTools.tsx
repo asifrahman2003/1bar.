@@ -1,3 +1,9 @@
+/**
+ * @file src/components/bass/BassEditTools.tsx
+ * @author Asifur Rahman
+ * @description The bassline's edit tools: generators that write a new line, modifiers that change
+ * the current one, and the Length / Grid controls.
+ */
 'use client';
 
 import type { CSSProperties } from 'react';

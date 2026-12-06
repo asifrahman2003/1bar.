@@ -1,3 +1,11 @@
+/**
+ * @file tests/e2e/notes.spec.ts
+ * @author Asifur Rahman
+ * @description End-to-end tests for the My notes page: the grouped side list, picking notes by
+ * click or hash, Prev and Next, highlights and Skim, and that each note's diagrams and tables are
+ * labelled and fit a phone.
+ */
+
 import { expect, test } from '@playwright/test';
 
 test.describe('My notes', () => {
@@ -80,6 +88,8 @@ test.describe('My notes', () => {
     ['mono-stereo-and-phase', /flipped to opposite polarity, they cancel/],
   ] as const;
 
+  // The app ignores `?open=`; the hash picks the note. The query only makes each URL differ,
+  // so goto() does a full page load instead of a same-page hash change.
   for (const [id, name] of DIAGRAMS) {
     test(`the ${id} diagram has a useful label: ${name.source.slice(0, 24)}`, async ({ page }) => {
       await page.goto(`/notes?open=${id}#${id}`);

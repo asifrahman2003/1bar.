@@ -1,3 +1,11 @@
+/**
+ * @file src/audio/voices.ts
+ * @author Asifur Rahman
+ * @description Small synthesised voices: kick, snare, hats, clap, shaker, perc, chord stabs and
+ * single synth notes.
+ *
+ * Everything is built from oscillators and filtered noise, so the site needs no audio files.
+ */
 import { midiToFreq } from '@/theory/notes';
 import type { DrumRow } from '@/content/drumPatterns';
 
@@ -9,11 +17,7 @@ export type DrumVoice = (
   dest: AudioNode,
 ) => void;
 
-/**
- * Small synthesised voices. Everything is built from oscillators and filtered
- * noise, so the site needs no audio files.
- */
-
+/** One second of white noise per context, made once and shared by every noise voice. */
 const noiseBuffers = new WeakMap<BaseAudioContext, AudioBuffer>();
 
 function noiseBuffer(ac: BaseAudioContext): AudioBuffer {
@@ -56,6 +60,7 @@ export function kick(ac: BaseAudioContext, t: number, velocity: number, dest: Au
   o.frequency.setValueAtTime(k.from, t);
   o.frequency.exponentialRampToValueAtTime(k.to, t + k.sweep);
   g.gain.setValueAtTime(0.9 * velocity, t);
+  // Exponential decay sounds natural; it ends at 0.001 (-60 dB) because it cannot reach 0.
   g.gain.exponentialRampToValueAtTime(0.001, t + k.length);
   o.connect(g).connect(dest);
   o.start(t);
@@ -87,6 +92,7 @@ export function noiseHit(
 }
 
 const { snare: SNARE, closedHat: CLOSED, openHat: OPEN } = DRUM_RECIPES;
+/** Snare, closed hat and open hat: noise hits shaped by their recipes. */
 export const snare = (ac: BaseAudioContext, t: number, v: number, d: AudioNode) =>
   noiseHit(ac, t, SNARE.filter, SNARE.freq, SNARE.length, 0.6 * v, d);
 export const closedHat = (ac: BaseAudioContext, t: number, v: number, d: AudioNode) =>
@@ -177,6 +183,7 @@ export function chordStab(
 ): void {
   if (vol <= 0 || midis.length === 0) return;
   const out = ac.createGain();
+  // Share the level between notes so a big chord is no louder than a triad.
   out.gain.value = (0.5 / Math.max(3, midis.length)) * vol;
   const lp = ac.createBiquadFilter();
   lp.type = 'lowpass';
@@ -214,6 +221,7 @@ export function synthNote(
   f.type = opts.filter;
   f.Q.value = opts.q;
   f.frequency.setValueAtTime(opts.cutoff, t);
+  // A low-pass closes over the note for a plucky shape; other filter types stay fixed.
   if (opts.filter === 'lowpass')
     f.frequency.exponentialRampToValueAtTime(Math.max(120, opts.cutoff * 0.35), t + dur);
   g.gain.setValueAtTime(0.0001, t);

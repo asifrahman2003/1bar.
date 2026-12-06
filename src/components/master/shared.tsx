@@ -1,3 +1,11 @@
+/**
+ * @file src/components/master/shared.tsx
+ * @author Asifur Rahman
+ * @description Small pieces shared by the Master page (and reused elsewhere): the MY NOTES / ADDED
+ * source label, the amber link class, and external-link helpers. Exports SourceLabel, LINK_CLASS,
+ * ExternalLink and LinkList.
+ */
+
 import type { SourceLink } from '@/content/master';
 import type { TipSource } from '@/content/sampling';
 

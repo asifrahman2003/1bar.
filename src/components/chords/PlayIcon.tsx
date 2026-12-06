@@ -1,3 +1,9 @@
+/**
+ * @file src/components/chords/PlayIcon.tsx
+ * @author Asifur Rahman
+ * @description A shared SVG icon for the Chords page. Exports `PlayIcon`.
+ */
+
 /** The small play triangle used on the Chords page buttons. */
 export function PlayIcon({ color = 'currentColor' }: { color?: string }) {
   return (

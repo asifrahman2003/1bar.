@@ -1,9 +1,16 @@
+/**
+ * @file src/components/rhythm/DemoPlayhead.tsx
+ * @author Asifur Rahman
+ * @description Shared pieces for the Rhythm page's grid demos: a hook for which demo is playing,
+ * the sweeping playhead line and the Hear button. Exports useGridDemoId, DemoPlayhead and
+ * DemoButton.
+ */
 'use client';
 
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { gridDemoId, gridDemoPlayhead, subscribeGridDemo } from '@/audio/gridDemo';
 
-/** Id of the grid demo that is playing, or null. */
+/** Id of the grid demo that is playing, or null. Null on the server, where nothing plays. */
 export function useGridDemoId(): string | null {
   return useSyncExternalStore(subscribeGridDemo, gridDemoId, () => null);
 }

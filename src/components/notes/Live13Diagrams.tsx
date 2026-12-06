@@ -1,3 +1,10 @@
+/**
+ * @file src/components/notes/Live13Diagrams.tsx
+ * @author Asifur Rahman
+ * @description The "Live 13" note: where the release is, and a card per new feature with the note
+ * it changes. Both read `src/content/live13.ts`, so updating that file updates the note.
+ */
+
 import {
   LIVE13,
   LIVE13_FEATURES,
@@ -7,11 +14,6 @@ import {
   type Live13Stage,
 } from '@/content/live13';
 import { Caption, Figure, Name } from './figureKit';
-
-/*
- * The "Live 13" note: where the release is, and a card per new feature with the note it
- * changes. Both read `src/content/live13.ts`, so updating that file updates the note.
- */
 
 const STEPS: readonly { stage: Live13Stage; name: string; when: string }[] = [
   { stage: 'announced', name: 'Announced', when: LIVE13.announced },

@@ -1,6 +1,8 @@
 /**
- * Pure helpers for the final checklist: reading and writing the saved ticks and counting
- * progress. The component keeps the saved string; these turn it into a set and back.
+ * @file src/components/master/checklist.ts
+ * @author Asifur Rahman
+ * @description Pure helpers for the final checklist: reading and writing the saved ticks and
+ * counting progress. The component keeps the saved string; these turn it into a set and back.
  */
 
 /** Reads saved ticks. Anything that is not a JSON array of known ids is ignored. */

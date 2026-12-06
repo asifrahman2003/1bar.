@@ -1,3 +1,10 @@
+/**
+ * @file src/components/arrange/CallResponseChart.tsx
+ * @author Asifur Rahman
+ * @description The call-and-response chart on the Arrange page: a phrase at 4, 8 or 16 bars drawn
+ * as lanes, a "Hear it" button, and the notes each half ends on, spelled for the current key in
+ * Live's octave numbers.
+ */
 'use client';
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
@@ -62,6 +69,7 @@ export function CallResponseChart() {
   const playing = now === size;
   const view = PHRASE_VIEWS.find((v) => v.size === size) ?? PHRASE_VIEWS[0]!;
 
+  // Leaving the page stops the sound.
   useEffect(() => stopCallResponse, []);
   usePlayhead(chart, playing);
 

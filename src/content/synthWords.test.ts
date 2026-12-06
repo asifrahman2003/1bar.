@@ -1,3 +1,11 @@
+/**
+ * @file src/content/synthWords.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `src/content/synthWords.ts`: the part guide's settings and reasons,
+ * its low-cut ranges agreeing with the "EQ in depth" note, and the two piano rolls (one note at a
+ * time, then three-note chords).
+ */
+
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';

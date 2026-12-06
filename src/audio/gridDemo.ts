@@ -1,3 +1,14 @@
+/**
+ * @file src/audio/gridDemo.ts
+ * @author Asifur Rahman
+ * @description The "Beats, bars and the grid" demos on the Drums page: two bars of a grid
+ * (1/4, 1/8, 1/16, 1/32 or a triplet grid) over a kick on every beat, or a chord
+ * rhythm on the 1/16 grid over the same kick.
+ *
+ * The timing maths is pure and exported for tests. The player uses the shared
+ * look-ahead StepScheduler and reads the tempo, key and chord settings from the
+ * stores on every step.
+ */
 import { getAudioContext, masterBus } from './context';
 import { StepScheduler } from './scheduler';
 import { chordStab, clap, kick, noiseHit } from './voices';
@@ -6,16 +17,6 @@ import { diatonicChords } from '@/theory/chords';
 import { SCALES } from '@/theory/scales';
 import { useTransport } from '@/store/transport';
 import { useChords } from '@/store/chords';
-
-/**
- * The "Beats, bars and the grid" demos on the Drums page: two bars of a grid
- * (1/4, 1/8, 1/16, 1/32 or a triplet grid) over a kick on every beat, or a chord
- * rhythm on the 1/16 grid over the same kick.
- *
- * The timing maths is pure and exported for tests. The player uses the shared
- * look-ahead StepScheduler and reads the tempo, key and chord settings from the
- * stores on every step.
- */
 
 // ---------------------------------------------------------------------------
 // Pure timing maths
@@ -123,6 +124,7 @@ export function playheadFraction(
   marks: readonly StepMark[],
   stepsPerBar: number,
 ): number | null {
+  // The latest step that has started. Marks can be ahead of `now`: they are scheduled early.
   let cur: StepMark | undefined;
   for (const m of marks) if (m.time <= now && (!cur || m.time >= cur.time)) cur = m;
   if (!cur) return null;
@@ -199,6 +201,7 @@ export function startGridDemo(id: string, demo: GridDemo): void {
               endTimer = null;
               if (run === current) stopGridDemo();
             },
+            // `time` is when bar 3 would start, i.e. when the last step ends; ms, plus a margin.
             Math.max(0, (time - ac.currentTime) * 1000) + 60,
           );
         return;
@@ -206,6 +209,7 @@ export function startGridDemo(id: string, demo: GridDemo): void {
       const bpm = useTransport.getState().bpm;
       const dur = gridStepDuration(bpm, steps);
       current.marks.push({ step, time, dur });
+      // Keep the list short; the playhead only needs the recent steps.
       if (current.marks.length > 64) current.marks.shift();
       try {
         const ev = gridStepEvents(demo, step, bpm);

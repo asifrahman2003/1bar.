@@ -1,3 +1,10 @@
+/**
+ * @file src/app/library/page.tsx
+ * @author Asifur Rahman
+ * @description The Browser and samples page (`/library`): a map of Live's browser with tips and
+ * shortcuts, then where to find samples and how licences work.
+ */
+
 import type { Metadata } from 'next';
 import { BrowserMap } from '@/components/library/BrowserMap';
 import { SampleSources } from '@/components/library/SampleSources';

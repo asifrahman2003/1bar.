@@ -1,3 +1,13 @@
+/**
+ * @file src/components/notes/StabDiagram.tsx
+ * @author Asifur Rahman
+ * @description The stabs figure for the notes: one bar of a held chord beside the same chord played
+ * as stabs, each row on a 16-step grid with a "Hear it" button. Exports `StabDiagram`.
+ *
+ * It is a client component because it plays the row through the rhythm grid demo
+ * (`audio/gridDemo.ts`) and shows its playhead. The rows come from `content/stabs.ts`.
+ */
+
 'use client';
 
 import { useEffect } from 'react';
@@ -7,6 +17,7 @@ import { STAB_ROWS, stepPosition } from '@/content/stabs';
 import { Caption, Name, Tiny } from './figureKit';
 
 const STRUCK = 'var(--color-orange)';
+// A darker STRUCK, so a ringing cell reads as the same chord still sounding.
 const RINGING = '#8A4F30';
 const EMPTY = 'var(--color-well)';
 const BEAT = '#2E2E2E';
@@ -25,6 +36,7 @@ function cells(hits: readonly number[], len: number): ('hit' | 'held' | 'rest')[
  */
 export function StabDiagram() {
   const running = useGridDemoId();
+  // Cleanup only: leaving the note stops the row that is playing.
   useEffect(() => stopGridDemo, []);
   return (
     <section

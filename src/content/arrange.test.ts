@@ -1,3 +1,11 @@
+/**
+ * @file src/content/arrange.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `src/content/arrange.ts`: the Arrange page's call-and-response
+ * charts, tension techniques, automation shapes and moves, including a check that the copy names no
+ * Suite-only device.
+ */
+
 import { describe, expect, it } from 'vitest';
 import {
   COMBINE,

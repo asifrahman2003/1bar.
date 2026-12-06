@@ -1,3 +1,10 @@
+/**
+ * @file src/audio/callResponseDemo.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `callResponseDemo`: the events of each phrase size and of
+ * the worked 16-bar example (melody, kick gaps, fills, the bar-9 change and the final gap), the
+ * lead's register and the playhead.
+ */
 import { describe, expect, it } from 'vitest';
 import {
   barPosition,

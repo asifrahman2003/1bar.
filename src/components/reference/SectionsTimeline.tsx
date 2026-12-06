@@ -1,3 +1,10 @@
+/**
+ * @file src/components/reference/SectionsTimeline.tsx
+ * @author Asifur Rahman
+ * @description The estimated sections of each track (intro, build, drop and so on) drawn as a
+ * timeline over its energy curves, with positions in bars and beats like Live. Exports
+ * SectionsPanel.
+ */
 'use client';
 
 import { SECTIONS_COPY, SECTION_COLORS, SLOTS } from '@/content/reference';

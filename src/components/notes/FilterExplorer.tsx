@@ -1,3 +1,14 @@
+/**
+ * @file src/components/notes/FilterExplorer.tsx
+ * @author Asifur Rahman
+ * @description The filter explorer in "Synth words": a low cut or a high cut you can move, with its
+ * real response curve (the textbook 12 dB per octave filter in `theory/synthWords.ts`) on a log
+ * axis from 20 Hz to 20 kHz, a line of plain words for the setting, and a sound through the same
+ * filter.
+ *
+ * The graph is redrawn only when a control changes; nothing here runs per frame.
+ */
+
 'use client';
 
 import { useEffect, useState, useSyncExternalStore } from 'react';
@@ -30,13 +41,6 @@ import {
 } from '@/theory/synthWords';
 import { logHz } from './figureKit';
 
-/*
- * The filter explorer in "Synth words": a low cut or a high cut you can move, with its real
- * response curve (the textbook 12 dB per octave filter in `theory/synthWords.ts`) on a log axis
- * from 20 Hz to 20 kHz, a line of plain words for the setting, and a sound through the same
- * filter. The graph is redrawn only when a control changes; nothing here runs per frame.
- */
-
 /** The SVG's own units. It is stretched to its box, so only the proportions matter. */
 const VB = { w: 1000, h: 400 } as const;
 /** The dB axis: +24 at the top, −48 at the bottom. */
@@ -45,6 +49,7 @@ const BOTTOM_DB = -48;
 const fracOf = (db: number) => (TOP_DB - db) / (TOP_DB - BOTTOM_DB);
 const xOf = (hz: number) => logHz(hz) * VB.w;
 const pct = (hz: number) => `${(logHz(hz) * 100).toFixed(2)}%`;
+// 241 points spaced evenly on the log axis from 20 Hz to 20 kHz.
 const POINTS = Array.from({ length: 241 }, (_, i) => 20 * Math.pow(1000, i / 240));
 
 const MINOR_HZ = [
@@ -69,6 +74,7 @@ const BANDS = [
   { name: 'Highs', from: 4000, to: 20000, color: 'var(--color-amber)' },
 ] as const;
 
+// Strokes keep their pixel width even though the SVG is stretched to its box.
 const thin = { vectorEffect: 'non-scaling-stroke' } as const;
 
 function curvePath(filter: CutFilter): string {
@@ -85,10 +91,16 @@ const toDemo = (f: CutFilter): FilterDemoSettings => ({
 });
 
 const KINDS: readonly CutKind[] = ['lowcut', 'highcut'];
+// Server snapshot for useSyncExternalStore: nothing is playing while the page renders.
 const notPlaying = () => false;
 
+/**
+ * The explorer itself. A client component: the filter type, cutoff and resonance live in state,
+ * and the same settings drive the demo sound in `audio/filterDemo.ts`.
+ */
 export function FilterExplorer() {
   const [kind, setKind] = useState<CutKind>('highcut');
+  // `cut` is the slider position, not hertz: the slider moves the cutoff on a log scale.
   const [cut, setCut] = useState(() => cutoffToSlider(1000));
   const [resonance, setResonance] = useState(0);
   const playing = useSyncExternalStore(subscribeFilterDemo, filterDemoPlaying, notPlaying);

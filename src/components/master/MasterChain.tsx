@@ -1,3 +1,10 @@
+/**
+ * @file src/components/master/MasterChain.tsx
+ * @author Asifur Rahman
+ * @description The master chain on the Main track, device by device, laid out like Live's Device
+ * View. Exports MasterChain.
+ */
+
 import { Panel } from '@/components/ui/Panel';
 import { WithSuiteTags } from '@/components/ui/SuiteTag';
 import { CHAIN_LAST_NOTE, CHAIN_METER_NOTE, MASTER_CHAIN } from '@/content/master';

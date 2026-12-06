@@ -1,7 +1,10 @@
-/*
- * The curves behind the Audio engineering notes: a compressor's transfer curve and gain
- * reduction, EQ filter shapes, saturation, delay echoes and microphone polar patterns. They are
- * textbook approximations, good enough to draw the idea correctly, not models of any one device.
+/**
+ * @file src/theory/engineering.ts
+ * @author Asifur Rahman
+ * @description The curves behind the Audio engineering notes: a compressor's transfer curve and
+ * gain reduction, EQ filter shapes, saturation, delay echoes and microphone polar patterns. They
+ * are textbook approximations, good enough to draw the idea correctly, not models of any one
+ * device.
  */
 
 /** Compressor output level for an input level, both in dBFS, with a hard knee. */
@@ -46,6 +49,8 @@ export function eqGain(shape: EqShape, f: number, freq: number, gainDb = 0, q = 
   // A bell's width in octaves at about half its gain, from Q.
   const width = 1 / q;
   switch (shape) {
+    // Second-order Butterworth power response, 1 / (1 + (fc/f)⁴) for the high-pass and its mirror
+    // for the low-pass: 12 dB per octave past the corner.
     case 'highpass':
       return -10 * Math.log10(1 + Math.pow(freq / f, 4));
     case 'lowpass':
@@ -55,6 +60,8 @@ export function eqGain(shape: EqShape, f: number, freq: number, gainDb = 0, q = 
     case 'highshelf':
       return gainDb / (1 + Math.pow(freq / f, 4));
     case 'bell':
+      // A Gaussian over octaves: 2.355 turns its full width at half height into a standard
+      // deviation.
       return gainDb * Math.exp(-(octaves * octaves) / (2 * (width / 2.355) ** 2));
     case 'notch':
       return -30 * Math.exp(-(octaves * octaves) / (2 * (width / 2.355) ** 2));
@@ -133,6 +140,7 @@ export function bleedDb(ratio: number): number {
  */
 export function proximityBoost(pattern: PolarPattern, f: number, distance: number): number {
   const a = { omni: 1, cardioid: 0.5, supercardioid: 0.37, 'figure-8': 0 }[pattern];
+  // k·r: the wavenumber (sound travels at 343 m/s) times the distance.
   const kr = ((2 * Math.PI * f) / 343) * distance;
   return 10 * Math.log10(1 + ((1 - a) / kr) ** 2);
 }
@@ -164,6 +172,7 @@ export function intersampleOver(perCycle: number, phase: number): number {
 
 /** Rounds -1…1 to the nearest step of a `bits`-bit file. */
 export function quantize(x: number, bits: number): number {
+  // -1…1 spans 2, cut into 2^bits levels.
   const step = 2 / 2 ** bits;
   return Math.round(x / step) * step;
 }

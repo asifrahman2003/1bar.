@@ -1,3 +1,14 @@
+/**
+ * @file src/components/notes/noteMdxComponents.tsx
+ * @author Asifur Rahman
+ * @description How a note's Markdown renders. A numbered list becomes the numbered step panel; a
+ * bulleted list becomes the same panel with bullets. Exports `noteMdxComponents`, the MDX
+ * component map, which also makes every note figure available to the MDX by name.
+ *
+ * Numbers come from a CSS counter so the Markdown can stay plain. Class names are prefixed `notes-`
+ * to keep them scoped.
+ */
+
 import type { MDXComponents } from 'mdx/types';
 import type { ReactNode } from 'react';
 import {
@@ -121,12 +132,6 @@ import {
 } from './TrackDiagrams';
 import { BuildMapDiagram, GapDiagram, SnareRollDiagram, SpaceDiagram } from './TensionDiagrams';
 import { VocoderDiagram } from './VocoderDiagram';
-
-/*
- * How a note's Markdown renders. A numbered list becomes the numbered step panel; a bulleted
- * list becomes the same panel with bullets. Numbers come from a CSS counter so the Markdown can
- * stay plain. Class names are prefixed `notes-` to keep them scoped.
- */
 
 const list =
   'notes-steps m-0 list-none overflow-hidden rounded-[4px] border border-line bg-panel p-0 [counter-reset:notes-step]';

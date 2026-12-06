@@ -1,3 +1,11 @@
+/**
+ * @file tests/e2e/chords.spec.ts
+ * @author Asifur Rahman
+ * @description End-to-end tests for the Chords page: the Chord MIDI effect card, headings that
+ * follow the key, the loop builder, the keyboard panel, the melody sketch, MIDI effects and the
+ * scale rows.
+ */
+
 import { expect, test } from '@playwright/test';
 
 test('the Chord MIDI effect card follows the selected chord', async ({ page }) => {

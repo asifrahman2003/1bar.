@@ -1,5 +1,7 @@
 /**
- * Copy and data for the Finishing and mastering page.
+ * @file src/content/master.ts
+ * @author Asifur Rahman
+ * @description Copy and data for the Finishing and mastering page.
  *
  * Anything marked 'notes' comes from the owner's notes (reference/notes-source) and keeps
  * their wording where it can. Everything marked 'added' was written for this page.

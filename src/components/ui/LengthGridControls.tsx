@@ -1,3 +1,9 @@
+/**
+ * @file src/components/ui/LengthGridControls.tsx
+ * @author Asifur Rahman
+ * @description The Length (1 to 4 bars) and Grid (1/8 or 1/16) pickers that sit above a step grid.
+ * Exports LengthGridControls.
+ */
 'use client';
 
 import { OptionButton } from './OptionButton';

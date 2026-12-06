@@ -1,10 +1,12 @@
-import { EQ_SAMPLE_RATE, FLAT_Q, biquad, biquadDb } from './eq';
-
-/*
- * The maths behind the drawings in the "Synth words" note: a low cut or high cut with resonance
- * (the same textbook biquad the EQ drawings use), the copies a unison makes, and how many notes
- * a clip asks a synth to play at once. No Web Audio here, so all of it runs in tests.
+/**
+ * @file src/theory/synthWords.ts
+ * @author Asifur Rahman
+ * @description The maths behind the drawings in the "Synth words" note: a low cut or high cut with
+ * resonance (the same textbook biquad the EQ drawings use), the copies a unison makes, and how many
+ * notes a clip asks a synth to play at once. No Web Audio here, so all of it runs in tests.
  */
+
+import { EQ_SAMPLE_RATE, FLAT_Q, biquad, biquadDb } from './eq';
 
 /* ------------------------------------------------------------------ low cut and high cut */
 
@@ -90,6 +92,7 @@ export function cutFilterPeakDb(filter: CutFilter): number {
 export const hzText = (hz: number): string =>
   hz >= 1000 ? `${+(hz / 1000).toFixed(2)} kHz` : `${Math.round(hz)} Hz`;
 
+/** Like hzText, with the units in words for screen readers. */
 const hzSpoken = (hz: number): string =>
   hz >= 1000 ? `${+(hz / 1000).toFixed(2)} kilohertz` : `${Math.round(hz)} hertz`;
 

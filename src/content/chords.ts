@@ -1,9 +1,11 @@
-import type { ChordType, Unavailable } from '@/theory/chords';
-
 /**
- * Copy for the Chords page sections that are plain content: tips cards, the melody
+ * @file src/content/chords.ts
+ * @author Asifur Rahman
+ * @description Copy for the Chords page sections that are plain content: tips cards, the melody
  * tests and Live's MIDI effects. Taken word for word from reference/prototype/Chords.dc.html.
  */
+
+import type { ChordType, Unavailable } from '@/theory/chords';
 
 /** Where a tip comes from: the owner's own notes, or added while building the site. */
 export type TipSource = 'added' | 'notes';

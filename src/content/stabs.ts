@@ -1,7 +1,9 @@
-/*
- * Data for the "Stabs" section of the "Synth words" note: the same chord held, then played as
- * stabs, each row one bar of sixteenths over a kick on every beat. The rows play through the
- * Chords page's rhythm player, so what you see is what you hear.
+/**
+ * @file src/content/stabs.ts
+ * @author Asifur Rahman
+ * @description Data for the "Stabs" section of the "Synth words" note: the same chord held, then
+ * played as stabs, each row one bar of sixteenths over a kick on every beat. The rows play through
+ * the Chords page's rhythm player, so what you see is what you hear.
  */
 
 export interface StabRow {

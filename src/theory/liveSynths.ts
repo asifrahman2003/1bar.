@@ -1,6 +1,8 @@
 /**
- * The curves behind the drawings in the "Live's synths" notes: what FM does to a sine, and a
- * small wavetable to move through. Pure maths, so the drawings and the tests share it.
+ * @file src/theory/liveSynths.ts
+ * @author Asifur Rahman
+ * @description The curves behind the drawings in the "Live's synths" notes: what FM does to a sine,
+ * and a small wavetable to move through. Pure maths, so the drawings and the tests share it.
  */
 
 const TAU = Math.PI * 2;
@@ -22,6 +24,7 @@ export function fmSidebands(index: number): number {
   return Math.max(0, Math.ceil(index)) + 1;
 }
 
+/** Harmonics summed per wavetable sample: enough for each shape to read clearly in a drawing. */
 const HARMONICS = 15;
 
 /** The level of harmonic `n` (1 = the fundamental) in each basic shape, signed. */
@@ -59,6 +62,7 @@ export function tableSample(position: number, t: number): number {
  */
 export function cyclingEnvelope(t: number, tilt: number, hold: number): number {
   const x = t - Math.floor(t);
+  // Hold is capped at 95 %, so part of every cycle still rises or falls.
   const moving = 1 - Math.min(0.95, Math.max(0, hold));
   const rise = moving * Math.min(1, Math.max(0, tilt));
   const top = rise + (1 - moving);

@@ -1,3 +1,10 @@
+/**
+ * @file src/components/drums/DrumMixer.tsx
+ * @author Asifur Rahman
+ * @description The drum mixer under the sequencer: a strip per drum row plus Chords and Main, each
+ * with a fader, mute, solo and a level meter. The meters are driven by one rAF loop that writes a
+ * CSS variable, never by React state.
+ */
 'use client';
 
 import { useEffect, useRef, type CSSProperties } from 'react';
@@ -52,6 +59,7 @@ function MixerStrip({
   const volume = useDrums((s) => s.volume[id]);
   const muted = useDrums((s) => !!s.mute[id]);
   const soloed = useDrums((s) => (id === 'm' ? false : !!s.solo[id]));
+  // Each selector returns a primitive, so a strip re-renders only when its own values change.
   const d = useDrums.getState;
   const value = Math.round(volume * 100);
 
@@ -141,6 +149,7 @@ export function DrumMixer() {
     const frame = () => {
       const now = meterNow();
       if (now !== null) {
+        // getState() inside the loop reads the current mix, not the one at the last render.
         const s = useDrums.getState();
         const levels = meterLevels(now, mainGain(s));
         for (const strip of MIXER_STRIPS) {
@@ -164,6 +173,7 @@ export function DrumMixer() {
       <span id="drum-mixer-label" className="label tracking-[0.14em]">
         {MIXER_COPY.label}
       </span>
+      {/* Focusable region, so keyboard users can scroll the strips if they overflow. */}
       <div
         role="region"
         aria-labelledby="drum-mixer-label"

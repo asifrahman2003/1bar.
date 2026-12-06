@@ -1,6 +1,8 @@
 /**
- * Copy and data for the Sampling and vocals page.
- * Ported word for word from reference/prototype/Record.dc.html.
+ * @file src/content/sampling.ts
+ * @author Asifur Rahman
+ * @description Copy and data for the Sampling and vocals page. Ported word for word from
+ * reference/prototype/Record.dc.html.
  */
 
 /** Where a tip came from: the owner's notes, or added while building the prototype. */

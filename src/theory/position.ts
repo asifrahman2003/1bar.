@@ -1,7 +1,9 @@
 /**
- * Positions written the way Ableton Live's piano roll and arrangement ruler write them:
- * bar.beat for beats (1.1, 1.2, 1.3, 1.4, 2.1 …) and bar.beat.sixteenth for 16ths
- * (1.1.1, 1.1.2 …). Everything is 1-based. Bars are 16 sixteenth-steps in 4/4.
+ * @file src/theory/position.ts
+ * @author Asifur Rahman
+ * @description Positions written the way Ableton Live's piano roll and arrangement ruler write
+ * them: bar.beat for beats (1.1, 1.2, 1.3, 1.4, 2.1 …) and bar.beat.sixteenth for 16ths (1.1.1,
+ * 1.1.2 …). Everything is 1-based. Bars are 16 sixteenth-steps in 4/4.
  */
 
 /** "1.3" for the third beat of bar 1. `beat` is 0-based across the whole loop. */

@@ -1,3 +1,11 @@
+/**
+ * @file src/store/mixer.ts
+ * @author Asifur Rahman
+ * @description Zustand store for the Mix page demo mixer: faders, sends, mute and solo for eight
+ * tracks, two returns and Main, the strip on view, and the "try this" moves applied on top of the
+ * default mix.
+ */
+
 import { create } from 'zustand';
 
 /** Number of track strips; the returns and main follow them. */
@@ -44,6 +52,10 @@ export interface MixerState {
   setStep: (s: number) => void;
 }
 
+/**
+ * The default mix, made fresh on every call so a reset never shares arrays with old state.
+ * `volume` holds the 8 tracks, then the reverb return, the delay return and Main.
+ */
 const defaults = () => ({
   volume: [0.86, 0.68, 0.54, 0.5, 0.76, 0.6, 0.62, 0.72, 0.58, 0.54, 0.8],
   sendA: [0, 0.3, 0.15, 0.2, 0, 0.5, 0.4, 0.5],
@@ -52,12 +64,15 @@ const defaults = () => ({
   solo: {} as Record<number, boolean>,
 });
 
+/** Strip numbers as a { [strip]: true } record, for mute and solo. */
 const flags = (list: readonly number[] = []): Record<number, boolean> =>
   Object.fromEntries(list.map((i) => [i, true]));
 
+/** `base` with the values in `over` swapped in at their strip numbers. */
 const patch = (base: number[], over: Readonly<Record<number, number>> = {}): number[] =>
   base.map((x, j) => over[j] ?? x);
 
+/** The Mix page store: faders, sends, mute and solo for the demo mixer, and the strip on view. */
 export const useMixer = create<MixerState>()((set, get) => ({
   ...defaults(),
   step: -1,
@@ -66,6 +81,7 @@ export const useMixer = create<MixerState>()((set, get) => ({
   setVolume: (i, v) => set({ volume: get().volume.map((x, j) => (j === i ? v : x)) }),
   setSend: (which, i, v) => {
     const key = which === 'A' ? 'sendA' : 'sendB';
+    // A computed key widens to string, so the cast names one of the send arrays for TypeScript.
     set({ [key]: get()[key].map((x, j) => (j === i ? v : x)) } as Pick<MixerState, 'sendA'>);
   },
   toggleMute: (i) => set({ mute: { ...get().mute, [i]: !get().mute[i] } }),

@@ -1,3 +1,10 @@
+/**
+ * @file src/app/drums/page.tsx
+ * @author Asifur Rahman
+ * @description The Drums page (`/drums`): the playable drum machine with its tips, then rhythm
+ * basics (beats, bars and the grid) with demos and Live's grid shortcuts.
+ */
+
 import type { Metadata } from 'next';
 import { DrumMachine } from '@/components/drums/DrumMachine';
 import { GridDemoPanel, SyncopationPanel } from '@/components/drums/GridDemos';

@@ -1,4 +1,9 @@
-/** Display helpers for the Reference page. */
+/**
+ * @file src/components/reference/format.ts
+ * @author Asifur Rahman
+ * @description Display helpers for the Reference page: signed numbers with a real minus sign, m:ss
+ * times and Hz or kHz labels.
+ */
 
 /** "−8.2" with a real minus sign, or a dash for -Infinity / NaN. */
 export function signed(n: number, digits = 1, plus = false): string {

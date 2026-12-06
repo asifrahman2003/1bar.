@@ -1,10 +1,14 @@
-import { SITE } from './site';
-
-/*
- * The About, Privacy and Terms pages. Written in plain language to match the rest of the site.
+/**
+ * @file src/content/legal.ts
+ * @author Asifur Rahman
+ * @description The About, Privacy and Terms pages. Written in plain language to match the rest of
+ * the site.
+ *
  * The privacy page describes what the code actually does: keep it in step when that changes
  * (new storage, a new service, accounts). A test checks that no other code uses browser storage.
  */
+
+import { SITE } from './site';
 
 export const LEGAL_UPDATED = '30 November 2026';
 

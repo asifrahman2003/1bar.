@@ -1,12 +1,17 @@
-import type { FilterKind, LfoTarget, SynthParams, Wave } from '@/theory/synth';
+/**
+ * @file src/content/synths.ts
+ * @author Asifur Rahman
+ * @description Copy and data for the Synths page, from reference/prototype/Synth.dc.html.
+ */
 
-/** Copy and data for the Synths page, from reference/prototype/Synth.dc.html. */
+import type { FilterKind, LfoTarget, SynthParams, Wave } from '@/theory/synth';
 
 export interface SynthPreset {
   name: string;
   params: SynthParams;
   /**
-   * The keys its button plays, as MIDI numbers before the preset's octave shift.
+   * The keys its button plays, as MIDI numbers before the preset's octave shift (MIDI 60 is C3,
+   * as in Live).
    * Left out, it plays PREVIEW_MIDI.
    */
   preview?: readonly number[];

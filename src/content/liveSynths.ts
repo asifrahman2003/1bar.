@@ -1,6 +1,8 @@
-/*
- * Live 12's synthesizers, for the "Live's synths" notes: what kind of synthesis each one is,
- * what it is best at, which edition has it, and how the sound flows through it. The notes'
+/**
+ * @file src/content/liveSynths.ts
+ * @author Asifur Rahman
+ * @description Live 12's synthesizers, for the "Live's synths" notes: what kind of synthesis each
+ * one is, what it is best at, which edition has it, and how the sound flows through it. The notes'
  * drawings all read this file.
  *
  * Section and control names follow the Live 12 manual's Instrument Reference. Editions follow

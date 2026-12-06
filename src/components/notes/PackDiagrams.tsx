@@ -1,11 +1,13 @@
+/**
+ * @file src/components/notes/PackDiagrams.tsx
+ * @author Asifur Rahman
+ * @description The "Packs in Live Suite" note: a map of every pack by job with its download size
+ * drawn as a bar, so you can see what is worth installing first, and a card for each pack with what
+ * is in it and when to use it. Both read `src/content/packs.ts`.
+ */
+
 import { formatSize, packsByJob, PACKS, totalPackMb, type PackJob } from '@/content/packs';
 import { Caption, Figure, Name } from './figureKit';
-
-/*
- * The "Packs in Live Suite" note: a map of every pack by job with its download size drawn as a
- * bar, so you can see what is worth installing first, and a card for each pack with what is in
- * it and when to use it. Both read `src/content/packs.ts`.
- */
 
 const JOB_COLOR: Readonly<Record<PackJob, string>> = {
   'Drums and percussion': 'var(--color-orange)',

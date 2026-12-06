@@ -1,10 +1,12 @@
+/**
+ * @file src/theory/studyGuides.ts
+ * @author Asifur Rahman
+ * @description Small maths behind the drawings in three study guides: tension and drops, pads, and
+ * speech. Like `engineering.ts`, these are textbook shapes, good enough to draw the idea correctly.
+ */
+
 import { eqGain } from './engineering';
 import { envelopeLevel } from './synth';
-
-/*
- * Small maths behind the drawings in three study guides: tension and drops, pads, and speech.
- * Like `engineering.ts`, these are textbook shapes, good enough to draw the idea correctly.
- */
 
 /**
  * Where the hits of a drum roll fall, in bars from the start. `perBar` is how many evenly spaced

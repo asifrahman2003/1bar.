@@ -1,3 +1,11 @@
+/**
+ * @file src/content/liveSynths.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `src/content/liveSynths.ts`: Suite-only flags agree with
+ * `editions.ts`, every synth has a note and a place in the learning order, and the resonator and
+ * exciter lists are complete.
+ */
+
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';

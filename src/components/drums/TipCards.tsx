@@ -1,3 +1,8 @@
+/**
+ * @file src/components/drums/TipCards.tsx
+ * @author Asifur Rahman
+ * @description A heading and a grid of short drum tips, each marked "My notes" or "Added".
+ */
 import { TIP_SOURCE_LABEL, type TipCard } from '@/content/drums';
 
 /** A heading and a grid of short tip cards, each marked "My notes" or "Added". */

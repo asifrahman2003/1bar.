@@ -1,3 +1,11 @@
+/**
+ * @file src/content/packs.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `src/content/packs.ts`: every Suite pack is listed once in a job,
+ * says what it is and when to use it, the built-in devices match `editions.ts`, and sizes are
+ * formatted as you would say them.
+ */
+
 import { describe, expect, it } from 'vitest';
 import { suiteOnly } from './editions';
 import { formatSize, PACK_JOBS, PACKS, packsByJob, totalPackMb } from './packs';

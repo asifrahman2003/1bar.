@@ -1,3 +1,10 @@
+/**
+ * @file src/store/chords.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `store/chords.ts`: melody length, grid and slots, the editable chord
+ * loop and its presets, following the scale, smooth voicing and chord types.
+ */
+
 import { beforeEach, describe, expect, it } from 'vitest';
 import { useChords } from './chords';
 import { useTransport } from './transport';

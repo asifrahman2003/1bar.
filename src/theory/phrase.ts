@@ -1,6 +1,8 @@
 /**
- * Call and response as phrase structure: who plays in which bars, at 4, 8 and 16 bars, and a
- * small melody for each so the Arrange page can draw and play the same thing.
+ * @file src/theory/phrase.ts
+ * @author Asifur Rahman
+ * @description Call and response as phrase structure: who plays in which bars, at 4, 8 and 16 bars,
+ * and a small melody for each so the Arrange page can draw and play the same thing.
  *
  * Bars are counted from 0 here (bar 0 is "Bar 1" on screen). Notes are scale degrees counted
  * from 0 (0 is the root, 1 the second note of the scale), so they work in any key.
@@ -123,6 +125,7 @@ const CLOSED: Cell = [
   [4, 0, 2],
 ];
 
+// Calls and responses, one cell per bar. A response starts like its call and changes the ending.
 const CALL_2: readonly Cell[] = [START, OPEN];
 const RESPONSE_2: readonly Cell[] = [START, CLOSED];
 const CALL_4: readonly Cell[] = [START, CLIMB, START, OPEN];
@@ -150,6 +153,7 @@ const FORMS: Record<PhraseSize, readonly { role: PhraseRole; cells: readonly Cel
   ],
 };
 
+/** One bar of melody as notes from `bar` on. Eighths become bars: 8 to a bar of 4/4. */
 function cellNotes(cell: Cell, bar: number, role: PhraseRole): PhraseNote[] {
   return cell.map(([e, degree, len]) => ({ role, at: bar + e / 8, len: len / 8, degree }));
 }

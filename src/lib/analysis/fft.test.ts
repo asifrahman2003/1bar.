@@ -1,3 +1,9 @@
+/**
+ * @file src/lib/analysis/fft.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `fft`: a sine lands in the right bin, the FFT matches a
+ * direct DFT, bad sizes are rejected, and the power spectrum is scaled to the mean square.
+ */
 import { describe, expect, it } from 'vitest';
 import { PowerSpectrum, fft, nextPowerOfTwo } from './fft';
 import { sine } from './testSignals';

@@ -1,5 +1,7 @@
 /**
- * Smooth voicing (voice leading) for the chord loop.
+ * @file src/theory/voicing.ts
+ * @author Asifur Rahman
+ * @description Smooth voicing (voice leading) for the chord loop.
  *
  * In root position every chord is stacked up from its root, so the whole chord
  * jumps when the root moves. Smooth voicing keeps the same notes (pitch classes)
@@ -9,6 +11,7 @@
  *
  * Pitches are MIDI numbers (Live labels 60 as C3).
  */
+
 import { pc } from './notes';
 
 /** Where voiced chords may sit. */

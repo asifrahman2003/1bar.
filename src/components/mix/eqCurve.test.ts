@@ -1,3 +1,10 @@
+/**
+ * @file src/components/mix/eqCurve.test.ts
+ * @author Asifur Rahman
+ * @description Vitest tests for eqCurve.ts: gain at key frequencies and the shape and bounds of the
+ * SVG path.
+ */
+
 import { describe, expect, it } from 'vitest';
 import { eqCurvePath, eqGainAt } from './eqCurve';
 import { EQ_TRACKS } from '@/content/mix';

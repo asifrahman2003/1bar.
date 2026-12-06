@@ -9,5 +9,8 @@ playwright-report
 test-results
 .DS_Store
 
+# Local instructions for Claude Code: kept on this machine, not published.
+CLAUDE.md
+
 # Personal source notes: kept locally for Claude Code, not published.
 reference/notes-source/

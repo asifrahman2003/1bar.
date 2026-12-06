@@ -1,3 +1,10 @@
+/**
+ * @file src/theory/bass.ts
+ * @author Asifur Rahman
+ * @description Bass presets and bass roles: the one-bar patterns on the Bass page, and how a role
+ * (root, fifth, octave, approach) turns into a MIDI note under the chord above it.
+ */
+
 import { pc } from './notes';
 
 /** What a bass note is, relative to the chord playing above it. */
@@ -17,8 +24,10 @@ export interface BassPattern {
   hits: readonly BassHit[];
 }
 
+/** Shorthand for one hit, so the pattern table stays readable. */
 const h = (step: number, role: BassRole, length: number): BassHit => ({ step, role, length });
 
+/** The one-bar bass presets on the Bass page. Steps are 16ths (0–15); roles follow the chords. */
 export const BASS_PATTERNS: readonly BassPattern[] = [
   {
     name: 'Root notes',
@@ -62,6 +71,7 @@ export const BASS_PATTERNS: readonly BassPattern[] = [
   },
 ];
 
+/** How each role is labelled and coloured in the grid. */
 export const BASS_ROLES: Record<BassRole, { label: string; mark: string; color: string }> = {
   R: { label: 'root', mark: 'R', color: '#FF8A4C' },
   '5': { label: 'fifth', mark: '5', color: '#F2E55C' },
@@ -69,7 +79,10 @@ export const BASS_ROLES: Record<BassRole, { label: string; mark: string; color: 
   A: { label: 'approach the next chord', mark: '→', color: '#7CC4F5' },
 };
 
-/** Lowest bass octave: E1 (MIDI 28) up to D♯2 (MIDI 39), about 41–78 Hz. */
+/**
+ * Lowest bass octave: MIDI 28 up to 39, about 41–78 Hz (E0 to D♯1 in Live's numbering, E1 to
+ * D♯2 in scientific pitch). Roots C to D♯ go up an octave, so no root sits below E.
+ */
 export const bassBaseMidi = (rootPc: number): number => 24 + rootPc + (rootPc < 4 ? 12 : 0);
 
 /**
@@ -89,11 +102,15 @@ export function bassNoteFor(
   if (role === '8') return b + 12;
   if (role === '5') {
     const i = scalePcs.indexOf(rootPc);
+    // Four scale steps above the root is the chord's fifth. Outside a seven-note scale, a
+    // perfect fifth.
     const fifth = scalePcs.length === 7 && i >= 0 ? pc(scalePcs[(i + 4) % 7]! - rootPc) : 7;
     return b + fifth;
   }
   if (role === 'A') {
     let nb = bassBaseMidi(nextRootPc);
+    // The next root in the octave nearest this one, then the nearest scale note 1–3 semitones
+    // below it.
     if (nb > b + 6) nb -= 12;
     for (let k = 1; k <= 3; k++) if (scalePcs.includes(pc(nb - k))) return nb - k;
     return nb - 1;

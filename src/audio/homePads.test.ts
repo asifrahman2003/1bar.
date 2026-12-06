@@ -1,3 +1,10 @@
+/**
+ * @file src/audio/homePads.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `homePads`: the 4×4 pad layout in minor and major keys,
+ * note and bass registers (Live octave numbers), drum pads lighting with their rows, and
+ * five-note scales.
+ */
 import { describe, expect, it } from 'vitest';
 import { buildPads } from './homePads';
 import { diatonicChords } from '@/theory/chords';

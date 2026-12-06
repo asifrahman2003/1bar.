@@ -1,5 +1,13 @@
+/**
+ * @file src/content/process.ts
+ * @author Asifur Rahman
+ * @description The nine production stages shown in the Home page's Process section, from idea to
+ * finished master, each with its chips, a tip, the steps and a link to the page that covers it.
+ */
+
 /** One production stage in the Home page's Process section. */
 export interface ProcessStage {
+  /** Stage number shown on the column, 1 to 9. */
   n: number;
   /** Short name on the stage column, e.g. "Drums". */
   name: string;

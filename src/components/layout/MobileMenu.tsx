@@ -1,3 +1,12 @@
+/**
+ * @file src/components/layout/MobileMenu.tsx
+ * @author Asifur Rahman
+ * @description The small-screen nav (below 821px): a Menu button that opens a modal sheet listing
+ * every page, grouped like the desktop nav. Exports MobileMenu.
+ *
+ * The sheet is portalled to document.body, traps focus, locks page scroll while open and closes
+ * itself if the window widens past the mobile breakpoint.
+ */
 'use client';
 
 import Link from 'next/link';
@@ -60,6 +69,8 @@ export function MobileMenu() {
     setOpen(false);
   }
 
+  // While the sheet is open: lock page scroll, focus Close, trap Tab and listen for Escape.
+  // The cleanup undoes all of it and hands focus back to the Menu button.
   useEffect(() => {
     if (!open) return;
     const button = buttonRef.current;

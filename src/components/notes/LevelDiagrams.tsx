@@ -1,11 +1,13 @@
+/**
+ * @file src/components/notes/LevelDiagrams.tsx
+ * @author Asifur Rahman
+ * @description Drawings for "Gain staging, headroom and loudness": the level through a chain,
+ * headroom on the dBFS scale, a fader ride, equal-loudness curves, true peak and dither. The curves
+ * come from `src/theory/engineering.ts`.
+ */
+
 import { EQUAL_LOUDNESS, intersampleOver, quantize } from '@/theory/engineering';
 import { Figure, Name, Pane, SMALL, TAU, logHz, plot } from './figureKit';
-
-/*
- * Drawings for "Gain staging, headroom and loudness": the level through a chain, headroom on
- * the dBFS scale, a fader ride, equal-loudness curves, true peak and dither. The curves come
- * from `src/theory/engineering.ts`.
- */
 
 /** The same 0…1 "random" value every render, so the drawings do not change between loads. */
 const hash = (i: number) => Math.abs(Math.sin(i * 12.9898 + 4.1414) * 43758.5453) % 1;

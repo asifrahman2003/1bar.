@@ -1,3 +1,10 @@
+/**
+ * @file src/components/master/ExportSettings.tsx
+ * @author Asifur Rahman
+ * @description The Master page's export guide: the steps, then Live's Export Audio/Video dialog
+ * setting by setting. Exports ExportSettings, a server component.
+ */
+
 import { Panel } from '@/components/ui/Panel';
 import { EXPORT_GROUPS, EXPORT_NOTES, EXPORT_SOURCES, EXPORT_STEPS } from '@/content/master';
 import { LinkList, SourceLabel } from './shared';

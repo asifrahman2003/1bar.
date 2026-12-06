@@ -1,3 +1,10 @@
+/**
+ * @file src/components/master/FinishSteps.tsx
+ * @author Asifur Rahman
+ * @description The top of the Master page: the "In your process" line and the numbered steps that
+ * define a finished mix. Exports ProcessLine and FinishSteps.
+ */
+
 import Link from 'next/link';
 import { LinkedText } from '@/components/sampling/LinkedText';
 import { FINISH_STEPS, PROCESS_LINE } from '@/content/master';

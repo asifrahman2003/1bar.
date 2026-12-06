@@ -1,3 +1,11 @@
+/**
+ * @file tests/e2e/library.spec.ts
+ * @author Asifur Rahman
+ * @description End-to-end tests for the Browser and samples page: browser labels and their details,
+ * the sticky detail panel on desktop only, sample filters, and the sound categories as a
+ * table or cards.
+ */
+
 import { expect, test } from '@playwright/test';
 
 test('picking a browser label shows its details', async ({ page }) => {

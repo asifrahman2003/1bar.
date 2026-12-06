@@ -1,3 +1,10 @@
+/**
+ * @file src/theory/progressions.ts
+ * @author Asifur Rahman
+ * @description The starting chord loops for major-type and minor-type keys, grouped by style, and
+ * the timing maths that says which chord plays at a step.
+ */
+
 import { hasMajorThird, type Scale } from './scales';
 
 /** A family of starting loops, shown as a heading over its cards. */
@@ -22,6 +29,7 @@ export interface Progression {
   style: ProgressionStyle;
 }
 
+/** A progression as written in the lists below: title, vibe and degrees. */
 type Row = [title: string, vibe: string, degrees: readonly number[]];
 const rows = (style: ProgressionStyle, list: readonly Row[]): Progression[] =>
   list.map(([title, vibe, degrees]) => ({ title, vibe, degrees, style }));
@@ -130,6 +138,7 @@ export function chordIndexAt(
   length: number,
 ): number {
   if (length <= 0) return -1;
+  // The absolute 16th step, cut into chord-length blocks, wrapping round the progression.
   return Math.floor((bar * 16 + step) / changeEvery) % length;
 }
 
@@ -138,7 +147,7 @@ export function loopBars(length: number, changeEvery: number): number {
   return Math.max(0, (length * changeEvery) / 16);
 }
 
-/** Validates degrees coming from outside (for example an AI response). */
+/** Validates a degree list from outside the app's own data: 2–8 whole numbers from 0 to 6. */
 export function isValidDegreeList(x: unknown): x is number[] {
   return (
     Array.isArray(x) &&

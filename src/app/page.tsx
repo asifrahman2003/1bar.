@@ -1,3 +1,10 @@
+/**
+ * @file src/app/page.tsx
+ * @author Asifur Rahman
+ * @description The home page (`/`): the hero with playable pads, the page cards, the process
+ * stages, a digest of the notes and the lessons.
+ */
+
 import Link from 'next/link';
 import type { CSSProperties } from 'react';
 import { Hero } from '@/components/home/Hero';
@@ -9,6 +16,8 @@ import { Reveal } from '@/components/motion/Reveal';
 import { Section } from '@/components/ui/Section';
 import { LESSONS_SECTION, NOTES_SECTION, PROCESS_SECTION } from '@/content/home';
 
+// A server component, like every page: the interactive parts (Hero, ProcessStages…) are client
+// components inside it. No `metadata` export: the home tab uses the layout's default title.
 export default function HomePage() {
   return (
     <>

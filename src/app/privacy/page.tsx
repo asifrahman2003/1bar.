@@ -1,3 +1,10 @@
+/**
+ * @file src/app/privacy/page.tsx
+ * @author Asifur Rahman
+ * @description The Privacy page (`/privacy`): renders the dated privacy policy from
+ * `src/content/legal`.
+ */
+
 import type { Metadata } from 'next';
 import { InfoArticle } from '@/components/info/InfoArticle';
 import { PRIVACY } from '@/content/legal';

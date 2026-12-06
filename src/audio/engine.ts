@@ -1,3 +1,17 @@
+/**
+ * @file src/audio/engine.ts
+ * @author Asifur Rahman
+ * @description The shared playback engine for the drum machine, the Chords loop builder and the
+ * Bass page, plus one-shot previews of chords, notes and bass sounds.
+ *
+ * It never captures settings when it starts. Every step reads the stores with
+ * getState(), so changing the pattern, tempo, key, progression, rhythm,
+ * "change chord every" or a loop length while it plays takes effect on the
+ * next step.
+ *
+ * The scheduler counts 16ths (0–15) and bars. The drum and melody loops can be
+ * 1–4 bars long, so each step is mapped into its loop with loopIndex().
+ */
 import { getAudioContext, masterBus } from './context';
 import { StepScheduler, sixteenth } from './scheduler';
 import { DRUM_VOICES, chordStab } from './voices';
@@ -19,22 +33,10 @@ import { chordOutputGain, drumOutputGain, rowGain, stripGain, useDrums } from '@
 import { useBass } from '@/store/bass';
 import { DRUM_ROW_IDS } from '@/content/drumPatterns';
 
-/**
- * The shared playback engine for the drum machine, the Chords loop builder and the
- * Bass page.
- *
- * It never captures settings when it starts. Every step reads the stores with
- * getState(), so changing the pattern, tempo, key, progression, rhythm,
- * "change chord every" or a loop length while it plays takes effect on the
- * next step.
- *
- * The scheduler counts 16ths (0–15) and bars. The drum and melody loops can be
- * 1–4 bars long, so each step is mapped into its loop with loopIndex().
- */
-
 let scheduler: StepScheduler | null = null;
 /** Melody notes in the loop sit a little above the chords (0.9 against 0.8 at the defaults). */
 const MELODY_LIFT = 0.9 / 0.8;
+/** Pending playhead updates, cleared on stop so a late one cannot move a stopped playhead. */
 const uiTimers = new Set<ReturnType<typeof setTimeout>>();
 
 /** The loop that plays (progression, rhythm, "change chord every"), read fresh from the stores. */
@@ -70,11 +72,13 @@ function playDrumStep(ac: AudioContext, step: number, bar: number, time: number,
   }
 }
 
+/** What the engine plays: the drum machine, the Chords loop, or the Bass page's line. */
 export type EngineMode = 'drums' | 'loop' | 'bass';
 
 function playChordStep(ac: AudioContext, step: number, bar: number, time: number, dest: AudioNode) {
   const t = useTransport.getState();
   const loop = currentLoop();
+  // The rhythm holds, per step, how many 16ths the chord lasts; 0 means no chord starts here.
   const hold = loop.rhythm[step] ?? 0;
   if (!hold) return;
   const seq = currentChordLoop();
@@ -98,6 +102,7 @@ function playMelodyStep(
   if (row < 0) return;
   const note = melodyRowMidis(t.root, SCALES[t.scaleIndex]!.intervals)[row];
   if (note === undefined) return;
+  // A touch over an 8th note, so melody notes overlap slightly and sound legato.
   const len = sixteenth(t.bpm) * 2.2;
   chordStab(ac, time, [note], len, chordOutputGain(useDrums.getState()) * MELODY_LIFT, dest);
   noteChordMeter(time, len);
@@ -139,6 +144,7 @@ function playBassStep(ac: AudioContext, step: number, bar: number, time: number)
   const n = b.line[i];
   if (!n) return;
   const midi = bassPitch(n, bar * 16 + step, currentBassHarmony());
+  // 92% of the written length leaves a small gap, so repeated notes are heard as separate.
   const dur = Math.max(0.08, n.length * stepDur * 0.92);
   bassNote(ac, at, midi, dur, b.soundIndex, bus, n.accent ? 1 : SOFT_GAIN);
 }
@@ -148,6 +154,7 @@ function noteChordMeter(at: number, dur: number) {
   noteMeterHit('ch', at, stripGain(useDrums.getState(), 'ch'), Math.min(0.4, dur));
 }
 
+/** Starts the engine in `mode`, stopping anything else that plays. Call from a user gesture. */
 export function startPlayback(mode: EngineMode): void {
   const ac = getAudioContext();
   if (!ac) return;
@@ -171,6 +178,7 @@ export function startPlayback(mode: EngineMode): void {
         if (mode === 'loop') playMelodyStep(ac, step, bar, time, dest);
         if (mode === 'bass') playBassStep(ac, step, bar, time);
       } catch (e) {
+        // Log and carry on: one bad step must not kill the scheduler's timer.
         console.error(e);
       }
       // Move the playhead when the step is heard, not when it is scheduled.
@@ -187,6 +195,7 @@ export function startPlayback(mode: EngineMode): void {
   scheduler.start();
 }
 
+/** Stops the engine and the playhead. Leaves the Mix page's mode alone. */
 export function stopPlayback(): void {
   releasePlayback('engine');
   scheduler?.stop();
@@ -197,6 +206,7 @@ export function stopPlayback(): void {
   if (useTransport.getState().mode !== 'mix') useTransport.getState().setMode(null);
 }
 
+/** Stops if `mode` is already playing, otherwise starts it. */
 export function togglePlayback(mode: EngineMode): void {
   if (useTransport.getState().mode === mode) stopPlayback();
   else startPlayback(mode);
@@ -241,12 +251,14 @@ export function previewBassNote(n: BassNote, step: number): void {
 export function previewChord(midis: readonly number[], dur = 1.4, delay = 0): void {
   const ac = getAudioContext();
   if (!ac) return;
+  // 30 ms ahead: enough for the nodes to be built before the note is due.
   const at = ac.currentTime + 0.03 + delay;
   chordStab(ac, at, midis, dur, chordOutputGain(useDrums.getState()), masterBus(ac));
   setMeterClock(() => ac.currentTime);
   noteChordMeter(at, dur);
 }
 
+/** Plays `chords` one after another, `gap` seconds apart, each lasting `dur` seconds. */
 export function previewSequence(
   chords: readonly (readonly number[])[],
   gap: number,

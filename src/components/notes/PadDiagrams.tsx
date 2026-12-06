@@ -1,14 +1,16 @@
+/**
+ * @file src/components/notes/PadDiagrams.tsx
+ * @author Asifur Rahman
+ * @description Drawings for "Pads and atmosphere": a pad's envelope beside a pluck's and a lead's,
+ * a chord voiced close and spread, and where a pad sits in the mix. The envelopes, the voicing and
+ * the filter curve are computed in `src/theory/`.
+ */
+
 import { eqGain } from '@/theory/engineering';
 import { ROOT_NAMES, midiLabel, pc } from '@/theory/notes';
 import { noteLevel, spreadVoicing, type NoteShape } from '@/theory/studyGuides';
 import { heldNotes } from '@/theory/voicing';
 import { Caption, Figure, Name, Pane, SMALL, Tiny, logHz, plot } from './figureKit';
-
-/*
- * Drawings for "Pads and atmosphere": a pad's envelope beside a pluck's and a lead's, a chord voiced close
- * and spread, and where a pad sits in the mix. The envelopes, the voicing and the filter curve
- * are computed in `src/theory/`.
- */
 
 /* ------------------------------------------------------------------ envelopes */
 

@@ -1,3 +1,10 @@
+/**
+ * @file src/store/synthLoop.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `store/synthLoop.ts`: the starting pattern, adding and removing
+ * notes, note length, loading a pattern and the play-along switches.
+ */
+
 import { beforeEach, describe, expect, it } from 'vitest';
 import { useSynthLoop } from './synthLoop';
 import { PLAY_KEYS, SYNTH_LOOPS } from '@/content/synths';

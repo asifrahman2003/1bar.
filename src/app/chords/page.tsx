@@ -1,3 +1,10 @@
+/**
+ * @file src/app/chords/page.tsx
+ * @author Asifur Rahman
+ * @description The Chords and scales page (`/chords`): the key panel, chords in the key, starting
+ * loops, the loop builder, the melody sketcher, MIDI effects and the scale chart.
+ */
+
 import type { Metadata } from 'next';
 import { KeyPanel } from '@/components/chords/KeyPanel';
 import { ChordGrid } from '@/components/chords/ChordGrid';

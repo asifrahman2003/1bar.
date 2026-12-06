@@ -1,3 +1,10 @@
+/**
+ * @file src/app/master/page.tsx
+ * @author Asifur Rahman
+ * @description The Finishing and mastering page (`/master`): finish the mix, a master chain in
+ * Live, loudness targets, export settings, a final checklist and mastering tips.
+ */
+
 import type { Metadata } from 'next';
 import { ExportSettings } from '@/components/master/ExportSettings';
 import { FinalChecklist } from '@/components/master/FinalChecklist';

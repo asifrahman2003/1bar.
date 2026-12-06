@@ -1,3 +1,11 @@
+/**
+ * @file src/components/chords/ChordGrid.tsx
+ * @author Asifur Rahman
+ * @description The "seven chords in this key" section of the Chords page. Exports `ChordGrid`: the
+ * chord-type picker, a button per diatonic chord, and a keyboard panel for the selected chord.
+ *
+ * For scales that do not stack into seven chords it shows the scale itself on the keyboard.
+ */
 'use client';
 
 import { Panel } from '@/components/ui/Panel';

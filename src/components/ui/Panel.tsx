@@ -1,3 +1,10 @@
+/**
+ * @file src/components/ui/Panel.tsx
+ * @author Asifur Rahman
+ * @description A Live-style device panel with a coloured title strip. Exports Panel, the frame used
+ * by most widgets on the site.
+ */
+
 import type { CSSProperties, ReactNode } from 'react';
 
 interface PanelProps {

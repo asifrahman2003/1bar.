@@ -1,3 +1,11 @@
+/**
+ * @file src/store/bass.ts
+ * @author Asifur Rahman
+ * @description Zustand store for the Bass page: the editable bassline (roles, not pitches), its
+ * length and grid, the preset it came from, and the playback options. Actions wrap the pure edits
+ * in `theory/bassline.ts`.
+ */
+
 import { create } from 'zustand';
 import { BASS_PATTERNS } from '@/theory/bass';
 import {
@@ -77,9 +85,12 @@ export interface BassState {
   modify: (id: BassModifierId, input: WriteInput) => void;
 }
 
+/** The preset the page opens on: index 1 in BASS_PATTERNS, Off-beat house. */
 const START = 1;
 
+/** The Bass page store. The engine reads it with getState() on every step. */
 export const useBass = create<BassState>()((set, get) => {
+  // One grid cell in 16ths (1 at 1/16, 2 at 1/8): new notes and nudges move by a whole cell.
   const cell = () => stepsPerCell(get().grid);
   const edit = (line: BassLine) => set({ line, edited: true, how: null });
   const inLine = (step: number) => Number.isInteger(step) && step >= 0 && step < get().line.length;

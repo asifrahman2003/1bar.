@@ -1,3 +1,11 @@
+/**
+ * @file tests/e2e/arrange.spec.ts
+ * @author Asifur Rahman
+ * @description End-to-end tests for the Arrangement page: its sections, the build and drop demo,
+ * the automation shapes, the tension table, the snare roll, call and response, and the combined
+ * example, including that only one thing plays at a time and the charts fit at each width.
+ */
+
 import { expect, test } from '@playwright/test';
 
 test('the arrange page has its four sections', async ({ page }) => {

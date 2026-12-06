@@ -1,3 +1,13 @@
+/**
+ * @file src/components/mix/eqCurve.ts
+ * @author Asifur Rahman
+ * @description Pure helpers that turn a track's EQ bands into an approximate gain curve and an SVG
+ * path for the EqSuggestions chart. Exports EQ_VIEW, eqGainAt and eqCurvePath.
+ *
+ * The curve is an illustration, not a real filter response: high-pass, bell and shelf bands are
+ * each approximated with a simple function of the distance in octaves.
+ */
+
 import type { EqBand } from '@/content/mix';
 
 /** The curve is drawn in a 400 × 120 box: 20 Hz to 20 kHz across, 0 dB at y = 60. */

@@ -1,3 +1,10 @@
+/**
+ * @file src/app/bass/page.tsx
+ * @author Asifur Rahman
+ * @description The Bass page (`/bass`): the bassline builder, which notes to play, how kick and
+ * bass share the low end, bass sounds, and a bass mix checklist.
+ */
+
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Section } from '@/components/ui/Section';

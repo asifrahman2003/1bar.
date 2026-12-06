@@ -1,3 +1,10 @@
+/**
+ * @file src/components/drums/GridDemos.tsx
+ * @author Asifur Rahman
+ * @description Two rhythm teaching panels for the Drums page: GridDemoPanel (one bar cut into 1/4,
+ * 1/8, 1/16, 1/32 or triplets) and SyncopationPanel (six off-beat shapes that can be copied to the
+ * clap row). Both play through the grid demo in src/audio/gridDemo.ts.
+ */
 'use client';
 
 import Link from 'next/link';
@@ -55,6 +62,7 @@ export function GridDemoPanel() {
   const playing = running === 'grid';
   const per = stepsPerBeat(g.steps);
 
+  // Changing the grid stops the sound, so what you hear always matches the drawing.
   const pick = (i: number) => {
     if (playing) stopGridDemo();
     setSel(i);

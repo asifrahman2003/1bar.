@@ -1,3 +1,10 @@
+/**
+ * @file src/components/sampling/SimplerModes.tsx
+ * @author Asifur Rahman
+ * @description Simpler's three playback modes as a device panel on the Sampling page. Exports
+ * SimplerModes.
+ */
+
 import { Panel } from '@/components/ui/Panel';
 import { SIMPLER_MODES } from '@/content/sampling';
 

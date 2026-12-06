@@ -1,3 +1,10 @@
+/**
+ * @file src/content/suite.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `src/content/suite.ts`: the Suite guide covers every Suite-only
+ * device once, each with a job, a description, a first step and a Standard route.
+ */
+
 import { describe, expect, it } from 'vitest';
 import { SUITE_ONLY } from './editions';
 import {

@@ -1,3 +1,9 @@
+/**
+ * @file src/components/chords/ScaleChart.tsx
+ * @author Asifur Rahman
+ * @description The scale chart on the Chords page. Exports `ScaleChart`: every scale in Live from
+ * the current root, grouped, each with a play button and a "Use this" button.
+ */
 'use client';
 
 import { SCALES, SCALE_GROUPS } from '@/theory/scales';
@@ -98,6 +104,7 @@ export function ScaleChart() {
                         <span className="text-[12px] text-dim italic">{note.family}</span>
                       ) : null}
                     </div>
+                    {/* One button for the whole row: a tap anywhere plays the scale. */}
                     <button
                       type="button"
                       aria-label={`Hear ${s.name} from ${names[0]}: ${names.join(' ')}`}

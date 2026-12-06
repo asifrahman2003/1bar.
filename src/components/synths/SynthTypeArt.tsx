@@ -1,11 +1,15 @@
+/**
+ * @file src/components/synths/SynthTypeArt.tsx
+ * @author Asifur Rahman
+ * @description One small drawing per kind of synthesis, for the "Five kinds of synth" table.
+ * Exports SynthTypeArt.
+ *
+ * Each shows the idea in the row's "How it works" text, so they are decorative (`aria-hidden`): the
+ * words beside them say the same thing.
+ */
+
 import type { ReactNode } from 'react';
 import { wavePoints, type Wave } from '@/theory/synth';
-
-/*
- * One small drawing per kind of synthesis, for the "Five kinds of synth" table. Each shows the
- * idea in the row's "How it works" text, so they are decorative (`aria-hidden`): the words
- * beside them say the same thing.
- */
 
 const TAU = Math.PI * 2;
 const STROKE = {

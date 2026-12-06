@@ -1,3 +1,9 @@
+/**
+ * @file src/components/drums/DrumMachine.tsx
+ * @author Asifur Rahman
+ * @description The drum machine on the Drums page: genre presets, a 1 to 4 bar step sequencer,
+ * Length / Grid, swing, MIDI export and the drum mixer.
+ */
 'use client';
 
 import { Panel } from '@/components/ui/Panel';
@@ -13,6 +19,7 @@ import { DrumMidiExport } from './DrumMidiExport';
 import { DrumMixer } from './DrumMixer';
 import { ChoiceGroup } from '@/components/ui/ChoiceGroup';
 
+// Built once at module load, so StepGrid gets the same rows array on every render.
 const ROWS: readonly StepGridRow[] = DRUM_ROWS.map((r) => ({
   id: r.id,
   name: r.name,
@@ -42,6 +49,7 @@ export function DrumMachine() {
   const playing = mode === 'drums' || mode === 'loop';
   const pat = DRUM_PATTERNS[patternIndex]!;
 
+  // Each preset brings its own tempo, as in the prototype.
   const choose = (i: number) => {
     d().selectPattern(i);
     useTransport.getState().setBpm(DRUM_PATTERNS[i]!.bpm);

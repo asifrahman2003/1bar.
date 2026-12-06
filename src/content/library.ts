@@ -1,6 +1,8 @@
 /**
- * Copy and data for the Library page: a map of Live's browser and where to find samples.
- * Ported word for word from reference/prototype/Library.dc.html.
+ * @file src/content/library.ts
+ * @author Asifur Rahman
+ * @description Copy and data for the Library page: a map of Live's browser and where to find
+ * samples. Ported word for word from reference/prototype/Library.dc.html.
  */
 
 export type BrowserGroup = 'Collections' | 'Library' | 'Places';

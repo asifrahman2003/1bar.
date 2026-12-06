@@ -1,3 +1,10 @@
+/**
+ * @file src/theory/automation.test.ts
+ * @author Asifur Rahman
+ * @description Unit tests for `theory/automation.ts`: the level of every automation shape at key
+ * positions, sampling, and the SVG paths and screen-reader descriptions.
+ */
+
 import { describe, expect, it } from 'vitest';
 import {
   GATE_CYCLES,

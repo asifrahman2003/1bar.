@@ -1,3 +1,10 @@
+/**
+ * @file tests/e2e/nav.spec.ts
+ * @author Asifur Rahman
+ * @description End-to-end tests for site navigation: the desktop dropdown groups (click, hover,
+ * keyboard, focus), the mobile Menu dialog, and the sliding highlight in the main nav.
+ */
+
 import { expect, test, type Page } from '@playwright/test';
 
 const mainNav = (page: Page) => page.getByRole('navigation', { name: 'Main' });
@@ -262,6 +269,7 @@ test.describe('the highlight in the main nav', () => {
     await track(page);
     await nav.getByRole('link', { name: 'My notes' }).click();
     await expect(page).toHaveURL(/\/notes$/);
+    // Just longer than the 3.5 s that track() samples for.
     await page.waitForTimeout(3600);
     const seen = await samples(page);
     expect(seen.length).toBeGreaterThan(20);
