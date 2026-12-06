@@ -96,3 +96,12 @@ export function scaleNoteNames(rootPc: number, intervals: readonly number[]): st
     return ROOT_NAMES[pc(rootPc + i)]!;
   });
 }
+
+/**
+ * The name of any pitch in a key, for notes played from outside the site (a MIDI instrument):
+ * the key's own spelling when the note is in the scale, otherwise the name Live's key picker uses.
+ */
+export function noteNameInKey(midi: number, rootPc: number, intervals: readonly number[]): string {
+  const i = intervals.indexOf(pc(midi - rootPc));
+  return i >= 0 ? scaleNoteNames(rootPc, intervals)[i]! : ROOT_NAMES[pc(midi)]!;
+}

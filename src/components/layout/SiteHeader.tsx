@@ -2,7 +2,7 @@
  * @file src/components/layout/SiteHeader.tsx
  * @author Asifur Rahman
  * @description The sticky site header: wordmark, the desktop or mobile nav, and the transport on
- * pages whose tempo and key drive the content. Exports SiteHeader.
+ * pages whose tempo and key drive the content, plus the MIDI instrument menu. Exports SiteHeader.
  *
  * It also publishes its own height as the `--header-h` CSS variable, which sticky panels and anchor
  * offsets use instead of a guessed number.
@@ -16,6 +16,7 @@ import { Wordmark } from './Wordmark';
 import { Transport } from './Transport';
 import { MainNav } from './MainNav';
 import { MobileMenu } from './MobileMenu';
+import { InstrumentMenu } from './InstrumentMenu';
 
 /** The sticky header on every page; a client component because it reads the current path. */
 export function SiteHeader() {
@@ -51,6 +52,7 @@ export function SiteHeader() {
           </span>
         ) : null}
         <MainNav />
+        <InstrumentMenu />
         <MobileMenu />
       </div>
       {/* The design shows the transport only where its tempo and key drive the page. */}

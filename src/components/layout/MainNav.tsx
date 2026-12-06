@@ -257,7 +257,7 @@ export function MainNav() {
   };
 
   return (
-    <nav ref={navRef} aria-label="Main" className="max-[820px]:hidden">
+    <nav ref={navRef} aria-label="Main" className="max-[820px]:hidden min-[821px]:ml-auto">
       <ul
         ref={listRef}
         className="group/nav relative flex gap-1 rounded-[10px] border border-line bg-inset p-1"

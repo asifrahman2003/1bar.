@@ -1,0 +1,186 @@
+/**
+ * @file src/components/layout/InstrumentMenu.tsx
+ * @author Asifur Rahman
+ * @description The header's MIDI button and its panel: connect a MIDI instrument, pick which one
+ * to listen to, turn the site's sound for it on or off, and see the notes you are holding. Exports
+ * InstrumentMenu.
+ *
+ * Shown only in browsers with Web MIDI (Chrome, Edge, Firefox). The server cannot know, so it
+ * renders nothing and the button appears after hydration.
+ */
+'use client';
+
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
+import { INSTRUMENT_COPY as C, INSTRUMENT_STATUS } from '@/content/instrument';
+import {
+  chooseMidiDevice,
+  connectMidi,
+  disconnectMidi,
+  midiSupported,
+  setMidiSound,
+} from '@/lib/midiConnection';
+import { useMidiInput } from '@/store/midiInput';
+import { useTransport } from '@/store/transport';
+import { SCALES } from '@/theory/scales';
+import { midiLabel, noteNameInKey } from '@/theory/notes';
+
+const noSubscribe = () => () => {};
+
+/** The dot on the button: grey off, green connected, amber while notes sound. */
+function dotColour(status: string, devices: number, playing: boolean): string {
+  if (status !== 'ready') return status === 'denied' ? 'var(--color-orange)' : 'var(--color-faint)';
+  if (playing) return 'var(--color-amber)';
+  return devices > 0 ? 'var(--color-green)' : 'var(--color-faint)';
+}
+
+/** The notes held now, named in the transport's key, low to high. */
+function HeldNotes() {
+  const held = useMidiInput((s) => s.held);
+  const root = useTransport((s) => s.root);
+  const scaleIndex = useTransport((s) => s.scaleIndex);
+  const intervals = SCALES[scaleIndex]?.intervals ?? [];
+  return (
+    <div className="flex min-h-9 items-center gap-2 rounded-[4px] border border-line bg-well px-2.5 py-1.5">
+      <span className="label shrink-0">{C.held}</span>
+      <span data-testid="midi-held" className="font-mono text-[13px] text-ink">
+        {held.length === 0 ? (
+          <span className="text-dim">{C.nothingHeld}</span>
+        ) : (
+          held.map((n) => midiLabel(n, noteNameInKey(n, root, intervals))).join(' ')
+        )}
+      </span>
+    </div>
+  );
+}
+
+export function InstrumentMenu() {
+  const supported = useSyncExternalStore(noSubscribe, midiSupported, () => false);
+  const status = useMidiInput((s) => s.status);
+  const devices = useMidiInput((s) => s.devices);
+  const deviceId = useMidiInput((s) => s.deviceId);
+  const sound = useMidiInput((s) => s.sound);
+  const playing = useMidiInput((s) => s.held.length > 0);
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const panelId = useId();
+  const titleId = useId();
+
+  // Escape closes and returns focus; a click or tap outside closes.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setOpen(false);
+      buttonRef.current?.focus();
+    };
+    const onDown = (e: PointerEvent) => {
+      if (!wrapRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onDown);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', onDown);
+    };
+  }, [open]);
+
+  if (!supported) return null;
+
+  const connected = status === 'ready';
+
+  return (
+    <div ref={wrapRef} className="relative ml-auto shrink-0 min-[821px]:ml-0">
+      <button
+        ref={buttonRef}
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        aria-label={`MIDI instrument: ${connected ? 'connected' : 'not connected'}`}
+        onClick={() => setOpen((o) => !o)}
+        className="inline-flex h-11 items-center gap-2 rounded-[4px] border border-line bg-raised px-3 font-mono text-[13px] font-semibold text-ink transition-colors hover:border-faint min-[821px]:h-8"
+      >
+        <span
+          aria-hidden="true"
+          className="h-2 w-2 rounded-full transition-colors duration-75"
+          style={{ background: dotColour(status, devices.length, playing) }}
+        />
+        {C.button}
+      </button>
+
+      <div
+        id={panelId}
+        role="dialog"
+        aria-labelledby={titleId}
+        hidden={!open}
+        className="z-40 max-[820px]:fixed max-[820px]:inset-x-4 max-[820px]:top-[calc(var(--header-h,56px)+8px)] min-[821px]:absolute min-[821px]:top-full min-[821px]:right-0 min-[821px]:w-[320px] min-[821px]:pt-2"
+      >
+        <div className="flex flex-col gap-3 rounded-[4px] border border-line bg-inset p-3.5 shadow-[0_12px_32px_rgb(0_0_0/0.45)]">
+          <h2 id={titleId} className="font-display text-[16px] font-medium text-ink">
+            {C.title}
+          </h2>
+          {connected ? null : <p className="text-[14px] leading-snug text-dim">{C.intro}</p>}
+          <p aria-live="polite" className="text-[13px] leading-snug text-dim">
+            {connected && devices.length === 0 ? C.noDevices : INSTRUMENT_STATUS[status]}
+          </p>
+
+          {connected ? (
+            <>
+              {devices.length > 0 ? (
+                <div role="group" aria-label={C.listenTo} className="flex flex-col gap-1.5">
+                  <span className="label">{C.listenTo}</span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {devices.length > 1 ? (
+                      <button
+                        type="button"
+                        className="opt"
+                        aria-pressed={deviceId === null}
+                        onClick={() => chooseMidiDevice(null)}
+                      >
+                        {C.allDevices}
+                      </button>
+                    ) : null}
+                    {devices.map((d) => (
+                      <button
+                        key={d.id}
+                        type="button"
+                        className="opt max-w-full truncate"
+                        aria-pressed={
+                          deviceId === d.id || (deviceId === null && devices.length === 1)
+                        }
+                        onClick={() => chooseMidiDevice(devices.length > 1 ? d.id : null)}
+                      >
+                        {d.name}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+              <button
+                type="button"
+                className="opt self-start"
+                aria-pressed={sound}
+                onClick={() => setMidiSound(!sound)}
+              >
+                {C.sound}
+              </button>
+              <HeldNotes />
+              <button type="button" className="opt opt-ghost self-start" onClick={disconnectMidi}>
+                {C.disconnect}
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              className="btn-primary self-start"
+              disabled={status === 'asking'}
+              onClick={() => void connectMidi()}
+            >
+              {status === 'denied' ? C.retry : C.connect}
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

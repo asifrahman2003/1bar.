@@ -14,6 +14,7 @@ import {
   diatonicChords,
   isValidDegreeList,
   midiLabel,
+  noteNameInKey,
   progressionsFor,
   rhythmCells,
   scaleIndexByName,
@@ -130,6 +131,16 @@ describe('note labels', () => {
   it('uses Ableton Live octave numbering (MIDI 60 = C3)', () => {
     expect(midiLabel(60, 'C')).toBe('C3');
     expect(midiLabel(57, 'A')).toBe('A2');
+  });
+
+  it("names a played note in the key: B♭ in F major, A♯ in B major, Live's names outside it", () => {
+    const major = scale('Major').intervals;
+    expect(noteNameInKey(70, 5, major)).toBe('B♭');
+    expect(noteNameInKey(70, 11, major)).toBe('A♯');
+    // Outside the scale it uses Live's key-picker names: E♭ and F♯ over C major.
+    expect(noteNameInKey(63, 0, major)).toBe('E♭');
+    expect(noteNameInKey(66, 0, major)).toBe('F♯');
+    expect(noteNameInKey(60, 0, major)).toBe('C');
   });
 });
 

@@ -38,6 +38,7 @@ Onebar turns the theory and studio know-how behind a dance track into tools you 
 | **Arrange**        | A playable build-and-drop demo, six tension techniques you can hear one at a time, 16 automation shapes that move a filter or volume, and call and response at 4, 8 and 16 bars.                                                                                             |
 | **Mix and master** | A mixer with sends and returns, loudness targets per streaming service, and a mastering checklist.                                                                                                                                                                           |
 | **Reference**      | Drop in a track and get its loudness (LUFS, true peak), tempo, key, spectrum and sections, computed in a Web Worker. Nothing leaves the browser.                                                                                                                             |
+| **MIDI input**     | Plug in a MIDI keyboard, pad controller or HiChord over USB and play the site's synth from it, with the sustain pedal, hot-plugging and notes named in the current key (Web MIDI: Chrome, Edge and Firefox).                                                                 |
 | **My notes**       | 52 study notes in MDX, in seven groups, with more than 130 explanatory drawings computed from the same maths the audio uses: EQ curves from biquad filters, compressor curves, unison detune, Live's synths mapped section by section.                                       |
 
 Musical details are taken seriously: notes are spelled for the key (B♭ in F major, never A♯), octave numbers follow Ableton Live (MIDI 60 = C3), and positions are written the way Live writes them (bar.beat.sixteenth).
@@ -145,6 +146,7 @@ If workers are unavailable, it falls back to the main thread one stage at a time
 - **Drawings are computed, not drawn by hand.** EQ curves come from biquad filter maths, compressor curves from the transfer function, envelopes from the same ADSR code the synth uses, so a picture can never disagree with the sound.
 - **Content is data.** Page copy lives in typed modules and notes in MDX, with tests that check cross-references: every link between notes resolves, and every Suite-only device names a Live Standard alternative.
 - **Accessible by default.** Every playable control is a real `<button>` with `aria-pressed` where it toggles; every chart and keyboard is a `role="img"` with a label generated from its data; focus rings stay visible.
+- **Hardware input is pure logic plus thin glue.** Parsing MIDI bytes and tracking keys and the sustain pedal are pure functions (`src/lib/midiInput.ts`); a small module (`midiConnection.ts`) only wires Web MIDI to them, so the rules are unit tested and the browser part is tested end to end with a fake instrument.
 - **Responsive without sideways scrolling.** Grids and tables reflow into stacked layouts and cards on phones, and a Playwright check fails if any route scrolls sideways at 375, 390, 768 or 1440 px.
 
 ## Testing
@@ -233,10 +235,11 @@ src/
   app/          Routes (one folder per page), root layout, OG image, sitemap, robots
   components/   UI, one folder per page, plus layout/, motion/ and ui/ (shared primitives)
   content/      Typed copy and data for every page; notes/ holds the 52 MDX study notes
-  store/        Zustand stores: transport, chords, drums, bass, mixer, synth
+  store/        Zustand stores: transport, chords, drums, bass, mixer, synth, MIDI input
   audio/        Web Audio engine: scheduler, voices, players, mixer graph, demos
   theory/       Pure music theory and DSP maths, each module with unit tests beside it
-  lib/          MIDI file writer, contact and site-URL helpers, analysis/ (track analyser)
+  lib/          MIDI file writer, MIDI input (parser and Web MIDI connection), contact and
+                site-URL helpers, analysis/ (track analyser)
 tests/e2e/      Playwright specs
 docs/           SPEC.md (feature inventory) and screenshots
 reference/      The original design prototype the app was ported from (read-only)
