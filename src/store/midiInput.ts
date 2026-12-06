@@ -53,3 +53,11 @@ export const useMidiInput = create<MidiInputState>()((set) => ({
   setSound: (sound) => set({ sound }),
   setKeys: (keys) => set({ keys, held: heldNotes(keys) }),
 }));
+
+/** The instrument being listened to: the chosen one, or the only one plugged in. */
+export function activeMidiDevice(
+  s: Pick<MidiInputState, 'devices' | 'deviceId'>,
+): MidiDevice | null {
+  if (s.deviceId !== null) return s.devices.find((d) => d.id === s.deviceId) ?? null;
+  return s.devices.length === 1 ? s.devices[0]! : null;
+}

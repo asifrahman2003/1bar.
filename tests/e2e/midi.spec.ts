@@ -83,11 +83,17 @@ test.describe('MIDI instrument menu', () => {
     await send(page, 'in-0', [0x80, 60, 0]);
     await expect(held).toHaveText('A2 E3');
 
-    // Sound off keeps showing the notes.
+    // A HiChord has its own speaker, so the site's sound starts off; the choice is remembered.
     const sound = panel(page).getByRole('button', { name: "Play through the site's synth" });
-    await expect(sound).toHaveAttribute('aria-pressed', 'true');
-    await sound.click();
     await expect(sound).toHaveAttribute('aria-pressed', 'false');
+    await expect(panel(page)).toContainText('Remembered for HiChord');
+    await sound.click();
+    await expect(sound).toHaveAttribute('aria-pressed', 'true');
+    await page.reload();
+    await midiButton(page).click();
+    await panel(page).getByRole('button', { name: 'Connect' }).click();
+    await expect(sound).toHaveAttribute('aria-pressed', 'true');
+    for (const n of [57, 64]) await send(page, 'in-0', [0x90, n, 100]);
     await expect(held).toHaveText('A2 E3');
 
     // Escape closes the panel and returns focus to the button.
@@ -147,6 +153,77 @@ test.describe('MIDI instrument menu', () => {
     await page.goto('/library');
     await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
     await expect(midiButton(page)).toHaveCount(0);
+  });
+});
+
+test.describe('Play page', () => {
+  test.use({ viewport: { width: 1280, height: 900 } });
+
+  const chord = (page: Page) => page.getByTestId('play-chord');
+  const numeral = (page: Page) => page.getByTestId('play-numeral');
+  const fit = (page: Page) => page.getByTestId('play-fit');
+  const play = async (page: Page, notes: number[]) => {
+    for (const n of notes) await send(page, 'in-0', [0x90, n, 100]);
+  };
+  const release = async (page: Page, notes: number[]) => {
+    for (const n of notes) await send(page, 'in-0', [0x80, n, 0]);
+  };
+
+  test('names the chord you hold, its number in the key, and lights it in the key', async ({
+    page,
+  }) => {
+    await fakeMidi(page);
+    await page.goto('/play');
+    await page.getByRole('button', { name: 'Connect instrument' }).click();
+    await expect(chord(page)).toHaveText('Hold a chord…');
+
+    // The transport starts in A minor.
+    await play(page, [57, 60, 64, 67]);
+    await expect(chord(page)).toHaveText('Am7');
+    await expect(numeral(page)).toHaveText('i');
+    await expect(fit(page)).toContainText('From A Minor');
+    const keyChords = page.getByRole('region', { name: 'The chords of A Minor' });
+    await expect(keyChords.locator('[data-lit]')).toHaveText(/Am/);
+    await expect(
+      page.getByRole('img', { name: /Piano keyboard.*with A C E G highlighted/ }),
+    ).toBeVisible();
+
+    // An inversion gets a slash; a chord from outside the key says so.
+    await release(page, [57, 60, 64, 67]);
+    await play(page, [62, 65, 70]);
+    await expect(chord(page)).toHaveText('B♭/D');
+    await expect(numeral(page)).toHaveText('♭II');
+    await expect(fit(page)).toContainText('Borrowed');
+    await expect(keyChords.locator('[data-lit]')).toHaveCount(0);
+
+    // One note and two notes are named too.
+    await release(page, [62, 65, 70]);
+    await play(page, [60]);
+    await expect(chord(page)).toHaveText('C3');
+    await play(page, [67]);
+    await expect(chord(page)).toHaveText('C5');
+    await release(page, [67]);
+    await play(page, [64]);
+    await expect(chord(page)).toHaveText('Major 3rd');
+  });
+
+  test('follows the key in the transport', async ({ page }) => {
+    await fakeMidi(page);
+    await page.goto('/play');
+    await page.getByRole('button', { name: 'Connect instrument' }).click();
+    await play(page, [57, 60, 64]);
+    await expect(numeral(page)).toHaveText('i');
+    // Three keys up from A minor is C minor: measured from C, an A minor chord is vi.
+    for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Next key' }).click();
+    await expect(numeral(page)).toHaveText('vi');
+  });
+
+  test('explains what to do in a browser without Web MIDI', async ({ page }) => {
+    await page.addInitScript(() => {
+      delete (Navigator.prototype as { requestMIDIAccess?: unknown }).requestMIDIAccess;
+    });
+    await page.goto('/play');
+    await expect(page.getByText('Your browser cannot read MIDI instruments')).toBeVisible();
   });
 });
 

@@ -167,3 +167,65 @@ describe('playing', () => {
     expect(useMidiInput.getState().status).toBe('idle');
   });
 });
+
+describe('remembering the sound for each instrument', () => {
+  /** An in-memory localStorage. */
+  function memoryStorage() {
+    const data = new Map<string, string>();
+    return {
+      getItem: (k: string) => data.get(k) ?? null,
+      setItem: (k: string, v: string) => void data.set(k, v),
+      removeItem: (k: string) => void data.delete(k),
+    };
+  }
+
+  beforeEach(() => {
+    vi.stubGlobal('localStorage', memoryStorage());
+  });
+
+  it('starts a HiChord with the site sound off and a keyboard with it on', async () => {
+    access = fakeAccess([hichord]);
+    await connectMidi();
+    expect(useMidiInput.getState().sound).toBe(false);
+    disconnectMidi();
+
+    access = fakeAccess([keyboard]);
+    await connectMidi();
+    expect(useMidiInput.getState().sound).toBe(true);
+  });
+
+  it('remembers a choice for the instrument and uses it next time', async () => {
+    access = fakeAccess([hichord]);
+    await connectMidi();
+    setMidiSound(true);
+    disconnectMidi();
+    useMidiInput.setState({ sound: false });
+
+    await connectMidi();
+    expect(useMidiInput.getState().sound).toBe(true);
+  });
+
+  it('switches to the chosen instrument’s setting', async () => {
+    await connectMidi();
+    chooseMidiDevice('a');
+    expect(useMidiInput.getState().sound).toBe(false);
+    chooseMidiDevice('b');
+    expect(useMidiInput.getState().sound).toBe(true);
+  });
+
+  it('still works when storage is blocked', async () => {
+    vi.stubGlobal('localStorage', {
+      getItem: () => {
+        throw new Error('blocked');
+      },
+      setItem: () => {
+        throw new Error('blocked');
+      },
+    });
+    access = fakeAccess([hichord]);
+    await connectMidi();
+    expect(useMidiInput.getState().sound).toBe(false);
+    expect(() => setMidiSound(true)).not.toThrow();
+    expect(useMidiInput.getState().sound).toBe(true);
+  });
+});

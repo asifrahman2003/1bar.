@@ -19,6 +19,7 @@ const ROUTES = [
   '/arrange',
   '/sampling',
   '/synths',
+  '/play',
   '/library',
   '/notes',
   '/about',

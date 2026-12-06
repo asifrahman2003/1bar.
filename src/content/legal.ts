@@ -10,7 +10,7 @@
 
 import { SITE } from './site';
 
-export const LEGAL_UPDATED = '30 November 2026';
+export const LEGAL_UPDATED = '6 December 2026';
 
 export interface InfoBlock {
   heading: string;
@@ -127,8 +127,12 @@ export const PRIVACY: InfoPage = {
             'The .mid files are made in your browser and saved straight to your computer.',
           ],
           [
-            'Two small settings.',
-            'Your Skim choice in My notes and the ticks on the mastering checklist are saved in your browser’s local storage, so they are there next time. They never leave your device. Clear them by clearing this site’s data in your browser.',
+            'Your MIDI instrument.',
+            'If you connect one, your browser asks first. The notes you play are read inside the page to sound and name them. They are not recorded or sent anywhere.',
+          ],
+          [
+            'Three small settings.',
+            'Your Skim choice in My notes, the ticks on the mastering checklist, and whether the site plays sound for each MIDI instrument you connect (saved under the instrument’s name) are kept in your browser’s local storage, so they are there next time. They never leave your device. Clear them by clearing this site’s data in your browser.',
           ],
           [
             'Everything else',
@@ -289,10 +293,11 @@ export const CONTACT: InfoPage = {
 export const INFO_PAGES: readonly InfoPage[] = [ABOUT, CONTACT, PRIVACY, TERMS];
 
 /**
- * The only files that use browser storage, as the privacy page describes them (the Skim choice
- * and the mastering checklist). A test fails if storage shows up anywhere else.
+ * The only files that use browser storage, as the privacy page describes them (the Skim choice,
+ * the mastering checklist and the MIDI sound choice). A test fails if storage shows up anywhere else.
  */
 export const FILES_USING_STORAGE = [
   'src/components/notes/skim.ts',
   'src/components/master/FinalChecklist.tsx',
+  'src/lib/midiConnection.ts',
 ] as const;

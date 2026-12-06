@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest';
 import {
   NO_KEYS,
   applyMidiEvent,
+  defaultSiteSound,
   heldNotes,
   parseMidiMessage,
   type KeyState,
@@ -105,5 +106,13 @@ describe('applyMidiEvent', () => {
     const r = play([pedal(true), on(60), off(60), on(64), { type: 'allnotesoff', channel: 0 }]);
     expect(r.stopped).toEqual([60, 64]);
     expect(r.state).toEqual(NO_KEYS);
+  });
+});
+
+describe('defaultSiteSound', () => {
+  it('starts with the site sound off for instruments with their own speaker', () => {
+    expect(defaultSiteSound('HiChord')).toBe(false);
+    expect(defaultSiteSound('HICHORD MIDI 1')).toBe(false);
+    expect(defaultSiteSound('Keystation 49 MK3')).toBe(true);
   });
 });

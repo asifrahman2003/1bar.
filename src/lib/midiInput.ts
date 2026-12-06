@@ -111,3 +111,11 @@ export function applyMidiEvent(s: KeyState, e: MidiEvent): KeyChange {
       return { state: NO_KEYS, start: [], stop: heldNotes(s) };
   }
 }
+
+/**
+ * Whether the site's synth should play an instrument's notes before anyone chooses: off for
+ * instruments with their own speaker (the HiChord), so you do not hear every note twice.
+ */
+export function defaultSiteSound(deviceName: string): boolean {
+  return !/hichord/i.test(deviceName);
+}

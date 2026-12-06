@@ -21,7 +21,7 @@ test.describe('desktop nav', () => {
     await expect(write).toHaveAttribute('aria-expanded', 'true');
     const panel = page.locator(`#${await write.getAttribute('aria-controls')}`);
     await expect(panel).toBeVisible();
-    await expect(panel.getByRole('link')).toHaveCount(4);
+    await expect(panel.getByRole('link')).toHaveCount(5);
     await expect(panel.getByRole('link', { name: /Chords/ })).toContainText(
       'Keys, chords and loops',
     );
@@ -135,7 +135,7 @@ test.describe('mobile nav', () => {
     for (const group of ['Write', 'Build', 'Finish']) {
       await expect(dialog.getByRole('group', { name: group })).toBeVisible();
     }
-    await expect(dialog.getByRole('link')).toHaveCount(12);
+    await expect(dialog.getByRole('link')).toHaveCount(13);
     await expect(dialog.getByRole('link', { name: /Drums/ })).toHaveAttribute(
       'aria-current',
       'page',

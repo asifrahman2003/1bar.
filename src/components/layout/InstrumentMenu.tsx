@@ -10,6 +10,7 @@
  */
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import { INSTRUMENT_COPY as C, INSTRUMENT_STATUS } from '@/content/instrument';
 import {
@@ -19,7 +20,7 @@ import {
   midiSupported,
   setMidiSound,
 } from '@/lib/midiConnection';
-import { useMidiInput } from '@/store/midiInput';
+import { activeMidiDevice, useMidiInput } from '@/store/midiInput';
 import { useTransport } from '@/store/transport';
 import { SCALES } from '@/theory/scales';
 import { midiLabel, noteNameInKey } from '@/theory/notes';
@@ -59,6 +60,7 @@ export function InstrumentMenu() {
   const devices = useMidiInput((s) => s.devices);
   const deviceId = useMidiInput((s) => s.deviceId);
   const sound = useMidiInput((s) => s.sound);
+  const active = activeMidiDevice({ devices, deviceId });
   const playing = useMidiInput((s) => s.held.length > 0);
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -156,18 +158,32 @@ export function InstrumentMenu() {
                   </div>
                 </div>
               ) : null}
-              <button
-                type="button"
-                className="opt self-start"
-                aria-pressed={sound}
-                onClick={() => setMidiSound(!sound)}
-              >
-                {C.sound}
-              </button>
+              <div className="flex flex-col gap-1">
+                <button
+                  type="button"
+                  className="opt self-start"
+                  aria-pressed={sound}
+                  onClick={() => setMidiSound(!sound)}
+                >
+                  {C.sound}
+                </button>
+                <p className="text-[13px] leading-snug text-dim">
+                  {active ? C.soundRemembered(active.name) : C.soundHint}
+                </p>
+              </div>
               <HeldNotes />
-              <button type="button" className="opt opt-ghost self-start" onClick={disconnectMidi}>
-                {C.disconnect}
-              </button>
+              <div className="flex flex-wrap items-center gap-3">
+                <Link
+                  href="/play"
+                  onClick={() => setOpen(false)}
+                  className="text-[14px] font-medium text-amber underline underline-offset-2 hover:text-[#FFD27A]"
+                >
+                  {C.playPage}
+                </Link>
+                <button type="button" className="opt opt-ghost ml-auto" onClick={disconnectMidi}>
+                  {C.disconnect}
+                </button>
+              </div>
             </>
           ) : (
             <button

@@ -6,12 +6,21 @@
  * Synths page voice. The rules for notes and the pedal live in `midiInput.ts`.
  *
  * Module-level, not in a component: the connection outlives page changes, like the header.
+ *
+ * The site-sound choice is remembered per instrument name in localStorage, so a HiChord (with its
+ * own speaker) and a plain USB keyboard each start the way you left them.
  */
 
 import { getAudioContext } from '@/audio/context';
 import { synthNoteOff, synthNoteOn } from '@/audio/synth';
-import { NO_KEYS, applyMidiEvent, heldNotes, parseMidiMessage } from './midiInput';
-import { useMidiInput, type MidiDevice } from '@/store/midiInput';
+import {
+  NO_KEYS,
+  applyMidiEvent,
+  defaultSiteSound,
+  heldNotes,
+  parseMidiMessage,
+} from './midiInput';
+import { activeMidiDevice, useMidiInput, type MidiDevice } from '@/store/midiInput';
 
 /** Whether this browser has Web MIDI (Chrome, Edge, Firefox; not Safari or any iOS browser). */
 export function midiSupported(): boolean {
@@ -22,6 +31,27 @@ let access: MIDIAccess | null = null;
 
 /** Voice ids for the synth, apart from the on-screen keyboard's `key-*` ids. */
 const voiceId = (note: number) => `midi-${note}`;
+
+const SOUND_KEY = 'onebar.midi-sound';
+
+/** Saved site-sound choices by instrument name. Empty when storage is blocked or unreadable. */
+function savedSounds(): Record<string, boolean> {
+  try {
+    const raw = typeof localStorage === 'undefined' ? null : localStorage.getItem(SOUND_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === 'object' ? (parsed as Record<string, boolean>) : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveSound(name: string, on: boolean): void {
+  try {
+    localStorage.setItem(SOUND_KEY, JSON.stringify({ ...savedSounds(), [name]: on }));
+  } catch {
+    // Private browsing or storage turned off: the choice just lasts for this visit.
+  }
+}
 
 /** Release every note the instrument is sounding and forget the keys. */
 function releaseAll(): void {
@@ -64,6 +94,23 @@ function refresh(): void {
     releaseAll();
   }
   s.setDevices(devices);
+  restoreSound();
+}
+
+/** Switch the site's sound without saving, silencing held notes when it goes off. */
+function applySound(on: boolean): void {
+  if (!on) {
+    // Silence what is sounding, but keep the keys: they are still down.
+    for (const n of heldNotes(useMidiInput.getState().keys)) synthNoteOff(voiceId(n));
+  }
+  useMidiInput.getState().setSound(on);
+}
+
+/** Use the saved choice, or the default, for the instrument being listened to. */
+function restoreSound(): void {
+  const device = activeMidiDevice(useMidiInput.getState());
+  if (!device) return;
+  applySound(savedSounds()[device.name] ?? defaultSiteSound(device.name));
 }
 
 /**
@@ -107,13 +154,12 @@ export function disconnectMidi(): void {
 export function chooseMidiDevice(id: string | null): void {
   releaseAll();
   useMidiInput.getState().setDeviceId(id);
+  restoreSound();
 }
 
-/** Turn the site's sound for the instrument on or off. */
+/** Turn the site's sound for the instrument on or off, and remember it for that instrument. */
 export function setMidiSound(on: boolean): void {
-  if (!on) {
-    // Silence what is sounding, but keep the keys: they are still down.
-    for (const n of heldNotes(useMidiInput.getState().keys)) synthNoteOff(voiceId(n));
-  }
-  useMidiInput.getState().setSound(on);
+  applySound(on);
+  const device = activeMidiDevice(useMidiInput.getState());
+  if (device) saveSound(device.name, on);
 }

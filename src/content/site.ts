@@ -58,6 +58,12 @@ export const NAV: readonly NavEntry[] = [
         ready: true,
       },
       { href: '/synths', label: 'Synths', description: 'Sound design and presets', ready: true },
+      {
+        href: '/play',
+        label: 'Play',
+        description: 'Name the chord you play on a MIDI instrument',
+        ready: true,
+      },
     ],
   },
   {
