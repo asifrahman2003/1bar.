@@ -2,8 +2,9 @@
  * @file src/components/play/ChordReader.tsx
  * @author Asifur Rahman
  * @description The Play page's reader: connect a MIDI instrument, then see the chord you hold
- * named in the transport's key, its roman numeral, whether it belongs to the key, the notes on a
- * keyboard, and the seven chords of the key with yours lit. Exports ChordReader.
+ * named in the key you choose (shared with the transport), its roman numeral and inversion,
+ * whether it belongs to the key, the notes on a full 88-key piano, and the seven chords of the key
+ * with yours lit. Exports ChordReader.
  *
  * It reads held notes from the `useMidiInput` store, which the header's connection fills; the
  * naming is pure theory in `src/theory/chordDetect.ts`.
@@ -12,7 +13,7 @@
 
 import { useSyncExternalStore } from 'react';
 import { Panel } from '@/components/ui/Panel';
-import { Keyboard, keyboardSpan } from '@/components/chords/Keyboard';
+import { FullPiano } from './FullPiano';
 import { previewChord } from '@/audio/engine';
 import { PLAY_COPY as C } from '@/content/play';
 import { connectMidi, midiSupported } from '@/lib/midiConnection';
@@ -27,12 +28,85 @@ import {
   chordSymbol,
   detectChord,
   intervalName,
+  inversionName,
 } from '@/theory/chordDetect';
 
 const noSubscribe = () => () => {};
 
-/** C2 to B3, the Chords page keyboard, until notes outside it are played. */
-const HOME_RANGE = [48, 71];
+const selectClass =
+  'h-9 w-full cursor-pointer appearance-none rounded-[4px] border border-line bg-raised pr-9 pl-3 text-[14px] font-medium text-ink max-[820px]:h-11 max-[820px]:text-[16px]';
+
+/** The site's own chevron, the same as ChoiceGroup's, in place of the browser's arrow. */
+function Chevron() {
+  return (
+    <svg
+      aria-hidden="true"
+      width="12"
+      height="12"
+      viewBox="0 0 10 10"
+      className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-dim"
+    >
+      <path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.5" />
+    </svg>
+  );
+}
+
+/**
+ * The key and scale, the same ones the transport sets, right where you read the chord: they have
+ * to match the key on your instrument for the numerals to make sense.
+ */
+function KeyPicker() {
+  const root = useTransport((s) => s.root);
+  const scaleIndex = useTransport((s) => s.scaleIndex);
+  return (
+    <div className="flex flex-col gap-1.5">
+      {/* Each label stays with its menu, so on a phone the pair wraps together. */}
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <div className="flex items-center gap-2">
+          <label htmlFor="play-key" className="label">
+            {C.key}
+          </label>
+          <div className="relative w-[84px]">
+            <select
+              id="play-key"
+              value={root}
+              onChange={(e) => useTransport.getState().setRoot(Number(e.target.value))}
+              className={selectClass}
+            >
+              {ROOT_NAMES.map((n, i) => (
+                <option key={n} value={i}>
+                  {n}
+                </option>
+              ))}
+            </select>
+            <Chevron />
+          </div>
+        </div>
+        <div className="flex min-w-0 items-center gap-2">
+          <label htmlFor="play-scale" className="label">
+            {C.scale}
+          </label>
+          <div className="relative w-[200px] max-w-full">
+            <select
+              id="play-scale"
+              value={scaleIndex}
+              onChange={(e) => useTransport.getState().setScale(Number(e.target.value))}
+              className={selectClass}
+            >
+              {SCALES.map((sc, i) => (
+                <option key={sc.name} value={i}>
+                  {sc.name}
+                </option>
+              ))}
+            </select>
+            <Chevron />
+          </div>
+        </div>
+      </div>
+      <p className="text-[14px] text-dim">{C.keyHint}</p>
+    </div>
+  );
+}
 
 export function ChordReader() {
   const supported = useSyncExternalStore(noSubscribe, midiSupported, () => true);
@@ -81,14 +155,18 @@ export function ChordReader() {
   const chord = detectChord(held);
   const inKey = chord ? chordInKey(held, root, scale.intervals) : false;
   const keyChords = scale.intervals.length === 7 ? diatonicChords(root, scale) : [];
-  const span = keyboardSpan([...HOME_RANGE, ...held]);
   const highlight = new Map(held.map((n) => [n, name(n)]));
 
   let headline: string = C.waiting;
   let sub: string | null = null;
+  // Inversions are named in words, the way an instrument's screen shows the chord ("C", not
+  // "C/E"), with the slash spelling alongside for anyone writing it down.
+  let inversion: string | null = null;
   if (chord) {
-    headline = chordSymbol(chord, name);
+    headline = name(chord.root) + chord.quality;
     sub = chordNumeral(chord, root);
+    const inv = inversionName(chord, name);
+    if (inv) inversion = C.inversion(inv, chordSymbol(chord, name));
   } else if (held.length === 1) {
     headline = midiLabel(held[0]!, name(held[0]!));
     sub = C.oneNote;
@@ -111,6 +189,7 @@ export function ChordReader() {
           <p className="text-[15px] text-dim">{C.noDevices}</p>
         ) : (
           <div className="flex flex-col gap-5">
+            <KeyPicker />
             <div className="flex flex-wrap items-end gap-x-5 gap-y-2">
               <p
                 aria-live="polite"
@@ -127,6 +206,11 @@ export function ChordReader() {
                 </p>
               ) : null}
             </div>
+            {inversion ? (
+              <p data-testid="play-inversion" className="-mt-2 text-[15px] text-ink">
+                {inversion}
+              </p>
+            ) : null}
             {chord ? (
               <p data-testid="play-fit" className="text-[15px] text-dim">
                 {inKey ? C.inKey(keyName) : C.borrowed(keyName)}
@@ -135,7 +219,7 @@ export function ChordReader() {
             ) : held.length > 2 ? (
               <p className="text-[15px] text-dim">{C.noName}</p>
             ) : null}
-            <Keyboard from={span.from} octaves={span.octaves} highlight={highlight} />
+            <FullPiano held={highlight} />
           </div>
         )}
       </Panel>

@@ -10,6 +10,7 @@ import {
   NO_KEYS,
   applyMidiEvent,
   defaultSiteSound,
+  isDrumEvent,
   heldNotes,
   parseMidiMessage,
   type KeyState,
@@ -114,5 +115,13 @@ describe('defaultSiteSound', () => {
     expect(defaultSiteSound('HiChord')).toBe(false);
     expect(defaultSiteSound('HICHORD MIDI 1')).toBe(false);
     expect(defaultSiteSound('Keystation 49 MK3')).toBe(true);
+  });
+});
+
+describe('isDrumEvent', () => {
+  it('picks out channel 10, where a HiChord sends its beats', () => {
+    expect(isDrumEvent(parseMidiMessage([0x99, 36, 100])!)).toBe(true);
+    expect(isDrumEvent(parseMidiMessage([0x90, 60, 100])!)).toBe(false);
+    expect(isDrumEvent(parseMidiMessage([0x96, 60, 100])!)).toBe(false);
   });
 });

@@ -13,6 +13,7 @@ import {
   chordSymbol,
   detectChord,
   intervalName,
+  inversionName,
   type DetectedChord,
 } from './chordDetect';
 import { ROOT_NAMES } from './notes';
@@ -68,6 +69,24 @@ describe('detectChord', () => {
     expect(detectChord([60, 64, 67, 70])?.noFifth).toBe(false);
   });
 
+  it("names the HiChord's extended and altered chords", () => {
+    expect(name([60, 62, 64, 67, 69])).toBe('C6/9');
+    expect(name([60, 64, 65, 67])).toBe('Cadd11');
+    expect(name([60, 63, 67, 70, 74, 77])).toBe('Cm11');
+    expect(name([60, 63, 67, 70, 77])).toBe('Cm11');
+    expect(name([60, 64, 67, 70, 73])).toBe('C7♭9');
+    expect(name([60, 64, 67, 70, 75])).toBe('C7♯9');
+    expect(name([60, 64, 67, 71, 74, 81])).toBe('Cmaj13');
+    // Its borrowed chords are ordinary chords: the backdoor B♭7 and a passing F♯dim7 in C.
+    expect(name([58, 62, 65, 68])).toBe('B♭7');
+    expect(name([66, 69, 72, 75])).toBe('F♯dim7');
+  });
+
+  it('ignores the doubled notes and the low bass a HiChord adds', () => {
+    // Voice 8 doubles notes; Bass ROOT puts the root two octaves below.
+    expect(name([36, 60, 64, 67, 72, 76])).toBe('C');
+  });
+
   it('names nothing for one note, a bare 3rd or a cluster', () => {
     expect(detectChord([])).toBeNull();
     expect(detectChord([60])).toBeNull();
@@ -89,6 +108,22 @@ describe('detectChord', () => {
         }
       }
     }
+  });
+});
+
+describe('inversionName', () => {
+  const inv = (midi: number[]) => inversionName(detectChord(midi) as DetectedChord, flat);
+
+  it('says which inversion the bass makes', () => {
+    expect(inv([60, 64, 67])).toBeNull();
+    expect(inv([64, 67, 72])).toBe('1st inversion');
+    expect(inv([67, 72, 76])).toBe('2nd inversion');
+    expect(inv([58, 60, 64, 67])).toBe('3rd inversion');
+  });
+
+  it('names any other bass note', () => {
+    // Fadd9 with the 9th (G) in the bass.
+    expect(inv([55, 57, 60, 65])).toBe('G in the bass');
   });
 });
 

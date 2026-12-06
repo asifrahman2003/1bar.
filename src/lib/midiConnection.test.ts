@@ -127,6 +127,21 @@ describe('playing', () => {
     expect(useMidiInput.getState().held).toEqual([64]);
   });
 
+  it('leaves out drums on channel 10, so beats do not join the chord', async () => {
+    await connectMidi();
+    send(hichord, 0x90, 60, 100);
+    send(hichord, 0x99, 36, 100);
+    expect(useMidiInput.getState().held).toEqual([60]);
+    expect(synthNoteOn).not.toHaveBeenCalledWith('midi-36', 36);
+  });
+
+  it('merges the other channels: a HiChord moves its live playing between channels', async () => {
+    await connectMidi();
+    send(hichord, 0x90, 60, 100);
+    send(hichord, 0x92, 64, 100);
+    expect(useMidiInput.getState().held).toEqual([60, 64]);
+  });
+
   it('listens to one instrument when one is chosen', async () => {
     await connectMidi();
     chooseMidiDevice('b');

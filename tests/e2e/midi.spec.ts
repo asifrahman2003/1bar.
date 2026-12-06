@@ -3,7 +3,8 @@
  * @author Asifur Rahman
  * @description End-to-end tests for the header's MIDI menu, with a fake Web MIDI instrument:
  * connecting, playing notes (named in the transport's key), choosing an instrument, unplugging,
- * a refused permission, browsers without Web MIDI, and the panel fitting a phone screen.
+ * a refused permission, browsers without Web MIDI, the Play page's chord naming, recording a take
+ * to a .mid file, and the panel fitting a phone screen.
  */
 
 import { expect, test, type Page } from '@playwright/test';
@@ -185,13 +186,15 @@ test.describe('Play page', () => {
     const keyChords = page.getByRole('region', { name: 'The chords of A Minor' });
     await expect(keyChords.locator('[data-lit]')).toHaveText(/Am/);
     await expect(
-      page.getByRole('img', { name: /Piano keyboard.*with A C E G highlighted/ }),
+      page.getByRole('img', { name: /Full piano keyboard.*with A2 C3 E3 G3 held/ }),
     ).toBeVisible();
 
-    // An inversion gets a slash; a chord from outside the key says so.
+    // An inversion is named in words, with its slash spelling; a chord from outside the key
+    // says so.
     await release(page, [57, 60, 64, 67]);
     await play(page, [62, 65, 70]);
-    await expect(chord(page)).toHaveText('B♭/D');
+    await expect(chord(page)).toHaveText('B♭');
+    await expect(page.getByTestId('play-inversion')).toHaveText('1st inversion, written B♭/D');
     await expect(numeral(page)).toHaveText('♭II');
     await expect(fit(page)).toContainText('Borrowed');
     await expect(keyChords.locator('[data-lit]')).toHaveCount(0);
@@ -216,6 +219,23 @@ test.describe('Play page', () => {
     // Three keys up from A minor is C minor: measured from C, an A minor chord is vi.
     for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Next key' }).click();
     await expect(numeral(page)).toHaveText('vi');
+    // The page's own pickers set the same key: C Major, as a HiChord starts.
+    await expect(page.getByRole('combobox', { name: 'Key' })).toHaveValue('0');
+    await page.getByRole('combobox', { name: 'Scale' }).selectOption({ label: 'Major' });
+    await expect(fit(page)).toContainText('From C Major');
+    await expect(page.getByRole('region', { name: 'The chords of C Major' })).toBeVisible();
+  });
+
+  test("leaves out the HiChord's drums on channel 10", async ({ page }) => {
+    await fakeMidi(page);
+    await page.goto('/play');
+    await page.getByRole('button', { name: 'Connect instrument' }).click();
+    await play(page, [57, 60, 64]);
+    // A kick and a snare on channel 10 while the chord is held.
+    await send(page, 'in-0', [0x99, 36, 100]);
+    await send(page, 'in-0', [0x99, 38, 100]);
+    await expect(chord(page)).toHaveText('Am');
+    await expect(page.getByTestId('play-inversion')).toHaveCount(0);
   });
 
   test('explains what to do in a browser without Web MIDI', async ({ page }) => {
@@ -224,6 +244,84 @@ test.describe('Play page', () => {
     });
     await page.goto('/play');
     await expect(page.getByText('Your browser cannot read MIDI instruments')).toBeVisible();
+  });
+});
+
+test.describe('Recording a take', () => {
+  test.use({ viewport: { width: 1280, height: 900 } });
+
+  const status = (page: Page) => page.getByTestId('take-status');
+
+  test('needs an instrument before it records', async ({ page }) => {
+    await fakeMidi(page);
+    await page.goto('/play');
+    await expect(page.getByRole('button', { name: 'Record' })).toBeDisabled();
+    await expect(status(page)).toHaveText('Connect an instrument above to record.');
+  });
+
+  test('records a bar, shows it, plays it back and downloads a .mid clip', async ({ page }) => {
+    await fakeMidi(page);
+    await page.goto('/play');
+    await page.getByRole('button', { name: 'Connect instrument' }).click();
+    const recorder = page.getByRole('region', { name: 'Record a take' });
+    await recorder.getByRole('button', { name: '1 bar' }).click();
+    // No count-in, so the take starts at once (a bar at the default 124 BPM is just under 2 s).
+    await recorder.getByRole('button', { name: 'Count-in' }).click();
+    await expect(recorder.getByRole('button', { name: 'Count-in' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+
+    await recorder.getByRole('button', { name: 'Record' }).click();
+    await expect(status(page)).toHaveText('Recording…');
+    await expect(recorder.getByRole('button', { name: 'Stop' })).toBeVisible();
+    await send(page, 'in-0', [0x90, 60, 100]);
+    // The roll fills in while recording, not only at the end.
+    await expect(
+      recorder.getByRole('img', { name: /Piano roll of the take: 1 note/ }),
+    ).toBeVisible();
+    await page.waitForTimeout(300);
+    await send(page, 'in-0', [0x80, 60, 0]);
+    await send(page, 'in-0', [0x90, 67, 90]);
+    await page.waitForTimeout(200);
+    await send(page, 'in-0', [0x80, 67, 0]);
+
+    await expect(status(page)).toHaveText('2 notes, 1 bar at 124 BPM.', { timeout: 5000 });
+    await expect(
+      recorder.getByRole('img', {
+        name: /Piano roll of the take: 2 notes over 1 bar, from C3 to G3/,
+      }),
+    ).toBeVisible();
+
+    const play = recorder.getByRole('button', { name: 'Play take' });
+    await play.click();
+    await expect(status(page)).toHaveText('Playing the take…');
+    await expect(status(page)).toHaveText('2 notes, 1 bar at 124 BPM.', { timeout: 5000 });
+
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      recorder.getByRole('button', { name: 'Download .mid' }).click(),
+    ]);
+    expect(download.suggestedFilename()).toBe('onebar-take-124bpm-1bar.mid');
+    const stream = await download.createReadStream();
+    const chunks: Buffer[] = [];
+    for await (const c of stream) chunks.push(c as Buffer);
+    expect(Buffer.concat(chunks).subarray(0, 4).toString('latin1')).toBe('MThd');
+
+    await recorder.getByRole('button', { name: 'Clear' }).click();
+    await expect(recorder.getByRole('button', { name: 'Download .mid' })).toHaveCount(0);
+  });
+
+  test('Stop during the count-in keeps nothing', async ({ page }) => {
+    await fakeMidi(page);
+    await page.goto('/play');
+    await page.getByRole('button', { name: 'Connect instrument' }).click();
+    const recorder = page.getByRole('region', { name: 'Record a take' });
+    await recorder.getByRole('button', { name: 'Record' }).click();
+    await expect(status(page)).toHaveText('Count-in… start on the next bar.');
+    await recorder.getByRole('button', { name: 'Stop' }).click();
+    await expect(status(page)).toContainText('Records at 124 BPM');
+    await expect(recorder.getByRole('button', { name: 'Download .mid' })).toHaveCount(0);
   });
 });
 

@@ -18,7 +18,9 @@ import {
   applyMidiEvent,
   defaultSiteSound,
   heldNotes,
+  isDrumEvent,
   parseMidiMessage,
+  type MidiEvent,
 } from './midiInput';
 import { activeMidiDevice, useMidiInput, type MidiDevice } from '@/store/midiInput';
 
@@ -60,12 +62,31 @@ function releaseAll(): void {
   useMidiInput.getState().setKeys(NO_KEYS);
 }
 
-function onMessage(deviceId: string, data: Uint8Array | null): void {
+/** Called with every event from the instrument being listened to, and when it happened. */
+export type MidiListener = (event: MidiEvent, timeMs: number) => void;
+const listeners = new Set<MidiListener>();
+
+/**
+ * Hear the instrument's events, for the recorder. `timeMs` is on the `performance.now()` clock:
+ * the browser's own timestamp for the message, more exact than when the handler ran. Returns a
+ * function that stops listening.
+ */
+export function onMidiEvent(listener: MidiListener): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+function onMessage(deviceId: string, data: Uint8Array | null, timeStamp?: number): void {
   if (!data) return;
   const s = useMidiInput.getState();
   if (s.deviceId !== null && s.deviceId !== deviceId) return;
   const event = parseMidiMessage(data);
-  if (!event) return;
+  // Drums on channel 10 would be read as chord notes (a kick on C0, a snare on D0).
+  if (!event || isDrumEvent(event)) return;
+  const at = typeof timeStamp === 'number' && timeStamp > 0 ? timeStamp : performance.now();
+  for (const listener of listeners) listener(event, at);
   const change = applyMidiEvent(s.keys, event);
   // Read the setting now, not when the instrument was connected: it can change mid-phrase.
   if (s.sound) {
@@ -83,7 +104,7 @@ function refresh(): void {
     if (input.state !== 'connected') return;
     devices.push({ id: input.id, name: input.name?.trim() || 'MIDI instrument' });
     // Setting the handler also opens the port. Re-setting it on each refresh is harmless.
-    input.onmidimessage = (e) => onMessage(input.id, e.data);
+    input.onmidimessage = (e) => onMessage(input.id, e.data, e.timeStamp);
   });
   const s = useMidiInput.getState();
   // Unplugging an instrument mid-note would leave its notes ringing.

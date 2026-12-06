@@ -2,7 +2,8 @@
  * @file src/content/play.ts
  * @author Asifur Rahman
  * @description Copy for the Play page: play a chord on a MIDI instrument and see its name, its
- * number in your key and the chords of that key, plus tips for taking it into Live.
+ * number in your key and the chords of that key, record a take as a MIDI clip, and tips for
+ * taking it into Live.
  */
 
 import type { InfoCard } from './bass';
@@ -10,7 +11,7 @@ import type { InfoCard } from './bass';
 export const PLAY_COPY = {
   title: 'Play a chord, see what it is',
   intro:
-    'Connect a MIDI keyboard, pad controller or HiChord and hold a chord. You get its name, its number in your key and where it sits on the keyboard. Change the key in the transport above.',
+    'Connect a MIDI keyboard, pad controller or HiChord and hold a chord. You get its name, its number in your key and where it sits on the keyboard.',
   unsupported:
     'Your browser cannot read MIDI instruments. Open this page in Chrome, Edge or Firefox on a computer or an Android phone. Safari and iPhone and iPad browsers do not support it.',
   connectIntro:
@@ -18,6 +19,11 @@ export const PLAY_COPY = {
   connect: 'Connect instrument',
   noDevices: 'Connected, but no instrument found yet. Plug one in over USB and it shows up here.',
   waiting: 'Hold a chord…',
+  key: 'Key',
+  scale: 'Scale',
+  keyHint:
+    'Set the same key and scale as your instrument, so the numbers match. A HiChord starts in C Major.',
+  inversion: (which: string, slash: string) => `${which}, written ${slash}`,
   oneNote: 'One note',
   twoNotes: 'Interval',
   noName: 'No chord name for these notes. Try fewer, or fewer next to each other.',
@@ -30,6 +36,35 @@ export const PLAY_COPY = {
     'This scale does not have seven notes, so it has no row of chords. Pick a major or minor key to see them.',
 } as const;
 
+export const RECORD_COPY = {
+  title: 'Record a take',
+  intro:
+    'Record what you play over the metronome, then download it as a MIDI clip and drag it into Live.',
+  length: 'Length',
+  countIn: 'Count-in',
+  click: 'Metronome',
+  grid: 'Quantize',
+  grids: [
+    { value: 0, label: 'Off' },
+    { value: 1, label: '1/16' },
+    { value: 2, label: '1/8' },
+  ],
+  record: 'Record',
+  stop: 'Stop',
+  play: 'Play take',
+  download: 'Download .mid',
+  clear: 'Clear',
+  needsInstrument: 'Connect an instrument above to record.',
+  countingIn: 'Count-in… start on the next bar.',
+  recording: 'Recording…',
+  playing: 'Playing the take…',
+  empty: 'Nothing was played in that take. Try again.',
+  tempoNote: (bpm: number) =>
+    `Records at ${bpm} BPM, the tempo in the transport. Quantize moves note starts to the grid, the way Live does; the clip keeps your timing if it is off.`,
+  summary: (notes: number, bars: number, bpm: number) =>
+    `${notes} ${notes === 1 ? 'note' : 'notes'}, ${bars} ${bars === 1 ? 'bar' : 'bars'} at ${bpm} BPM.`,
+} as const;
+
 export const PLAY_TIPS: readonly InfoCard[] = [
   {
     source: 'added',
@@ -38,8 +73,8 @@ export const PLAY_TIPS: readonly InfoCard[] = [
   },
   {
     source: 'added',
-    title: 'Record it in Live',
-    body: "This page listens; it does not record. In Live, turn on your instrument's Track input in Settings, under Link, Tempo & MIDI, then arm a MIDI track and record. On Windows, some instruments work in only one app at a time, so close this page first if Live does not see it.",
+    title: 'Drop the take into Live',
+    body: "Drag the downloaded .mid file onto a MIDI track in Session or Arrangement view; the clip keeps its length and notes. To record in Live itself instead, turn on your instrument's Track input in Settings, under Link, Tempo & MIDI, then arm a MIDI track. On Windows, some instruments work in only one app at a time, so close this page if Live does not see yours.",
   },
   {
     source: 'added',

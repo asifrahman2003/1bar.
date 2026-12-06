@@ -119,3 +119,9 @@ export function applyMidiEvent(s: KeyState, e: MidiEvent): KeyChange {
 export function defaultSiteSound(deviceName: string): boolean {
   return !/hichord/i.test(deviceName);
 }
+
+/** MIDI channel 10 (9 counted from 0), where drum machines, a HiChord's beats included, send drums. */
+export const DRUM_CHANNEL = 9;
+
+/** Whether an event belongs to the drums, which must not count as notes of a chord. */
+export const isDrumEvent = (e: MidiEvent): boolean => e.channel === DRUM_CHANNEL;
