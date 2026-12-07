@@ -46,7 +46,12 @@ for (const route of ROUTES) {
 test('the transport changes key and tempo', async ({ page }) => {
   await page.goto('/chords');
   await page.getByRole('button', { name: 'Next key' }).click();
-  await expect(page.getByText('KEY').locator('b')).toHaveText('B♭');
+  const key = page.getByRole('combobox', { name: 'Key' });
+  await expect(key.locator('option:checked')).toHaveText('B♭');
+  // The key and scale are dropdowns too.
+  await key.selectOption({ label: 'E' });
+  await page.getByRole('combobox', { name: 'Scale' }).selectOption({ label: 'Dorian' });
+  await expect(page.getByRole('button', { name: /^i Em/ }).first()).toBeVisible();
   await page.getByRole('button', { name: 'Faster' }).click();
   await expect(page.getByText('BPM')).toContainText('125');
 });

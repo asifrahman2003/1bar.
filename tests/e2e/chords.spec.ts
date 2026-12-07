@@ -99,7 +99,7 @@ test('the three melody principles follow the key and the loop', async ({ page })
     }),
   ).toBeVisible();
   // Retry the first click until the transport moves on: before hydration it does nothing.
-  const key = page.getByText('KEY').locator('b');
+  const key = page.getByRole('combobox', { name: 'Key' }).locator('option:checked');
   await expect(async () => {
     await page.getByRole('button', { name: 'Next key' }).click({ timeout: 1000 });
     await expect(key).not.toHaveText('A', { timeout: 1000 });

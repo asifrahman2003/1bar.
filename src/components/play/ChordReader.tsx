@@ -14,6 +14,7 @@
 import { useSyncExternalStore } from 'react';
 import { Panel } from '@/components/ui/Panel';
 import { FullPiano } from './FullPiano';
+import { SelectChevron } from '@/components/ui/SelectChevron';
 import { previewChord } from '@/audio/engine';
 import { PLAY_COPY as C } from '@/content/play';
 import { connectMidi, midiSupported } from '@/lib/midiConnection';
@@ -35,21 +36,6 @@ const noSubscribe = () => () => {};
 
 const selectClass =
   'h-9 w-full cursor-pointer appearance-none rounded-[4px] border border-line bg-raised pr-9 pl-3 text-[14px] font-medium text-ink max-[820px]:h-11 max-[820px]:text-[16px]';
-
-/** The site's own chevron, the same as ChoiceGroup's, in place of the browser's arrow. */
-function Chevron() {
-  return (
-    <svg
-      aria-hidden="true"
-      width="12"
-      height="12"
-      viewBox="0 0 10 10"
-      className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-dim"
-    >
-      <path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.5" />
-    </svg>
-  );
-}
 
 /**
  * The key and scale, the same ones the transport sets, right where you read the chord: they have
@@ -79,7 +65,7 @@ function KeyPicker() {
                 </option>
               ))}
             </select>
-            <Chevron />
+            <SelectChevron />
           </div>
         </div>
         <div className="flex min-w-0 items-center gap-2">
@@ -99,7 +85,7 @@ function KeyPicker() {
                 </option>
               ))}
             </select>
-            <Chevron />
+            <SelectChevron />
           </div>
         </div>
       </div>

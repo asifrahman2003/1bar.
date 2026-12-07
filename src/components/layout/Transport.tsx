@@ -2,19 +2,28 @@
  * @file src/components/layout/Transport.tsx
  * @author Asifur Rahman
  * @description The Live-style transport bar: play, tempo, tap, key, scale and song position, all
- * bound to the transport store. Exports Transport.
+ * bound to the transport store. Key and scale are dropdowns with ‹ › steppers either side.
+ * Exports Transport.
  */
 'use client';
 
 import { useState } from 'react';
 import { ROOT_NAMES } from '@/theory/notes';
-import { SCALES } from '@/theory/scales';
+import { SCALES, SCALE_GROUPS } from '@/theory/scales';
+import { SelectChevron } from '@/components/ui/SelectChevron';
 import { useTransport } from '@/store/transport';
 import { togglePlayback } from '@/audio/engine';
 
 const seg = 'flex items-center rounded-[4px] bg-raised overflow-hidden h-11';
 const segBtn =
   'h-full w-10 shrink-0 grid place-items-center text-ink hover:bg-step transition-colors font-mono text-[15px]';
+/**
+ * A dropdown inside a segment: no box of its own, the value in amber, the site's arrow. It is as
+ * wide as the chosen value (`field-sizing: content`), not the longest scale name, where the
+ * browser supports it.
+ */
+const segSelect =
+  'h-full cursor-pointer appearance-none [field-sizing:content] bg-transparent pr-7 pl-1 font-mono text-[14px] font-bold text-amber focus-visible:outline-2 focus-visible:outline-amber';
 /** Classes that only apply below 821px, where the transport is a compact strip. */
 const mobileOnly = 'min-[821px]:hidden';
 
@@ -131,9 +140,22 @@ export function Transport() {
           >
             ‹
           </button>
-          <span className="px-3 font-mono text-[14px] text-dim max-[820px]:px-2">
-            KEY <b className="ml-2 text-amber">{ROOT_NAMES[root]}</b>
-          </span>
+          <label className="relative flex h-full items-center gap-1.5 pl-3 font-mono text-[14px] text-dim max-[820px]:pl-2">
+            <span aria-hidden="true">KEY</span>
+            <select
+              aria-label="Key"
+              value={root}
+              onChange={(e) => t().setRoot(Number(e.target.value))}
+              className={segSelect}
+            >
+              {ROOT_NAMES.map((n, i) => (
+                <option key={n} value={i} className="bg-panel text-ink">
+                  {n}
+                </option>
+              ))}
+            </select>
+            <SelectChevron className="right-2 text-dim" />
+          </label>
           <button
             type="button"
             className={segBtn}
@@ -157,9 +179,28 @@ export function Transport() {
           >
             ‹
           </button>
-          <span className="flex w-[218px] min-w-0 items-center justify-between gap-3 px-3 font-mono text-[14px] text-dim max-[820px]:flex-1">
-            SCALE <b className="truncate text-amber">{scaleName}</b>
-          </span>
+          <label className="relative flex h-full min-w-0 items-center gap-1.5 pl-3 font-mono text-[14px] text-dim max-[820px]:flex-1 max-[820px]:pl-2">
+            <span aria-hidden="true">SCALE</span>
+            <select
+              aria-label="Scale"
+              value={scaleIndex}
+              onChange={(e) => t().setScale(Number(e.target.value))}
+              className={`${segSelect} min-w-0 max-[820px]:flex-1`}
+            >
+              {SCALE_GROUPS.map((group, g) => (
+                <optgroup key={group} label={group} className="bg-panel text-dim">
+                  {SCALES.map((sc, i) =>
+                    sc.group === g ? (
+                      <option key={sc.name} value={i} className="bg-panel text-ink">
+                        {sc.name}
+                      </option>
+                    ) : null,
+                  )}
+                </optgroup>
+              ))}
+            </select>
+            <SelectChevron className="right-2 text-dim" />
+          </label>
           <button
             type="button"
             className={segBtn}

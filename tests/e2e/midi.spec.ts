@@ -220,8 +220,12 @@ test.describe('Play page', () => {
     for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Next key' }).click();
     await expect(numeral(page)).toHaveText('vi');
     // The page's own pickers set the same key: C Major, as a HiChord starts.
-    await expect(page.getByRole('combobox', { name: 'Key' })).toHaveValue('0');
-    await page.getByRole('combobox', { name: 'Scale' }).selectOption({ label: 'Major' });
+    await expect(page.locator('#play-key')).toHaveValue('0');
+    await page.locator('#play-scale').selectOption({ label: 'Major' });
+    // The transport follows, as it is the same setting.
+    await expect(
+      page.getByRole('combobox', { name: 'Scale' }).first().locator('option:checked'),
+    ).toHaveText('Major');
     await expect(fit(page)).toContainText('From C Major');
     await expect(page.getByRole('region', { name: 'The chords of C Major' })).toBeVisible();
   });
