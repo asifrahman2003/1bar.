@@ -9,8 +9,9 @@ playwright-report
 test-results
 .DS_Store
 
-# Local editor and assistant instructions (not part of the project).
+# Local editor and assistant instructions (not part of the project). `next dev` writes AGENTS.md.
 CLAUDE.md
+AGENTS.md
 
 # Private source notes the study guides were written from.
 reference/notes-source/
