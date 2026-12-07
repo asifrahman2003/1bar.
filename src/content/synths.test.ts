@@ -11,7 +11,7 @@ import {
   INSTRUMENTS,
   LEARN_FIRST,
   MORE_ROLES,
-  PLAY_KEYS,
+  playKeys,
   ROLES,
   SYNTH_LOOPS,
   SYNTH_PRESETS,
@@ -20,6 +20,30 @@ import {
 } from './synths';
 import { SUITE_ONLY, suiteOnly } from './editions';
 import { DEFAULT_SYNTH, envSeconds } from '@/theory/synth';
+
+describe('playKeys', () => {
+  it('spells the eight keys in the key: F major has B♭, not A♯', () => {
+    const fMajor = playKeys(5, [0, 2, 4, 5, 7, 9, 11]);
+    expect(fMajor.map((k) => k.name)).toEqual(['F', 'G', 'A', 'B♭', 'C', 'D', 'E', 'F']);
+    // F2 to F3 in Live's numbering.
+    expect(fMajor[0]!.midi).toBe(53);
+    expect(fMajor[7]!.midi).toBe(65);
+  });
+
+  it('keeps the root between C2 and B2, so the keys never jump far', () => {
+    for (let root = 0; root < 12; root++) {
+      const k = playKeys(root, [0, 2, 3, 5, 7, 8, 10]);
+      expect(k[0]!.midi).toBeGreaterThanOrEqual(48);
+      expect(k[0]!.midi).toBeLessThan(60);
+      expect(k[7]!.midi - k[0]!.midi).toBe(12);
+    }
+  });
+
+  it('runs a five-note scale on into the next octave', () => {
+    const pent = playKeys(0, [0, 2, 4, 7, 9]);
+    expect(pent.map((k) => k.midi)).toEqual([48, 50, 52, 55, 57, 60, 62, 64]);
+  });
+});
 
 describe('synth roles', () => {
   it('lists the eight ways to use a synth, in order', () => {
@@ -91,7 +115,8 @@ describe('synth roles', () => {
 
   it('the stab is a chord in the key of the keyboard, and the arpeggio starts the Arp loop', () => {
     const stab = ROLES.find((r) => r.name === 'Chords and stabs')!;
-    const keys = PLAY_KEYS.map((k) => k.midi % 12);
+    // The Stab preview is written in C minor, the keyboard's key before this followed the site.
+    const keys = playKeys(0, [0, 2, 3, 5, 7, 8, 10]).map((k) => k.midi % 12);
     expect(stab.hear[0]!.notes).toHaveLength(3);
     for (const n of stab.hear[0]!.notes) expect(keys).toContain(n % 12);
     const arp = ROLES.find((r) => r.name === 'Arpeggio')!;

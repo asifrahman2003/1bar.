@@ -1,13 +1,15 @@
 /**
  * @file src/components/synths/PlayKeys.tsx
  * @author Asifur Rahman
- * @description The playable part of the synth playground: eight keys, a one-bar loop with an
- * editable piano roll, and drums and bass that can play along. Exports PlayKeys.
+ * @description The playable part of the synth playground: eight keys in the transport's key and
+ * scale, a one-bar loop with an editable piano roll, and drums and bass that can play along.
+ * Exports PlayKeys.
  */
 'use client';
 
 import {
   useEffect,
+  useMemo,
   useRef,
   useState,
   type KeyboardEvent,
@@ -24,12 +26,14 @@ import { beatLabels, stepLabel } from '@/theory/position';
 import { NOTE_LENGTHS, ROLL_STEPS, noteAt } from '@/theory/pianoRoll';
 import { useDrums } from '@/store/drums';
 import {
-  PLAY_KEYS,
   SYNTH_CONTROL_COPY,
   SYNTH_LOOPS,
   SYNTH_LOOP_COPY,
+  playKeys,
+  type PlayKey,
   type SynthLoopNote,
 } from '@/content/synths';
+import { SCALES } from '@/theory/scales';
 import { DRUM_PATTERNS } from '@/content/drumPatterns';
 import { OptionButton } from '@/components/ui/OptionButton';
 
@@ -48,23 +52,25 @@ const ROW = 'h-[18px] max-[820px]:h-9';
 function LoopRoll({
   name,
   notes,
+  keys,
   oct,
   playhead,
 }: {
   name: string;
   notes: readonly SynthLoopNote[];
+  keys: readonly PlayKey[];
   oct: number;
   playhead: RefObject<HTMLDivElement | null>;
 }) {
   const keyLabel = (key: number) => {
-    const k = PLAY_KEYS[key];
+    const k = keys[key];
     return k ? midiLabel(k.midi + 12 * oct, k.name) : '';
   };
   const said = notes.length
     ? notes.map((n) => `${keyLabel(n.key)} at ${stepLabel(n.step)}`).join(', ')
     : SYNTH_LOOP_COPY.empty;
   // High notes at the top, like Live's piano roll.
-  const rows = PLAY_KEYS.map((_, i) => PLAY_KEYS.length - 1 - i);
+  const rows = keys.map((_, i) => keys.length - 1 - i);
   return (
     <div className="flex flex-col gap-1">
       <div aria-hidden="true" className="grid" style={COLUMNS}>
@@ -142,7 +148,7 @@ function LoopRoll({
 }
 
 /**
- * Eight keys in C minor. Hold a key to hear the envelope's sustain; let go to
+ * Eight keys in the transport's key and scale. Hold a key to hear the envelope's sustain; let go to
  * hear the release. Works with the mouse, touch, and Space or Enter.
  *
  * Under the keys, a one-bar loop plays the same synth, so both hands are free for the
@@ -160,6 +166,11 @@ export function PlayKeys() {
   const running = useSynthLoop((x) => x.running);
   const drumPattern = useDrums((x) => x.patternIndex);
   const bpm = useTransport((x) => x.bpm);
+  const root = useTransport((x) => x.root);
+  const scaleIndex = useTransport((x) => x.scaleIndex);
+  const scale = SCALES[scaleIndex] ?? SCALES[0]!;
+  const keys = useMemo(() => playKeys(root, scale.intervals), [root, scale]);
+  const keyName = `${keys[0]!.name} ${scale.name}`;
   const [down, setDown] = useState<ReadonlySet<number>>(new Set());
   // Timestamp of the last pointer or key event, so the click that follows it is ignored.
   const lastInput = useRef(0);
@@ -241,8 +252,8 @@ export function PlayKeys() {
     });
   };
 
-  const first = PLAY_KEYS[0]!;
-  const last = PLAY_KEYS[PLAY_KEYS.length - 1]!;
+  const first = keys[0]!;
+  const last = keys[keys.length - 1]!;
   const range = `${midiLabel(first.midi + 12 * oct, first.name)} to ${midiLabel(last.midi + 12 * oct, last.name)}`;
 
   return (
@@ -265,10 +276,10 @@ export function PlayKeys() {
       </div>
       <div
         role="group"
-        aria-label={`Keyboard, C minor from ${range}. Hold a key to sustain it.`}
+        aria-label={`Keyboard, ${keyName} from ${range}. Hold a key to sustain it.`}
         className="grid grid-cols-8 gap-[3px]"
       >
-        {PLAY_KEYS.map((k, i) => {
+        {keys.map((k, i) => {
           const label = midiLabel(k.midi + 12 * oct, k.name);
           const on = down.has(i);
           return (
@@ -376,6 +387,7 @@ export function PlayKeys() {
       <LoopRoll
         name={edited ? SYNTH_LOOP_COPY.custom : loop.name}
         notes={notes}
+        keys={keys}
         oct={oct}
         playhead={playhead}
       />

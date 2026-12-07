@@ -5,6 +5,7 @@
  */
 
 import type { FilterKind, LfoTarget, SynthParams, Wave } from '@/theory/synth';
+import { scaleNoteNames } from '@/theory/notes';
 
 export interface SynthPreset {
   name: string;
@@ -351,23 +352,38 @@ export const SYNTH_CONTROL_COPY = {
   tempoUp: 'Tempo up',
 } as const;
 
-/** The "Play it" keys: C minor from MIDI 48 to 60 (C2 to C3 in Live), spelled with flats. */
-export const PLAY_KEYS: readonly { name: string; midi: number }[] = [
-  { name: 'C', midi: 48 },
-  { name: 'D', midi: 50 },
-  { name: 'E♭', midi: 51 },
-  { name: 'F', midi: 53 },
-  { name: 'G', midi: 55 },
-  { name: 'A♭', midi: 56 },
-  { name: 'B♭', midi: 58 },
-  { name: 'C', midi: 60 },
-];
+/** One of the "Play it" keys: its note name, spelled for the key, and MIDI number. */
+export interface PlayKey {
+  name: string;
+  midi: number;
+}
+
+/** How many "Play it" keys there are: a seven-note scale and the root an octave up. */
+export const PLAY_KEY_COUNT = 8;
+/** The lowest C the keys start from: C2 in Live. The root sits in the octave above it. */
+const PLAY_KEYS_FROM = 48;
+
+/**
+ * The "Play it" keys for a key and scale: the scale's notes up from the root, then on into the
+ * next octave until there are eight. A seven-note scale gives its seven notes and the root an
+ * octave up; a pentatonic scale runs on to its 2nd, 3rd and 4th notes. The loops store which
+ * key (0 to 7) each note plays, so they follow the key too.
+ */
+export function playKeys(root: number, intervals: readonly number[]): PlayKey[] {
+  const names = scaleNoteNames(root, intervals);
+  const from = PLAY_KEYS_FROM + (((root % 12) + 12) % 12);
+  return Array.from({ length: PLAY_KEY_COUNT }, (_, i) => {
+    const degree = i % intervals.length;
+    const octave = Math.floor(i / intervals.length);
+    return { name: names[degree]!, midi: from + intervals[degree]! + 12 * octave };
+  });
+}
 
 /** One note of a synth loop: where it starts, which "Play it" key it plays, and its length. */
 export interface SynthLoopNote {
   /** 16th step in the bar, 0 to 15. */
   step: number;
-  /** Index into PLAY_KEYS. */
+  /** Which "Play it" key, 0 to 7: a step of the scale, so the note follows the key. */
   key: number;
   /** Length in 16ths. */
   len: number;
@@ -384,12 +400,12 @@ const ARP_KEYS = [0, 2, 4, 7, 4, 2, 0, 2, 4, 7, 4, 2, 0, 4, 7, 4];
 
 /**
  * One-bar patterns for the "Play it" keys, so you can turn the knobs while the synth plays.
- * All of them stay on the eight C minor keys.
+ * They are written in steps of the scale, so they play in whatever key the transport is in.
  */
 export const SYNTH_LOOPS: readonly SynthLoop[] = [
   {
     name: 'Arp',
-    hint: 'Sixteenth notes up and down a C minor chord. Sweep the cutoff while it runs.',
+    hint: 'Sixteenth notes up and down the home chord of your key. Sweep the cutoff while it runs.',
     notes: ARP_KEYS.map((key, step) => ({ step, key, len: 1 })),
   },
   {
@@ -437,7 +453,7 @@ export const SYNTH_LOOP_COPY = {
   /** Beside the Drums button: which Drums page pattern plays. */
   drumsNote: (pattern: string) => `${pattern}, from the Drums page.`,
   bass: 'Bass',
-  bassNote: 'A low C between the beats.',
+  bassNote: 'The root of your key, low, between the beats.',
 } as const;
 
 export const WAVES: readonly {

@@ -62,7 +62,7 @@ test.describe('Reference page', () => {
     await page.goto('/reference');
     await analyse(page, 'Reference track', 'click-124.wav');
 
-    await expect(page.getByText('Analysed')).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText('Analysed', { exact: true })).toBeVisible({ timeout: 30_000 });
 
     const tempo = page.getByRole('region', { name: 'Tempo', exact: true });
     const bpm = Number(
@@ -105,7 +105,7 @@ test.describe('Reference page', () => {
     await page.goto('/reference');
     await analyse(page, 'Reference track', 'reference.wav');
     await analyse(page, 'Your bounce', 'bounce.wav', 0.5);
-    await expect(page.getByText('Analysed')).toHaveCount(2, { timeout: 30_000 });
+    await expect(page.getByText('Analysed', { exact: true })).toHaveCount(2, { timeout: 30_000 });
 
     const compare = page.locator('#compare');
     // Half the level is 6 dB quieter; the tone is the same, so the bands are close.
@@ -139,7 +139,7 @@ test.describe('Reference page', () => {
         { bars: 16, full: true },
       ]),
     });
-    await expect(page.getByText('Analysed')).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText('Analysed', { exact: true })).toBeVisible({ timeout: 30_000 });
     await expect(page.getByText(/Mono file/)).toBeVisible();
     const sections = page.getByRole('region', { name: 'Sections', exact: true });
     await expect(sections.getByRole('img')).toHaveAttribute(

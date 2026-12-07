@@ -23,7 +23,8 @@ import { loopIndex } from '@/theory/grid';
 import { useTransport } from '@/store/transport';
 import { useSynthLoop } from '@/store/synthLoop';
 import { drumOutputGain, useDrums } from '@/store/drums';
-import { PLAY_KEYS, type SynthLoopNote } from '@/content/synths';
+import { playKeys, type PlayKey, type SynthLoopNote } from '@/content/synths';
+import { SCALES } from '@/theory/scales';
 import { DRUM_ROW_IDS, type DrumHits, type DrumRow } from '@/content/drumPatterns';
 
 // ---------------------------------------------------------------------------
@@ -40,11 +41,24 @@ export const holdSeconds = (len: number, bpm: number): number =>
 /** Anything with notes: a pattern from SYNTH_LOOPS, or the edited loop in the store. */
 type HasNotes = { notes: readonly SynthLoopNote[] };
 
-/** The notes that start on a step, as MIDI numbers (before the synth's octave switch). */
-export function notesStartingAt(loop: HasNotes, step: number): { midi: number; len: number }[] {
+/** The "Play it" keys for the transport's key and scale, read now (never a stale copy). */
+export function currentPlayKeys(): PlayKey[] {
+  const { root, scaleIndex } = useTransport.getState();
+  return playKeys(root, (SCALES[scaleIndex] ?? SCALES[0]!).intervals);
+}
+
+/**
+ * The notes that start on a step, as MIDI numbers (before the synth's octave switch), played on
+ * `keys`: the "Play it" keys of the current key.
+ */
+export function notesStartingAt(
+  loop: HasNotes,
+  step: number,
+  keys: readonly PlayKey[],
+): { midi: number; len: number }[] {
   const out: { midi: number; len: number }[] = [];
   for (const n of loop.notes) {
-    const key = PLAY_KEYS[n.key];
+    const key = keys[n.key];
     if (n.step === step && key) out.push({ midi: key.midi, len: n.len });
   }
   return out;
@@ -86,13 +100,10 @@ export function drumRowsAt(hits: DrumHits, bars: number, bar: number, step: numb
 }
 
 /**
- * The bass that plays along: a low C between the beats (the "and" of each beat), an octave
- * below the lowest key. The keys are fixed in C minor, so the root always fits; the Bass
- * page's own line follows the site's key and could clash.
+ * The bass that plays along: the root of the key between the beats (the "and" of each beat), an
+ * octave below the lowest key, so it always fits whatever the keys play.
  */
 export const BACKING_BASS = {
-  /** C1 in Live's numbering. */
-  midi: 36,
   steps: [2, 6, 10, 14],
   /** Length in 16ths. */
   len: 2,
@@ -100,10 +111,14 @@ export const BACKING_BASS = {
   sound: 1,
 } as const;
 
-/** The bass note that starts on a step, if any. */
-export function backingBassAt(step: number): { midi: number; len: number } | null {
-  return (BACKING_BASS.steps as readonly number[]).includes(step)
-    ? { midi: BACKING_BASS.midi, len: BACKING_BASS.len }
+/** The bass note that starts on a step, if any: the root of `keys`, an octave down. */
+export function backingBassAt(
+  step: number,
+  keys: readonly PlayKey[],
+): { midi: number; len: number } | null {
+  const root = keys[0];
+  return root && (BACKING_BASS.steps as readonly number[]).includes(step)
+    ? { midi: root.midi - 12, len: BACKING_BASS.len }
     : null;
 }
 
@@ -163,7 +178,9 @@ export function startSynthLoop(): void {
       // With the drums on, everything follows their swing so the parts lock together.
       const at = time + (loop.drums ? swingDelay(step, sixteenth(bpm), drums.swing) : 0);
       try {
-        for (const n of notesStartingAt(loop, step)) {
+        // The key is read on every step too, so changing it mid-loop is heard at once.
+        const keys = currentPlayKeys();
+        for (const n of notesStartingAt(loop, step, keys)) {
           scheduleSynthNote(n.midi, at, holdSeconds(n.len, bpm));
         }
         if (loop.drums) {
@@ -171,7 +188,7 @@ export function startSynthLoop(): void {
             DRUM_VOICES[row](ac, at, drumOutputGain(drums, row), bus);
           }
         }
-        const low = loop.bass ? backingBassAt(step) : null;
+        const low = loop.bass ? backingBassAt(step, keys) : null;
         if (low) {
           bassNote(ac, at, low.midi, holdSeconds(low.len, bpm), BACKING_BASS.sound, bus);
         }

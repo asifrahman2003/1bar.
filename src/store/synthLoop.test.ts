@@ -7,7 +7,7 @@
 
 import { beforeEach, describe, expect, it } from 'vitest';
 import { useSynthLoop } from './synthLoop';
-import { PLAY_KEYS, SYNTH_LOOPS } from '@/content/synths';
+import { PLAY_KEY_COUNT, SYNTH_LOOPS } from '@/content/synths';
 
 const s = () => useSynthLoop.getState();
 
@@ -62,7 +62,7 @@ describe('synth loop store', () => {
     expect(s().notes).toBe(SYNTH_LOOPS[2]!.notes);
     expect(s().edited).toBe(false);
     // Choosing the same pattern again also restores it.
-    s().toggleCell(PLAY_KEYS.length - 1, 15);
+    s().toggleCell(PLAY_KEY_COUNT - 1, 15);
     s().setPattern(2);
     expect(s().notes).toBe(SYNTH_LOOPS[2]!.notes);
   });

@@ -80,7 +80,7 @@ const { sixteenth } = await import('./scheduler');
 const { useSynthLoop } = await import('@/store/synthLoop');
 const { useTransport } = await import('@/store/transport');
 const { useDrums } = await import('@/store/drums');
-const { PLAY_KEYS, SYNTH_LOOPS } = await import('@/content/synths');
+const { PLAY_KEY_COUNT, playKeys, SYNTH_LOOPS } = await import('@/content/synths');
 const { DRUM_PATTERNS, patternToHits } = await import('@/content/drumPatterns');
 const { GATE, holdSeconds, keysDownAt, notesStartingAt, stepAt } = loop;
 const { BACKING_BASS, BACKING_LEVEL, backingBassAt, drumRowsAt } = loop;
@@ -108,7 +108,7 @@ describe('synth loop patterns', () => {
       for (const n of l.notes) {
         expect(Number.isInteger(n.step) && n.step >= 0 && n.step < 16, l.name).toBe(true);
         expect(n.step + n.len, l.name).toBeLessThanOrEqual(16);
-        expect(PLAY_KEYS[n.key], l.name).toBeDefined();
+        expect(n.key >= 0 && n.key < PLAY_KEY_COUNT, l.name).toBe(true);
       }
       expect(l.hint.endsWith('.'), l.name).toBe(true);
     }
@@ -128,12 +128,17 @@ describe('synth loop timing', () => {
     expect(holdSeconds(14, 60)).toBeCloseTo(14 * 0.25 * GATE);
   });
 
-  it('finds the notes that start on a step, as MIDI', () => {
-    expect(notesStartingAt(bass, 2)).toEqual([{ midi: 48, len: 2 }]);
-    expect(notesStartingAt(bass, 3)).toEqual([]);
+  it('finds the notes that start on a step, as MIDI, on the keys of the key', () => {
+    const cMinor = playKeys(0, [0, 2, 3, 5, 7, 8, 10]);
+    expect(notesStartingAt(bass, 2, cMinor)).toEqual([{ midi: 48, len: 2 }]);
+    expect(notesStartingAt(bass, 3, cMinor)).toEqual([]);
     // The arp starts on C and reaches the top C on its fourth sixteenth.
-    expect(notesStartingAt(arp, 0)[0]?.midi).toBe(48);
-    expect(notesStartingAt(arp, 3)[0]?.midi).toBe(60);
+    expect(notesStartingAt(arp, 0, cMinor)[0]?.midi).toBe(48);
+    expect(notesStartingAt(arp, 3, cMinor)[0]?.midi).toBe(60);
+    // In A minor the same arp plays A2 and A3: the loops follow the key.
+    const aMinor = playKeys(9, [0, 2, 3, 5, 7, 8, 10]);
+    expect(notesStartingAt(arp, 0, aMinor)[0]?.midi).toBe(57);
+    expect(notesStartingAt(arp, 3, aMinor)[0]?.midi).toBe(69);
   });
 
   it('knows which keys are down on a step', () => {
@@ -192,12 +197,14 @@ describe('playing along', () => {
     expect(drumRowsAt(two, 2, 2, 0)).toEqual(['k', 'c']);
   });
 
-  it('the bass is a low C between the beats, under the keys and inside the bar', () => {
-    const starts = Array.from({ length: 16 }, (_, i) => i).filter((i) => backingBassAt(i));
+  it('the bass is the root of the key between the beats, under the keys and inside the bar', () => {
+    const keys = playKeys(9, [0, 2, 3, 5, 7, 8, 10]);
+    const starts = Array.from({ length: 16 }, (_, i) => i).filter((i) => backingBassAt(i, keys));
     expect(starts).toEqual([2, 6, 10, 14]);
-    const n = backingBassAt(2)!;
-    expect(n.midi % 12).toBe(0);
-    expect(n.midi).toBe(PLAY_KEYS[0]!.midi - 12);
+    const n = backingBassAt(2, keys)!;
+    // A, an octave under the lowest key (A2): A1.
+    expect(n.midi % 12).toBe(9);
+    expect(n.midi).toBe(keys[0]!.midi - 12);
     for (const s of BACKING_BASS.steps) expect(s + n.len).toBeLessThanOrEqual(16);
   });
 
@@ -336,7 +343,8 @@ describe('synth loop player', () => {
     expect(starts[1]! - starts[0]!).toBeCloseTo(sixteenth(120) * (4 / 3));
   });
 
-  it('Bass plays the low C between the beats', () => {
+  it('Bass plays the root of the key, low, between the beats', () => {
+    useTransport.setState({ root: 0 });
     useSynthLoop.getState().clear();
     useSynthLoop.getState().setBass(true);
     loop.startSynthLoop();
@@ -344,9 +352,14 @@ describe('synth loop player', () => {
     vi.advanceTimersByTime(30);
     const starts = oscillators.map((o) => o.start.mock.calls[0]![0] as number);
     expect(starts).toEqual([expect.closeTo(at(2)), expect.closeTo(at(6))]);
-    // C1: about 65.4 Hz.
+    // In C: C1, about 65.4 Hz.
     expect(oscillators[0]!.frequency.value).toBeCloseTo(65.41, 1);
     expect(noises.length).toBe(0);
+    // The key is read on every step: change it while the loop plays and the next bass note is A1.
+    useTransport.setState({ root: 9 });
+    fakeAc.currentTime = 1.6;
+    vi.advanceTimersByTime(30);
+    expect(oscillators.at(-1)!.frequency.value).toBeCloseTo(110, 1);
   });
 
   it('stopping silences the drums and bass at once', () => {
