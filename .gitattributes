@@ -1,0 +1,6 @@
+# @file .gitattributes
+# @author Asifur Rahman
+# @description Git attributes. reference/ holds the original design prototype (HTML pages,
+# .tpl generator files and Python scripts). It is kept for reference, not shipped, so GitHub's
+# language stats leave it out and show the app itself (TypeScript, MDX, CSS).
+reference/** linguist-documentation
