@@ -1,8 +1,6 @@
 export const meta = {
   id: 'audio-effects-by-job',
   title: 'Audio effects by job',
-  group: 'sound-design',
-  order: 10,
   source: 'Music production 3',
   intro:
     'Audio effects change the sound itself, after the instrument or sample. They are grouped here by what they are for. A star marks the ones to use first.',
@@ -12,13 +10,19 @@ export const meta = {
 
 ## Shaping tone
 
+<Terms label="Shaping tone" columns={['Device', 'What it does']}>
+
 - **★ EQ Eight.** Boosts or cuts frequencies. <Hl>You will use it constantly</Hl>, including to isolate parts of a reference.
 - **EQ Three.** A simple 3-band EQ, like a DJ mixer.
 - **Channel EQ.** A simpler EQ with a few knobs.
 - **★ Auto Filter.** A filter that opens and closes over time. Great for builds into a drop.
 - **Spectrum.** Shows the frequencies. It is for your eyes and does not change the sound.
 
+</Terms>
+
 ## Volume and punch
+
+<Terms label="Volume and punch" columns={['Device', 'What it does']}>
 
 - **★ Compressor.** Evens out volume. <Hl>Its sidechain input makes the bass duck when the kick hits.</Hl>
 - **Glue Compressor.** A gentler compressor for blending, often on drums or the full mix.
@@ -27,9 +31,13 @@ export const meta = {
 - **Gate.** Cuts the sound below a level, to clean up noise or tighten a sound.
 - **★ Drum Buss.** Punch, weight and crunch for drums in one device.
 
+</Terms>
+
 <SidechainDiagram />
 
 ## Space and echo
+
+<Terms label="Space and echo" columns={['Device', 'What it does']}>
 
 - **★ Reverb.** Makes a sound feel like it is in a room or hall.
 - **★ Delay.** <Hl>Repeats the sound in time with the tempo.</Hl>
@@ -37,7 +45,11 @@ export const meta = {
 - **Grain Delay.** Breaks the sound into tiny pieces and shifts them. Creative and strange.
 - **Align Delay.** A very short delay for fixing timing between tracks.
 
+</Terms>
+
 ## Warmth and dirt
+
+<Terms label="Warmth and dirt" columns={['Device', 'What it does']}>
 
 - **★ Saturator.** Warmth and harmonics. <Hl>Good on bass and chords.</Hl>
 - **Overdrive.** Guitar-pedal distortion.
@@ -47,14 +59,22 @@ export const meta = {
 - **Vinyl Distortion.** Record crackle and wobble.
 - **Shaper.** Reshapes the waveform. A heavier distortion.
 
+</Terms>
+
 ## Movement and modulation
+
+<Terms label="Movement and modulation" columns={['Device', 'What it does']}>
 
 - **Chorus-Ensemble.** <Hl>Thickens a sound with slightly detuned copies.</Hl> Good on chords.
 - **Phaser-Flanger.** A sweeping, swooshing motion.
 - **Auto Pan-Tremolo.** Moves a sound left to right or makes the volume wobble.
 - **LFO / Envelope Follower.** Change other controls automatically over time. Advanced. These are Max for Live devices. If your edition does not have them, use the LFO inside Auto Filter or Auto Pan-Tremolo.
 
+</Terms>
+
 ## Pitch and creative tools
+
+<Terms label="Pitch and creative tools" columns={['Device', 'What it does']}>
 
 - **Shifter.** Moves pitch up or down, or shifts frequencies.
 - **Auto Shift.** Corrects or changes pitch to a scale.
@@ -63,11 +83,17 @@ export const meta = {
 - **Looper.** Records and layers loops live.
 - **Vocoder / Resonators / Corpus.** Robotic voices or tuned, metallic tones.
 
+</Terms>
+
 ## Utility and routing
+
+<Terms label="Utility and routing" columns={['Device', 'What it does']}>
 
 - **★ Utility.** Changes gain, stereo width and panning, and <Hl>can mono the bass</Hl>.
 - **Audio Effect Rack.** A container that holds several effects together.
 - **External Audio Effect.** Routes sound to outside hardware.
 - **CV devices.** For modular synths. You can ignore them.
+
+</Terms>
 
 A good rule: <Hl>add an effect only when you can hear what is missing without it</Hl>.

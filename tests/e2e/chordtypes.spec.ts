@@ -8,15 +8,15 @@
 
 import { expect, test, type Page } from '@playwright/test';
 
-const grid = (page: Page) => page.getByRole('region', { name: 'Chords in this key' });
-const typePicker = (page: Page) => grid(page).getByRole('group', { name: 'Chord type' });
+const grid = (page: Page) => page.getByRole('region', { name: /^The seven chords in / });
+const typePicker = (page: Page) => grid(page).getByRole('radiogroup', { name: 'Chord type' });
 
 /** Pick a chord type. Retry the first click: before hydration the button does nothing. */
 async function pickType(page: Page, label: string) {
-  const button = typePicker(page).getByRole('button', { name: label, exact: true });
+  const button = typePicker(page).getByRole('radio', { name: label, exact: true });
   await expect(async () => {
     await button.click({ timeout: 1000 });
-    await expect(button).toHaveAttribute('aria-pressed', 'true', { timeout: 1000 });
+    await expect(button).toHaveAttribute('aria-checked', 'true', { timeout: 1000 });
   }).toPass();
 }
 
@@ -24,8 +24,8 @@ test.describe('chord types', () => {
   test('opens on triads, with the House stack on', async ({ page }) => {
     await page.goto('/chords');
     await expect(
-      typePicker(page).getByRole('button', { name: 'Triad', exact: true }),
-    ).toHaveAttribute('aria-pressed', 'true');
+      typePicker(page).getByRole('radio', { name: 'Triad', exact: true }),
+    ).toHaveAttribute('aria-checked', 'true');
     await expect(
       grid(page).getByRole('button', { name: 'House stack: octave on top' }),
     ).toHaveAttribute('aria-pressed', 'true');
@@ -67,6 +67,7 @@ test.describe('chord types', () => {
     await grid(page)
       .getByRole('button', { name: /^♭VI\s*Fadd9/ })
       .click();
+    // "Scale or chord?" sits beside the cards, in the Finder's guide column.
     await expect(page.getByText('Start on F: F A C, plus G. That is Fadd9.')).toBeVisible();
     await expect(
       page.getByRole('img', { name: /Piano keyboard.*with F A C F G highlighted/ }),
@@ -76,7 +77,12 @@ test.describe('chord types', () => {
   test('the loop plays after switching type', async ({ page }) => {
     await page.goto('/chords');
     await pickType(page, '9th');
-    const lb = page.locator('#rhythm').getByRole('region', { name: 'Loop builder' });
+    // A client-side link to the Builder view keeps the chord type.
+    await page
+      .getByRole('navigation', { name: 'Chords views' })
+      .getByRole('link', { name: 'Builder', exact: true })
+      .click();
+    const lb = page.getByRole('region', { name: 'Loop builder' });
     await expect(lb.getByText('Am9', { exact: true }).first()).toBeVisible();
     const play = lb.getByRole('button', { name: 'Play loop' });
     await play.click();

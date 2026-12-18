@@ -1,11 +1,12 @@
 /**
  * @file src/content/notes/index.ts
  * @author Asifur Rahman
- * @description Every note, in side-list order. Server-only in practice: importing this pulls in
- * every MDX body. Client components should import from `./meta` instead.
+ * @description Every note, in reading order (shelf by shelf, see src/content/notesShelves.ts).
+ * Server-only in practice: importing this pulls in every MDX body. Client components should import
+ * from `./meta` instead.
  *
- * Exports `NOTES` (each note's parsed meta and MDX component) and `NOTE_LIST` (just the fields
- * the side list needs), and re-exports everything in `./meta`.
+ * Exports `NOTES` (each note's parsed meta and MDX component) and `noteById`, and re-exports
+ * everything in `./meta`.
  */
 
 import type { MDXContent } from 'mdx/types';
@@ -33,6 +34,7 @@ import * as audioFileFormats from './audio-file-formats.mdx';
 import * as listeningAndMonitoring from './listening-and-monitoring.mdx';
 import * as masterbarMeters from './masterbar-meters.mdx';
 import * as makeYourOwnDrums from './make-your-own-drums.mdx';
+import * as soundLayering from './sound-layering.mdx';
 import * as edmGenres from './edm-genres.mdx';
 import * as whenYouGetSuite from './when-you-get-suite.mdx';
 import * as signalFlow from './signal-flow.mdx';
@@ -61,7 +63,8 @@ import * as collision from './collision.mdx';
 import * as tensionStrings from './tension-strings.mdx';
 import * as electric from './electric.mdx';
 import * as synthWords from './synth-words.mdx';
-import { NOTE_GROUPS, parseNoteMeta, type NoteListItem, type NoteMeta } from './meta';
+import { NOTE_ORDER } from '../notesShelves';
+import { parseNoteMeta, type NoteMeta } from './meta';
 
 export * from './meta';
 
@@ -72,7 +75,7 @@ export interface Note {
 
 type MdxModule = { default: MDXContent };
 
-// Every .mdx note must be imported above and listed here, or it will not appear on /notes.
+// Every .mdx note must be imported above, listed here and put on a shelf in notesShelves.ts.
 // notes.test.ts counts the .mdx files, so update its count too.
 const MODULES: Record<string, MdxModule> = {
   'make-your-first-beat.mdx': makeYourFirstBeat,
@@ -99,6 +102,7 @@ const MODULES: Record<string, MdxModule> = {
   'listening-and-monitoring.mdx': listeningAndMonitoring,
   'masterbar-meters.mdx': masterbarMeters,
   'make-your-own-drums.mdx': makeYourOwnDrums,
+  'sound-layering.mdx': soundLayering,
   'edm-genres.mdx': edmGenres,
   'when-you-get-suite.mdx': whenYouGetSuite,
   'signal-flow.mdx': signalFlow,
@@ -129,17 +133,20 @@ const MODULES: Record<string, MdxModule> = {
   'synth-words.mdx': synthWords,
 };
 
-const groupRank = (g: NoteMeta['group']) => NOTE_GROUPS.findIndex((x) => x.id === g);
+const rank = (id: string) => {
+  const i = NOTE_ORDER.indexOf(id);
+  if (i === -1) throw new Error(`The note "${id}" is not on any shelf in notesShelves.ts.`);
+  return i;
+};
 
 export const NOTES: readonly Note[] = Object.entries(MODULES)
   .map(([file, mod]) => ({
     meta: parseNoteMeta((mod as Record<string, unknown>).meta, file),
     Content: mod.default,
   }))
-  .sort((a, b) => groupRank(a.meta.group) - groupRank(b.meta.group) || a.meta.order - b.meta.order);
+  .sort((a, b) => rank(a.meta.id) - rank(b.meta.id));
 
-export const NOTE_LIST: readonly NoteListItem[] = NOTES.map(({ meta }) => ({
-  id: meta.id,
-  title: meta.title,
-  group: meta.group,
-}));
+const BY_ID = new Map(NOTES.map((n) => [n.meta.id, n]));
+
+/** The note with this id, or undefined. */
+export const noteById = (id: string): Note | undefined => BY_ID.get(id);

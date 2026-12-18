@@ -1,14 +1,15 @@
 /**
  * @file src/components/info/ContactForm.tsx
  * @author Asifur Rahman
- * @description The contact form on the Contact page. Exports ContactForm and the mailtoLink helper.
+ * @description The contact form on the Contact page, with the email card and the page's side cards
+ * stacked in the column beside it. Exports ContactForm and the mailtoLink helper.
  *
  * There is no backend: Send builds a mailto: link and opens the visitor's email app, so the site
  * never receives or stores a message.
  */
 'use client';
 
-import { useId, useState, type FormEvent } from 'react';
+import { useId, useState, type FormEvent, type ReactNode } from 'react';
 import { OptionButton } from '@/components/ui/OptionButton';
 import { SITE } from '@/content/site';
 import { CONTACT_EMAIL } from '@/lib/contact';
@@ -34,19 +35,30 @@ export function mailtoLink(to: string, kind: Kind, page: string, message: string
  * The contact form. There is no server: Send opens the visitor's email app with everything
  * filled in, so the site never receives or stores the message (see the Privacy page).
  */
-export function ContactForm() {
+export function ContactForm({
+  side,
+}: {
+  /**
+   * Cards for the column beside the form, under the email card (such as "Useful to include"
+   * and "How it works").
+   */
+  side?: ReactNode;
+}) {
   if (!CONTACT_EMAIL) {
     return (
-      <p className="m-0 rounded-[4px] border border-line bg-panel p-5 text-[15px] text-dim">
-        The contact address is not set up yet. Set NEXT_PUBLIC_CONTACT_EMAIL and rebuild the site.
-      </p>
+      <div className="flex flex-col gap-2">
+        <p className="m-0 rounded-[4px] border border-line bg-panel p-5 text-[15px] text-dim">
+          The contact address is not set up yet. Set NEXT_PUBLIC_CONTACT_EMAIL and rebuild the site.
+        </p>
+        {side}
+      </div>
     );
   }
-  return <Form />;
+  return <Form side={side} />;
 }
 
 /** The form itself, rendered only once a contact address is configured. */
-function Form() {
+function Form({ side }: { side?: ReactNode }) {
   const id = useId();
   const [kind, setKind] = useState<Kind>('Suggestion');
   const [page, setPage] = useState('');
@@ -73,10 +85,12 @@ function Form() {
   };
 
   const field =
-    'w-full rounded-[4px] border border-line bg-well px-3 py-2.5 text-[15px] text-ink placeholder:text-faint focus:border-amber focus:outline-none';
+    'w-full rounded-[4px] border border-line bg-well px-3 py-2.5 text-[15px] text-ink placeholder:text-faint focus:border-amber';
 
   return (
-    <div className="grid gap-2 min-[900px]:grid-cols-[minmax(0,1fr)_300px]">
+    // From 900px the form is as tall as the column beside it: the message box takes the extra
+    // height, so the form never ends above the cards with an empty block under it.
+    <div className="grid items-start gap-2 min-[900px]:grid-cols-[minmax(0,1fr)_clamp(300px,36%,420px)] min-[900px]:items-stretch">
       <form
         onSubmit={send}
         data-mailto={mailtoLink(CONTACT_EMAIL, kind, page.trim(), message)}
@@ -106,15 +120,15 @@ function Form() {
             className={field}
             value={page}
             onChange={(e) => setPage(e.target.value)}
-            placeholder="For example: Drums, or My notes: Synth basics"
+            placeholder="For example: Drums, or Notes: Synth basics"
             autoComplete="off"
           />
         </label>
-        <label className="flex flex-col gap-2" htmlFor={`${id}-message`}>
+        <label className="flex flex-1 flex-col gap-2" htmlFor={`${id}-message`}>
           <span className="label">Your message</span>
           <textarea
             id={`${id}-message`}
-            className={`${field} min-h-36 resize-y`}
+            className={`${field} min-h-36 flex-1 resize-y`}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             required
@@ -132,21 +146,24 @@ function Form() {
           </button>
         </div>
       </form>
-      <aside
-        aria-label="Email"
-        className="flex flex-col gap-3 self-start rounded-[4px] border border-line bg-inset p-5"
-      >
-        <span className="label">Or write directly</span>
-        <a
-          href={`mailto:${CONTACT_EMAIL}`}
-          className="font-mono text-[14px] break-all text-amber underline-offset-2 hover:underline"
+      <div className="flex min-w-0 flex-col gap-2">
+        <aside
+          aria-label="Email"
+          className="flex flex-col gap-3 rounded-[4px] border border-line bg-inset p-5"
         >
-          {CONTACT_EMAIL}
-        </a>
-        <button type="button" className="opt opt-ghost self-start" onClick={copy}>
-          {copied ? 'Copied' : 'Copy address'}
-        </button>
-      </aside>
+          <span className="label">Or write directly</span>
+          <a
+            href={`mailto:${CONTACT_EMAIL}`}
+            className="font-mono text-[14px] break-all text-amber underline-offset-2 hover:underline"
+          >
+            {CONTACT_EMAIL}
+          </a>
+          <button type="button" className="opt opt-ghost self-start" onClick={copy}>
+            {copied ? 'Copied' : 'Copy address'}
+          </button>
+        </aside>
+        {side}
+      </div>
     </div>
   );
 }

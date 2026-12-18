@@ -1,66 +1,71 @@
 /**
  * @file src/components/master/ExportSettings.tsx
  * @author Asifur Rahman
- * @description The Master page's export guide: the steps, then Live's Export Audio/Video dialog
- * setting by setting. Exports ExportSettings, a server component.
+ * @description The Master page's export guide: Live's Export Audio/Video dialog setting by setting
+ * (the workspace), and the steps, notes and sources (the guide column, also beside the
+ * checklist). Exports ExportSettings and ExportGuide, server components.
  */
 
-import { Panel } from '@/components/ui/Panel';
-import { EXPORT_GROUPS, EXPORT_NOTES, EXPORT_SOURCES, EXPORT_STEPS } from '@/content/master';
+import { Callout, GuideSteps, Label, Panel } from '@/components/v3';
+import {
+  EXPORT_GROUPS,
+  EXPORT_INTRO,
+  EXPORT_NOTES,
+  EXPORT_SOURCES,
+  EXPORT_STEPS,
+  MASTER_COPY,
+} from '@/content/master';
 import { LinkList, SourceLabel } from './shared';
 
 /** Live's Export Audio/Video dialog, setting by setting, for a master. */
 export function ExportSettings() {
   return (
-    <div className="flex flex-col gap-3">
-      <ol className="panel flex flex-col gap-3 p-5">
-        {EXPORT_STEPS.map((s, i) => (
-          <li key={s} className="flex gap-3">
-            <span aria-hidden="true" className="w-4 flex-none font-mono font-bold text-amber">
-              {i + 1}
-            </span>
-            <span>{s}</span>
-          </li>
-        ))}
-      </ol>
+    <Panel
+      title={MASTER_COPY.exportTitle}
+      color="var(--color-violet)"
+      meta={MASTER_COPY.exportKeys}
+      grow
+    >
+      <p className="text-[13.5px] leading-relaxed text-pretty text-dim">{EXPORT_INTRO.intro}</p>
+      {EXPORT_GROUPS.map((g) => (
+        <div key={g.title} className="flex flex-col">
+          <Label className="pb-1.5">{g.title}</Label>
+          <dl className="flex flex-col overflow-hidden rounded border border-line">
+            {g.settings.map((s, i) => (
+              <div
+                key={s.name}
+                className={`grid gap-x-4 gap-y-1 px-3.5 py-2 min-[760px]:grid-cols-[minmax(0,14rem)_minmax(0,11rem)_minmax(0,1fr)] ${i > 0 ? 'border-t border-line' : ''}`}
+              >
+                <dt className="text-[13.5px] font-semibold text-ink">{s.name}</dt>
+                <dd className="font-mono text-[13px] text-ink">{s.value}</dd>
+                <dd className="flex flex-wrap items-baseline justify-between gap-x-3 text-[13px] leading-relaxed text-dim">
+                  <span className="min-w-0 flex-1 basis-[220px] text-pretty">{s.why}</span>
+                  <SourceLabel source={s.source} />
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      ))}
+    </Panel>
+  );
+}
 
-      <Panel
-        title="Export Audio/Video"
-        color="var(--color-violet)"
-        meta="Cmd Shift R"
-        bodyClassName="flex flex-col gap-5 p-4 sm:p-[22px]"
-      >
-        {EXPORT_GROUPS.map((g) => (
-          <div key={g.title} className="flex flex-col gap-1">
-            <h3 className="label pb-1 font-normal">{g.title}</h3>
-            <dl className="flex flex-col">
-              {g.settings.map((s) => (
-                <div
-                  key={s.name}
-                  className="grid gap-x-5 gap-y-1 border-t border-line py-2.5 md:grid-cols-[minmax(0,15rem)_minmax(0,12rem)_minmax(0,1fr)]"
-                >
-                  <dt className="font-mono text-[13px] text-dim">{s.name}</dt>
-                  <dd className="font-semibold text-amber">{s.value}</dd>
-                  <dd className="flex flex-wrap items-baseline justify-between gap-x-3 text-[14px] text-dim">
-                    <span className="min-w-0 flex-1 basis-[240px]">{s.why}</span>
-                    <SourceLabel source={s.source} />
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        ))}
-
-        <ul className="flex flex-col gap-1.5 border-t border-line pt-4 text-[14px] text-dim">
+/** How to open the dialog, the notes on dither and bit depth, and where the names come from. */
+export function ExportGuide() {
+  return (
+    <Panel title={MASTER_COPY.exportStepsTitle} color="var(--color-violet)" grow>
+      <GuideSteps steps={EXPORT_STEPS.map((s) => ({ lead: '', text: s }))} />
+      <Callout label={MASTER_COPY.exportNotesLabel}>
+        <ul className="flex flex-col gap-1.5">
           {EXPORT_NOTES.map((n) => (
             <li key={n}>{n}</li>
           ))}
         </ul>
-      </Panel>
-
-      <p className="text-[14px] text-dim">
+      </Callout>
+      <p className="text-[12.5px] leading-relaxed text-faint">
         Option names checked against <LinkList links={EXPORT_SOURCES} />.
       </p>
-    </div>
+    </Panel>
   );
 }

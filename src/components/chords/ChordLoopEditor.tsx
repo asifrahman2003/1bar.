@@ -2,8 +2,9 @@
  * @file src/components/chords/ChordLoopEditor.tsx
  * @author Asifur Rahman
  * @description The editing tools behind "Edit this loop" in the loop builder. Exports `ChordSlots`
- * (the clickable chord blocks), `ProgressionTools` (pick, add and remove chords) and `RhythmEditor`
- * (one bar of chord rhythm on a step grid).
+ * (the clickable chord blocks), `ProgressionTools` (pick, add and remove chords), `RhythmEditor`
+ * (one bar of chord rhythm on a step grid) and `CHORD_SLOT` (a chord's width, shared with the
+ * builder's chord row).
  *
  * Rhythm is stored per sixteenth step: a number above zero is a hit and its length in steps.
  */
@@ -33,6 +34,12 @@ const MIN_BAR = { 16: 458, 8: 240 } as const;
 const PLAY_MODES = ['loop'] as const;
 const LABEL = 'font-mono text-[11px] uppercase tracking-[0.1em] text-dim';
 
+/**
+ * One chord of the loop and its notes. The chords share the row's width (up to 200px each), like
+ * clips in a row of Session View slots, instead of bunching up at the left of a wide panel.
+ */
+export const CHORD_SLOT = 'flex min-w-[76px] max-w-[200px] flex-1 flex-col gap-1 sm:min-w-[96px]';
+
 // Preview a chord only while the loop is stopped; a playing loop already sounds the change.
 const hear = (midis: readonly number[], dur = 0.9) => {
   if (useTransport.getState().mode !== 'loop') previewChord(midis, dur);
@@ -58,7 +65,7 @@ export function ChordSlots({ slot, onSlot, nowChord }: SlotProps & { nowChord: n
         const c = k.chords[d]!;
         const on = i === slot;
         return (
-          <div key={i} className="flex min-w-[76px] flex-col gap-1 sm:min-w-[100px]">
+          <div key={i} className={CHORD_SLOT}>
             <button
               type="button"
               aria-pressed={on}
@@ -67,11 +74,11 @@ export function ChordSlots({ slot, onSlot, nowChord }: SlotProps & { nowChord: n
                 onSlot(on ? -1 : i);
                 if (!on) hear(loopChord(i) ?? c.midi);
               }}
-              className="relative flex flex-col gap-0.5 rounded-[3px] px-3 py-2 text-left text-bg transition-[background-color,transform] duration-100 active:scale-[0.97]"
+              className="relative flex flex-col gap-0.5 rounded-[3px] px-2.5 py-1.5 text-left text-on-amber transition-[background-color,transform] duration-100 active:scale-[0.97]"
               style={{ background: i === nowChord ? '#FFFFFF' : ORANGE }}
             >
-              <span className="font-mono text-[12px] font-medium">{c.roman}</span>
-              <span className="font-display text-[18px] leading-tight font-semibold tracking-[-0.01em]">
+              <span className="font-mono text-[11px] font-medium whitespace-nowrap">{c.roman}</span>
+              <span className="text-[16px] leading-tight font-semibold tracking-[-0.01em] whitespace-nowrap">
                 {c.name}
               </span>
               {on ? (

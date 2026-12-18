@@ -2,7 +2,7 @@
  * @file src/content/site.ts
  * @author Asifur Rahman
  * @description Site-wide settings and navigation: the name, wordmark, version and owner (`SITE`),
- * the grouped main nav (`NAV`), the footer columns and the pages that show the transport.
+ * every app page in its group with its icon, shortcut and views (`NAV`), and the info page links.
  *
  * A new page goes into `NAV` with `ready: false`, then flips to `ready: true` once it is built.
  */
@@ -18,91 +18,249 @@ export const SITE = {
   /** The owner's portfolio, linked from their name in the footer. */
   portfolio: 'https://iamasiff.com',
   /** The version, shown beside the wordmark and in the footer. Keep in step with package.json. */
-  version: '0.1.0',
+  version: '0.2.0',
   /** Release stage, said in the footer and to screen readers. */
   stage: 'beta',
 } as const;
 
+/** The stroke icon a page shows in the sidebar and the phone's bottom bar (see components/v3/Icon). */
+export type IconName =
+  | 'chords'
+  | 'drums'
+  | 'bass'
+  | 'synths'
+  | 'play'
+  | 'arrange'
+  | 'sampling'
+  | 'mix'
+  | 'master'
+  | 'reference'
+  | 'devices'
+  | 'library'
+  | 'notes';
+
+/** One view of a page, shown as a tab in its PageHeader. */
+export interface PageView {
+  /** Goes in the URL as ?view=<id>. The first view is the default and has no ?view. */
+  id: string;
+  label: string;
+}
+
 export interface NavItem {
   href: string;
   label: string;
-  /** One line under the name in the menus. */
+  /** One line about the page: the landing page and the search's page list show it. */
   description?: string;
   /** False while the page is still being ported from the prototype. */
   ready: boolean;
 }
 
-export interface NavGroup {
-  /** Stable id, used for element ids. */
-  id: string;
-  label: string;
-  items: readonly NavItem[];
+/** A page in the app shell's sidebar. */
+export interface AppPage extends NavItem {
+  description: string;
+  icon: IconName;
+  /** Number key that jumps here, like selecting a track in Live. */
+  shortcut?: string;
+  /** Show the loop dock (chords, bass and kick of the current loop) under this page. */
+  dock: boolean;
+  /**
+   * The page's views, for its PageHeader tabs and `useView()`. They take effect once the page
+   * renders its own PageHeader; until then they are the plan for that page.
+   */
+  views: readonly PageView[];
 }
 
-/** A top-level entry in the main nav: a group of pages, or a direct link. */
-export type NavEntry = ({ kind: 'group' } & NavGroup) | ({ kind: 'link' } & NavItem);
+export interface NavGroup {
+  /** Stable id, used for element ids. */
+  id: 'write' | 'build' | 'finish' | 'keep';
+  label: string;
+  items: readonly AppPage[];
+}
 
-/** The main nav, grouped by the stage of a track. Home is the 1bar. wordmark. */
-export const NAV: readonly NavEntry[] = [
+/** View ids from their labels: "Kick and bass" → kick-and-bass. */
+const views = (...labels: string[]): PageView[] =>
+  labels.map((label) => ({
+    id: label
+      .toLowerCase()
+      .replace(/&/g, 'and')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, ''),
+    label,
+  }));
+
+/**
+ * Every app page, grouped by the stage of a track, as the sidebar shows them. The sidebar, the
+ * phone's bottom bar, the number-key shortcuts, the page headers, the search's page list, the landing
+ * page and the sitemap all read this, so a page added here appears everywhere.
+ */
+export const NAV: readonly NavGroup[] = [
   {
-    kind: 'group',
     id: 'write',
     label: 'Write',
     items: [
-      { href: '/chords', label: 'Chords', description: 'Keys, chords and loops', ready: true },
-      { href: '/drums', label: 'Drums', description: 'Beats, grid and rhythm', ready: true },
+      {
+        href: '/chords',
+        label: 'Chords',
+        description: 'Keys, chords and loops',
+        ready: true,
+        icon: 'chords',
+        shortcut: '1',
+        dock: true,
+        views: views('Finder', 'Loops', 'Builder', 'Circle', 'Melody', 'MIDI effects', 'Scales'),
+      },
+      {
+        href: '/drums',
+        label: 'Drums',
+        description: 'Beats, grid and rhythm',
+        ready: true,
+        icon: 'drums',
+        shortcut: '2',
+        dock: true,
+        views: views('Patterns', 'Grid basics', 'Build methods', 'Percussion'),
+      },
       {
         href: '/bass',
         label: 'Bass',
         description: 'Basslines that lock to the kick',
         ready: true,
+        icon: 'bass',
+        shortcut: '3',
+        dock: true,
+        views: views('Builder', 'Notes', 'Kick and bass', 'Sounds', 'Mix'),
       },
-      { href: '/synths', label: 'Synths', description: 'Sound design and presets', ready: true },
+      {
+        href: '/synths',
+        label: 'Synths',
+        description: 'Sound design and presets',
+        ready: true,
+        icon: 'synths',
+        shortcut: '4',
+        dock: true,
+        views: views(
+          'Playground',
+          'Waveforms',
+          'Roles',
+          'Live instruments',
+          'Synthesis',
+          'Frequency map',
+        ),
+      },
       {
         href: '/play',
         label: 'Play',
         description: 'Name the chord you play on a MIDI instrument',
         ready: true,
+        icon: 'play',
+        shortcut: '5',
+        dock: true,
+        views: views('Play', 'Takes', 'Into Live'),
       },
     ],
   },
   {
-    kind: 'group',
     id: 'build',
     label: 'Build',
     items: [
-      { href: '/arrange', label: 'Arrange', description: 'From loop to song', ready: true },
+      {
+        href: '/arrange',
+        label: 'Arrange',
+        description: 'From loop to song',
+        ready: true,
+        icon: 'arrange',
+        shortcut: '6',
+        dock: false,
+        views: views('Structure', 'Tension and drops', 'Automation', 'Call and response'),
+      },
       {
         href: '/sampling',
         label: 'Sampling & vocals',
         description: 'Simpler, chops and vocal takes',
         ready: true,
+        icon: 'sampling',
+        shortcut: '7',
+        dock: false,
+        views: views('Sampling', 'Acapella', 'Vocals', 'Robot vocals'),
       },
     ],
   },
   {
-    kind: 'group',
     id: 'finish',
     label: 'Finish',
     items: [
-      { href: '/mix', label: 'Mix', description: 'Faders, EQ and plugins', ready: true },
-      { href: '/master', label: 'Master', description: 'Loudness and export', ready: true },
+      {
+        href: '/mix',
+        label: 'Mix',
+        description: 'Faders, EQ and plugins',
+        ready: true,
+        icon: 'mix',
+        shortcut: '8',
+        dock: false,
+        views: views('Mixer', 'EQ by track', 'Plugins', 'Hardware'),
+      },
+      {
+        href: '/master',
+        label: 'Master',
+        description: 'Loudness and export',
+        ready: true,
+        icon: 'master',
+        shortcut: '9',
+        dock: false,
+        views: views('Chain', 'Loudness', 'Export', 'Checklist', 'Tips'),
+      },
       {
         href: '/reference',
         label: 'Reference',
         description: 'Analyse a track you love',
         ready: true,
+        icon: 'reference',
+        shortcut: '0',
+        dock: false,
+        views: views('Compare', 'Spectrum', 'Loudness', 'Sections'),
       },
     ],
   },
-  { kind: 'link', href: '/library', label: 'Library', ready: true },
-  { kind: 'link', href: '/notes', label: 'My notes', ready: true },
+  {
+    id: 'keep',
+    label: 'Keep',
+    items: [
+      {
+        href: '/devices',
+        label: 'Devices',
+        description: 'Every Live device, part by part',
+        ready: true,
+        icon: 'devices',
+        dock: false,
+        views: views('Overview', 'Modes and menus', 'Device map', 'Read more'),
+      },
+      {
+        href: '/library',
+        label: 'Library',
+        description: 'Live’s browser and sample sources',
+        ready: true,
+        icon: 'library',
+        dock: false,
+        views: views('Browser', 'Samples', 'Your folders'),
+      },
+      {
+        href: '/notes',
+        label: 'Notes',
+        description: 'Study notes on seven shelves',
+        ready: true,
+        icon: 'notes',
+        dock: false,
+        views: views('Shelves'),
+      },
+    ],
+  },
 ];
+
+/** Every app page in sidebar order. */
+export const NAV_ITEMS: readonly AppPage[] = NAV.flatMap((g) => g.items);
 
 /** Every page as a flat list, Home first. */
 export const ALL_PAGES: readonly NavItem[] = [
   { href: '/', label: 'Home', ready: true },
-  ...NAV.flatMap((entry): readonly NavItem[] => (entry.kind === 'group' ? entry.items : [entry])),
+  ...NAV_ITEMS,
 ];
 
 /** True when `href` is the current page, or a parent of it. */
@@ -112,64 +270,18 @@ export const isCurrent = (href: string, pathname: string) =>
 /** The page that `pathname` belongs to, if it is in the nav. */
 export const currentPage = (pathname: string) => ALL_PAGES.find((p) => isCurrent(p.href, pathname));
 
-export interface FooterColumn {
-  title: string;
-  links: readonly { label: string; href: string }[];
-}
+/** The app page for a pathname, nested routes included (/devices/analog → Devices). */
+export const navItemFor = (pathname: string): AppPage | undefined =>
+  NAV_ITEMS.find((i) => isCurrent(i.href, pathname));
 
-/** Footer link columns, as in the design. */
-export const FOOTER_COLUMNS: readonly FooterColumn[] = [
-  {
-    title: 'Tools',
-    links: [
-      { label: 'Chords and scales', href: '/chords' },
-      { label: 'Drum patterns', href: '/drums' },
-      { label: 'Basslines', href: '/bass' },
-      { label: 'Synth playground', href: '/synths' },
-      { label: 'Browser and samples', href: '/library' },
-      { label: 'Mix template', href: '/mix' },
-      { label: 'Reference track analyser', href: '/reference' },
-    ],
-  },
-  {
-    title: 'Guides',
-    links: [
-      { label: 'Track process', href: '/#process' },
-      { label: 'Arrangement', href: '/arrange' },
-      { label: 'Finishing and mastering', href: '/master' },
-      { label: 'Sampling and vocals', href: '/sampling' },
-      { label: 'My notes', href: '/notes' },
-    ],
-  },
-  {
-    title: 'Learn',
-    links: [
-      { label: 'Ableton Learning Music', href: 'https://learningmusic.ableton.com/' },
-      { label: 'Ableton Learning Synths', href: 'https://learningsynths.ableton.com/' },
-      { label: 'Video: synthesizers', href: 'https://youtu.be/c3udLCvoCC0' },
-      { label: 'Video: playing live', href: 'https://youtu.be/rLxm4n2rL7I' },
-    ],
-  },
-  {
-    title: 'About',
-    links: [
-      { label: 'About 1bar.', href: '/about' },
-      { label: 'Contact', href: '/contact' },
-      { label: 'Privacy policy', href: '/privacy' },
-      { label: 'Terms of use', href: '/terms' },
-    ],
-  },
-];
+/** The group a page sits in. */
+export const navGroupFor = (item: AppPage): NavGroup | undefined =>
+  NAV.find((g) => g.items.includes(item));
 
-/**
- * Pages that show the transport bar (tempo, key, scale, position): every page in the Write and
- * Build groups, where you make sound, plus the Mix page. Elsewhere the bar is hidden.
- */
-export const TRANSPORT_PAGES: readonly string[] = [
-  ...NAV.flatMap((entry) =>
-    entry.kind === 'group' && (entry.id === 'write' || entry.id === 'build')
-      ? entry.items.map((item) => item.href)
-      : [],
-  ),
-  '/mix',
+/** The info pages, linked from the site footer (and reachable through search and the 404 page). */
+export const INFO_LINKS: readonly { label: string; href: string }[] = [
+  { label: 'About', href: '/about' },
+  { label: 'Contact', href: '/contact' },
+  { label: 'Privacy', href: '/privacy' },
+  { label: 'Terms', href: '/terms' },
 ];

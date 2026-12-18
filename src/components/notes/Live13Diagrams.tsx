@@ -120,7 +120,7 @@ export function Live13Cards() {
                 ) : null}
                 <p className="m-0 mt-auto border-t border-line pt-2 text-[14px]">
                   <a
-                    href={`/notes#${f.note.id}`}
+                    href={`/notes/${f.note.id}`}
                     className="font-semibold text-ink underline decoration-faint underline-offset-2 hover:text-amber hover:decoration-amber"
                   >
                     {f.note.title}

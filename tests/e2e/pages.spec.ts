@@ -19,7 +19,16 @@ const ROUTES = [
   '/arrange',
   '/sampling',
   '/synths',
+  '/synths?view=waveforms',
+  '/synths?view=roles',
+  '/synths?view=live-instruments',
+  '/synths?view=synthesis',
+  '/synths?view=frequency-map',
   '/play',
+  '/play?view=takes',
+  '/play?view=into-live',
+  '/devices',
+  '/devices/analog',
   '/library',
   '/notes',
   '/about',
@@ -43,7 +52,7 @@ for (const route of ROUTES) {
   }
 }
 
-test('the transport changes key and tempo', async ({ page }) => {
+test('the control bar changes key and tempo', async ({ page }) => {
   await page.goto('/chords');
   await page.getByRole('button', { name: 'Next key' }).click();
   const key = page.getByRole('combobox', { name: 'Key' });
@@ -53,7 +62,9 @@ test('the transport changes key and tempo', async ({ page }) => {
   await page.getByRole('combobox', { name: 'Scale' }).selectOption({ label: 'Dorian' });
   await expect(page.getByRole('button', { name: /^i Em/ }).first()).toBeVisible();
   await page.getByRole('button', { name: 'Faster' }).click();
-  await expect(page.getByText('BPM')).toContainText('125');
+  await expect(page.getByRole('banner').getByRole('group', { name: 'Tempo' })).toContainText(
+    '125.00',
+  );
 });
 
 test('picking a chord updates the piano-roll notes', async ({ page }) => {

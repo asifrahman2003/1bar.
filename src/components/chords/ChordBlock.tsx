@@ -17,11 +17,11 @@ interface ChordBlockProps {
 export function ChordBlock({ roman, name, lit = false, className = '' }: ChordBlockProps) {
   return (
     <span
-      className={`flex flex-col gap-0.5 rounded-[3px] px-2.5 py-2 text-bg transition-colors duration-100 ${className}`}
+      className={`flex min-w-0 flex-col gap-0.5 rounded-[3px] px-2.5 py-1.5 text-on-amber transition-colors duration-100 ${className}`}
       style={{ background: lit ? '#FFFFFF' : 'var(--color-orange)' }}
     >
-      <span className="font-mono text-[12px] font-medium">{roman}</span>
-      <span className="font-display text-[18px] leading-tight font-semibold tracking-[-0.01em]">
+      <span className="font-mono text-[11px] font-medium whitespace-nowrap">{roman}</span>
+      <span className="text-[16px] leading-tight font-semibold tracking-[-0.01em] whitespace-nowrap">
         {name}
       </span>
     </span>

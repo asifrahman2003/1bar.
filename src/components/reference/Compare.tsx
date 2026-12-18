@@ -1,15 +1,17 @@
 /**
  * @file src/components/reference/Compare.tsx
  * @author Asifur Rahman
- * @description The comparison step of the Reference page: band-by-band differences between the
- * reference and your bounce, and plain rules for what to change in Live. Exports Compare.
+ * @description The Compare view of the Reference page: band-by-band differences between the
+ * reference and your bounce, and plain rules for what to change in Live, as v3 Panels. Exports
+ * Compare, and EmptyPanel for a view with nothing analysed yet.
  */
 'use client';
 
 import { COMPARE_INTRO, ruleText } from '@/content/reference';
 import { FREQ_BANDS } from '@/content/synths';
 import { CLOSE_DB, compare, isClose, type CompareSide } from '@/lib/analysis/compare';
-import { Panel } from '@/components/ui/Panel';
+import type { ReactNode } from 'react';
+import { Panel } from '@/components/v3';
 import { signed } from './format';
 import { useReference, type Slot } from './store';
 
@@ -30,6 +32,25 @@ function side(slot: Slot): CompareSide | null {
   };
 }
 
+/** A view's panel before anything is analysed: the message centred in a dashed well. */
+export function EmptyPanel({
+  title,
+  color,
+  children,
+}: {
+  title: string;
+  color?: string;
+  children: ReactNode;
+}) {
+  return (
+    <Panel title={title} color={color} grow>
+      <div className="flex min-h-[160px] flex-1 flex-col items-center justify-center gap-1.5 rounded border border-dashed border-line-strong bg-well p-6 text-center text-[14px] text-balance text-dim">
+        {children}
+      </div>
+    </Panel>
+  );
+}
+
 /** Band-by-band differences and plain rules, once both tracks are analysed. */
 export function Compare() {
   const refSlot = useReference((s) => s.slots.reference);
@@ -39,9 +60,10 @@ export function Compare() {
 
   if (!ref || !bounce) {
     return (
-      <div className="rounded-[4px] border border-dashed border-line bg-inset p-6 text-center text-dim">
-        {COMPARE_INTRO.empty}
-      </div>
+      <EmptyPanel title={COMPARE_INTRO.title} color="var(--color-amber)">
+        <p className="font-medium text-ink">{COMPARE_INTRO.empty}</p>
+        <p className="text-[13px] text-faint">{COMPARE_INTRO.emptyNext}</p>
+      </EmptyPanel>
     );
   }
 
@@ -54,14 +76,15 @@ export function Compare() {
   }).join(', ')}.`;
 
   return (
-    <div className="grid items-start gap-2 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+    <>
       <Panel
         title={COMPARE_INTRO.bandsTitle}
         color="var(--color-amber)"
         meta={`±${SCALE} dB`}
-        bodyClassName="flex flex-col gap-3 p-4 sm:p-5"
+        className="flex-none"
+        scroll={false}
       >
-        <p className="text-[13px] text-dim">{COMPARE_INTRO.bandsNote}</p>
+        <p className="text-[13px] text-pretty text-faint">{COMPARE_INTRO.bandsNote}</p>
         <div role="img" aria-label={label} className="flex flex-col gap-1.5">
           {FREQ_BANDS.map((b, i) => {
             const d = bandDiffs[i] ?? 0;
@@ -72,7 +95,7 @@ export function Compare() {
                 key={b.name}
                 className="grid grid-cols-[96px_minmax(0,1fr)_64px] items-center gap-2"
               >
-                <span className="flex items-center gap-1.5 text-[13px] font-semibold">
+                <span className="flex items-center gap-1.5 text-[13px] font-semibold whitespace-nowrap text-ink">
                   <span
                     aria-hidden="true"
                     className="size-2.5 flex-none rounded-[2px]"
@@ -92,14 +115,14 @@ export function Compare() {
                   />
                 </span>
                 <span
-                  className={`text-right font-mono text-[12px] ${close ? 'text-dim' : 'font-bold'}`}
+                  className={`text-right font-mono text-[12px] whitespace-nowrap ${close ? 'text-faint' : 'font-semibold text-ink'}`}
                 >
                   {close ? COMPARE_INTRO.close : `${signed(d, 1, true)} dB`}
                 </span>
               </div>
             );
           })}
-          <div className="grid grid-cols-[96px_minmax(0,1fr)_64px] gap-2 font-mono text-[11px] text-dim">
+          <div className="grid grid-cols-[96px_minmax(0,1fr)_64px] gap-2 font-mono text-[11px] text-faint">
             <span />
             <span className="flex justify-between">
               <span>−{SCALE}</span>
@@ -111,25 +134,26 @@ export function Compare() {
         </div>
       </Panel>
 
-      <Panel title={COMPARE_INTRO.rulesTitle} color="var(--color-amber)" bodyClassName="p-0">
+      <Panel title={COMPARE_INTRO.rulesTitle} color="var(--color-amber)" grow padded={false}>
         <ul className="flex flex-col">
           {ordered.map((t) => (
             <li
               key={t.text}
-              className="flex gap-3 border-t border-line px-4 py-3 first:border-t-0 sm:px-5"
+              className="flex gap-3 border-t border-line px-3.5 py-2.5 first:border-t-0"
             >
               <span
                 aria-hidden="true"
                 className={`mt-[7px] size-2 flex-none rounded-full ${t.close ? 'bg-green' : 'bg-amber'}`}
               />
               <div className="flex min-w-0 flex-col gap-1">
-                <p className={t.close ? 'text-dim' : 'font-medium'}>{t.text}</p>
+                <p
+                  className={`text-[13.5px] text-pretty ${t.close ? 'text-faint' : 'font-medium text-ink'}`}
+                >
+                  {t.text}
+                </p>
                 {t.move ? (
-                  <p className="text-[14px] text-dim">
-                    <span className="font-mono text-[11px] uppercase tracking-wide text-amber">
-                      In Live
-                    </span>{' '}
-                    {t.move}
+                  <p className="text-[13.5px] text-pretty text-dim">
+                    <span className="v3-label mr-1 text-amber-text">In Live</span> {t.move}
                   </p>
                 ) : null}
               </div>
@@ -137,6 +161,6 @@ export function Compare() {
           ))}
         </ul>
       </Panel>
-    </div>
+    </>
   );
 }

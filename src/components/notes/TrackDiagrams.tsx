@@ -40,7 +40,8 @@ export function BeatGridDiagram() {
       layout="one"
       label="One bar of sixteen steps. The kick is on every beat: steps 1, 5, 9 and 13. The snare is on beats 2 and 4: steps 5 and 13. Closed hats are on every eighth note, and the last one, on step 15, is swapped for an open hat."
     >
-      <div className="grid grid-cols-[auto_repeat(16,minmax(0,1fr))] items-center gap-x-[3px] gap-y-1">
+      {/* Square steps, like Live's step sequencer: the grid stops growing, not the steps. */}
+      <div className="grid w-full max-w-[680px] grid-cols-[auto_repeat(16,minmax(0,1fr))] items-center gap-[3px]">
         <span />
         {BAR_RULER.map((b) => (
           <Tiny key={b} className="col-span-4">
@@ -58,7 +59,7 @@ export function BeatGridDiagram() {
             {Array.from({ length: 16 }, (_, i) => (
               <span
                 key={i}
-                className="h-6 rounded-[2px]"
+                className="aspect-square rounded-[2px]"
                 style={{
                   background: (row.steps as readonly number[]).includes(i)
                     ? row.color

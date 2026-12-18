@@ -33,7 +33,7 @@ function noiseBuffer(ac: BaseAudioContext): AudioBuffer {
 
 /**
  * The recipe for each drum voice: times in seconds, frequencies in hertz. The voices below are
- * built from these, and the "what each drum is made of" drawing in My notes reads them too, so
+ * built from these, and the "what each drum is made of" drawing in Notes reads them too, so
  * the picture always matches the sound.
  */
 export const DRUM_RECIPES = {

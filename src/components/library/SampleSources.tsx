@@ -1,13 +1,14 @@
 /**
  * @file src/components/library/SampleSources.tsx
  * @author Asifur Rahman
- * @description Sample-source link cards for the Library page, filterable by how you pay for them.
- * Exports SampleSources.
+ * @description The Samples view of the Library page: SourceFilters (how you pay, for the browser
+ * column) and SourceGrid (the sample sources as link tiles that always form full rows), plus
+ * useSourceFilter, the shared filter state.
  */
 'use client';
 
 import { useState, type CSSProperties } from 'react';
-import { OptionButton } from '@/components/ui/OptionButton';
+import { ListRow, Panel, evenColumns } from '@/components/v3';
 import {
   LIBRARY_COPY,
   SAMPLE_SOURCES,
@@ -16,57 +17,114 @@ import {
   type SourceKind,
 } from '@/content/library';
 
-type Filter = 'all' | SourceKind;
+export type SourceFilter = 'all' | SourceKind;
 
-/** Sample sources as link cards, filtered by how you pay for them. */
-export function SampleSources() {
-  const [filter, setFilter] = useState<Filter>('all');
-  const shown = SAMPLE_SOURCES.filter((s) => filter === 'all' || s.kind === filter);
+const COPY = LIBRARY_COPY.samples;
 
+const count = (f: SourceFilter) =>
+  f === 'all' ? SAMPLE_SOURCES.length : SAMPLE_SOURCES.filter((s) => s.kind === f).length;
+
+/** The picked filter, shared by the filter list and the grid. */
+export function useSourceFilter() {
+  return useState<SourceFilter>('all');
+}
+
+/** How you pay for a source: All, Subscription, Buy packs, Free, Cleared songs. */
+export function SourceFilters({
+  value,
+  onChange,
+}: {
+  value: SourceFilter;
+  onChange: (f: SourceFilter) => void;
+}) {
   return (
-    <div className="flex flex-col gap-7">
-      <div role="group" aria-label="Filter sources" className="flex flex-wrap gap-1">
+    <Panel title={COPY.filterTitle} className="flex-none" padded={false} scroll={false}>
+      <div role="group" aria-label={COPY.filterAria} className="flex flex-col">
         {SOURCE_FILTERS.map((f) => (
-          <OptionButton key={f} on={filter === f} onClick={() => setFilter(f)}>
-            <span className="font-semibold">
-              {f === 'all' ? LIBRARY_COPY.samples.allLabel : SOURCE_KINDS[f].label}
-            </span>
-          </OptionButton>
+          <ListRow
+            key={f}
+            selected={value === f}
+            onSelect={() => onChange(f)}
+            title={
+              <span className="flex items-center gap-2 whitespace-nowrap">
+                <span
+                  aria-hidden="true"
+                  className="size-2 flex-none rounded-[2px]"
+                  style={{
+                    background: f === 'all' ? 'var(--color-faint)' : SOURCE_KINDS[f].color,
+                  }}
+                />
+                {f === 'all' ? COPY.allLabel : SOURCE_KINDS[f].label}
+              </span>
+            }
+            trailing={<span aria-hidden="true">{count(f)}</span>}
+          />
         ))}
       </div>
+    </Panel>
+  );
+}
+
+/** The sources for the filter, as link tiles in full rows: 2 across, then up to 3. */
+export function SourceGrid({ filter }: { filter: SourceFilter }) {
+  const shown = SAMPLE_SOURCES.filter((s) => filter === 'all' || s.kind === filter);
+  const cols = {
+    '--cols-2': evenColumns(shown.length, 2),
+    '--cols-3': evenColumns(shown.length, 3),
+  } as CSSProperties;
+
+  return (
+    <Panel
+      title={COPY.title}
+      color="var(--color-yellow)"
+      meta={`${shown.length} ${shown.length === 1 ? 'source' : 'sources'}`}
+      grow
+    >
+      <p className="text-[13.5px] text-pretty text-dim">{COPY.intro}</p>
       <p className="sr-only" aria-live="polite">
         {shown.length} {shown.length === 1 ? 'source' : 'sources'}
       </p>
-
-      <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(340px,100%),1fr))] gap-2">
-        {shown.map((s) => {
-          const kind = SOURCE_KINDS[s.kind];
-          return (
-            <li key={s.name} className="flex min-w-0">
-              <a
-                href={s.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex w-full min-w-0 flex-col overflow-hidden rounded-[4px] border border-line bg-panel text-ink transition-[border-color,transform] duration-150 hover:border-faint active:scale-[0.99]"
-                style={{ '--kind': kind.color } as CSSProperties}
-              >
-                <span className="flex items-center justify-between gap-2 bg-(--kind) px-3 py-1.5 font-mono text-[12px] font-bold text-bg">
-                  <span className="uppercase">{kind.label}</span>
-                  <span className="min-w-0 font-medium [overflow-wrap:anywhere]">{s.host}</span>
-                </span>
-                <span className="flex flex-col gap-1.5 px-4 pt-3.5 pb-[18px]">
-                  <span className="font-display text-[22px] font-medium tracking-[-0.01em]">
-                    {s.name}
+      <div className="@container">
+        <ul
+          aria-label={COPY.listAria}
+          style={cols}
+          className="grid grid-cols-1 gap-2 @min-[520px]:grid-cols-[repeat(var(--cols-2),minmax(0,1fr))] @min-[820px]:grid-cols-[repeat(var(--cols-3),minmax(0,1fr))]"
+        >
+          {shown.map((s) => {
+            const kind = SOURCE_KINDS[s.kind];
+            return (
+              <li key={s.name} className="flex min-w-0">
+                <a
+                  href={s.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex w-full min-w-0 flex-col gap-1.5 rounded border border-line bg-inset/60 px-3.5 py-3 transition-colors hover:border-line-strong hover:bg-inset"
+                >
+                  <span className="flex items-center gap-2">
+                    <span
+                      className="rounded-[3px] border px-1.5 text-[10.5px] leading-4 font-semibold whitespace-nowrap"
+                      style={{ color: kind.color, borderColor: kind.color }}
+                    >
+                      {kind.label}
+                    </span>
+                    <span className="ml-auto min-w-0 truncate font-mono text-[11px] text-faint">
+                      {s.host}
+                    </span>
                   </span>
-                  <span className="text-[15px]">{s.what}</span>
-                  <span className="text-[14px] text-dim">{s.note}</span>
+                  <span className="text-[15px] font-semibold text-balance text-ink">{s.name}</span>
+                  <span className="text-[13.5px] leading-relaxed text-pretty text-dim">
+                    {s.what}
+                  </span>
+                  <span className="text-[12.5px] leading-relaxed text-pretty text-faint">
+                    {s.note}
+                  </span>
                   <span className="sr-only">(opens in a new tab)</span>
-                </span>
-              </a>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </Panel>
   );
 }

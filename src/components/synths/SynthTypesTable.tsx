@@ -9,7 +9,7 @@ import { SYNTH_TYPES } from '@/content/synths';
 import { WithSuiteTags } from '@/components/ui/SuiteTag';
 import { SynthTypeArt } from './SynthTypeArt';
 
-const HEAD = 'px-4 py-3 font-normal';
+const HEAD = 'v3-label px-3.5 py-2 font-semibold';
 
 /**
  * Subtractive, additive, FM, wavetable and sampling, each with a small drawing of the idea.
@@ -18,41 +18,53 @@ const HEAD = 'px-4 py-3 font-normal';
 export function SynthTypesTable() {
   return (
     <>
-      <div className="hidden overflow-hidden rounded-[4px] border border-line bg-panel md:block">
+      {/* Rows are as tall as their content; spare panel height stays below the table. */}
+      <div className="hidden overflow-hidden rounded border border-line md:block">
         <table className="w-full table-fixed border-collapse text-left">
           <caption className="sr-only">Five kinds of synth</caption>
           <colgroup>
-            <col className="w-[19.6%]" />
-            <col className="w-[31.4%]" />
-            <col className="w-[25.5%]" />
-            <col className="w-[23.5%]" />
+            <col className="w-[27%]" />
+            <col className="w-[29%]" />
+            <col className="w-[23%]" />
+            <col className="w-[21%]" />
           </colgroup>
           <thead>
-            <tr className="font-mono text-[12px] tracking-[0.1em] text-dim">
+            <tr className="h-[34px] bg-head">
               <th scope="col" className={HEAD}>
-                TYPE
+                Type
               </th>
               <th scope="col" className={HEAD}>
-                HOW IT WORKS
+                How it works
               </th>
               <th scope="col" className={HEAD}>
-                GOOD FOR
+                Good for
               </th>
               <th scope="col" className={HEAD}>
-                IN LIVE
+                In Live
               </th>
             </tr>
           </thead>
           <tbody>
             {SYNTH_TYPES.map((t) => (
               <tr key={t.type} className="border-t border-line align-top">
-                <th scope="row" className="px-4 py-3.5 text-[16px] font-semibold">
-                  {t.type}
-                  <SynthTypeArt type={t.type} className="mt-2.5" />
+                <th
+                  scope="row"
+                  className="px-3.5 py-2.5 text-[14px] leading-snug font-semibold whitespace-nowrap text-ink"
+                >
+                  {/* The drawing sits beside the name, so each row is only as tall as it. The name
+                      keeps to the top, level with the first line of the other cells. */}
+                  <span className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+                    {t.type}
+                    <SynthTypeArt type={t.type} className="w-[150px] flex-none" />
+                  </span>
                 </th>
-                <td className="px-4 py-3.5 text-[14px] text-dim">{t.how}</td>
-                <td className="px-4 py-3.5 text-[14px]">{t.good}</td>
-                <td className="px-4 py-3.5 font-mono text-[13px] text-amber">
+                <td className="px-3.5 py-2.5 text-[13.5px] leading-snug text-pretty text-dim">
+                  {t.how}
+                </td>
+                <td className="px-3.5 py-2.5 text-[13.5px] leading-snug text-pretty text-ink">
+                  {t.good}
+                </td>
+                <td className="px-3.5 py-2.5 text-[13.5px] leading-snug text-pretty text-ink">
                   <WithSuiteTags text={t.live} />
                 </td>
               </tr>
@@ -65,19 +77,19 @@ export function SynthTypesTable() {
         {SYNTH_TYPES.map((t) => (
           <li
             key={t.type}
-            className="flex flex-col gap-2.5 rounded-[4px] border border-line bg-panel p-4"
+            className="flex flex-col gap-2.5 rounded border border-line bg-inset/60 p-3.5"
           >
-            <h3 className="font-sans text-[17px] font-semibold tracking-normal">{t.type}</h3>
+            <h3 className="text-[15px] font-semibold tracking-normal text-ink">{t.type}</h3>
             <SynthTypeArt type={t.type} />
-            <p className="text-[14px] text-dim">{t.how}</p>
+            <p className="text-[13.5px] leading-snug text-dim">{t.how}</p>
             <dl className="flex flex-col gap-2.5">
               <div className="flex flex-col gap-1">
-                <dt className="label text-[11px]">Good for</dt>
-                <dd className="text-[14px]">{t.good}</dd>
+                <dt className="v3-label">Good for</dt>
+                <dd className="text-[13.5px] text-ink">{t.good}</dd>
               </div>
               <div className="flex flex-col gap-1">
-                <dt className="label text-[11px]">In Live</dt>
-                <dd className="font-mono text-[13px] text-amber">
+                <dt className="v3-label">In Live</dt>
+                <dd className="text-[13.5px] text-ink">
                   <WithSuiteTags text={t.live} />
                 </dd>
               </div>

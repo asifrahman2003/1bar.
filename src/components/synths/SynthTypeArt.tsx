@@ -221,7 +221,14 @@ const ART: Readonly<Record<string, ReactNode>> = {
 };
 
 /** The drawing for one kind of synthesis, or nothing for a kind it does not know. */
-export function SynthTypeArt({ type, className = '' }: { type: string; className?: string }) {
+export function SynthTypeArt({
+  type,
+  className = 'w-full max-w-[200px]',
+}: {
+  type: string;
+  /** Sizes the drawing; it keeps its 180 × 64 shape. */
+  className?: string;
+}) {
   const art = ART[type];
   if (!art) return null;
   return (
@@ -229,7 +236,7 @@ export function SynthTypeArt({ type, className = '' }: { type: string; className
       viewBox="0 0 180 64"
       aria-hidden="true"
       data-synth-art={type}
-      className={`h-auto w-full max-w-[200px] ${className}`}
+      className={`h-auto ${className}`}
     >
       {art}
     </svg>

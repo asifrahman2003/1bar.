@@ -3,12 +3,11 @@
  * @author Asifur Rahman
  * @description The snare roll example on the Arrange page: four bars of hits that double in speed
  * each bar, the kick underneath, the gap before the drop, and a button that plays exactly what is
- * drawn.
+ * drawn. It renders a panel body; the page's Panel gives it its title.
  */
 'use client';
 
 import { useEffect, useRef, useSyncExternalStore } from 'react';
-import { Panel } from '@/components/ui/Panel';
 import { BUILD_BARS, snareRoll } from '@/audio/buildDemo';
 import {
   ROLL_BARS,
@@ -20,6 +19,9 @@ import {
   toggleSnareRoll,
 } from '@/audio/snareRollDemo';
 import { SNARE_ROLL as COPY } from '@/content/arrange';
+import { GuideSteps, Label } from '@/components/v3';
+import { TileGrid } from '@/components/v3/TileGrid';
+import { HearButton, Highlight, guideSteps } from './Cards';
 
 const HITS = snareRoll();
 const KICKS = rollKicks();
@@ -67,31 +69,26 @@ export function SnareRoll() {
   const lastHit = Math.max(...HITS.map((h) => h.at));
 
   return (
-    <Panel
-      title={COPY.title}
-      color="var(--color-pink)"
-      meta={COPY.meta}
-      bodyClassName="flex flex-col gap-4 p-4 sm:p-5"
-    >
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <p className="m-0 max-w-[70ch] text-[16px]">
-          {COPY.body} <span className="hl">{COPY.highlight}</span>
-        </p>
-        <button
-          type="button"
-          aria-pressed={playing}
+    <>
+      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+        <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-1.5">
+          <p className="text-[14px] leading-relaxed text-pretty text-dim">{COPY.body}</p>
+          <Highlight>{COPY.highlight}</Highlight>
+        </div>
+        <HearButton
+          primary
+          playing={playing}
           onClick={toggleSnareRoll}
-          className="opt ml-auto h-11 border-amber bg-transparent px-4 text-[14px] font-semibold text-amber hover:border-amber"
-        >
-          {playing ? COPY.stop : COPY.play}
-        </button>
+          play={COPY.play}
+          stop={COPY.stop}
+        />
       </div>
 
       <div className="flex flex-col gap-1">
         <div
           role="img"
           aria-label={`A snare roll over four bars. ${COPY.bars.map((b, i) => `${b.name}, ${b.grid}: ${counts[i]} hits.`).join(' ')} The hits get louder and, in the last bar, higher in pitch. The roll stops just before the drop, leaving a short gap. A kick plays on every beat of the first three bars and again on the drop.`}
-          className="relative h-[96px] overflow-hidden rounded-[3px] bg-well"
+          className="relative h-[96px] overflow-hidden rounded border border-line bg-well"
         >
           {/* Bar lines, and the drop. */}
           {Array.from({ length: BUILD_BARS }, (_, b) => (
@@ -130,25 +127,30 @@ export function SnareRoll() {
               {b.name}
             </span>
           ))}
-          <span className="absolute right-0 text-amber">{COPY.drop}</span>
+          <span className="absolute right-0 text-amber-text">{COPY.drop}</span>
         </div>
       </div>
 
-      <ol className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(200px,100%),1fr))] gap-2 p-0">
+      <TileGrid as="ol" count={COPY.bars.length} max={4}>
         {COPY.bars.map((b, i) => (
-          <li key={b.name} className="flex flex-col gap-0.5 rounded-[3px] bg-inset p-3">
+          <li
+            key={b.name}
+            className="flex flex-col gap-1 rounded border border-line bg-inset/60 px-3 py-2.5"
+          >
             <span className="flex items-baseline justify-between gap-2">
-              <span className="text-[14px] font-semibold">{b.name}</span>
-              <span className="font-mono text-[11px] text-pink uppercase">{b.grid}</span>
+              <span className="text-[13.5px] font-semibold whitespace-nowrap text-ink">
+                {b.name}
+              </span>
+              <span className="font-mono text-[11px] whitespace-nowrap text-pink">{b.grid}</span>
             </span>
-            <span className="text-[14px] text-dim">
+            <span className="text-[13.5px] leading-relaxed text-pretty text-dim">
               {b.text} <span className="sr-only">{counts[i]} hits.</span>
             </span>
           </li>
         ))}
-      </ol>
+      </TileGrid>
 
-      <ul className="m-0 flex list-none flex-wrap gap-x-[18px] gap-y-1.5 p-0 text-[13px] text-dim">
+      <ul className="flex flex-wrap gap-x-[18px] gap-y-1.5 text-[12.5px] text-dim">
         <li className="flex items-center gap-1.5">
           <span aria-hidden="true" className="h-3.5 w-[3px] rounded-[1px] bg-pink" />
           {COPY.legend.snare}
@@ -163,13 +165,10 @@ export function SnareRoll() {
         </li>
       </ul>
 
-      <ol className="m-0 flex list-none flex-col gap-1.5 border-t border-line p-0 pt-4">
-        {COPY.inLive.map((s) => (
-          <li key={s.lead} className="text-[15px] text-dim">
-            <strong className="font-semibold text-ink">{s.lead}</strong> {s.body}
-          </li>
-        ))}
-      </ol>
-    </Panel>
+      <div className="flex flex-col gap-1">
+        <Label>In Live</Label>
+        <GuideSteps steps={guideSteps(COPY.inLive)} />
+      </div>
+    </>
   );
 }

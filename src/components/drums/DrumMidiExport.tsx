@@ -1,11 +1,12 @@
 /**
  * @file src/components/drums/DrumMidiExport.tsx
  * @author Asifur Rahman
- * @description The "Download .mid" button for the drum machine. It writes every bar of the current
+ * @description The ".mid" button in the Sequencer's title bar. It writes every bar of the current
  * beat on MIDI channel 10, mapped to a Drum Rack's default pads.
  */
 'use client';
 
+import { Button } from '@/components/v3';
 import { DRUM_PATTERNS } from '@/content/drumPatterns';
 import { barsTag, downloadMidi, drumHitNotes, encodeMidi } from '@/lib/midi';
 import { useDrums } from '@/store/drums';
@@ -30,13 +31,16 @@ export function DrumMidiExport() {
   };
 
   return (
-    <button
-      type="button"
-      className="opt opt-ghost"
+    <Button
+      size="sm"
+      variant="ghost"
+      icon="download"
+      className="!h-6"
+      aria-label="Download .mid"
       onClick={download}
       title="The whole loop, straight (no swing). Drop it on a Drum Rack: kick C1, perc C#1, snare D1, clap D#1, closed hat F#1, shaker G#1, open hat A#1. Add swing in Live with a groove."
     >
-      Download .mid
-    </button>
+      .mid
+    </Button>
   );
 }

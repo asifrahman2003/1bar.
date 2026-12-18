@@ -4,12 +4,12 @@
  * @description The playable four-bar build-up and drop on the Arrange page, drawn as lanes (kick,
  * snare roll, filter and other curves, bass and hook). Playback lives in src/audio/buildDemo.ts;
  * the overlay that tracks it is CSS animation driven by custom properties, so React does not re-
- * render per frame.
+ * render per frame. A v3 Panel with the play button as its one primary action.
  */
 'use client';
 
 import { useEffect, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
-import { Panel } from '@/components/ui/Panel';
+import { Panel } from '@/components/v3';
 import { BUILD_CURVES, BUILD_DEMO } from '@/content/arrange';
 import {
   BUILD_BARS,
@@ -23,6 +23,7 @@ import {
   toggleBuildDemo,
 } from '@/audio/buildDemo';
 import styles from './arrange.module.css';
+import { HearButton } from './Cards';
 
 // Computed once at module load: the demo's hits and timing never change.
 const HITS = buildHits();
@@ -39,7 +40,7 @@ function LaneLabel({ name, color }: { name: string; color: string }) {
         {name}
       </span>
       <div
-        className="hidden h-[26px] w-[92px] flex-none items-center rounded-[3px] px-2 text-[12px] font-semibold text-bg md:flex"
+        className="hidden h-[26px] w-[92px] flex-none items-center rounded-[3px] px-2 text-[12px] font-semibold whitespace-nowrap text-on-amber md:flex"
         style={{ background: color }}
       >
         {name}
@@ -52,7 +53,7 @@ function Lane({ name, color, children }: { name: string; color: string; children
   return (
     <div className="flex flex-col gap-0.5 md:flex-row md:items-center md:gap-2.5">
       <LaneLabel name={name} color={color} />
-      <div className="relative h-[26px] min-w-0 overflow-hidden rounded-[3px] bg-inset md:flex-1">
+      <div className="relative h-[26px] min-w-0 overflow-hidden rounded-[3px] bg-well md:flex-1">
         {children}
       </div>
     </div>
@@ -60,7 +61,7 @@ function Lane({ name, color, children }: { name: string; color: string; children
 }
 
 /** The playable four-bar build and drop, with a lane per thing that changes. */
-export function BuildDemo() {
+export function BuildDemo({ className }: { className?: string }) {
   const { playing, bar, run, leadIn } = useSyncExternalStore(
     subscribeBuildDemo,
     getBuildDemoState,
@@ -83,35 +84,29 @@ export function BuildDemo() {
       title={BUILD_DEMO.title}
       color="var(--color-blue)"
       meta={BUILD_DEMO.meta}
-      bodyClassName="flex flex-col gap-4 p-4 md:p-5"
+      className={className}
+      scroll={false}
     >
-      {/* Phones: a full-width play button under the text. Desktop: the button sits right of it. */}
-      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between md:gap-6">
-        <p className="text-[15px] text-dim md:max-w-[56ch]">{BUILD_DEMO.text}</p>
-        <div className="flex items-center gap-3 md:flex-none">
-          <button
-            type="button"
-            className="btn-primary justify-center max-md:flex-1"
-            aria-pressed={playing}
-            onClick={toggleBuildDemo}
-          >
-            <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12">
-              {playing ? (
-                <rect x="2" y="2" width="8" height="8" fill="currentColor" />
-              ) : (
-                <path d="M3 1.5v9l7.5-4.5z" fill="currentColor" />
-              )}
-            </svg>
-            {playing ? BUILD_DEMO.stop : BUILD_DEMO.play}
-          </button>
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <p className="min-w-0 flex-[1_1_320px] text-[14px] leading-relaxed text-pretty text-dim">
+          {BUILD_DEMO.text}
+        </p>
+        <div className="flex items-center gap-3">
           {status ? (
             <span
               aria-live="polite"
-              className="font-mono text-[13px] whitespace-nowrap text-dim md:order-first"
+              className="font-mono text-[12px] whitespace-nowrap text-dim tabular-nums"
             >
               {status}
             </span>
           ) : null}
+          <HearButton
+            primary
+            playing={playing}
+            onClick={toggleBuildDemo}
+            play={BUILD_DEMO.play}
+            stop={BUILD_DEMO.stop}
+          />
         </div>
       </div>
 
@@ -126,7 +121,7 @@ export function BuildDemo() {
                 return (
                   <span
                     key={c}
-                    className={`${drop ? 'font-bold text-amber' : now ? 'text-ink' : 'text-dim'} ${now ? 'underline decoration-2 underline-offset-4' : ''}`}
+                    className={`${drop ? 'font-semibold text-amber-text' : now ? 'text-ink' : 'text-faint'} ${now ? 'underline decoration-2 underline-offset-4' : ''}`}
                   >
                     {c}
                   </span>

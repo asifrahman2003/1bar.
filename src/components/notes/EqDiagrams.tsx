@@ -4,8 +4,9 @@
  * @description Drawings for the "EQ in depth" note. Every curve is computed from the biquad filters
  * in `src/theory/eq.ts`, so a band drawn at 300 Hz, −4 dB, Q 1.4 is what that setting does.
  *
- * The displays are HTML with a stretched SVG inside: the curves scale with the box, while the
- * axis labels and the band dots stay at the site's own text sizes at 375px and at 1440px.
+ * The fixed drawings are here and render on the server. The two displays you can switch bands
+ * in (reading a display, the worked settings) are client components in `eq/EqExplorer`; this file
+ * hands them their data. The display itself, shared by both, is `eq/plot`.
  */
 
 import type { ReactNode } from 'react';
@@ -13,6 +14,7 @@ import {
   BAND_GUIDE,
   COLLISIONS,
   DISPLAY_EXAMPLE,
+  DISPLAY_MARKS,
   EQ_EIGHT_PARTS,
   EQ_EXAMPLES,
   EQ_EIGHT_DEFAULT,
@@ -27,386 +29,56 @@ import {
   formatDb,
   formatHz,
   shortHz,
-  type EqExample,
-  type ExampleBand,
 } from '@/content/eq';
 import {
   FLAT_Q,
   bandDb,
   bellWidthOctaves,
   eqDb,
-  hasGain,
-  logFrequencies,
   spectrumDb,
   type EqBand,
   type EqType,
   type SpectrumModel,
 } from '@/theory/eq';
+import { EqDisplayExplorer, EqExamplesExplorer } from './eq/EqExplorer';
+import {
+  Badge,
+  Dot,
+  EQ_RANGE,
+  HzAxis,
+  MAJOR_HZ,
+  Plot,
+  TICKS_FULL,
+  TypeGlyph,
+  VB,
+  curvePath,
+  pct,
+  spectrumPath,
+  thin,
+  xOf,
+  type DbRange,
+} from './eq/plot';
+import { spokenDb, spokenHz } from './eq/words';
 import { Caption, Figure, Name, Tiny, logHz } from './figureKit';
-
-/* ------------------------------------------------------------------ words */
-
-const spokenHz = (hz: number) =>
-  hz >= 1000 ? `${+(hz / 1000).toFixed(2)} kilohertz` : `${hz} hertz`;
-const spokenDb = (db: number) => `${db < 0 ? 'minus' : 'plus'} ${Math.abs(db)} dB`;
-const SPOKEN_TYPE: Record<EqType, string> = {
-  lowcut48: 'low cut, 48 dB per octave',
-  lowcut12: 'low cut, 12 dB per octave',
-  lowshelf: 'low shelf',
-  bell: 'bell',
-  notch: 'notch',
-  highshelf: 'high shelf',
-  highcut12: 'high cut, 12 dB per octave',
-  highcut48: 'high cut, 48 dB per octave',
-};
-const qOf = (band: EqBand) => band.q ?? FLAT_Q;
-const spokenBand = (band: ExampleBand, i: number) =>
-  `Band ${i + 1}: ${SPOKEN_TYPE[band.type]}, at ${spokenHz(band.freq)}${
-    hasGain(band.type) ? `, ${spokenDb(band.gain ?? 0)}` : ''
-  }, Q ${qOf(band)}: ${band.job}`;
-
-/* ------------------------------------------------------------------ the plot */
-
-/** The SVG's own units. It is stretched to its box, so only the proportions matter. */
-const VB = { w: 1000, h: 400 } as const;
-// 261 frequencies spaced evenly on the log axis, one per drawn point of every curve.
-const FREQS = logFrequencies(260);
-const xOf = (f: number) => logHz(f) * VB.w;
-const pct = (f: number) => `${(logHz(f) * 100).toFixed(2)}%`;
-
-interface DbRange {
-  top: number;
-  bottom: number;
-}
-const EQ_RANGE: DbRange = { top: 15, bottom: -15 };
-const fracOf = (db: number, r: DbRange) => (r.top - db) / (r.top - r.bottom);
-
-/** A path for a gain curve. Values far outside the box are held just beyond its edge. */
-function curvePath(gain: (f: number) => number, r: DbRange): string {
-  return FREQS.map((f, i) => {
-    const y = Math.max(-0.1, Math.min(1.1, fracOf(gain(f), r))) * VB.h;
-    return `${i ? 'L' : 'M'}${xOf(f).toFixed(1)} ${y.toFixed(1)}`;
-  }).join(' ');
-}
-
-/** A curve closed back along the 0 dB line, for the soft fill under each band. */
-const areaPath = (gain: (f: number) => number, r: DbRange) =>
-  `${curvePath(gain, r)} L${VB.w} ${(fracOf(0, r) * VB.h).toFixed(1)} L0 ${(fracOf(0, r) * VB.h).toFixed(1)} Z`;
-
-/** The analyser's own scale: −4 dBFS at the top of the box, −76 at the bottom. */
-const SPECTRUM_RANGE: DbRange = { top: -4, bottom: -76 };
-
-/** Steps inside one drawn point. An analyser shows the loudest thing in each pixel. */
-// Neighbouring points differ by a factor of 1000 ** (1 / 260), so these sit at ±1/8 and ±3/8
-// of the way to the next point.
-const SUB_STEPS = [-0.375, -0.125, 0.125, 0.375].map((k) => Math.pow(1000, k / 260));
-
-function spectrumPath(level: (f: number) => number, close: boolean): string {
-  const line = FREQS.map((f, i) => {
-    const loudest = Math.max(...SUB_STEPS.map((k) => level(f * k)));
-    const y = Math.max(0, Math.min(1.02, fracOf(loudest, SPECTRUM_RANGE))) * VB.h;
-    return `${i ? 'L' : 'M'}${xOf(f).toFixed(1)} ${y.toFixed(1)}`;
-  }).join(' ');
-  return close ? `${line} L${VB.w} ${VB.h} L0 ${VB.h} Z` : line;
-}
-
-const MINOR_HZ = [
-  30, 40, 50, 60, 70, 80, 90, 200, 300, 400, 500, 600, 700, 800, 900, 2000, 3000, 4000, 5000, 6000,
-  7000, 8000, 9000,
-];
-const MAJOR_HZ = [100, 1000, 10000];
-const TICKS_FULL = [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000];
-const TICKS_FEW = [20, 100, 1000, 10000];
-
-const thin = { vectorEffect: 'non-scaling-stroke' } as const;
-
-/** Frequency labels under a log axis. On a phone the last one, 20k, would touch 10k, so it goes. */
-function HzAxis({ ticks }: { ticks: readonly number[] }) {
-  return (
-    <span className="relative block h-3 font-mono text-[10px] leading-none text-dim">
-      {ticks.map((f, i) => (
-        <span
-          key={f}
-          className={`absolute top-0 ${f === 20000 ? 'hidden @[480px]:inline' : ''}`}
-          style={{
-            left: pct(f),
-            transform: i === 0 ? undefined : f === 20000 ? 'translateX(-100%)' : 'translateX(-50%)',
-          }}
-        >
-          {shortHz(f)}
-        </span>
-      ))}
-    </span>
-  );
-}
-
-/**
- * A frequency-response display: a log axis from 20 Hz to 20 kHz with a line at every step of
- * each decade, a dB axis, and room for curves (SVG children) and dots (HTML `overlay`).
- */
-function Plot({
-  range = EQ_RANGE,
-  dbTicks = [12, 6, 0, -6, -12],
-  dbStep = 3,
-  ticks = 'full',
-  size = 'h-[190px] @[560px]:h-[250px]',
-  children,
-  overlay,
-}: {
-  range?: DbRange;
-  dbTicks?: readonly number[];
-  dbStep?: number;
-  ticks?: 'full' | 'few';
-  size?: string;
-  children: ReactNode;
-  overlay?: ReactNode;
-}) {
-  const rows: number[] = [];
-  for (let db = range.bottom + dbStep; db < range.top; db += dbStep) rows.push(db);
-  const y = (db: number) => (fracOf(db, range) * VB.h).toFixed(1);
-  const hzTicks = ticks === 'full' ? TICKS_FULL : TICKS_FEW;
-  return (
-    <div className="grid grid-cols-[26px_minmax(0,1fr)] gap-x-1.5 gap-y-1 font-mono text-[10px] leading-none text-dim">
-      <div className={`relative ${size}`}>
-        {dbTicks.map((db) => (
-          <span
-            key={db}
-            className="absolute right-0 -translate-y-1/2"
-            style={{ top: `${fracOf(db, range) * 100}%` }}
-          >
-            {db > 0 ? `+${db}` : db < 0 ? `−${-db}` : '0 dB'}
-          </span>
-        ))}
-      </div>
-      <div className={`relative overflow-hidden rounded-[3px] bg-well ${size}`}>
-        <svg
-          viewBox={`0 0 ${VB.w} ${VB.h}`}
-          preserveAspectRatio="none"
-          className="absolute inset-0 size-full"
-        >
-          <path
-            d={MINOR_HZ.map((f) => `M${xOf(f).toFixed(1)} 0 V${VB.h}`).join(' ')}
-            stroke="var(--color-line)"
-            strokeOpacity="0.4"
-            {...thin}
-          />
-          <path
-            d={rows.map((db) => `M0 ${y(db)} H${VB.w}`).join(' ')}
-            stroke="var(--color-line)"
-            strokeOpacity="0.4"
-            {...thin}
-          />
-          <path
-            d={`${MAJOR_HZ.map((f) => `M${xOf(f).toFixed(1)} 0 V${VB.h}`).join(' ')} ${dbTicks
-              .filter((db) => db !== 0)
-              .map((db) => `M0 ${y(db)} H${VB.w}`)
-              .join(' ')}`}
-            stroke="var(--color-line)"
-            {...thin}
-          />
-          <path d={`M0 ${y(0)} H${VB.w}`} stroke="var(--color-faint)" {...thin} />
-          {children}
-        </svg>
-        {overlay}
-      </div>
-      <span>Hz</span>
-      <HzAxis ticks={hzTicks} />
-    </div>
-  );
-}
-
-/** Where a band's dot sits: on its own curve, at its frequency. A notch's dot sits on 0 dB. */
-const dotDb = (band: EqBand) => (band.type === 'notch' ? 0 : bandDb(band, band.freq));
-
-/** A numbered band dot, like the handles you drag in an EQ's display. */
-function Dot({
-  n,
-  band,
-  color,
-  range = EQ_RANGE,
-}: {
-  n: number;
-  band: EqBand;
-  color: string;
-  range?: DbRange;
-}) {
-  return (
-    <span
-      className="absolute flex size-[18px] -translate-1/2 items-center justify-center rounded-full bg-bg font-mono text-[10px] font-bold text-ink"
-      style={{
-        left: pct(band.freq),
-        top: `${Math.max(0.05, Math.min(0.95, fracOf(dotDb(band), range))) * 100}%`,
-        border: `1.5px solid ${color}`,
-      }}
-    >
-      {n}
-    </span>
-  );
-}
-
-/** A number in a filled circle: the key between a drawing and its list. */
-const Badge = ({ n, className = '' }: { n: number | string; className?: string }) => (
-  <span
-    className={`inline-flex size-[18px] flex-none items-center justify-center rounded-full bg-amber font-mono text-[10px] leading-none font-bold text-bg ${className}`}
-  >
-    {n}
-  </span>
-);
-
-/**
- * A full EQ display: the sound's spectrum behind, each band's own curve drawn faintly, the sum
- * of all bands drawn strongly, and a numbered dot per band.
- */
-function EqDisplay({
-  bands,
-  spectrum,
-  color,
-}: {
-  bands: readonly EqBand[];
-  spectrum: SpectrumModel;
-  color: string;
-}) {
-  const before = (f: number) => spectrumDb(spectrum, f);
-  const after = (f: number) => spectrumDb(spectrum, f) + eqDb(bands, f);
-  return (
-    <Plot
-      overlay={bands.map((b, i) => (
-        <Dot key={i} n={i + 1} band={b} color={color} />
-      ))}
-    >
-      <path d={spectrumPath(before, true)} fill="var(--color-dim)" fillOpacity="0.2" />
-      <path
-        d={spectrumPath(after, false)}
-        fill="none"
-        stroke="var(--color-dim)"
-        strokeOpacity="0.75"
-        strokeWidth="1"
-        strokeLinejoin="round"
-        {...thin}
-      />
-      {bands.map((b, i) => (
-        <g key={i}>
-          <path d={areaPath((f) => bandDb(b, f), EQ_RANGE)} fill={color} fillOpacity="0.07" />
-          <path
-            d={curvePath((f) => bandDb(b, f), EQ_RANGE)}
-            fill="none"
-            stroke={color}
-            strokeOpacity="0.5"
-            strokeWidth="1"
-            strokeDasharray="3 3"
-            {...thin}
-          />
-        </g>
-      ))}
-      <path
-        d={curvePath((f) => eqDb(bands, f), EQ_RANGE)}
-        fill="none"
-        stroke={color}
-        strokeWidth="2.5"
-        strokeLinejoin="round"
-        {...thin}
-      />
-    </Plot>
-  );
-}
-
-/** The settings of each band, like the row of numbers under an EQ's display. */
-function BandTable({ bands }: { bands: readonly ExampleBand[] }) {
-  return (
-    <div className="flex min-w-0 flex-col gap-1">
-      <div className="grid grid-cols-[18px_minmax(0,1fr)_54px_34px_28px] gap-x-2 font-mono text-[10px] tracking-[0.06em] text-dim">
-        <span />
-        <span>TYPE</span>
-        <span className="text-right">FREQ</span>
-        <span className="text-right">GAIN</span>
-        <span className="text-right">Q</span>
-      </div>
-      {bands.map((b, i) => (
-        <div
-          key={i}
-          className="grid grid-cols-[18px_minmax(0,1fr)_54px_34px_28px] items-baseline gap-x-2 border-t border-line pt-1 font-mono text-[12px]"
-        >
-          <Badge n={i + 1} className="self-center" />
-          <span className="truncate text-ink">{EQ_TYPE_NAMES[b.type]}</span>
-          <span className="text-right text-ink">{formatHz(b.freq)}</span>
-          <span className="text-right text-ink">
-            {hasGain(b.type) ? formatDb(b.gain ?? 0).replace(' dB', '') : '–'}
-          </span>
-          <span className="text-right text-ink">{qOf(b)}</span>
-          <span className="col-span-4 col-start-2 font-sans text-[13px] text-dim">{b.job}</span>
-        </div>
-      ))}
-    </div>
-  );
-}
 
 const Swatch = ({ children }: { children: ReactNode }) => (
   <span className="flex items-center gap-1.5 text-[13px] text-dim">{children}</span>
 );
 
-/** What the marks in a display mean. */
-function DisplayKey({ color }: { color: string }) {
-  return (
-    <div className="flex flex-wrap gap-x-4 gap-y-1">
-      <Swatch>
-        <span aria-hidden="true" className="h-0.5 w-5 flex-none" style={{ background: color }} />
-        all bands together
-      </Swatch>
-      <Swatch>
-        <span
-          aria-hidden="true"
-          className="h-0 w-5 flex-none border-t border-dashed"
-          style={{ borderColor: color }}
-        />
-        one band alone
-      </Swatch>
-      <Swatch>
-        <span
-          aria-hidden="true"
-          className="h-2.5 w-5 flex-none rounded-[1px]"
-          style={{ background: 'color-mix(in srgb, var(--color-dim) 28%, transparent)' }}
-        />
-        the sound going in
-      </Swatch>
-      <Swatch>
-        <span aria-hidden="true" className="h-px w-5 flex-none bg-dim" />
-        the sound coming out
-      </Swatch>
-    </div>
-  );
-}
-
-const SIDE_BY_SIDE =
-  'grid grid-cols-1 gap-4 @[680px]:grid-cols-[minmax(0,1fr)_280px] @[680px]:items-start';
-
 /* ------------------------------------------------------------------ reading the display */
 
-/** One realistic EQ display with every kind of move in it, and how to read each mark. */
+/**
+ * All eight bands of an EQ Eight on one display, each one a switch. The drawing itself runs in
+ * the browser (`eq/EqExplorer`); this hands it the data, so the page ships only what it draws.
+ */
 export function EqDisplayDiagram() {
-  const { bands, spectrum, spectrumIs } = DISPLAY_EXAMPLE;
-  const at = (hz: number) => eqDb(bands, hz);
-  const boost = bands[2]!;
-  const cut = bands[3]!;
+  const sizes = EQ_EXAMPLES.map((e) => e.bands.length);
   return (
-    <Figure
-      title="Reading an EQ display"
-      layout="one"
-      label={`A parametric EQ display. Across is frequency on a log scale, labelled 20, 50, 100, 200 and 500 hertz, then 1, 2, 5, 10 and 20 kilohertz, so every octave is the same width. Up is gain, from minus 15 to plus 15 dB, with 0 dB, no change, in the middle. Behind the curves is the spectrum of the sound, ${spectrumIs}: a filled shape for the sound going in and a thin line for the sound coming out. Five numbered dots mark five bands. ${bands.map(spokenBand).join('. ')}. Each band's own curve is drawn faintly and the sum of all five is drawn strongly. Where bands overlap they add: at ${spokenHz(cut.freq)} the wide boost alone would read ${spokenDb(+bandDb(boost, cut.freq).toFixed(1))}, the narrow cut alone ${spokenDb(+bandDb(cut, cut.freq).toFixed(1))}, and the summed curve reads ${spokenDb(+at(cut.freq).toFixed(1))}.`}
-    >
-      <div className={SIDE_BY_SIDE}>
-        <div className="flex min-w-0 flex-col gap-2.5">
-          <EqDisplay bands={bands} spectrum={spectrum} color="var(--color-amber)" />
-          <DisplayKey color="var(--color-amber)" />
-        </div>
-        <BandTable bands={bands} />
-      </div>
-      <Caption>
-        <Name>The strong line is what you hear: the bands added together.</Name> Band 4 sits inside
-        band 3, so at {formatHz(cut.freq)} the curve reads {formatDb(+at(cut.freq).toFixed(1))}, not{' '}
-        {formatDb(cut.gain ?? 0)}. Each dot sits on its own band&apos;s curve. Every line across is
-        3 dB; every line down is one step of 10, 100 or 1,000 Hz.
-      </Caption>
-    </Figure>
+    <EqDisplayExplorer
+      {...DISPLAY_EXAMPLE}
+      marks={DISPLAY_MARKS}
+      typical={[Math.min(...sizes), Math.max(...sizes)]}
+    />
   );
 }
 
@@ -545,6 +217,22 @@ export function FrequencyBandsDiagram() {
       label={`The frequency range split into seven bands on a log axis. ${BAND_GUIDE.map((b) => `${b.name}, ${shortHz(b.lo)} to ${shortHz(b.hi)} hertz: ${b.lives}. Too much: ${b.tooMuch}. Too little: ${b.tooLittle}`).join('. ')}.`}
     >
       <div className="flex flex-col gap-1">
+        {/* Two rows of names, alternating, so neighbours never touch on a phone. */}
+        {[0, 1].map((row) => (
+          <div key={row} className="relative h-3 font-mono text-[10px] leading-none">
+            {BAND_GUIDE.map((b, i) =>
+              i % 2 === row ? (
+                <span
+                  key={b.name}
+                  className="absolute top-0 -translate-x-1/2 whitespace-nowrap"
+                  style={{ left: `${((logHz(b.lo) + logHz(b.hi)) / 2) * 100}%`, color: b.color }}
+                >
+                  {b.name}
+                </span>
+              ) : null,
+            )}
+          </div>
+        ))}
         <div className="relative h-7 overflow-hidden rounded-[3px]">
           {BAND_GUIDE.map((b) => (
             <span
@@ -579,7 +267,8 @@ export function FrequencyBandsDiagram() {
           ))}
         </div>
       </div>
-      <ul className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(250px,100%),1fr))] gap-x-5 gap-y-3 p-0">
+      {/* Seven bands: four and three on a wide figure, so none is left alone on a last row. */}
+      <ul className="m-0 grid list-none grid-cols-1 gap-x-5 gap-y-3 p-0 @[480px]:grid-cols-2 @[760px]:grid-cols-4">
         {BAND_GUIDE.map((b) => (
           <li key={b.name} className="flex gap-2 text-[14px]">
             <span
@@ -593,6 +282,10 @@ export function FrequencyBandsDiagram() {
                 <span className="font-mono text-[12px] text-dim">
                   {shortHz(b.lo)}–{shortHz(b.hi)} Hz
                 </span>
+              </span>
+              <span className="text-ink">
+                {b.lives.charAt(0).toUpperCase()}
+                {b.lives.slice(1)}.
               </span>
               <span className="text-dim">
                 <Tiny style={{ color: 'var(--color-amber)' }}>TOO MUCH</Tiny> {b.tooMuch}
@@ -791,27 +484,9 @@ export function SpectrumMapDiagram() {
 
 /* ------------------------------------------------------------------ worked examples */
 
-const exampleLabel = (ex: EqExample) =>
-  `Worked example: EQ settings for the ${ex.name.toLowerCase()}, on an EQ display from 20 hertz to 20 kilohertz and from minus 15 to plus 15 dB. Behind the curve is the spectrum of ${ex.spectrumIs}. ${ex.bands.map(spokenBand).join('. ')}. The summed curve reads ${ex.bands.map((b) => `${spokenDb(+eqDb(ex.bands, b.freq).toFixed(1))} at ${spokenHz(b.freq)}`).join(', ')}. ${ex.note}`;
-
-/** One part's spectrum with its EQ curve and the settings of each band. */
-export function EqExampleDiagram({ part }: { part: EqExample['id'] }) {
-  const ex = EQ_EXAMPLES.find((e) => e.id === part);
-  if (!ex) return null;
-  return (
-    <Figure title={`Worked example · ${ex.name}`} layout="one" label={exampleLabel(ex)}>
-      <div className={SIDE_BY_SIDE}>
-        <div className="flex min-w-0 flex-col gap-2.5">
-          <EqDisplay bands={ex.bands} spectrum={ex.spectrum} color={ex.color} />
-          <DisplayKey color={ex.color} />
-        </div>
-        <BandTable bands={ex.bands} />
-      </div>
-      <Caption>
-        <Name>Behind the curve:</Name> {ex.spectrumIs}. {ex.note}
-      </Caption>
-    </Figure>
-  );
+/** The six worked settings behind one part picker. Drawn in the browser, like the display above. */
+export function EqExamplesDiagram() {
+  return <EqExamplesExplorer examples={EQ_EXAMPLES} />;
 }
 
 /* ------------------------------------------------------------------ EQ Eight's parts */
@@ -846,32 +521,6 @@ const MAP_SPECTRUM: SpectrumModel = {
   ],
   rough: 2.6,
 };
-
-/** A filter type as a tiny curve, for the chooser above each band's switch. */
-function TypeGlyph({ type, className = 'h-3 w-full' }: { type: EqType; className?: string }) {
-  const band: EqBand = {
-    type,
-    freq: type.startsWith('low') ? 150 : type.startsWith('high') ? 2700 : 630,
-    gain: type === 'lowshelf' ? -9 : 9,
-    q: type === 'bell' ? 1.2 : FLAT_Q,
-  };
-  return (
-    <svg
-      viewBox={`0 0 ${VB.w} ${VB.h}`}
-      preserveAspectRatio="none"
-      aria-hidden="true"
-      className={className}
-    >
-      <path
-        d={curvePath((f) => bandDb(band, f), EQ_RANGE)}
-        fill="none"
-        stroke="var(--color-ink)"
-        strokeWidth="1.25"
-        {...thin}
-      />
-    </svg>
-  );
-}
 
 const AREAS =
   "[grid-template-areas:'title'_'display'_'bands'_'dials'_'side'] grid-cols-1 @[600px]:grid-cols-[84px_minmax(0,1fr)_128px] @[600px]:[grid-template-areas:'title_title_title'_'dials_display_side'_'dials_bands_side']";
@@ -1031,9 +680,10 @@ export function EqTypeChooserDiagram() {
     <Figure
       title="EQ Eight · the icon on each band"
       layout="one"
-      label={`The eight filter types in EQ Eight's chooser, top to bottom, each with the small shape that stands for it. ${EQ_TYPE_CHOOSER.map((t) => `${EQ_TYPE_NAMES[t.type]}${t.steep ? ', marked times 4 for the steep slope' : ''}: ${t.use}`).join(' ')} Then the row of bands as a new EQ Eight shows it: ${EQ_EIGHT_DEFAULT.map((b, i) => `band ${i + 1}, ${EQ_TYPE_NAMES[b.type]}, ${b.on ? 'on' : 'off'}`).join('; ')}.`}
+      label={`The eight filter types in EQ Eight's chooser, top to bottom, each with the small shape that stands for it. ${EQ_TYPE_CHOOSER.map((t) => `${EQ_TYPE_NAMES[t.type]}${t.steep ? ', marked times 4 for the steep slope' : ''}: ${t.use} For: ${t.when}`).join(' ')} Then the row of bands as a new EQ Eight shows it: ${EQ_EIGHT_DEFAULT.map((b, i) => `band ${i + 1}, ${EQ_TYPE_NAMES[b.type]}, ${b.on ? 'on' : 'off'}`).join('; ')}.`}
     >
-      <ol className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(150px,100%),1fr))] gap-1.5 p-0">
+      {/* Eight types: two or four across, so every row is full. */}
+      <ol className="m-0 grid list-none grid-cols-2 gap-1.5 p-0 @[600px]:grid-cols-4">
         {EQ_TYPE_CHOOSER.map((t) => (
           <li key={t.type} className="flex min-w-0 flex-col gap-1.5 rounded-[3px] bg-inset p-2.5">
             <span className="relative block rounded-[2px] bg-well px-2 py-1.5">
@@ -1048,6 +698,9 @@ export function EqTypeChooserDiagram() {
             </span>
             <span className="text-[13px] font-semibold">{EQ_TYPE_NAMES[t.type]}</span>
             <span className="text-[13px] leading-snug text-dim">{t.use}</span>
+            <span className="text-[13px] leading-snug text-dim">
+              <Tiny style={{ color: 'var(--color-amber)' }}>FOR</Tiny> {t.when}
+            </span>
           </li>
         ))}
       </ol>
@@ -1075,7 +728,8 @@ export function EqTypeChooserDiagram() {
       <Caption>
         <Name>The icon is the shape that band makes.</Name> ×4 marks the steep version of a cut: 48
         dB per octave, four times the slope of the 12 dB one. The square under each icon switches
-        the band on (blue) or off (grey). A new EQ Eight has bands 1 to 4 on and 5 to 8 waiting.
+        the band on (blue) or off (grey). A new EQ Eight has bands 1 to 4 on, all at 0 dB, so
+        nothing changes until you move one; bands 5 to 8 wait switched off.
       </Caption>
     </Figure>
   );

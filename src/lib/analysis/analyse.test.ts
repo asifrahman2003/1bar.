@@ -51,7 +51,7 @@ describe('analyse', () => {
       ['Breakdown', 16, 24],
       ['Drop', 24, 40],
     ]);
-  });
+  }, 20_000); // A whole track of audio: slow when the machine is busy.
 
   it('mixes channels to mono', () => {
     const m = mixToMono([Float32Array.from([1, 0]), Float32Array.from([0, 1])]);

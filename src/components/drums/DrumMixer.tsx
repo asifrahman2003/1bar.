@@ -1,13 +1,14 @@
 /**
  * @file src/components/drums/DrumMixer.tsx
  * @author Asifur Rahman
- * @description The drum mixer under the sequencer: a strip per drum row plus Chords and Main, each
- * with a fader, mute, solo and a level meter. The meters are driven by one rAF loop that writes a
- * CSS variable, never by React state.
+ * @description The drum mixer panel: a strip per drum row plus Chords and Main, each with a fader,
+ * mute, solo and a level meter. The meters are driven by one rAF loop that writes a CSS variable,
+ * never by React state.
  */
 'use client';
 
 import { useEffect, useRef, type CSSProperties } from 'react';
+import { Panel } from '@/components/v3';
 import { MIXER_COPY, MIXER_STRIPS } from '@/content/drums';
 import { useDrums, mainGain, stripGain, type StripId } from '@/store/drums';
 import { useTransport } from '@/store/transport';
@@ -35,12 +36,13 @@ function StripButton({
       type="button"
       aria-pressed={on}
       aria-label={label}
+      title={label}
       onClick={onClick}
-      className="h-11 min-w-0 flex-1 rounded-[3px] border font-mono text-[14px] font-bold transition-colors active:scale-[0.97]"
+      className="rounded-[3px] border font-mono text-[11.5px] font-bold transition-colors max-[759px]:text-[14px]"
       style={{
-        borderColor: on ? color : 'var(--color-faint)',
-        background: on ? color : 'transparent',
-        color: on ? 'var(--color-bg)' : 'var(--color-ink)',
+        borderColor: on ? color : 'var(--color-line-strong)',
+        background: on ? color : 'var(--color-raised)',
+        color: on ? 'var(--color-on-amber, #141416)' : 'var(--color-dim)',
       }}
     >
       {children}
@@ -64,16 +66,14 @@ function MixerStrip({
   const value = Math.round(volume * 100);
 
   return (
-    <div
-      className={`${styles.strip} flex min-w-[78px] max-w-[170px] flex-[1_0_78px] flex-col overflow-hidden rounded-[4px] border border-line bg-[#2B2B2B]`}
-    >
+    <div className={`${styles.strip} rounded border border-line bg-inset/60`}>
       <span
-        className={`${styles.name} truncate px-1 py-1.5 text-[13px] min-[1000px]:px-2 font-bold text-bg`}
+        className={`${styles.name} flex min-w-0 items-center rounded-l-[3px] px-2 text-[12px] font-semibold whitespace-nowrap text-on-amber`}
         style={{ background: color }}
       >
-        {name}
+        <span className="truncate">{name}</span>
       </span>
-      <div className={`${styles.fader} flex h-[168px] justify-center gap-3.5 px-2 pt-3.5 pb-2`}>
+      <div className={styles.fader}>
         <input
           type="range"
           min={0}
@@ -82,13 +82,10 @@ function MixerStrip({
           value={value}
           aria-label={`${name} volume`}
           onChange={(e) => d().setVolume(id, Number(e.target.value) / 100)}
-          className="fader h-full w-7"
+          className="knob"
           style={{ '--fader': color } as CSSProperties}
         />
-        <div
-          aria-hidden="true"
-          className={`${styles.meter} flex h-full w-2.5 items-end overflow-hidden rounded-[2px] bg-bg`}
-        >
+        <div aria-hidden="true" className={`${styles.meter} overflow-hidden rounded-xs bg-well`}>
           <div
             ref={meterRef}
             className={`${styles.meterFill} h-full w-full will-change-transform`}
@@ -101,8 +98,10 @@ function MixerStrip({
           />
         </div>
       </div>
-      <span className={`${styles.value} text-center font-mono text-[12px] text-dim`}>{value}</span>
-      <div className={`${styles.ms} flex gap-1 p-1.5`}>
+      <span className={`${styles.value} font-mono text-[11.5px] text-dim tabular-nums`}>
+        {value}
+      </span>
+      <div className={styles.ms}>
         <StripButton
           on={muted}
           color="var(--color-amber)"
@@ -111,7 +110,10 @@ function MixerStrip({
         >
           M
         </StripButton>
-        {id === 'm' ? null : (
+        {id === 'm' ? (
+          // Keeps Main's M in line with the others' M.
+          <span aria-hidden="true" className="w-6 max-[759px]:w-11" />
+        ) : (
           <StripButton
             on={soloed}
             color="var(--color-blue)"
@@ -127,12 +129,13 @@ function MixerStrip({
 }
 
 /**
- * Nine strips under the sequencer: the seven drum rows, Chords (chord finder
- * previews and the loop's chords) and Main. The meters move with the sound:
- * one rAF loop reads the engine's hit times and writes each level to a ref's --lvl while
- * a beat or loop plays. With reduced motion they stay at rest.
+ * Nine strips: the seven drum rows, Chords (chord finder previews and the loop's chords) and
+ * Main. The meters move with the sound: one rAF loop reads the engine's hit times and writes each
+ * level to a ref's --lvl while a beat or loop plays. With reduced motion they stay at rest.
+ * Not grown, it keeps its own height, but may shrink and scroll on a short screen so the panel
+ * under it keeps some room.
  */
-export function DrumMixer() {
+export function DrumMixer({ grow = false }: { grow?: boolean }) {
   const mode = useTransport((s) => s.mode);
   const playing = mode === 'drums' || mode === 'loop';
   const meters = useRef<Partial<Record<StripId, HTMLDivElement | null>>>({});
@@ -169,18 +172,14 @@ export function DrumMixer() {
   }, [playing]);
 
   return (
-    <div className="flex flex-col gap-2.5 border-t border-line pt-4">
-      <span id="drum-mixer-label" className="label tracking-[0.14em]">
-        {MIXER_COPY.label}
-      </span>
-      {/* Focusable region, so keyboard users can scroll the strips if they overflow. */}
-      <div
-        role="region"
-        aria-labelledby="drum-mixer-label"
-        tabIndex={0}
-        className="overflow-x-auto rounded-[4px]"
-      >
-        <div className={`${styles.strips} flex gap-1`}>
+    <Panel
+      title={MIXER_COPY.label}
+      color="var(--color-pink)"
+      meta={`${MIXER_STRIPS.length} strips`}
+      grow={grow}
+    >
+      <div className={styles.strips}>
+        <div className={styles.list}>
           {MIXER_STRIPS.map((strip) => (
             <MixerStrip
               key={strip.id}
@@ -192,7 +191,7 @@ export function DrumMixer() {
           ))}
         </div>
       </div>
-      <p className="text-[14px] text-dim">{MIXER_COPY.note}</p>
-    </div>
+      <p className="text-[12.5px] leading-relaxed text-pretty text-dim">{MIXER_COPY.note}</p>
+    </Panel>
   );
 }

@@ -1,0 +1,83 @@
+/**
+ * @file src/components/landing/Landing.module.css
+ * @author Asifur Rahman
+ * @description Bits of the landing page that are clearer as CSS than as utilities: the hero's
+ * frame and its quiet DAW grid, the hero copy's entrance, and the closing loop's playhead.
+ */
+
+/*
+ * The hero sits in its own frame, inset from the header's edge, so the text and the synth do not
+ * run down the same hard left line as the wordmark.
+ */
+.frame {
+  position: relative;
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.018), transparent 70%);
+  /* The synth's open layers reach past the frame's sides on small screens; never scroll sideways. */
+  overflow-x: clip;
+}
+
+/* Quiet DAW grid behind the hero and the closing call to action. */
+.grid {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  background-image: linear-gradient(90deg, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+  background-size: 90px 100%;
+  mask-image: linear-gradient(180deg, transparent, #000 20%, #000 80%, transparent);
+}
+
+/*
+ * The hero copy's entrance: eyebrow, headline, text, buttons and numbers rise in one after the
+ * other (--i is each one's place). Plain CSS, not script, so it runs with the first paint and
+ * the copy never waits on hydration; the curve is Reveal's EASE_OUT.
+ */
+.rise {
+  animation: hero-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 70ms + 60ms);
+}
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/*
+ * Closing call to action: a loop with a moving playhead. The track is a full-width box whose left
+ * edge carries the line, slid with a transform so nothing is laid out again each frame.
+ */
+.ctaTrack {
+  position: absolute;
+  inset: -4px 0;
+  pointer-events: none;
+  animation: cta-sweep 4s linear infinite;
+}
+.ctaTrack::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 2px;
+  background: var(--color-amber);
+  box-shadow: 0 0 10px rgb(255 179 44 / 0.6);
+}
+@keyframes cta-sweep {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise,
+  .ctaTrack {
+    animation: none;
+  }
+}

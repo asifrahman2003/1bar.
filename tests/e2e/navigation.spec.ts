@@ -9,73 +9,79 @@ import { expect, test, type Page } from '@playwright/test';
 
 const scrollY = (page: Page) => page.evaluate(() => window.scrollY);
 
-/** Open a group in the desktop nav, then follow one of its links. */
-async function navTo(page: Page, group: string, link: string) {
-  const nav = page.getByRole('navigation', { name: 'Main' });
-  await nav.getByRole('button', { name: group }).click();
-  await nav.getByRole('link', { name: link }).click();
+/** Follow a page link in the sidebar. */
+async function navTo(page: Page, link: string) {
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: link }).click();
 }
 
 /** Jump down the page (no smooth scroll) and wait until the browser is really there. */
 async function scrollDown(page: Page, y = 2000) {
-  await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), y);
-  await expect.poll(() => scrollY(page)).toBeGreaterThan(500);
+  // Retry: the scroll reset on first load can put a scroll made before hydration back to 0.
+  await expect(async () => {
+    await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), y);
+    expect(await scrollY(page)).toBeGreaterThan(500);
+  }).toPass();
 }
 
 test.describe('navigation scroll', () => {
+  // Below 1180px pages grow with their content, so there is page scroll to test.
+  test.use({ viewport: { width: 1024, height: 768 } });
   test('a nav link opens the next page at the top', async ({ page }) => {
-    await page.goto('/chords');
+    // The device list is long enough to scroll at this width.
+    await page.goto('/devices');
     await scrollDown(page);
-    await navTo(page, 'Write', 'Drums');
+    await navTo(page, 'Drums');
     await expect(page).toHaveURL(/\/drums$/);
     await expect.poll(() => scrollY(page)).toBe(0);
   });
 
   test('a footer link opens the next page at the top', async ({ page }) => {
-    await page.goto('/library');
+    // The app pages have no footer; the home and info pages do.
+    await page.goto('/about');
     await page.evaluate(() =>
       window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }),
     );
-    await page.locator('footer a[href="/arrange"]').click();
-    await expect(page).toHaveURL(/\/arrange$/);
+    await page.locator('footer a[href="/privacy"]').click();
+    await expect(page).toHaveURL(/\/privacy$/);
     await expect.poll(() => scrollY(page)).toBe(0);
   });
 
   test('clicking the current page in the nav scrolls back to the top', async ({ page }) => {
-    await page.goto('/synths');
+    await page.goto('/devices');
     await scrollDown(page);
-    await navTo(page, 'Write', 'Synths');
+    await navTo(page, 'Devices');
     await expect.poll(() => scrollY(page)).toBe(0);
   });
 
   test('a link with a #hash lands on its section', async ({ page }) => {
-    await page.goto('/chords');
-    await page.locator('a[href="/drums#gridbasics"]').first().click();
-    await expect(page).toHaveURL(/\/drums#gridbasics$/);
-    await expect(page.locator('#gridbasics')).toBeInViewport();
+    await page.goto('/master');
+    await page.locator('main a[href="/#process"]').first().click();
+    await expect(page).toHaveURL(/\/#process$/);
+    await expect(page.locator('#process')).toBeInViewport();
     expect(await scrollY(page)).toBeGreaterThan(0);
   });
 
   test('Back returns to where you were', async ({ page }) => {
-    await page.goto('/arrange');
+    // The device list is still a long scrolling page; the app pages fit one screen.
+    await page.goto('/devices');
     await scrollDown(page, 1500);
-    await navTo(page, 'Finish', 'Mix');
+    await navTo(page, 'Mix');
     await expect(page).toHaveURL(/\/mix$/);
     await expect.poll(() => scrollY(page)).toBe(0);
     await page.goBack();
-    await expect(page).toHaveURL(/\/arrange$/);
+    await expect(page).toHaveURL(/\/devices$/);
     await expect.poll(() => scrollY(page)).toBeGreaterThan(500);
   });
 });
 
 test.describe('motion', () => {
   test('content below the fold is revealed when scrolled to', async ({ page }) => {
-    await page.goto('/arrange');
+    await page.goto('/devices');
     const last = page.locator('section[aria-labelledby] h2').last();
     await last.scrollIntoViewIfNeeded();
     await expect(last).toHaveCSS('opacity', '1');
     // After the reveal finishes, no inline styles are left behind on what was revealed. Blocks
-    // the jump skipped past stay hidden until they are scrolled to; the page has about 60.
+    // the jump skipped past stay hidden until they are scrolled to; most are skipped.
     await expect
       .poll(() =>
         page.evaluate(() => document.querySelectorAll('main [style*="opacity: 0"]').length),

@@ -1,5 +1,7 @@
 node_modules
 .next
+# Extra dev servers started with NEXT_DIST_DIR
+.next-*
 out
 .env*.local
 .env
@@ -15,3 +17,8 @@ AGENTS.md
 
 # Private source notes the study guides were written from.
 reference/notes-source/
+
+# Redesign kit the owner supplied (reference only).
+reference/v3-kit/
+reference/v3-kit-2/
+onebar-v3-kit.zip

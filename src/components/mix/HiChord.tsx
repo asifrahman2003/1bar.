@@ -1,47 +1,61 @@
 /**
  * @file src/components/mix/HiChord.tsx
  * @author Asifur Rahman
- * @description The HiChord gear card on the Mix page: what it is and how to use it with Live.
- * Exports HiChord, a server component.
+ * @description The Hardware view of the Mix page: HiChord, what it is and its features, and five
+ * steps for using it with Live as a row of cards under the seven buttons. Exports HiChordIntro
+ * and HiChordSteps.
  */
 
-import { GEAR } from '@/content/mix';
+import type { CSSProperties } from 'react';
+import { Callout, Panel, StepCards, evenColumns } from '@/components/v3';
+import { GEAR, MIX_COPY } from '@/content/mix';
 
-/** HiChord: what it is, and five steps for using it with Live. */
-export function HiChord() {
+const STEPS = GEAR.steps.map((s) => ({ lead: s.title, text: s.text }));
+
+/** HiChord: what it is, and its features as readout tiles. */
+export function HiChordIntro() {
+  const cols = evenColumns(GEAR.chips.length, 5);
   return (
-    <article className="flex flex-wrap gap-8 rounded-[4px] border border-line bg-panel p-[22px]">
-      <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-3">
-        <p className="font-mono text-[12px] uppercase tracking-[0.1em] text-blue">{GEAR.kicker}</p>
-        <h3 className="text-[28px] leading-[1.1]">{GEAR.heading}</h3>
-        <p className="text-dim">{GEAR.body}</p>
-        <p className="text-[15px]">
-          <span className="hl">{GEAR.highlight}</span>
-        </p>
-        <ul aria-label="HiChord features" className="flex flex-wrap gap-1">
-          {GEAR.chips.map((c) => (
-            <li key={c} className="rounded-[3px] bg-raised px-3 py-2 text-[14px]">
-              {c}
-            </li>
-          ))}
-        </ul>
-      </div>
-      <ol
-        aria-label="Using HiChord with Live"
-        className="flex min-w-0 flex-[2_1_420px] flex-col gap-2.5"
+    <Panel
+      title={GEAR.heading}
+      color="var(--color-lime)"
+      meta={<span className="max-[759px]:hidden">{GEAR.kicker}</span>}
+      className="flex-none"
+      scroll={false}
+    >
+      <p className="text-[14px] leading-relaxed text-pretty text-dim">{GEAR.body}</p>
+      <Callout label={MIX_COPY.gearTip}>{GEAR.highlight}</Callout>
+      <ul
+        aria-label="HiChord features"
+        className="grid grid-cols-2 gap-2 min-[760px]:grid-cols-[repeat(var(--cols),minmax(0,1fr))]"
+        style={{ '--cols': cols } as CSSProperties}
       >
-        {GEAR.steps.map((s, i) => (
-          <li key={s.title} className="flex gap-3">
-            <span aria-hidden="true" className="font-mono font-bold text-amber">
-              {i + 1}
-            </span>
-            <span>
-              <strong className="font-semibold">{s.title}</strong>{' '}
-              <span className="text-dim">{s.text}</span>
-            </span>
+        {GEAR.chips.map((c) => (
+          <li
+            key={c}
+            className="rounded border border-line bg-lcd px-3 py-2 text-center max-[759px]:last:odd:col-span-2 font-mono text-[13px] font-semibold whitespace-nowrap text-ink shadow-[inset_0_1px_2px_rgb(0_0_0/0.5)]"
+          >
+            {c}
           </li>
         ))}
-      </ol>
-    </article>
+      </ul>
+    </Panel>
+  );
+}
+
+/**
+ * Five steps for using HiChord with Live, as one row of cards under the buttons (like a short
+ * device chain), so the view reads top to bottom with no empty column beside it.
+ */
+export function HiChordSteps() {
+  return (
+    <Panel
+      title={MIX_COPY.gearStepsTitle}
+      color="var(--color-lime)"
+      className="flex-initial"
+      bodyClassName="pb-3"
+    >
+      <StepCards steps={STEPS} layout="row" minColumn={200} />
+    </Panel>
   );
 }

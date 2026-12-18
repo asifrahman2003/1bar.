@@ -1,0 +1,172 @@
+[
+  {
+    "id": "analog/device",
+    "src": "analog.png",
+    "crop": {
+      "left": 12,
+      "top": 12,
+      "width": 1680,
+      "height": 448
+    }
+  },
+  {
+    "id": "collision/lfo",
+    "src": "collision-lfo-tab.png",
+    "crop": {
+      "left": 4,
+      "top": 26,
+      "width": 1386,
+      "height": 456
+    }
+  },
+  {
+    "id": "collision/midi-mpe",
+    "src": "collision-midi-mpe-tab.png",
+    "crop": {
+      "left": 16,
+      "top": 18,
+      "width": 1386,
+      "height": 454
+    }
+  },
+  {
+    "id": "collision/resonator",
+    "src": "collision-resonator1.png",
+    "crop": {
+      "left": 4,
+      "top": 4,
+      "width": 1386,
+      "height": 456
+    }
+  },
+  {
+    "id": "drift/device",
+    "src": "drift.png",
+    "crop": {
+      "left": 6,
+      "top": 16,
+      "width": 1936,
+      "height": 450
+    }
+  },
+  {
+    "id": "drift/mod",
+    "src": "drift-mod-tab.png",
+    "crop": {
+      "left": 0,
+      "top": 0,
+      "width": 236,
+      "height": 426
+    }
+  },
+  {
+    "id": "electric/device",
+    "src": "electric.png",
+    "crop": {
+      "left": 14,
+      "top": 14,
+      "width": 888,
+      "height": 453
+    }
+  },
+  {
+    "id": "meld/device",
+    "src": "meld-with-matrix.png",
+    "crop": {
+      "left": 10,
+      "top": 728,
+      "width": 2172,
+      "height": 446
+    }
+  },
+  {
+    "id": "meld/matrix",
+    "src": "meld-with-matrix.png",
+    "crop": {
+      "left": 650,
+      "top": 14,
+      "width": 2060,
+      "height": 690
+    }
+  },
+  {
+    "id": "operator/device",
+    "src": "operator.png",
+    "crop": {
+      "left": 8,
+      "top": 12,
+      "width": 1714,
+      "height": 450
+    }
+  },
+  {
+    "id": "tension/filter-global",
+    "src": "tension-filter-global-tab.png",
+    "crop": {
+      "left": 6,
+      "top": 8,
+      "width": 1568,
+      "height": 458
+    }
+  },
+  {
+    "id": "tension/string",
+    "src": "tension-string-tab.png",
+    "crop": {
+      "left": 6,
+      "top": 6,
+      "width": 1568,
+      "height": 458
+    }
+  },
+  {
+    "id": "wavetable/device",
+    "src": "wavetable-main.png",
+    "crop": {
+      "left": 0,
+      "top": 8,
+      "width": 2330,
+      "height": 450
+    }
+  },
+  {
+    "id": "wavetable/matrix",
+    "src": "wavetable-matrix-tab.png",
+    "crop": {
+      "left": 88,
+      "top": 12,
+      "width": 910,
+      "height": 440
+    }
+  },
+  {
+    "id": "wavetable/midi",
+    "src": "wavetable-midi-tab.png",
+    "crop": {
+      "left": 64,
+      "top": 42,
+      "width": 910,
+      "height": 440
+    }
+  },
+  {
+    "id": "wavetable/mod-sources",
+    "src": "wavetable-mod-sources-expanded.png",
+    "crop": {
+      "left": 0,
+      "top": 18,
+      "width": 3400,
+      "height": 720
+    }
+  },
+  {
+    "id": "wavetable/mpe",
+    "src": "wavetable-mpe-tab.png",
+    "crop": {
+      "left": 78,
+      "top": 12,
+      "width": 910,
+      "height": 440
+    }
+  }
+]

@@ -1,23 +1,20 @@
 /**
  * @file src/components/play/ChordReader.tsx
  * @author Asifur Rahman
- * @description The Play page's reader: connect a MIDI instrument, then see the chord you hold
- * named in the key you choose (shared with the transport), its roman numeral and inversion,
- * whether it belongs to the key, the notes on a full 88-key piano, and the seven chords of the key
- * with yours lit. Exports ChordReader.
+ * @description The Play page's reader. KeyPicker: the key and scale, shared with the transport.
+ * ChordReader: the chord you hold, named in that key, its roman numeral and inversion, whether it
+ * belongs to the key, and the notes on a full 88-key piano. KeyChords: the seven chords of the
+ * key, with the one you hold lit. Exports KeyPicker, ChordReader and KeyChords.
  *
- * It reads held notes from the `useMidiInput` store, which the header's connection fills; the
- * naming is pure theory in `src/theory/chordDetect.ts`.
+ * Both read held notes from the `useMidiInput` store, which the connection fills; the naming is
+ * pure theory in `src/theory/chordDetect.ts`.
  */
 'use client';
 
-import { useSyncExternalStore } from 'react';
-import { Panel } from '@/components/ui/Panel';
+import { Panel, cx } from '@/components/v3';
 import { FullPiano } from './FullPiano';
-import { SelectChevron } from '@/components/ui/SelectChevron';
 import { previewChord } from '@/audio/engine';
-import { PLAY_COPY as C } from '@/content/play';
-import { connectMidi, midiSupported } from '@/lib/midiConnection';
+import { PLAY_COPY as C, PLAY_VIEW_COPY as V } from '@/content/play';
 import { useMidiInput } from '@/store/midiInput';
 import { useTransport } from '@/store/transport';
 import { SCALES } from '@/theory/scales';
@@ -31,116 +28,165 @@ import {
   intervalName,
   inversionName,
 } from '@/theory/chordDetect';
+import { useMidiReady } from './InstrumentPanel';
 
-const noSubscribe = () => () => {};
+/** A native select drawn like the v3 Select, keeping the ids the page's labels and tests use. */
+const SELECT =
+  'h-[30px] w-full min-w-0 cursor-pointer appearance-none rounded border border-line-strong bg-raised pr-8 pl-2.5 text-[13px] font-medium text-ink transition-colors hover:border-faint/60 max-[759px]:h-11 max-[759px]:text-[16px]';
 
-const selectClass =
-  'h-9 w-full cursor-pointer appearance-none rounded-[4px] border border-line bg-raised pr-9 pl-3 text-[14px] font-medium text-ink max-[820px]:h-11 max-[820px]:text-[16px]';
+function Chevron() {
+  return (
+    <svg
+      aria-hidden="true"
+      width="10"
+      height="10"
+      viewBox="0 0 10 10"
+      className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-faint"
+    >
+      <path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.5" />
+    </svg>
+  );
+}
 
-/**
- * The key and scale, the same ones the transport sets, right where you read the chord: they have
- * to match the key on your instrument for the numerals to make sense.
- */
-function KeyPicker() {
+/** The key, the transport's own setting, written with the key's spelling of its root. */
+function useKey() {
   const root = useTransport((s) => s.root);
   const scaleIndex = useTransport((s) => s.scaleIndex);
+  const scale = SCALES[scaleIndex] ?? SCALES[0]!;
+  const keyName = `${scaleNoteNames(root, scale.intervals)[0] ?? ROOT_NAMES[root]} ${scale.name}`;
+  return { root, scaleIndex, scale, keyName };
+}
+
+/** The chord the held notes make, if any. `held` is one stable array from the store. */
+function useHeldChord(root: number, intervals: readonly number[]) {
+  const held = useMidiInput((s) => s.held);
+  const chord = detectChord(held);
+  const inKey = chord ? chordInKey(held, root, intervals) : false;
+  return { held, chord, inKey };
+}
+
+/**
+ * The key and scale, the same ones the transport sets, right beside your instrument: they have to
+ * match the key on your instrument for the numerals to make sense.
+ */
+export function KeyPicker() {
+  const { root, scaleIndex } = useKey();
   return (
-    <div className="flex flex-col gap-1.5">
-      {/* Each label stays with its menu, so on a phone the pair wraps together. */}
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-        <div className="flex items-center gap-2">
-          <label htmlFor="play-key" className="label">
-            {C.key}
-          </label>
-          <div className="relative w-[84px]">
-            <select
-              id="play-key"
-              value={root}
-              onChange={(e) => useTransport.getState().setRoot(Number(e.target.value))}
-              className={selectClass}
-            >
-              {ROOT_NAMES.map((n, i) => (
-                <option key={n} value={i}>
-                  {n}
-                </option>
-              ))}
-            </select>
-            <SelectChevron />
-          </div>
-        </div>
-        <div className="flex min-w-0 items-center gap-2">
-          <label htmlFor="play-scale" className="label">
-            {C.scale}
-          </label>
-          <div className="relative w-[200px] max-w-full">
-            <select
-              id="play-scale"
-              value={scaleIndex}
-              onChange={(e) => useTransport.getState().setScale(Number(e.target.value))}
-              className={selectClass}
-            >
-              {SCALES.map((sc, i) => (
-                <option key={sc.name} value={i}>
-                  {sc.name}
-                </option>
-              ))}
-            </select>
-            <SelectChevron />
-          </div>
-        </div>
+    <div className="flex flex-col gap-2 border-t border-line pt-3">
+      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2">
+        <label htmlFor="play-key" className="v3-label">
+          {C.key}
+        </label>
+        <span className="relative flex">
+          <select
+            id="play-key"
+            value={root}
+            onChange={(e) => useTransport.getState().setRoot(Number(e.target.value))}
+            className={SELECT}
+          >
+            {ROOT_NAMES.map((n, i) => (
+              <option key={n} value={i} className="bg-panel text-ink">
+                {n}
+              </option>
+            ))}
+          </select>
+          <Chevron />
+        </span>
+        <label htmlFor="play-scale" className="v3-label">
+          {C.scale}
+        </label>
+        <span className="relative flex">
+          <select
+            id="play-scale"
+            value={scaleIndex}
+            onChange={(e) => useTransport.getState().setScale(Number(e.target.value))}
+            className={SELECT}
+          >
+            {SCALES.map((sc, i) => (
+              <option key={sc.name} value={i} className="bg-panel text-ink">
+                {sc.name}
+              </option>
+            ))}
+          </select>
+          <Chevron />
+        </span>
       </div>
-      <p className="text-[14px] text-dim">{C.keyHint}</p>
+      <p className="text-[13px] leading-snug text-pretty text-dim">{C.keyHint}</p>
     </div>
   );
 }
 
-export function ChordReader() {
-  const supported = useSyncExternalStore(noSubscribe, midiSupported, () => true);
-  const status = useMidiInput((s) => s.status);
-  const deviceCount = useMidiInput((s) => s.devices.length);
-  const held = useMidiInput((s) => s.held);
-  const root = useTransport((s) => s.root);
-  const scaleIndex = useTransport((s) => s.scaleIndex);
-  const scale = SCALES[scaleIndex] ?? SCALES[0]!;
-  // Written as on the Chords page: the key's own spelling of the root, then the scale.
-  const keyName = `${scaleNoteNames(root, scale.intervals)[0] ?? ROOT_NAMES[root]} ${scale.name}`;
-  const name = (n: number) => noteNameInKey(n, root, scale.intervals);
-
-  if (!supported) {
-    return (
-      <Panel title="Your instrument" color="var(--color-lime)">
-        <p className="text-[15px] text-dim">{C.unsupported}</p>
-      </Panel>
-    );
-  }
-
-  if (status !== 'ready') {
-    return (
-      <Panel title="Your instrument" color="var(--color-lime)">
-        <div className="flex flex-col items-start gap-3">
-          <p className="text-[15px] text-dim">{C.connectIntro}</p>
-          <button
-            type="button"
-            className="btn-primary"
-            disabled={status === 'asking'}
-            onClick={() => void connectMidi()}
-          >
-            {C.connect}
-          </button>
-          {status === 'denied' ? (
-            <p className="text-[14px] text-orange">
-              Your browser blocked MIDI. Allow it in this site&apos;s settings (the icon left of the
-              address), then try again.
-            </p>
-          ) : null}
-        </div>
-      </Panel>
-    );
-  }
-
-  const chord = detectChord(held);
-  const inKey = chord ? chordInKey(held, root, scale.intervals) : false;
+/**
+ * The seven chords of the key in one row, like a row of clips, with the one you hold lit. Click
+ * one to hear it. On a phone they stack as a list.
+ */
+export function KeyChords() {
+  const { root, scale, keyName } = useKey();
+  const { chord, inKey } = useHeldChord(root, scale.intervals);
   const keyChords = scale.intervals.length === 7 ? diatonicChords(root, scale) : [];
+
+  return (
+    <Panel
+      title={C.keyChords(keyName)}
+      color="var(--color-green)"
+      className="flex-none"
+      scroll={false}
+    >
+      {keyChords.length === 0 ? (
+        <p className="text-[13.5px] leading-relaxed text-pretty text-dim">{C.notSevenNotes}</p>
+      ) : (
+        <>
+          <p className="text-[13px] leading-snug text-pretty text-dim">{C.keyChordsNote}</p>
+          <ul className="grid grid-cols-1 gap-1.5 min-[760px]:grid-cols-7">
+            {keyChords.map((k, degree) => {
+              const lit =
+                chord !== null && inKey && pc(root + scale.intervals[degree]!) === chord.root;
+              return (
+                <li key={k.roman} className="flex min-w-0">
+                  <button
+                    type="button"
+                    data-lit={lit || undefined}
+                    aria-current={lit ? 'true' : undefined}
+                    onClick={() => previewChord(k.midi)}
+                    className={cx(
+                      'flex w-full min-w-0 items-center gap-3 rounded border px-3 py-2 text-left transition-colors max-[759px]:min-h-11 min-[760px]:flex-col min-[760px]:items-start min-[760px]:gap-0.5',
+                      lit
+                        ? 'border-amber-line bg-amber-tint'
+                        : 'border-line bg-raised hover:border-faint/60',
+                    )}
+                  >
+                    <span
+                      className={cx(
+                        'font-mono text-[12px] whitespace-nowrap max-[759px]:w-12',
+                        lit ? 'text-amber-text' : 'text-faint',
+                      )}
+                    >
+                      {k.roman}
+                    </span>
+                    <span className="text-[15px] font-semibold whitespace-nowrap text-ink">
+                      {k.name}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
+    </Panel>
+  );
+}
+
+/**
+ * The chord you hold, big, in a recessed display that takes the panel's spare height, with its
+ * number in the key and the full piano under it. Before an instrument is connected the display
+ * says so, and the piano waits empty.
+ */
+export function ChordReader() {
+  const ready = useMidiReady();
+  const { root, scale, keyName } = useKey();
+  const { held, chord, inKey } = useHeldChord(root, scale.intervals);
+  const name = (n: number) => noteNameInKey(n, root, scale.intervals);
   const highlight = new Map(held.map((n) => [n, name(n)]));
 
   let headline: string = C.waiting;
@@ -165,84 +211,54 @@ export function ChordReader() {
   }
 
   return (
-    <div className="flex flex-col gap-5">
-      <Panel
-        title="What you are playing"
-        color="var(--color-lime)"
-        meta={deviceCount === 0 ? null : keyName}
-      >
-        {deviceCount === 0 ? (
-          <p className="text-[15px] text-dim">{C.noDevices}</p>
-        ) : (
-          <div className="flex flex-col gap-5">
-            <KeyPicker />
-            <div className="flex flex-wrap items-end gap-x-5 gap-y-2">
+    <Panel title={V.reader} color="var(--color-lime)" meta={keyName} grow>
+      <div className="flex min-h-[160px] flex-[1_1_auto] flex-col items-center justify-center gap-3 rounded border border-line bg-lcd px-5 py-6 text-center shadow-[inset_0_1px_2px_rgb(0_0_0/0.5)]">
+        {ready ? (
+          <>
+            <div className="flex flex-wrap items-end justify-center gap-x-5 gap-y-2">
               <p
                 aria-live="polite"
                 data-testid="play-chord"
-                className={`font-display text-[44px] leading-none font-medium tracking-[-0.02em] sm:text-[64px] ${
-                  held.length === 0 ? 'text-faint' : 'text-ink'
-                }`}
+                className={cx(
+                  'text-[clamp(44px,6vw,88px)] leading-none font-semibold tracking-[-0.02em] text-balance',
+                  held.length === 0 ? 'text-faint' : 'text-ink',
+                )}
               >
                 {headline}
               </p>
               {sub ? (
-                <p data-testid="play-numeral" className="pb-1 font-mono text-[20px] text-amber">
+                <p
+                  data-testid="play-numeral"
+                  className="pb-1.5 font-mono text-[22px] whitespace-nowrap text-amber-text"
+                >
                   {sub}
                 </p>
               ) : null}
             </div>
             {inversion ? (
-              <p data-testid="play-inversion" className="-mt-2 text-[15px] text-ink">
+              <p data-testid="play-inversion" className="text-[15px] text-ink">
                 {inversion}
               </p>
             ) : null}
             {chord ? (
-              <p data-testid="play-fit" className="text-[15px] text-dim">
+              <p data-testid="play-fit" className="text-[14px] text-pretty text-dim">
                 {inKey ? C.inKey(keyName) : C.borrowed(keyName)}
                 {chord.noFifth ? ` ${C.noFifth}` : ''}
               </p>
             ) : held.length > 2 ? (
-              <p className="text-[15px] text-dim">{C.noName}</p>
+              <p className="text-[14px] text-pretty text-dim">{C.noName}</p>
             ) : null}
-            <FullPiano held={highlight} />
-          </div>
-        )}
-      </Panel>
-
-      <Panel title={C.keyChords(keyName)} color="var(--color-green)">
-        {keyChords.length === 0 ? (
-          <p className="text-[15px] text-dim">{C.notSevenNotes}</p>
+          </>
         ) : (
-          <div className="flex flex-col gap-3">
-            <p className="text-[14px] text-dim">{C.keyChordsNote}</p>
-            <ul className="grid grid-cols-2 gap-2 min-[560px]:grid-cols-4 min-[960px]:grid-cols-7">
-              {keyChords.map((k, degree) => {
-                const lit =
-                  chord !== null && inKey && pc(root + scale.intervals[degree]!) === chord.root;
-                return (
-                  <li key={k.roman}>
-                    <button
-                      type="button"
-                      data-lit={lit || undefined}
-                      aria-current={lit ? 'true' : undefined}
-                      onClick={() => previewChord(k.midi)}
-                      className={`flex w-full flex-col items-start gap-0.5 rounded-[4px] border px-3 py-2 text-left transition-colors ${
-                        lit
-                          ? 'border-amber bg-amber/15'
-                          : 'border-line bg-raised hover:border-faint'
-                      }`}
-                    >
-                      <span className="font-mono text-[13px] text-amber">{k.roman}</span>
-                      <span className="text-[15px] font-medium text-ink">{k.name}</span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
+          <>
+            <p className="text-[clamp(26px,3.2vw,40px)] leading-tight font-semibold tracking-[-0.01em] text-balance text-faint">
+              {V.connectFirst}
+            </p>
+            <p className="text-[14px] text-pretty text-dim">{V.connectFirstNote}</p>
+          </>
         )}
-      </Panel>
-    </div>
+      </div>
+      <FullPiano held={highlight} />
+    </Panel>
   );
 }

@@ -47,8 +47,10 @@ export function StabDiagram() {
       {STAB_ROWS.map((r) => {
         const playing = running === r.id;
         return (
+          // Square steps, like Live's step sequencer: the grid (and the name and button over it)
+          // stops growing, not the steps. The line under it keeps the figure's width.
           <div key={r.id} className="flex flex-col gap-1.5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex max-w-[620px] flex-wrap items-center justify-between gap-2">
               <span className="text-[15px] font-semibold">{r.name}</span>
               <DemoButton
                 small
@@ -62,12 +64,12 @@ export function StabDiagram() {
             <div
               role="img"
               aria-label={`${r.name}: one bar, the chord struck at ${r.hits.map(stepPosition).join(', ')}, each hit lasting ${r.len === 1 ? 'one sixteenth' : `${r.len} sixteenths`}, with a kick on every beat. ${r.note}`}
-              className="relative grid grid-cols-16 gap-[3px]"
+              className="relative grid max-w-[620px] grid-cols-16 gap-[3px]"
             >
               {cells(r.hits, r.len).map((c, q) => (
                 <div
                   key={q}
-                  className="flex h-7 items-end justify-center rounded-[3px] pb-1"
+                  className="flex aspect-square items-end justify-center rounded-[3px] pb-1"
                   style={{
                     background:
                       c === 'hit' ? STRUCK : c === 'held' ? RINGING : q % 4 === 0 ? BEAT : EMPTY,

@@ -10,8 +10,8 @@
 'use client';
 
 import { useMemo, useSyncExternalStore } from 'react';
-import { Panel } from '@/components/ui/Panel';
-import { CHECKLIST, CHECKLIST_STORAGE_KEY } from '@/content/master';
+import { Button, Panel } from '@/components/v3';
+import { CHECKLIST, CHECKLIST_INTRO, CHECKLIST_STORAGE_KEY, MASTER_COPY } from '@/content/master';
 import { checklistProgress, parseChecked, serializeChecked, toggleChecked } from './checklist';
 import { SourceLabel } from './shared';
 
@@ -70,61 +70,77 @@ export function FinalChecklist() {
 
   return (
     <Panel
-      title="Before you send it out"
+      title={MASTER_COPY.checklistTitle}
       color="var(--color-lime)"
-      meta="Saved in this browser"
-      bodyClassName="flex flex-col gap-4 p-4 sm:p-[22px]"
+      // The intro says the same, so phones drop it and the title keeps its room.
+      meta={<span className="max-sm:hidden">{MASTER_COPY.checklistMeta}</span>}
     >
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <p aria-live="polite" className="font-mono text-[14px] font-bold">
-          {progress.label}
-          {progress.complete ? <span className="hl ml-3 font-sans">Ready to send.</span> : null}
+        <p className="min-w-0 flex-[1_1_260px] text-[13.5px] leading-relaxed text-pretty text-dim">
+          {CHECKLIST_INTRO.intro}
         </p>
-        <div
-          aria-hidden="true"
-          className="h-1.5 min-w-[120px] flex-1 overflow-hidden rounded-full bg-well"
-        >
+        <div className="ml-auto flex flex-none items-center gap-2">
           <div
-            className="h-full origin-left bg-lime transition-transform duration-300 motion-reduce:transition-none"
-            style={{ transform: `scaleX(${progress.done / progress.total})` }}
-          />
+            role="group"
+            aria-label={MASTER_COPY.checklistProgress}
+            className="v3-lcd flex-none gap-3 px-2.5"
+          >
+            <span className="flex flex-col justify-center">
+              <span className="v3-lcd-label" aria-hidden="true">
+                {MASTER_COPY.checklistProgress}
+              </span>
+              <span aria-live="polite" className="v3-lcd-value">
+                {progress.label}
+                {progress.complete ? (
+                  <span className="ml-2 text-amber-text">{MASTER_COPY.ready}</span>
+                ) : null}
+              </span>
+            </span>
+            <span
+              aria-hidden="true"
+              className="h-1.5 w-[90px] flex-none overflow-hidden rounded-full bg-raised"
+            >
+              <span
+                className="block h-full origin-left bg-lime transition-transform duration-300 motion-reduce:transition-none"
+                style={{ transform: `scaleX(${progress.done / progress.total})` }}
+              />
+            </span>
+          </div>
+          <Button onClick={() => writeSaved(null)} disabled={progress.done === 0}>
+            {MASTER_COPY.reset}
+          </Button>
         </div>
-        <button
-          type="button"
-          className="opt"
-          onClick={() => writeSaved(null)}
-          disabled={progress.done === 0}
-        >
-          Reset
-        </button>
       </div>
 
-      <ul className="grid gap-x-6 gap-y-0.5 md:grid-cols-2">
+      {/* Rows at their natural height, like a list of Live's settings: two columns on a tablet,
+          one beside the export guide from 1180px. */}
+      <ul className="grid content-start gap-2 min-[760px]:grid-cols-2 min-[1180px]:grid-cols-1">
         {CHECKLIST.map((item) => {
           const id = `check-${item.id}`;
+          const on = checked.has(item.id);
           return (
             <li
               key={item.id}
-              className="flex items-start gap-3 rounded-[3px] pr-2 transition-colors hover:bg-raised"
+              className={`flex items-center gap-3 rounded border pr-3 transition-colors hover:bg-inset ${on ? 'border-line bg-inset/40' : 'border-line bg-inset/60'}`}
             >
               <label
                 htmlFor={id}
-                className="flex min-h-[38px] flex-1 cursor-pointer items-start gap-3 py-2 pl-2 max-[820px]:min-h-11"
+                className="flex min-h-11 flex-1 cursor-pointer items-center gap-3 py-2 pl-3"
               >
                 <input
                   id={id}
                   type="checkbox"
-                  checked={checked.has(item.id)}
+                  checked={on}
                   onChange={() => toggle(item.id)}
-                  className="mt-[3px] size-[18px] flex-none cursor-pointer accent-[var(--color-lime)]"
+                  className="size-[18px] flex-none cursor-pointer accent-[var(--color-lime)]"
                 />
                 <span
-                  className={`flex-1 text-[15px] ${checked.has(item.id) ? 'text-dim line-through decoration-faint' : ''}`}
+                  className={`flex-1 text-[14px] leading-snug text-pretty ${on ? 'text-faint line-through decoration-faint' : 'text-ink'}`}
                 >
                   {item.label}
                 </span>
               </label>
-              <SourceLabel source={item.source} className="mt-[11px]" />
+              <SourceLabel source={item.source} />
             </li>
           );
         })}

@@ -1,38 +1,24 @@
 /**
  * @file src/content/notes/meta.ts
  * @author Asifur Rahman
- * @description Types and groups for My notes. Safe to import from client components: it has no MDX
- * imports.
+ * @description Types for Notes and the meta parser. Safe to import from client components: it
+ * has no MDX imports. Which shelf a note is on, and its place there, live in
+ * src/content/notesShelves.ts.
  *
  * Each note lives in `src/content/notes/<id>.mdx`. The file starts with one
  * `export const meta = { ... }` block (the fields of `NoteMeta`), followed by a plain Markdown
  * body: `##` section headings, each with a numbered (`1.`) or bulleted (`-`) list whose items
  * start with a **bold lead**. That keeps the notes easy to read at build time, for example for
- * the "Ask my notes" retrieval index.
+ * the site search index.
  */
-
-export const NOTE_GROUPS = [
-  { id: 'make-a-track', title: 'Make a track', color: 'var(--color-amber)' },
-  { id: 'sound-design', title: 'Sound design', color: 'var(--color-blue)' },
-  { id: 'live-synths', title: 'Live’s synths', color: 'var(--color-orange)' },
-  { id: 'house', title: 'House and genres', color: 'var(--color-pink)' },
-  { id: 'vocals', title: 'Vocals', color: 'var(--color-lime)' },
-  { id: 'audio-basics', title: 'Audio basics', color: 'var(--color-green)' },
-  { id: 'engineering', title: 'Audio engineering', color: 'var(--color-violet)' },
-] as const;
-
-export type NoteGroupId = (typeof NOTE_GROUPS)[number]['id'];
 
 /** A shortcut shown under "Keys used in this note": what it does, and the keys. */
 export type NoteKey = readonly [label: string, keys: string];
 
 export interface NoteMeta {
-  /** Slug. Matches the file name and the URL hash on /notes. */
+  /** Slug. Matches the file name and the URL, /notes/<id>. */
   id: string;
   title: string;
-  group: NoteGroupId;
-  /** Position in the side list, 1 to N with no gaps. */
-  order: number;
   /** Which of the owner's notebooks it comes from, e.g. "Music production 1". */
   source: string;
   intro: string;
@@ -41,15 +27,6 @@ export interface NoteMeta {
   keys: readonly NoteKey[];
   video?: { label: string; url: string };
 }
-
-/** What the client side list needs about each note. */
-export interface NoteListItem {
-  id: string;
-  title: string;
-  group: NoteGroupId;
-}
-
-const GROUP_IDS = new Set<string>(NOTE_GROUPS.map((g) => g.id));
 
 const isString = (v: unknown): v is string => typeof v === 'string' && v.length > 0;
 
@@ -63,8 +40,6 @@ export function parseNoteMeta(raw: unknown, file: string): NoteMeta {
   for (const field of ['id', 'title', 'source', 'intro', 'tip'] as const) {
     if (!isString(m[field])) fail(`\`${field}\` must be a non-empty string`);
   }
-  if (!isString(m.group) || !GROUP_IDS.has(m.group)) fail('`group` is not a known group');
-  if (typeof m.order !== 'number' || !Number.isInteger(m.order)) fail('`order` must be an integer');
   const keys = m.keys;
   if (
     !Array.isArray(keys) ||
@@ -77,4 +52,19 @@ export function parseNoteMeta(raw: unknown, file: string): NoteMeta {
     fail('`video` needs a label and a url');
   }
   return m as unknown as NoteMeta;
+}
+
+/**
+ * The anchor id of a note section, from its `##` heading text: "EQ in depth: Q" → "eq-in-depth-q".
+ * The page outline and the rendered heading both use it, so links match.
+ */
+export function headingId(text: string): string {
+  return (
+    text
+      .toLowerCase()
+      .normalize('NFKD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'section'
+  );
 }

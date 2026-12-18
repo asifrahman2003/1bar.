@@ -2,7 +2,8 @@
  * @file src/theory/eq.test.ts
  * @author Asifur Rahman
  * @description Unit tests for `theory/eq.ts`: bells, cuts, shelves and notches against known
- * cookbook values, summing bands, the biquad itself, and the stylised spectra.
+ * cookbook values, summing bands, the biquad itself, the stylised spectra, and how hertz, dB and
+ * the filter types are written.
  */
 
 import { describe, expect, it } from 'vitest';
@@ -13,10 +14,14 @@ import {
   biquad,
   biquadDb,
   eqDb,
+  EQ_TYPE_NAMES,
   FLAT_Q,
+  formatDb,
+  formatHz,
   hasGain,
   logFrequencies,
   scaleBands,
+  shortHz,
   spectrumDb,
   spectrumPeakHz,
   type EqBand,
@@ -227,5 +232,22 @@ describe('stylised spectra', () => {
     expect(fs[0]).toBeCloseTo(20);
     expect(fs[1]).toBeCloseTo(200);
     expect(fs[3]).toBeCloseTo(20000);
+  });
+});
+
+describe('writing a setting', () => {
+  it('writes hertz and dB the way the note does', () => {
+    expect(formatHz(700)).toBe('700 Hz');
+    expect(formatHz(2200)).toBe('2.2 kHz');
+    expect(shortHz(14000)).toBe('14k');
+    expect(formatDb(-2.8)).toBe('−2.8 dB');
+    expect(formatDb(4)).toBe('+4 dB');
+    // Rounding can leave a negative zero: it is still "0 dB".
+    expect(formatDb(-0)).toBe('0 dB');
+  });
+
+  it('has a name for every filter type', () => {
+    expect(Object.keys(EQ_TYPE_NAMES)).toHaveLength(8);
+    expect(EQ_TYPE_NAMES.bell).toBe('Bell');
   });
 });

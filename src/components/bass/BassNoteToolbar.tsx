@@ -5,14 +5,14 @@
  */
 'use client';
 
-import { OptionButton } from '@/components/ui/OptionButton';
+import { Button } from '@/components/v3';
 import { BASS_ROLES } from '@/theory/bass';
 import { ROLE_CYCLE, ROLE_NAMES, lengthName, maxLength, type BassNote } from '@/theory/bassline';
 import { positionName } from '@/theory/grid';
 import { BASSLINE_COPY as COPY } from '@/content/bassline';
 import { useBass } from '@/store/bass';
 
-const LABEL = 'font-mono text-[11px] uppercase tracking-[0.1em] text-dim';
+const LABEL = 'v3-label whitespace-nowrap';
 
 interface BassNoteToolbarProps {
   /** The selected step, or -1. */
@@ -27,7 +27,7 @@ export function BassNoteToolbar({ step, onChange }: BassNoteToolbarProps) {
   const n: BassNote | null = step >= 0 ? (line[step] ?? null) : null;
   const b = useBass.getState;
 
-  if (!n) return <p className="text-[13px] text-dim">{COPY.noneSelected}</p>;
+  if (!n) return <p className="text-[13px] text-faint">{COPY.noneSelected}</p>;
 
   const change = (patch: Partial<BassNote>) => {
     b().updateNote(step, patch);
@@ -39,23 +39,28 @@ export function BassNoteToolbar({ step, onChange }: BassNoteToolbarProps) {
     <div
       role="group"
       aria-label={`${COPY.selected}, ${positionName(step)}`}
-      className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[4px] border border-line bg-inset px-3 py-2"
+      className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded border border-line bg-inset/60 px-3 py-2"
     >
-      <span className="font-mono text-[12px] text-ink">
+      <span className="flex items-center gap-2 font-mono text-[12px] whitespace-nowrap text-ink">
         <span className={LABEL}>{COPY.selected}</span> {positionName(step)} · {lengthName(n.length)}
       </span>
       <div role="group" aria-label={COPY.role} className="flex flex-wrap items-center gap-1">
         {ROLE_CYCLE.map((r) => (
-          <OptionButton
+          <Button
             key={r}
-            mono
-            on={n.role === r}
-            color={BASS_ROLES[r].color}
-            label={ROLE_NAMES[r]}
+            size="sm"
+            pressed={n.role === r}
+            aria-label={ROLE_NAMES[r]}
+            className="min-w-8 !px-2 font-mono"
             onClick={() => change({ role: r })}
           >
+            <span
+              aria-hidden="true"
+              className="size-2 rounded-[2px]"
+              style={{ background: BASS_ROLES[r].color }}
+            />
             {BASS_ROLES[r].mark}
-          </OptionButton>
+          </Button>
         ))}
       </div>
       <div role="group" aria-label={COPY.octave} className="flex flex-wrap items-center gap-1">
@@ -63,28 +68,24 @@ export function BassNoteToolbar({ step, onChange }: BassNoteToolbarProps) {
           {COPY.octave}
         </span>
         {COPY.octaves.map((o) => (
-          <OptionButton
+          <Button
             key={o.value}
-            on={n.octave === o.value}
-            color="var(--color-orange)"
-            label={`Octave ${o.label.toLowerCase()}`}
+            size="sm"
+            pressed={n.octave === o.value}
+            aria-label={`Octave ${o.label.toLowerCase()}`}
             onClick={() => change({ octave: o.value })}
           >
             {o.label}
-          </OptionButton>
+          </Button>
         ))}
       </div>
       <div className="flex flex-wrap items-center gap-1">
-        <OptionButton
-          on={n.accent}
-          color="var(--color-orange)"
-          onClick={() => change({ accent: !n.accent })}
-        >
+        <Button size="sm" pressed={n.accent} onClick={() => change({ accent: !n.accent })}>
           {COPY.accent}
-        </OptionButton>
-        <button
-          type="button"
-          className="opt aria-disabled:opacity-40"
+        </Button>
+        <Button
+          size="sm"
+          className="aria-disabled:opacity-40"
           aria-disabled={n.length <= 1}
           onClick={() => {
             if (n.length <= 1) return;
@@ -93,10 +94,10 @@ export function BassNoteToolbar({ step, onChange }: BassNoteToolbarProps) {
           }}
         >
           {COPY.shorter}
-        </button>
-        <button
-          type="button"
-          className="opt aria-disabled:opacity-40"
+        </Button>
+        <Button
+          size="sm"
+          className="aria-disabled:opacity-40"
           aria-disabled={n.length >= max}
           onClick={() => {
             if (n.length >= max) return;
@@ -105,10 +106,10 @@ export function BassNoteToolbar({ step, onChange }: BassNoteToolbarProps) {
           }}
         >
           {COPY.longer}
-        </button>
-        <button type="button" className="opt opt-ghost" onClick={() => b().remove(step)}>
+        </Button>
+        <Button size="sm" variant="ghost" onClick={() => b().remove(step)}>
           {COPY.delete}
-        </button>
+        </Button>
       </div>
     </div>
   );

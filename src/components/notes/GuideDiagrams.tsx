@@ -1,7 +1,7 @@
 /**
  * @file src/components/notes/GuideDiagrams.tsx
  * @author Asifur Rahman
- * @description Drawings for the study guides in My notes: reading a meter bar (MasterBar), building
+ * @description Drawings for the study guides in Notes: reading a meter bar (MasterBar), building
  * a drum kit, and the genres. They are this site's own drawings of the ideas, in its own colours,
  * not pictures of any app.
  */
@@ -528,7 +528,7 @@ export function GenreTempoDiagram() {
         </div>
       </div>
       <Caption>
-        <Name>From my notes.</Name> Tempo narrows the genre down but does not decide it: the drum
+        <Name>From Notes.</Name> Tempo narrows the genre down but does not decide it: the drum
         pattern and the sounds do the rest. Drum and bass and dubstep often mix half-time and
         double-time feels, such as 80 against 160.
       </Caption>
@@ -611,7 +611,7 @@ export function GenreStructuresDiagram() {
                 <span>
                   {g.genre}{' '}
                   {g.source === 'notes' ? (
-                    <span className="font-mono text-[11px] font-normal text-amber">my notes</span>
+                    <span className="font-mono text-[11px] font-normal text-amber">Notes</span>
                   ) : null}
                 </span>
                 <span className="font-mono text-[12px] font-normal text-dim">{total} bars</span>

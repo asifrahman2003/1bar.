@@ -1,0 +1,192 @@
+[
+  {
+    "id": "bass/device",
+    "src": "bass.png",
+    "crop": {
+      "left": 10,
+      "top": 18,
+      "width": 1604,
+      "height": 450
+    }
+  },
+  {
+    "id": "drum-sampler/device",
+    "src": "drum-sampler.png",
+    "crop": {
+      "left": 16,
+      "top": 24,
+      "width": 1158,
+      "height": 450
+    }
+  },
+  {
+    "id": "ds-clang/device",
+    "src": "manual-ds-clang.png",
+    "crop": {
+      "left": 0,
+      "top": 0,
+      "width": 314,
+      "height": 376
+    }
+  },
+  {
+    "id": "ds-clap/device",
+    "src": "manual-ds-clap.png",
+    "crop": {
+      "left": 0,
+      "top": 0,
+      "width": 314,
+      "height": 376
+    }
+  },
+  {
+    "id": "ds-cymbal/device",
+    "src": "ds-cymbal.png",
+    "crop": {
+      "left": 8,
+      "top": 10,
+      "width": 380,
+      "height": 452
+    }
+  },
+  {
+    "id": "ds-fm/device",
+    "src": "ds-fm.png",
+    "crop": {
+      "left": 12,
+      "top": 14,
+      "width": 376,
+      "height": 452
+    }
+  },
+  {
+    "id": "ds-hh/device",
+    "src": "ds-hh.png",
+    "crop": {
+      "left": 12,
+      "top": 14,
+      "width": 376,
+      "height": 450
+    }
+  },
+  {
+    "id": "ds-kick/device",
+    "src": "manual-ds-kick.png",
+    "crop": {
+      "left": 0,
+      "top": 0,
+      "width": 314,
+      "height": 376
+    }
+  },
+  {
+    "id": "ds-snare/device",
+    "src": "manual-ds-snare.png",
+    "crop": {
+      "left": 0,
+      "top": 0,
+      "width": 314,
+      "height": 376
+    }
+  },
+  {
+    "id": "ds-tom/device",
+    "src": "manual-ds-tom.png",
+    "crop": {
+      "left": 0,
+      "top": 0,
+      "width": 314,
+      "height": 376
+    }
+  },
+  {
+    "id": "emit/device",
+    "src": "emit.png",
+    "crop": {
+      "left": 6,
+      "top": 8,
+      "width": 1486,
+      "height": 450
+    }
+  },
+  {
+    "id": "external-instrument/device",
+    "src": "manual-external-instrument.png",
+    "crop": {
+      "left": 0,
+      "top": 0,
+      "width": 284,
+      "height": 376
+    }
+  },
+  {
+    "id": "granulator-iii/device",
+    "src": "granulator-iii.png",
+    "crop": {
+      "left": 14,
+      "top": 16,
+      "width": 1734,
+      "height": 450
+    }
+  },
+  {
+    "id": "impulse/device",
+    "src": "impulse.png",
+    "crop": {
+      "left": 12,
+      "top": 10,
+      "width": 1074,
+      "height": 452
+    }
+  },
+  {
+    "id": "poli/device",
+    "src": "poli.png",
+    "crop": {
+      "left": 6,
+      "top": 12,
+      "width": 1902,
+      "height": 452
+    }
+  },
+  {
+    "id": "sampler/sample",
+    "src": "sampler.png",
+    "crop": {
+      "left": 12,
+      "top": 12,
+      "width": 1674,
+      "height": 452
+    }
+  },
+  {
+    "id": "simpler/controls",
+    "src": "simpler-controls-tab.png",
+    "crop": {
+      "left": 16,
+      "top": 26,
+      "width": 1702,
+      "height": 452
+    }
+  },
+  {
+    "id": "tree-tone/device",
+    "src": "tree-tone.png",
+    "crop": {
+      "left": 18,
+      "top": 34,
+      "width": 1236,
+      "height": 450
+    }
+  },
+  {
+    "id": "vector-fm/device",
+    "src": "vector-fm.png",
+    "crop": {
+      "left": 8,
+      "top": 8,
+      "width": 770,
+      "height": 450
+    }
+  }
+]

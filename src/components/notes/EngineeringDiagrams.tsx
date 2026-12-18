@@ -213,7 +213,7 @@ export function EqShapesDiagram() {
   return (
     <Figure
       title="EQ · six shapes"
-      layout="three"
+      layout="six"
       label="Six EQ shapes on a frequency axis from 20 hertz to 20 kilohertz. A high-pass cuts everything below about 100 hertz. A low shelf lifts everything below about 150 hertz. A wide bell lifts the area around 1 kilohertz. A narrow cut takes out a thin slice around 400 hertz. A high shelf lifts everything above about 8 kilohertz. A low-pass cuts everything above about 5 kilohertz."
       note="The grid lines are at 100 Hz, 1 kHz and 10 kHz. The dashed line is 0 dB: no change."
     >

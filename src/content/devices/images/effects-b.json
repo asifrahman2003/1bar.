@@ -1,0 +1,322 @@
+[
+  {
+    "id": "amp/device",
+    "src": "fx-amp.png",
+    "crop": {
+      "left": 14,
+      "top": 18,
+      "width": 746,
+      "height": 446
+    }
+  },
+  {
+    "id": "auto-pan-tremolo/panning",
+    "src": "fx-auto-pan-tremolo-panning.png",
+    "crop": {
+      "left": 34,
+      "top": 24,
+      "width": 588,
+      "height": 444
+    }
+  },
+  {
+    "id": "auto-pan-tremolo/tremolo",
+    "src": "fx-auto-pan-tremolo-tremolo.png",
+    "crop": {
+      "left": 30,
+      "top": 30,
+      "width": 590,
+      "height": 442
+    }
+  },
+  {
+    "id": "auto-shift/lfo",
+    "src": "fx-auto-shift-lfo-tab.png",
+    "crop": {
+      "left": 18,
+      "top": 18,
+      "width": 1070,
+      "height": 440
+    }
+  },
+  {
+    "id": "auto-shift/quantizer",
+    "src": "fx-auto-shift-quantizer-tab.png",
+    "crop": {
+      "left": 18,
+      "top": 22,
+      "width": 1070,
+      "height": 440
+    }
+  },
+  {
+    "id": "cabinet/device",
+    "src": "manual-cabinet.png",
+    "crop": {
+      "left": 4,
+      "top": 4,
+      "width": 182,
+      "height": 376
+    }
+  },
+  {
+    "id": "chorus-ensemble/device",
+    "src": "fx-chorus-ensemble.png",
+    "crop": {
+      "left": 32,
+      "top": 18,
+      "width": 576,
+      "height": 444
+    }
+  },
+  {
+    "id": "corpus/device",
+    "src": "fx-corpus.png",
+    "crop": {
+      "left": 14,
+      "top": 36,
+      "width": 1442,
+      "height": 438
+    }
+  },
+  {
+    "id": "dynamic-tube/device",
+    "src": "fx-dynamic-tube.png",
+    "crop": {
+      "left": 44,
+      "top": 18,
+      "width": 460,
+      "height": 444
+    }
+  },
+  {
+    "id": "envelope-follower/device",
+    "src": "manual-envelope-follower.png",
+    "crop": {
+      "left": 0,
+      "top": 0,
+      "width": 560,
+      "height": 376
+    }
+  },
+  {
+    "id": "envelope-follower/sidechain",
+    "src": "manual-envelope-follower-sidechain.png",
+    "crop": {
+      "left": 0,
+      "top": 0,
+      "width": 769,
+      "height": 376
+    }
+  },
+  {
+    "id": "erosion/device",
+    "src": "fx-erosion+vinyl-distortion+vocoder+tuner.png",
+    "crop": {
+      "left": 22,
+      "top": 34,
+      "width": 490,
+      "height": 442
+    }
+  },
+  {
+    "id": "external-audio-effect/device",
+    "src": "manual-external-audio-effect.png",
+    "crop": {
+      "left": 4,
+      "top": 4,
+      "width": 284,
+      "height": 376
+    }
+  },
+  {
+    "id": "lfo/device",
+    "src": "mod-lfo.png",
+    "crop": {
+      "left": 32,
+      "top": 22,
+      "width": 608,
+      "height": 444
+    }
+  },
+  {
+    "id": "overdrive/device",
+    "src": "manual-overdrive.png",
+    "crop": {
+      "left": 4,
+      "top": 4,
+      "width": 220,
+      "height": 376
+    }
+  },
+  {
+    "id": "pedal/device",
+    "src": "fx-pedal.png",
+    "crop": {
+      "left": 22,
+      "top": 22,
+      "width": 324,
+      "height": 444
+    }
+  },
+  {
+    "id": "phaser-flanger/device",
+    "src": "manual-phaser-flanger.png",
+    "crop": {
+      "left": 4,
+      "top": 4,
+      "width": 900,
+      "height": 376
+    }
+  },
+  {
+    "id": "redux/device",
+    "src": "fx-redux.png",
+    "crop": {
+      "left": 18,
+      "top": 18,
+      "width": 344,
+      "height": 444
+    }
+  },
+  {
+    "id": "resonators/device",
+    "src": "fx-resonators.png",
+    "crop": {
+      "left": 28,
+      "top": 28,
+      "width": 930,
+      "height": 442
+    }
+  },
+  {
+    "id": "roar/device",
+    "src": "fx-roar-expanded.png",
+    "crop": {
+      "left": 0,
+      "top": 758,
+      "width": 712,
+      "height": 442
+    }
+  },
+  {
+    "id": "roar/expanded",
+    "src": "fx-roar-expanded.png",
+    "crop": {
+      "left": 0,
+      "top": 32,
+      "width": 3368,
+      "height": 708
+    }
+  },
+  {
+    "id": "saturator/device",
+    "src": "fx-saturator.png",
+    "crop": {
+      "left": 22,
+      "top": 20,
+      "width": 534,
+      "height": 444
+    }
+  },
+  {
+    "id": "shaper/device",
+    "src": "fx-spectrum+spectral-blur+shifter+mod-shaper.png",
+    "crop": {
+      "left": 2030,
+      "top": 785,
+      "width": 1050,
+      "height": 440
+    }
+  },
+  {
+    "id": "shifter/device",
+    "src": "fx-spectrum+spectral-blur+shifter+mod-shaper.png",
+    "crop": {
+      "left": 1074,
+      "top": 785,
+      "width": 936,
+      "height": 440
+    }
+  },
+  {
+    "id": "spectral-resonator/device",
+    "src": "fx-spectral-resonator.png",
+    "crop": {
+      "left": 48,
+      "top": 36,
+      "width": 1216,
+      "height": 442
+    }
+  },
+  {
+    "id": "spectral-time/device",
+    "src": "manual-spectral-time.png",
+    "crop": {
+      "left": 4,
+      "top": 4,
+      "width": 1142,
+      "height": 376
+    }
+  },
+  {
+    "id": "spectrum/device",
+    "src": "fx-spectrum+spectral-blur+shifter+mod-shaper.png",
+    "crop": {
+      "left": 74,
+      "top": 785,
+      "width": 292,
+      "height": 440
+    }
+  },
+  {
+    "id": "spectrum/expanded",
+    "src": "fx-spectrum+spectral-blur+shifter+mod-shaper.png",
+    "crop": {
+      "left": 8,
+      "top": 58,
+      "width": 3372,
+      "height": 700
+    }
+  },
+  {
+    "id": "tuner/device",
+    "src": "fx-erosion+vinyl-distortion+vocoder+tuner.png",
+    "crop": {
+      "left": 2160,
+      "top": 34,
+      "width": 728,
+      "height": 442
+    }
+  },
+  {
+    "id": "utility/device",
+    "src": "fx-utility.png",
+    "crop": {
+      "left": 22,
+      "top": 24,
+      "width": 328,
+      "height": 440
+    }
+  },
+  {
+    "id": "vinyl-distortion/device",
+    "src": "fx-erosion+vinyl-distortion+vocoder+tuner.png",
+    "crop": {
+      "left": 534,
+      "top": 34,
+      "width": 556,
+      "height": 442
+    }
+  },
+  {
+    "id": "vocoder/device",
+    "src": "fx-erosion+vinyl-distortion+vocoder+tuner.png",
+    "crop": {
+      "left": 1110,
+      "top": 34,
+      "width": 1030,
+      "height": 442
+    }
+  }
+]

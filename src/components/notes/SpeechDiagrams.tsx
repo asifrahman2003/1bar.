@@ -203,24 +203,13 @@ export function TelephoneEqDiagram() {
     300,
   );
   return (
+    // Two columns on a wide figure: the curve, and its caption beside it rather than under it,
+    // so the drawing keeps a readable size without leaving half the figure empty.
     <Figure
       title="Telephone EQ · keep only the middle"
-      layout="one"
       label={`An EQ curve from 20 hertz to 20 kilohertz. A high-pass filter at ${PHONE_LO} hertz removes the lows and a low-pass filter at ${PHONE_HI / 1000} kilohertz removes the highs, each at 12 dB per octave. Only the band between them passes at full level: the curve is 3 dB down at each edge and about 24 dB down at 75 hertz and at 12 kilohertz. A dashed line marks 0 dB, the full-range voice.`}
     >
-      <Pane
-        viewBox="0 0 260 82"
-        max="max-w-[460px]"
-        caption={
-          <>
-            <Name>
-              Cut below about {PHONE_LO} Hz and above about {PHONE_HI / 1000} kHz.
-            </Name>{' '}
-            The voice turns small and nasal, like a phone or a pocket radio, and takes up far less
-            of the mix. Automate both filters open to bring the full voice back.
-          </>
-        }
-      >
+      <Pane viewBox="0 0 260 82" max="max-w-[460px]">
         <rect x={TX0} y={TTOP} width={TW} height={TH} fill="var(--color-well)" />
         <rect
           x={tx(PHONE_LO)}
@@ -274,6 +263,15 @@ export function TelephoneEqDiagram() {
           ))}
         </g>
       </Pane>
+      <div className="self-center">
+        <Caption>
+          <Name>
+            Cut below about {PHONE_LO} Hz and above about {PHONE_HI / 1000} kHz.
+          </Name>{' '}
+          The voice turns small and nasal, like a phone or a pocket radio, and takes up far less of
+          the mix. Automate both filters open to bring the full voice back.
+        </Caption>
+      </div>
     </Figure>
   );
 }

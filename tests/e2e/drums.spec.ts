@@ -1,23 +1,39 @@
 /**
  * @file tests/e2e/drums.spec.ts
  * @author Asifur Rahman
- * @description End-to-end tests for the Drums page: tips and rhythm basics, the grid demos and
- * syncopation, the sequencer (rows, swing, length and grid) and the drum mixer.
+ * @description End-to-end tests for the Drums page: its views (Patterns, Grid basics, Build methods,
+ * Percussion), the grid demos and syncopation, the sequencer (rows, swing, length and grid) and the
+ * drum mixer.
  */
 
 import { expect, test } from '@playwright/test';
 
 test.describe('Drums page', () => {
-  test('shows the build tips and the rhythm basics section', async ({ page }) => {
-    await page.goto('/drums');
+  test('each view has its panels, and old #section links open their view', async ({ page }) => {
+    await page.goto('/drums?view=build-methods');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     await expect(page.getByRole('heading', { name: 'Six ways to build the drums' })).toBeVisible();
-    await expect(page.locator('#gridbasics')).toBeVisible();
+    await page.goto('/drums?view=grid-basics');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     await expect(page.getByRole('heading', { name: 'Beats, bars and the grid' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Using the grid in Live' })).toBeVisible();
+    await expect(
+      page.getByRole('list', { name: 'Grid shortcuts' }).getByRole('listitem'),
+    ).toHaveCount(4);
+    // The page used to be one long page; its anchors now open the view that holds the section.
+    await page.goto('/drums?view=grid-basics');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
+    await expect(page).toHaveURL(/\/drums\?view=grid-basics$/);
+    await expect(page.getByRole('region', { name: 'The grid', exact: true })).toBeVisible();
   });
 
   test('picking a grid changes the step count', async ({ page }) => {
-    await page.goto('/drums#gridbasics');
+    await page.goto('/drums?view=grid-basics');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     const grid = page.getByRole('region', { name: 'The grid', exact: true });
     await expect(grid).toContainText('16 steps');
     await grid.getByRole('button', { name: '1/8 triplet' }).click();
@@ -29,7 +45,9 @@ test.describe('Drums page', () => {
   });
 
   test('the grid demo toggles between play and stop', async ({ page }) => {
-    await page.goto('/drums#gridbasics');
+    await page.goto('/drums?view=grid-basics');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     const grid = page.getByRole('region', { name: 'The grid', exact: true });
     await grid.getByRole('button', { name: 'Hear two bars' }).click();
     await expect(grid.getByRole('button', { name: 'Stop' })).toHaveAttribute(
@@ -39,7 +57,9 @@ test.describe('Drums page', () => {
   });
 
   test('syncopation shows how to count the selected rhythm', async ({ page }) => {
-    await page.goto('/drums#gridbasics');
+    await page.goto('/drums?view=grid-basics');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     const sync = page.getByRole('region', { name: 'Syncopation' });
     await sync.getByRole('button', { name: 'Off-beat' }).click();
     await expect(sync).toContainText('· · & · · · & · · · & · · · & ·');
@@ -47,7 +67,9 @@ test.describe('Drums page', () => {
   });
 
   test('the grid demos label positions with the ruler only', async ({ page }) => {
-    await page.goto('/drums#gridbasics');
+    await page.goto('/drums?view=grid-basics');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     const grid = page.getByRole('region', { name: 'The grid', exact: true });
     await expect(grid).toContainText('Count them 1 e and a.');
     // No per-step count row under the cells: no lone "e" or "&" labels.
@@ -128,12 +150,14 @@ test.describe('Drums page', () => {
   test('the page explains how to use claps, shakers and percs, marked as added', async ({
     page,
   }) => {
-    await page.goto('/drums');
+    await page.goto('/drums?view=percussion');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     await expect(page.getByRole('heading', { name: 'Claps, shakers and percs' })).toBeVisible();
     const tips = page.getByRole('list', { name: 'Claps, shakers and percs' });
     await expect(tips.getByRole('listitem')).toHaveCount(3);
     await expect(tips.getByText('Added', { exact: true })).toHaveCount(3);
-    await expect(tips.getByText('My notes')).toHaveCount(0);
+    await expect(tips.getByText('Notes', { exact: true })).toHaveCount(0);
   });
 
   test('mute and solo toggle on the mixer', async ({ page }) => {
@@ -178,7 +202,11 @@ test.describe('Sequencer length and grid', () => {
   test('the 1/8 grid shows 8 cells a bar and marks hidden 16ths', async ({ page }) => {
     await page.goto('/drums');
     const seq = page.getByRole('region', { name: 'Sequencer', exact: true });
-    await seq.getByRole('button', { name: 'Tech house' }).click();
+    // The styles are in the Styles browser beside the sequencer.
+    await page
+      .getByRole('group', { name: 'Drum style' })
+      .getByRole('button', { name: 'Tech house' })
+      .click();
     await seq.getByRole('button', { name: '1/8 grid' }).click();
     const steps = seq.getByRole('region', { name: 'Drum steps' });
     await expect(steps.getByRole('button', { name: /^Kick, / })).toHaveCount(8);

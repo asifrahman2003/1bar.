@@ -35,7 +35,8 @@ export function ToolsReveal({ open, id, children }: ToolsRevealProps) {
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: reduce ? 0 : 0.28, ease: EASE_OUT }}
-            className="-mx-1 overflow-hidden px-1"
+            // flex-none: in a scrolling v3 Panel body it would otherwise shrink to nothing.
+            className="-mx-1 flex-none overflow-hidden px-1"
           >
             <div className="py-1">{children}</div>
           </motion.div>

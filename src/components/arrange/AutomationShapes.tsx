@@ -10,7 +10,7 @@
  */
 'use client';
 
-import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import {
   automationDemoId,
   automationDemoPlayhead,
@@ -19,16 +19,26 @@ import {
   toggleAutomationDemo,
   type AutomationTarget,
 } from '@/audio/automationDemo';
+import { Label, Segmented } from '@/components/v3';
+import { TileGrid } from '@/components/v3/TileGrid';
 import {
   HEAR_SHAPE,
+  SHAPES_INTRO,
   SHAPE_GROUPS,
   SHAPE_TARGETS,
   SHAPE_TARGET_LABEL,
   type AutomationShape,
 } from '@/content/arrange';
+import { HearButton } from './Cards';
 
 /** Server snapshot for useSyncExternalStore: nothing plays during server rendering. */
 const noShape = () => null;
+
+/**
+ * One column count for every group, from the largest one, so card edges line up from group to
+ * group like tracks in the Arrangement; a shorter group leaves an empty slot at the end of its row.
+ */
+const SHAPE_COLS = Math.max(...SHAPE_GROUPS.map((g) => g.shapes.length));
 
 /**
  * A white line that crosses the drawing while its shape plays. One rAF loop
@@ -75,15 +85,15 @@ function ShapeCard({
   target: AutomationTarget;
 }) {
   return (
-    <li className="flex min-w-0 flex-col gap-2 rounded-[4px] border border-line bg-panel p-3.5">
-      <div className="rounded-[3px] bg-well p-1.5">
+    <li className="flex min-w-0 flex-col gap-2 rounded border border-line bg-inset/60 p-2.5">
+      <div className="rounded-[3px] border border-line bg-well p-1.5">
         <div className="relative">
           <svg
             role="img"
             aria-label={shape.ariaLabel}
             viewBox="0 0 200 60"
             preserveAspectRatio="none"
-            className="block h-[60px] w-full"
+            className="block h-[52px] w-full"
           >
             <path
               d={shape.path}
@@ -97,75 +107,70 @@ function ShapeCard({
           {playing && <ShapePlayhead />}
         </div>
       </div>
-      <div className="flex items-center justify-between gap-2">
-        <span className="min-w-0 text-[16px] font-semibold">{shape.name}</span>
-        <button
-          type="button"
-          aria-pressed={playing}
-          aria-label={`${playing ? HEAR_SHAPE.stop : HEAR_SHAPE.play}: ${shape.name}`}
-          onClick={() => toggleAutomationDemo(shape.name, shape.fn, target)}
-          className="opt shrink-0 border-amber bg-transparent text-amber hover:border-amber"
-        >
-          {playing ? HEAR_SHAPE.stop : HEAR_SHAPE.play}
-        </button>
-      </div>
-      <span className="text-[14px] text-dim">{shape.body}</span>
+      <h4 className="truncate text-[13.5px] leading-tight font-semibold whitespace-nowrap text-ink">
+        {shape.name}
+      </h4>
+      <p className="flex-1 text-[13px] leading-snug text-pretty text-dim">{shape.body}</p>
+      <HearButton
+        playing={playing}
+        onClick={() => toggleAutomationDemo(shape.name, shape.fn, target)}
+        play={HEAR_SHAPE.play}
+        stop={HEAR_SHAPE.stop}
+        name={shape.name}
+        className="self-start"
+      />
     </li>
   );
 }
 
-/** The automation shapes in groups. Each one is drawn as a small lane and can be heard. */
+/**
+ * The automation shapes in groups, under a picker for the control they move. Each one is drawn
+ * as a small lane and can be heard. A panel body: the page's Panel gives it its title.
+ */
 export function AutomationShapes() {
   const [target, setTarget] = useState<AutomationTarget>('filter');
   // The audio module owns which shape is playing; subscribing keeps every card's button in sync.
   const playingId = useSyncExternalStore(subscribeAutomationDemo, automationDemoId, noShape);
   const hint = SHAPE_TARGETS.find((t) => t.id === target)?.hint;
 
-  // Leaving the page stops the sound.
+  // Leaving the view stops the sound.
   useEffect(() => stopAutomationDemo, []);
 
   return (
-    <div className="flex flex-col gap-5">
+    <>
+      <p className="max-w-[80ch] text-[14px] leading-relaxed text-pretty text-dim">
+        {SHAPES_INTRO}
+      </p>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <span id="shape-target-label" className="label">
-          {SHAPE_TARGET_LABEL}
-        </span>
-        <div role="group" aria-labelledby="shape-target-label" className="flex flex-wrap gap-1.5">
-          {SHAPE_TARGETS.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              aria-pressed={target === t.id}
-              onClick={() => {
-                // The sound is written for one control, so a change starts from silence.
-                stopAutomationDemo();
-                setTarget(t.id);
-              }}
-              className="opt"
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
-        {hint && <span className="text-[14px] text-dim">{hint}</span>}
+        <Label>{SHAPE_TARGET_LABEL}</Label>
+        <Segmented
+          label={SHAPE_TARGET_LABEL}
+          size="sm"
+          items={SHAPE_TARGETS.map((t) => ({ value: t.id, label: t.label }))}
+          value={target}
+          onChange={(next) => {
+            // The sound is written for one control, so a change starts from silence.
+            stopAutomationDemo();
+            setTarget(next);
+          }}
+        />
+        {hint && <span className="text-[13px] text-pretty text-faint">{hint}</span>}
       </div>
 
       {SHAPE_GROUPS.map((group) => (
-        <div key={group.title} className="flex flex-col gap-2.5">
-          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-            <h4
-              className="tag"
-              style={{ '--tag': group.color } as CSSProperties}
-              id={`shapes-${group.title.toLowerCase().replaceAll(' ', '-')}`}
-            >
+        <div key={group.title} className="flex flex-col gap-2">
+          <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+            <h3 className="flex items-center gap-2 text-[13px] font-semibold whitespace-nowrap text-ink">
+              <span
+                aria-hidden="true"
+                className="h-2 w-2 flex-none rounded-[2px]"
+                style={{ background: group.color }}
+              />
               {group.title}
-            </h4>
-            <span className="text-[14px] text-dim">{group.hint}</span>
+            </h3>
+            <span className="text-[13px] text-pretty text-faint">{group.hint}</span>
           </div>
-          <ul
-            aria-labelledby={`shapes-${group.title.toLowerCase().replaceAll(' ', '-')}`}
-            className="grid gap-2 [grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr))]"
-          >
+          <TileGrid as="ul" label={group.title} count={SHAPE_COLS} max={6} minTile={132}>
             {group.shapes.map((s) => (
               <ShapeCard
                 key={s.name}
@@ -175,9 +180,9 @@ export function AutomationShapes() {
                 target={target}
               />
             ))}
-          </ul>
+          </TileGrid>
         </div>
       ))}
-    </div>
+    </>
   );
 }

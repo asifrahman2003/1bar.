@@ -20,6 +20,7 @@ export const ANALYSE_INTRO = {
   title: 'Analyse a reference',
   intro:
     'Drop in a track you love, and your own bounce if you have one. You get the spectrum, loudness, tempo, key and a guess at the sections.',
+  privacyLabel: 'Private',
   privacy: 'Your file stays on your computer. Nothing is uploaded.',
   formats:
     'WAV, AIFF, MP3, M4A (AAC) and FLAC, if your browser can decode them. Up to 15 minutes; longer files are analysed for the first 15 minutes.',
@@ -79,11 +80,31 @@ export const RESULTS_INTRO = {
   empty: 'Analyse a track above to see its spectrum, loudness, tempo, key and sections here.',
 };
 
+/** What each view shows before a track is analysed. */
+export const VIEW_EMPTY = {
+  spectrum: 'Drop in a track to see its average spectrum here.',
+  loudness: 'Drop in a track to see its loudness, tempo and key here.',
+  sections: 'Drop in a track to see a guess at its sections here.',
+};
+
+/** The display fields in each drop slot once its track is analysed. */
+export const SLOT_READOUTS = {
+  integrated: 'Integrated',
+  truePeak: 'True peak',
+  tempo: 'Tempo',
+  key: 'Key',
+  length: 'Length',
+};
+
 export const SPECTRUM_COPY = {
   title: 'Spectrum',
   note: 'Average level across the whole track, smoothed to a sixth of an octave, on the same bands as the frequency map. 0 dB is the loudest point.',
   match: 'Match loudness',
   matchHint: 'Lines up both curves by their LUFS, so you compare tone, not volume.',
+  bandsTitle: 'Band levels',
+  bandsMeta: '0 dB = loudest band',
+  bandsNote:
+    'The total level in each band, measured down from the track’s loudest band, so you can see where its energy sits.',
 };
 
 export const LOUDNESS_COPY = {
@@ -140,7 +161,10 @@ export const COMPARE_INTRO = {
   title: 'Compare with your bounce',
   intro:
     'Both tracks are matched for loudness first, then compared band by band. Differences under 1.5 dB count as close.',
-  empty: 'Add your bounce next to the reference above to compare them.',
+  empty: 'Add your bounce next to the reference to compare them.',
+  /** Said under the empty message: what the comparison gives you. */
+  emptyNext:
+    'You get the loudness difference, the difference in each band, and what to change in Live.',
   bandsTitle: 'Band differences',
   bandsNote: 'Your bounce against the reference, after matching loudness.',
   rulesTitle: 'What to try',
@@ -292,10 +316,10 @@ export const REFERENCE_TIPS: readonly InfoCard[] = [
   {
     source: 'notes',
     title: 'A worked example',
-    body: 'In my notes I take one track apart, Time by Carlita: from tempo and key to the chords and the sections, using only Live 12 Standard.',
+    body: 'In the notes I take one track apart, Time by Carlita: from tempo and key to the chords and the sections, using only Live 12 Standard.',
     link: {
-      label: 'See the worked example in my notes',
-      href: '/notes#rebuilding-a-reference-drop',
+      label: 'See the worked example in Notes',
+      href: '/notes/rebuilding-a-reference-drop',
     },
   },
   a(

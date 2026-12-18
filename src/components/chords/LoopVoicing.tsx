@@ -9,6 +9,7 @@
 
 import { useMemo, useState } from 'react';
 import { OptionButton } from '@/components/ui/OptionButton';
+import { Button } from '@/components/v3';
 import { VOICING_COPY as COPY } from '@/content/chordLoop';
 import { midiLabel, pc } from '@/theory/notes';
 import { heldNotes } from '@/theory/voicing';
@@ -61,7 +62,7 @@ export function VoicedNotes({ index }: { index: number }) {
         className="flex flex-wrap gap-x-1.5 font-mono text-[11px] leading-[1.35]"
       >
         {chord.map((m) => (
-          <span key={m} className={held.has(m) ? 'text-amber' : 'text-ink'}>
+          <span key={m} className={held.has(m) ? 'text-amber-text' : 'text-ink'}>
             {label(m)}
           </span>
         ))}
@@ -75,17 +76,15 @@ export function VoicingToggle() {
   const smooth = useChords((s) => s.smoothVoicing);
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-      <OptionButton
-        on={smooth}
+      <Button
+        size="sm"
+        pressed={smooth}
         onClick={() => useChords.getState().set({ smoothVoicing: !smooth })}
       >
         {COPY.toggle}
-      </OptionButton>
-      <p
-        className="min-w-0 flex-[1_1_280px] text-[14px] text-dim sm:text-[13px]"
-        aria-live="polite"
-      >
-        {smooth ? COPY.on : COPY.off} <span className="text-amber">{COPY.held}</span>
+      </Button>
+      <p className="min-w-0 flex-[1_1_280px] text-[13px] text-pretty text-dim" aria-live="polite">
+        {smooth ? COPY.on : COPY.off} <span className="text-amber-text">{COPY.held}</span>
       </p>
     </div>
   );

@@ -163,3 +163,52 @@ export const BASS_MIX_STEPS: readonly Step[] = [
     text: 'If you can still follow the bassline, the low end works.',
   },
 ];
+
+/** Shorter names for the bass sounds, where five of them share one narrow row of buttons. */
+export const BASS_SOUND_SHORT: Readonly<Record<string, string>> = { 'Sub + saw': 'Layer' };
+
+/** Panel titles, intros and links for the Bass page's views (Builder, Notes, Kick and bass, Sounds, Mix). */
+export const BASS_VIEW_COPY = {
+  builder: {
+    intro:
+      'Pick a pattern and a sound, then play it with the drums and your chord loop. The bass follows the root of each chord, so it always fits the key in the bar above.',
+    guide: 'Guide',
+  },
+  notes: {
+    rolesTitle: 'Your bass notes',
+    rolesIntro:
+      'Four notes cover most house basslines. Here they are over the first two chords of your loop, spelled in your key.',
+    cardsTitle: 'Which notes to play',
+  },
+  kick: {
+    listenTitle: 'Kick and bass take turns',
+    listenIntro:
+      'They share the bottom of the mix. Give each its own moment and the low end gets louder and cleaner at the same time.',
+    gridLead: 'New to the grid?',
+    gridLink: {
+      label: 'Start with Rhythm basics on the Drums page',
+      href: '/drums?view=grid-basics',
+    },
+    cardsTitle: 'How kick and bass share the low end',
+  },
+  sounds: {
+    hearTitle: 'Hear the sounds',
+    hearIntro:
+      'Sub bass is the part you feel. Mid bass is the part you hear on a phone. Most club basslines are one or the other, or both stacked.',
+    cardsTitle: 'Bass sounds: sub, mid and both',
+    layerTitle: 'Build a sub and mid layer in Live',
+    synthsLink: { label: 'Hear sub and mid bass on the Synths page', href: '/synths' },
+  },
+  mix: {
+    listenTitle: 'Hear the low end',
+    listenIntro:
+      'Play the bassline with the drums and turn Duck under kick on and off. That dip is what the sidechained Compressor does.',
+    checklistTitle: 'Bass mix checklist',
+    checklistIntro:
+      'The bass chain from your Mix notes, in order, plus the checks that catch most low-end problems.',
+    /** How many of BASS_MIX_STEPS are devices on the bass track; the rest are checks. */
+    chainLength: 4,
+    chainLabel: 'The chain, left to right',
+    checksTitle: 'Then check',
+  },
+} as const;

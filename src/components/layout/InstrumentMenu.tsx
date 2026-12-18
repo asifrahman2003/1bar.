@@ -1,9 +1,9 @@
 /**
  * @file src/components/layout/InstrumentMenu.tsx
  * @author Asifur Rahman
- * @description The header's MIDI button and its panel: connect a MIDI instrument, pick which one
- * to listen to, turn the site's sound for it on or off, and see the notes you are holding. Exports
- * InstrumentMenu.
+ * @description The control bar's MIDI button and its panel: connect a MIDI instrument, pick which
+ * one to listen to, turn the site's sound for it on or off, and see the notes you are holding.
+ * Exports InstrumentMenu.
  *
  * Shown only in browsers with Web MIDI (Chrome, Edge, Firefox). The server cannot know, so it
  * renders nothing and the button appears after hydration.
@@ -34,6 +34,32 @@ function dotColour(status: string, devices: number, playing: boolean): string {
   return devices > 0 ? 'var(--color-green)' : 'var(--color-faint)';
 }
 
+/** A five-pin MIDI (DIN) socket, the button's label on phones. */
+function MidiSocket() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      width={16}
+      height={16}
+      className="min-[760px]:hidden"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.6}
+    >
+      <circle cx="12" cy="12" r="9.5" />
+      <path d="M12 2.5v2.5" />
+      <g fill="currentColor" stroke="none">
+        <circle cx="6.5" cy="12" r="1.3" />
+        <circle cx="8.1" cy="15.9" r="1.3" />
+        <circle cx="12" cy="17.5" r="1.3" />
+        <circle cx="15.9" cy="15.9" r="1.3" />
+        <circle cx="17.5" cy="12" r="1.3" />
+      </g>
+    </svg>
+  );
+}
+
 /** The notes held now, named in the transport's key, low to high. */
 function HeldNotes() {
   const held = useMidiInput((s) => s.held);
@@ -54,6 +80,10 @@ function HeldNotes() {
   );
 }
 
+/**
+ * The MIDI button in the control bar. Its panel is fixed under the bar at the right edge: the bar
+ * scrolls sideways on phones, so a panel positioned inside it would be clipped.
+ */
 export function InstrumentMenu() {
   const supported = useSyncExternalStore(noSubscribe, midiSupported, () => false);
   const status = useMidiInput((s) => s.status);
@@ -92,7 +122,7 @@ export function InstrumentMenu() {
   const connected = status === 'ready';
 
   return (
-    <div ref={wrapRef} className="relative ml-auto shrink-0 min-[821px]:ml-0">
+    <div ref={wrapRef} className="relative flex-none">
       <button
         ref={buttonRef}
         type="button"
@@ -100,14 +130,17 @@ export function InstrumentMenu() {
         aria-controls={panelId}
         aria-label={`MIDI instrument: ${connected ? 'connected' : 'not connected'}`}
         onClick={() => setOpen((o) => !o)}
-        className="inline-flex h-11 items-center gap-2 rounded-[4px] border border-line bg-raised px-3 font-mono text-[13px] font-semibold text-ink transition-colors hover:border-faint min-[821px]:h-8"
+        title={C.button}
+        className="inline-flex h-9 items-center gap-2 rounded-[4px] border border-line-strong bg-raised px-3 font-mono text-[12px] font-semibold text-ink transition-colors hover:border-faint/60 max-[759px]:gap-1.5 max-[759px]:px-2.5"
       >
         <span
           aria-hidden="true"
           className="h-2 w-2 rounded-full transition-colors duration-75"
           style={{ background: dotColour(status, devices.length, playing) }}
         />
-        {C.button}
+        {/* Phones: a MIDI socket instead of the word, so the tempo field is not covered. */}
+        <span className="max-[759px]:hidden">{C.button}</span>
+        <MidiSocket />
       </button>
 
       <div
@@ -115,10 +148,10 @@ export function InstrumentMenu() {
         role="dialog"
         aria-labelledby={titleId}
         hidden={!open}
-        className="z-40 max-[820px]:fixed max-[820px]:inset-x-4 max-[820px]:top-[calc(var(--header-h,56px)+8px)] min-[821px]:absolute min-[821px]:top-full min-[821px]:right-0 min-[821px]:w-[320px] min-[821px]:pt-2"
+        className="fixed top-[calc(var(--bar-h)+6px)] right-3 z-50 w-[320px] max-[759px]:left-4 max-[759px]:right-4 max-[759px]:w-auto"
       >
-        <div className="flex flex-col gap-3 rounded-[4px] border border-line bg-inset p-3.5 shadow-[0_12px_32px_rgb(0_0_0/0.45)]">
-          <h2 id={titleId} className="font-display text-[16px] font-medium text-ink">
+        <div className="flex flex-col gap-3 rounded-[4px] border border-line-strong bg-panel p-3.5 shadow-[0_12px_32px_rgb(0_0_0/0.45)]">
+          <h2 id={titleId} className="text-[15px] font-semibold text-ink">
             {C.title}
           </h2>
           {connected ? null : <p className="text-[14px] leading-snug text-dim">{C.intro}</p>}

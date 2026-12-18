@@ -1,8 +1,6 @@
 export const meta = {
   id: 'harmonics-and-timbre',
   title: 'Harmonics and timbre',
-  group: 'audio-basics',
-  order: 15,
   source: 'Study guide',
   intro:
     'Play the same note on a piano and on a synth and you still hear two instruments. The difference is timbre, and it comes from harmonics: quieter, higher tones that ring along with every note.',
@@ -26,14 +24,18 @@ export const meta = {
 
 ## The four basic waveforms
 
+<Terms label="The four basic waveforms" columns={['Wave', 'How it sounds']}>
+
 - **Sine.** The fundamental only, no harmonics. Pure and round: sub bass and test tones.
 - **Triangle.** Odd harmonics (3rd, 5th, 7th…), very quiet. Soft, a little like a flute.
 - **Square.** Odd harmonics, louder. Hollow and reedy, a little like a clarinet.
 - **Saw.** Every harmonic, each a little quieter than the last. Bright and buzzy: <Hl>the start of most leads, basses and pads</Hl>.
 
+</Terms>
+
 ## Shaping the harmonics
 
-- **From my notes: filters remove them.** <Hl>Oscillators tend to sound very bright, so you often see a low-pass filter.</Hl> It lets the lows through and turns down the harsher highs, so a saw gets darker and rounder. Try it on the [Synths page](/synths), and see [Synth basics](/notes#synth-basics) for the rest of the synth.
+- **From my notes: filters remove them.** <Hl>Oscillators tend to sound very bright, so you often see a low-pass filter.</Hl> It lets the lows through and turns down the harsher highs, so a saw gets darker and rounder. Try it on the [Synths page](/synths), and see [Synth basics](/notes/synth-basics) for the rest of the synth.
 - **Saturation adds them.** Saturator and Overdrive bend the wave and create new harmonics, so a sound gets warmer, brighter or dirtier.
 - **Use it on bass.** A pure sine sub disappears on phone speakers. <Hl>A little Saturator adds harmonics higher up that small speakers can play</Hl>, so you still hear the note.
 - **EQ only boosts what is there.** EQ Eight can lift harmonics a sound already has, but it cannot create new ones. A treble boost on a pure sine does nothing.

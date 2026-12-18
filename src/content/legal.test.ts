@@ -10,6 +10,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { pageFile } from '@/lib/routeFiles';
 import { FILES_USING_STORAGE, INFO_PAGES, PRIVACY } from './legal';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
@@ -50,7 +51,7 @@ describe('the info pages', () => {
   it('each have a route, a title, an intro and some blocks', () => {
     for (const page of INFO_PAGES) {
       expect(page.href).toMatch(/^\/[a-z]+$/);
-      expect(statSync(join(root, 'src/app', page.href, 'page.tsx')).isFile()).toBe(true);
+      expect(statSync(join(root, pageFile(page.href))).isFile()).toBe(true);
       expect(page.intro.length).toBeGreaterThan(40);
       expect(page.blocks.length).toBeGreaterThanOrEqual(2);
     }

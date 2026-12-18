@@ -17,6 +17,26 @@ export const MIX_INTRO = {
   tryIdle: 'Pick one of these to hear a mixing move, or grab a fader yourself.',
 } as const;
 
+/** Labels for the v3 Mix page: panel titles, list names and short field names. */
+export const MIX_COPY = {
+  reset: 'Reset',
+  movesTitle: 'Try this while it plays',
+  idleLabel: 'Try this',
+  listenLabel: 'Listen for',
+  deviceMeta: 'Device view',
+  chainLabel: 'Device chain, left to right',
+  level: 'Level',
+  sends: 'Sends',
+  remember: 'Remember',
+  tracksTitle: 'Tracks',
+  tracksLabel: 'EQ tracks',
+  eqMeta: 'Starting point',
+  breatheTitle: 'Letting the mix breathe',
+  pluginTipsTitle: 'Plugin basics',
+  gearTip: 'Try this',
+  gearStepsTitle: 'Using HiChord with Live',
+} as const;
+
 /** Where a device or tip came from: the owner's notes, or added while building the prototype. */
 export type MixSource = 'notes' | 'added';
 
@@ -257,7 +277,7 @@ export const MIX_MOVES: readonly MixMove[] = [
   },
   {
     label: 'Turn the chords and tops down',
-    tip: 'My notes: turn down the tops and chords and you hear the low end much more.',
+    tip: 'From Notes: turn down the tops and chords and you hear the low end much more.',
     preset: { volume: { 5: 0.25, 3: 0.2 } },
   },
   {
@@ -366,10 +386,10 @@ export const EQ_TRACKS: readonly EqTrack[] = [
     color: '#F598B4',
     bands: [hp(90), bell(300, -3), bell(4000, 3), shelf(11000, 3)],
     moves: [
-      mv('80 to 100 Hz', 'High-pass', 'My notes: carve out the lows you do not need.'),
+      mv('80 to 100 Hz', 'High-pass', 'From Notes: carve out the lows you do not need.'),
       mv('200 to 400 Hz', 'Cut', 'the boxy, close-to-the-mic sound.'),
       mv('3 to 5 kHz', 'Boost', 'for presence, so words are clear.'),
-      mv('Above 10 kHz', 'High shelf', 'My notes: brings out the shimmer.'),
+      mv('Above 10 kHz', 'High shelf', 'From Notes: brings out the shimmer.'),
     ],
   },
   {
@@ -604,6 +624,7 @@ export interface PluginJob {
 }
 
 export const PLUGIN_COPY = {
+  filterTitle: 'Filter',
   filterLabel: 'Show picks',
   groupLabel: 'Show jobs',
   allGroups: 'All jobs',
@@ -1010,11 +1031,20 @@ export const PLUGIN_JOBS: readonly PluginJob[] = [
 // ---------------------------------------------------------------------------
 // Gear
 
+/** The HiChord buttons panel: the seven chords of the control bar's key, playable. Added. */
+export const GEAR_BUTTONS = {
+  title: 'HiChord’s seven buttons',
+  intro:
+    'These are the seven chords its buttons play in the key and scale set in the control bar. Press one to hear it; change the key and they follow.',
+  notSeven:
+    'HiChord’s seven buttons follow a seven-note scale. Pick one, such as Major or Minor, in the control bar to see them here.',
+} as const;
+
 export const GEAR = {
   title: 'Hardware that plugs into the DAW',
   kicker: 'Added · from the HiChord manual',
   heading: 'HiChord: the chord finder as a hardware box',
-  body: "Seven buttons play the seven chords of the key and scale you set, and a joystick changes each chord's colour. It is the same idea as the chord row at the top of this page.",
+  body: "Seven buttons play the seven chords of the key and scale you set, and a joystick changes each chord's colour. It is the same idea as the seven chord cards below.",
   highlight:
     'Set HiChord to the key you picked above and its seven buttons match the seven chord cards.',
   chips: ['12 keys', '10 scales', 'USB-C MIDI', 'USB audio', '6-track looper'],

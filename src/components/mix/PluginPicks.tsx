@@ -12,7 +12,7 @@ import type { PluginJob, PluginPick } from '@/content/mix';
 
 /** One or two plugins, each linked to the maker's page, or a note on why there is none. */
 export function PluginPicks({ picks, note }: { picks: readonly PluginPick[]; note?: string }) {
-  if (picks.length === 0) return <p className="text-[14px] text-dim">{note}</p>;
+  if (picks.length === 0) return <p className="text-[13px] text-faint">{note}</p>;
   return (
     <ul className="flex flex-col gap-2">
       {picks.map((p) => (
@@ -21,12 +21,12 @@ export function PluginPicks({ picks, note }: { picks: readonly PluginPick[]; not
             href={p.href}
             target="_blank"
             rel="noopener noreferrer"
-            className={`${LINK_CLASS} self-start text-[15px] font-semibold`}
+            className={`${LINK_CLASS} self-start text-[13.5px] font-semibold`}
           >
             {p.name}
             <span className="sr-only"> (opens in a new tab)</span>
           </a>
-          <span className="text-[13px] text-dim">
+          <span className="text-[12.5px] text-faint">
             {p.maker}
             {p.note ? ` · ${p.note}` : null}
           </span>
@@ -41,7 +41,7 @@ export function LiveDevices({ job }: { job: PluginJob }) {
   return (
     <span className="flex flex-col gap-1.5">
       {job.live.length > 0 ? (
-        <span className="font-mono text-[13px] text-amber">
+        <span className="font-mono text-[13px] text-ink">
           {job.live.map((d, i) => (
             <span key={d.name}>
               {i > 0 ? ', ' : null}
@@ -51,9 +51,9 @@ export function LiveDevices({ job }: { job: PluginJob }) {
           ))}
         </span>
       ) : null}
-      {job.liveNote ? <span className="text-[14px] text-dim">{job.liveNote}</span> : null}
+      {job.liveNote ? <span className="text-[13px] text-dim">{job.liveNote}</span> : null}
       {job.liveLink ? (
-        <Link href={job.liveLink.href} className={`${LINK_CLASS} self-start text-[14px]`}>
+        <Link href={job.liveLink.href} className={`${LINK_CLASS} self-start text-[13px]`}>
           {job.liveLink.label}
         </Link>
       ) : null}

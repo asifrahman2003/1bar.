@@ -6,14 +6,12 @@
  */
 'use client';
 
-import type { CSSProperties } from 'react';
 import { LengthGridControls } from '@/components/ui/LengthGridControls';
 import { BASSLINE_COPY as COPY, BASS_GENERATORS, BASS_MODIFIERS } from '@/content/bassline';
 import { useBass, type WriteInput } from '@/store/bass';
 import { useChords } from '@/store/chords';
 import { useDrums } from '@/store/drums';
-
-const ORANGE = { '--on': 'var(--color-orange)' } as CSSProperties;
+import { Button, Label } from '@/components/v3';
 
 /** What the generators read, fresh from the stores when the button is pressed. */
 function writeInput(): WriteInput {
@@ -30,35 +28,28 @@ export function BassEditTools() {
   const explain = [...BASS_GENERATORS, ...BASS_MODIFIERS].find((x) => x.id === how)?.explain;
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="flex min-w-0 flex-col gap-2">
-          <span className="label">{COPY.writeLabel}</span>
+    <div className="flex flex-col gap-2.5 rounded border border-line bg-inset/60 p-3">
+      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2.5">
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <Label>{COPY.writeLabel}</Label>
           <div className="flex flex-wrap gap-1">
             {BASS_GENERATORS.map((g) => (
-              <button
+              <Button
                 key={g.id}
-                type="button"
-                aria-pressed={g.id === how}
-                className="opt opt-ghost"
-                style={ORANGE}
+                size="sm"
+                pressed={g.id === how}
                 onClick={() => b().generate(g.id, writeInput())}
               >
                 {g.name}
-              </button>
+              </Button>
             ))}
           </div>
-          <span className="label pt-1.5">{COPY.changeLabel}</span>
+          <Label className="pt-1">{COPY.changeLabel}</Label>
           <div className="flex flex-wrap gap-1">
             {BASS_MODIFIERS.map((m) => (
-              <button
-                key={m.id}
-                type="button"
-                className="opt opt-ghost"
-                onClick={() => b().modify(m.id, writeInput())}
-              >
+              <Button key={m.id} size="sm" onClick={() => b().modify(m.id, writeInput())}>
                 {m.name}
-              </button>
+              </Button>
             ))}
           </div>
         </div>
@@ -70,10 +61,10 @@ export function BassEditTools() {
           onGrid={(g) => b().setGrid(g)}
         />
       </div>
-      <p className="text-[15px] empty:hidden" aria-live="polite">
-        {explain ? <span className="hl">{explain}</span> : null}
+      <p className="text-[13.5px] text-pretty text-amber-text empty:hidden" aria-live="polite">
+        {explain ?? null}
       </p>
-      <p className="text-[14px] text-dim">{COPY.editHint}</p>
+      <p className="text-[13px] leading-relaxed text-pretty text-dim">{COPY.editHint}</p>
     </div>
   );
 }

@@ -1,7 +1,7 @@
 /**
  * @file src/components/notes/skim.ts
  * @author Asifur Rahman
- * @description Skim mode for My notes: fades plain body text so the headings, bold leads and
+ * @description Skim mode for Notes: fades plain body text so the headings, bold leads and
  * highlights stand out. The choice is saved in localStorage. When storage is blocked (a private
  * window, cleared site data) it lives in memory instead, so the toggle still works.
  */

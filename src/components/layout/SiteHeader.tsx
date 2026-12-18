@@ -1,32 +1,29 @@
 /**
  * @file src/components/layout/SiteHeader.tsx
  * @author Asifur Rahman
- * @description The sticky site header: wordmark, the desktop or mobile nav, and the transport on
- * pages whose tempo and key drive the content, plus the MIDI instrument menu. Exports SiteHeader.
+ * @description The header of the landing and info pages, which sit outside the app shell: the
+ * animated wordmark and version, search and "Open the studio": the studio's own sidebar is the
+ * navigation. Exports SiteHeader.
  *
- * It also publishes its own height as the `--header-h` CSS variable, which sticky panels and anchor
+ * It publishes its own height as the `--header-h` CSS variable, which sticky panels and anchor
  * offsets use instead of a guessed number.
  */
 'use client';
 
-import { usePathname } from 'next/navigation';
+import Link from 'next/link';
+import { Arrow } from '@/components/v3/Arrow';
 import { useEffect, useRef } from 'react';
-import { TRANSPORT_PAGES, currentPage } from '@/content/site';
+import { SearchTrigger } from '@/components/search/SearchTrigger';
+import { HERO } from '@/content/landing';
+import { NAV_ITEMS } from '@/content/site';
+import { SITE_WRAP } from './siteWrap';
 import { Wordmark } from './Wordmark';
-import { Transport } from './Transport';
-import { MainNav } from './MainNav';
-import { MobileMenu } from './MobileMenu';
-import { InstrumentMenu } from './InstrumentMenu';
 
-/** The sticky header on every page; a client component because it reads the current path. */
 export function SiteHeader() {
-  const pathname = usePathname();
   const ref = useRef<HTMLElement>(null);
-  const page = currentPage(pathname);
 
-  // Publish the real header height so sticky panels and anchor jumps clear it. The exact
-  // height, not offsetHeight: that rounds to whole pixels, and the header is often a fraction
-  // taller or shorter, which left sticky panels up to half a pixel off.
+  // The exact height, not offsetHeight: that rounds to whole pixels, which left sticky panels up
+  // to half a pixel off.
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -42,25 +39,25 @@ export function SiteHeader() {
   }, []);
 
   return (
-    <header ref={ref} className="sticky top-0 z-30 border-b border-line bg-bg/95 backdrop-blur">
-      <div className="mx-auto flex h-14 max-w-[1200px] items-center gap-3 px-4 min-[821px]:h-auto min-[821px]:justify-between min-[821px]:gap-6 min-[821px]:px-5 min-[821px]:py-2.5 min-[1240px]:px-0">
-        <Wordmark />
-        {/* Small screens: the current page's name, then the Menu button. */}
-        {page && page.href !== '/' ? (
-          <span className="min-w-0 truncate border-l border-line pl-3 font-mono text-[13px] text-dim min-[821px]:hidden">
-            {page.label}
-          </span>
-        ) : null}
-        <MainNav />
-        <InstrumentMenu />
-        <MobileMenu />
-      </div>
-      {/* The design shows the transport only where its tempo and key drive the page. */}
-      {TRANSPORT_PAGES.some((p) => pathname.startsWith(p)) ? (
-        <div className="border-t border-line bg-inset">
-          <Transport />
+    <header ref={ref} className="sticky top-0 z-30 bg-bg">
+      <div className={SITE_WRAP}>
+        <div className="flex h-[70px] items-center gap-7 border-b border-line max-[820px]:h-14 max-[820px]:gap-3">
+          <Wordmark size={22} className="min-h-11" />
+          {/* Phones get the studio button, and the landing page lists every tool. */}
+          <span className="flex-1" />
+          <div className="flex flex-none items-center gap-2">
+            <SearchTrigger variant="icon" />
+            <Link
+              href={NAV_ITEMS[0]!.href}
+              className="v3-btn flex h-11 items-center gap-1.5 rounded bg-amber px-4 text-[14px] font-semibold text-on-amber min-[821px]:h-8 min-[821px]:px-3 min-[821px]:text-[13px]"
+            >
+              <span className="max-[419px]:hidden">{HERO.studio}</span>
+              <span className="min-[420px]:hidden">{HERO.studioShort}</span>
+              <Arrow />
+            </Link>
+          </div>
         </div>
-      ) : null}
+      </div>
     </header>
   );
 }

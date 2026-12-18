@@ -2,7 +2,8 @@
  * @file src/content/eq.ts
  * @author Asifur Rahman
  * @description Data for the drawings in the "EQ in depth" note: what each frequency band sounds
- * like, where each part of a track sits, six worked EQ settings and a map of EQ Eight's controls.
+ * like, where each part of a track sits, an eight-band display to read, six worked EQ settings
+ * (with the reason for every band) and a map of EQ Eight's controls.
  *
  * Frequencies are conventions, not laws: every figure here is a range or a starting point to
  * adjust by ear. The band names and edges are the Synths page's (`FREQ_BANDS`), so the site has
@@ -10,45 +11,65 @@
  * Audio Effect Reference", and its pictures of the device.
  */
 
-import type { EqBand, EqType, SpectrumModel } from '@/theory/eq';
+import { formatHz, type EqBand, type EqType, type SpectrumModel } from '@/theory/eq';
 import { FREQ_BANDS } from './synths';
 
-/** 55 → "55 Hz", 3500 → "3.5 kHz". */
-export function formatHz(hz: number): string {
-  return hz >= 1000 ? `${+(hz / 1000).toFixed(2)} kHz` : `${hz} Hz`;
-}
+// The formatters and the type names live with the filter maths, so the drawings that run in the
+// browser can use them without loading this file's data. They are re-exported for everyone else.
+export { EQ_TYPE_NAMES, formatDb, formatHz, shortHz } from '@/theory/eq';
 
-/** 3500 → "3.5k", for axes and tight labels. */
-export const shortHz = (hz: number): string =>
-  hz >= 1000 ? `${+(hz / 1000).toFixed(2)}k` : `${hz}`;
-
-/** "+2.5 dB", "−4 dB", with a real minus sign. */
-export function formatDb(db: number): string {
-  return `${db > 0 ? '+' : db < 0 ? '−' : ''}${Math.abs(db)} dB`;
-}
-
-/** EQ Eight's filter types, as this note names them. EQ Eight calls a bell "Peak". */
-export const EQ_TYPE_NAMES: Record<EqType, string> = {
-  lowcut48: 'Low cut 48',
-  lowcut12: 'Low cut 12',
-  lowshelf: 'Low shelf',
-  bell: 'Bell',
-  notch: 'Notch',
-  highshelf: 'High shelf',
-  highcut12: 'High cut 12',
-  highcut48: 'High cut 48',
-};
-
-/** The filter types in the order EQ Eight's chooser lists them, top to bottom, with a use for each. */
-export const EQ_TYPE_CHOOSER: readonly { type: EqType; use: string; steep?: boolean }[] = [
-  { type: 'lowcut48', use: 'Removes everything below, sharply.', steep: true },
-  { type: 'lowcut12', use: 'Removes everything below, gently.' },
-  { type: 'lowshelf', use: 'Turns everything below up or down.' },
-  { type: 'bell', use: 'Boosts or cuts one area. Q sets the width.' },
-  { type: 'notch', use: 'Cuts one narrow spot completely.' },
-  { type: 'highshelf', use: 'Turns everything above up or down.' },
-  { type: 'highcut12', use: 'Removes everything above, gently.' },
-  { type: 'highcut48', use: 'Removes everything above, sharply.', steep: true },
+/**
+ * The filter types in the order EQ Eight's chooser lists them, top to bottom: what each does, and
+ * when to reach for it.
+ */
+export const EQ_TYPE_CHOOSER: readonly {
+  type: EqType;
+  use: string;
+  when: string;
+  steep?: boolean;
+}[] = [
+  {
+    type: 'lowcut48',
+    use: 'Removes everything below, sharply.',
+    when: 'A wall: hats and FX with nothing useful below, or a telephone effect.',
+    steep: true,
+  },
+  {
+    type: 'lowcut12',
+    use: 'Removes everything below, gently.',
+    when: 'The everyday high-pass. Clears rumble.',
+  },
+  {
+    type: 'lowshelf',
+    use: 'Turns everything below up or down.',
+    when: 'Weight, with no peak.',
+  },
+  {
+    type: 'bell',
+    use: 'Boosts or cuts one area. Q sets the width.',
+    when: 'Wide for tone, narrow for one problem.',
+  },
+  {
+    type: 'notch',
+    use: 'Cuts one narrow spot completely.',
+    when: 'Mains hum, or one whistle that never moves.',
+  },
+  {
+    type: 'highshelf',
+    use: 'Turns everything above up or down.',
+    when: 'Air, or a darker sound.',
+  },
+  {
+    type: 'highcut12',
+    use: 'Removes everything above, gently.',
+    when: 'A gentle low-pass: darkens a sound and pushes it back.',
+  },
+  {
+    type: 'highcut48',
+    use: 'Removes everything above, sharply.',
+    when: 'An effect more than a mix move.',
+    steep: true,
+  },
 ];
 
 /**
@@ -102,7 +123,8 @@ const BAND_TEXT: Record<string, Pick<BandGuide, 'lives' | 'tooMuch' | 'tooLittle
     tooLittle: 'scooped; parts vanish on small speakers',
   },
   'Upper mids': {
-    lives: 'bite: the click of a kick, the crack of a snare, consonants',
+    lives:
+      'bite: the click of a kick, the crack of a snare, consonants; your ears are most sensitive here',
     tooMuch: 'harsh and tiring',
     tooLittle: 'dull; parts sit behind the mix',
   },
@@ -227,8 +249,14 @@ export const COLLISIONS: readonly Collision[] = [
 /* ------------------------------------------------------------------ worked examples */
 
 export interface ExampleBand extends EqBand {
-  /** What the band is for, in a few words. */
+  /** What the band is for, in a few words: the label on its row and beside its dot. */
   job: string;
+  /** The reason for the setting, in full. Shown when the band is picked. */
+  why: string;
+  /** The sentence inside `why` to remember. It is drawn highlighted. */
+  hl?: string;
+  /** Starts switched off, like the spare bands of a real EQ Eight. */
+  off?: boolean;
 }
 
 export interface EqExample {
@@ -263,10 +291,38 @@ export const EQ_EXAMPLES: readonly EqExample[] = [
       floor: -80,
     },
     bands: [
-      { type: 'lowcut12', freq: 30, q: Q, job: 'rumble under the kick' },
-      { type: 'bell', freq: 60, gain: 2.5, q: 1, job: 'weight' },
-      { type: 'bell', freq: 300, gain: -4, q: 1.4, job: 'the boxy part' },
-      { type: 'bell', freq: 3500, gain: 3, q: 1, job: 'the click' },
+      {
+        type: 'lowcut12',
+        freq: 30,
+        q: Q,
+        job: 'rumble under the kick',
+        why: 'Removes the rumble under the kick. You cannot hear it, and it eats headroom. Leave this band off if the sample is already clean.',
+      },
+      {
+        type: 'bell',
+        freq: 60,
+        gain: 2.5,
+        q: 1,
+        job: 'weight',
+        why: 'Weight, right on the thump. Only if the kick feels thin: a better sample beats a boost.',
+      },
+      {
+        type: 'bell',
+        freq: 300,
+        gain: -4,
+        q: 1.4,
+        job: 'the boxy part',
+        why: 'The boxy, cardboard part. This cut is what makes a kick sound tight.',
+        hl: 'This cut is what makes a kick sound tight.',
+      },
+      {
+        type: 'bell',
+        freq: 3500,
+        gain: 3,
+        q: 1,
+        job: 'the click',
+        why: 'The click, so the kick reads on small speakers.',
+      },
     ],
     note: 'The cut at 300 Hz does more than either boost: it leaves the thump and the click standing on their own.',
   },
@@ -286,10 +342,38 @@ export const EQ_EXAMPLES: readonly EqExample[] = [
       floor: -82,
     },
     bands: [
-      { type: 'lowcut12', freq: 30, q: Q, job: 'below the lowest note' },
-      { type: 'bell', freq: 250, gain: -3, q: 1.2, job: 'mud' },
-      { type: 'bell', freq: 800, gain: 2, q: 0.8, job: 'the notes, on a phone' },
-      { type: 'highshelf', freq: 6000, gain: -4, q: Q, job: 'fizz' },
+      {
+        type: 'lowcut12',
+        freq: 30,
+        q: Q,
+        job: 'below the lowest note',
+        why: 'Everything below the lowest note. Find that note first, and keep the cut under it.',
+      },
+      {
+        type: 'bell',
+        freq: 250,
+        gain: -3,
+        q: 1.2,
+        job: 'mud',
+        why: 'A little mud, so the bass does not cloud the chords.',
+      },
+      {
+        type: 'bell',
+        freq: 800,
+        gain: 2,
+        q: 0.8,
+        job: 'the notes, on a phone',
+        why: 'The harmonics that let you hear the notes on a phone. EQ can only turn up what is already in the sound. A pure sub has nothing there: add Saturator before the EQ.',
+        hl: 'EQ can only turn up what is already in the sound.',
+      },
+      {
+        type: 'highshelf',
+        freq: 6000,
+        gain: -4,
+        q: Q,
+        job: 'fizz',
+        why: 'Fizz that the hats need more than the bass does.',
+      },
     ],
     note: 'Nothing here touches 40 to 100 Hz. Kick against bass is settled by the notes you pick and by sidechain, before EQ.',
   },
@@ -310,11 +394,46 @@ export const EQ_EXAMPLES: readonly EqExample[] = [
       floor: -80,
     },
     bands: [
-      { type: 'lowcut12', freq: 90, q: Q, job: 'rumble and pops' },
-      { type: 'bell', freq: 300, gain: -3, q: 1.2, job: 'the boxy, close-mic sound' },
-      { type: 'bell', freq: 2800, gain: -4, q: 6, job: 'one harsh ring' },
-      { type: 'bell', freq: 4500, gain: 2.5, q: 0.8, job: 'presence: the words' },
-      { type: 'highshelf', freq: 11000, gain: 3, q: Q, job: 'air' },
+      {
+        type: 'lowcut12',
+        freq: 90,
+        q: Q,
+        job: 'rumble and pops',
+        why: 'Rumble, stand thumps and pops. Raise it until the voice starts to thin, then back off.',
+      },
+      {
+        type: 'bell',
+        freq: 300,
+        gain: -3,
+        q: 1.2,
+        job: 'the boxy, close-mic sound',
+        why: 'The boxy, close-to-the-mic sound.',
+      },
+      {
+        type: 'bell',
+        freq: 2800,
+        gain: -4,
+        q: 6,
+        job: 'one harsh ring',
+        why: 'One harsh ring, found with a sweep or with Audition. Yours will be at a different frequency. If nothing rings, leave this band off.',
+        hl: 'Yours will be at a different frequency.',
+      },
+      {
+        type: 'bell',
+        freq: 4500,
+        gain: 2.5,
+        q: 0.8,
+        job: 'presence: the words',
+        why: 'Presence, so the words are clear.',
+      },
+      {
+        type: 'highshelf',
+        freq: 11000,
+        gain: 3,
+        q: Q,
+        job: 'air',
+        why: 'Air. If the S sounds turn sharp, back this off first.',
+      },
     ],
     note: 'Band 3 is the one you find by sweeping. Yours will be at a different frequency, or not there at all.',
   },
@@ -335,9 +454,30 @@ export const EQ_EXAMPLES: readonly EqExample[] = [
       rough: 2.4,
     },
     bands: [
-      { type: 'lowcut48', freq: 500, q: Q, job: 'everything under the hat' },
-      { type: 'bell', freq: 4000, gain: -2.5, q: 1.5, job: 'the harsh edge' },
-      { type: 'highshelf', freq: 10000, gain: 2, q: Q, job: 'sparkle' },
+      {
+        type: 'lowcut48',
+        freq: 500,
+        q: Q,
+        job: 'everything under the hat',
+        why: 'Everything under the hat: kick spill, hum, room. A steep cut is safe where the sound has nothing to lose.',
+        hl: 'A steep cut is safe where the sound has nothing to lose.',
+      },
+      {
+        type: 'bell',
+        freq: 4000,
+        gain: -2.5,
+        q: 1.5,
+        job: 'the harsh edge',
+        why: 'The harsh edge, if the hats are tiring.',
+      },
+      {
+        type: 'highshelf',
+        freq: 10000,
+        gain: 2,
+        q: Q,
+        job: 'sparkle',
+        why: 'Sparkle. Keep it small: hats are bright already.',
+      },
     ],
     note: 'A 48 dB cut is fine here: a hat has nothing down there to protect, so the steep slope costs nothing you can hear.',
   },
@@ -361,10 +501,37 @@ export const EQ_EXAMPLES: readonly EqExample[] = [
       floor: -82,
     },
     bands: [
-      { type: 'lowcut12', freq: 180, q: Q, job: 'the lows the bass needs' },
-      { type: 'bell', freq: 350, gain: -3, q: 1, job: 'mud where notes stack' },
-      { type: 'bell', freq: 3000, gain: -2.5, q: 0.7, job: 'room for the vocal or lead' },
-      { type: 'highcut12', freq: 10000, q: Q, job: 'darker, so it sits behind' },
+      {
+        type: 'lowcut12',
+        freq: 180,
+        q: Q,
+        job: 'the lows the bass needs',
+        why: 'Leaves the low end to the kick and bass.',
+      },
+      {
+        type: 'bell',
+        freq: 350,
+        gain: -3,
+        q: 1,
+        job: 'mud where notes stack',
+        why: 'The mud where the notes of the chord stack.',
+      },
+      {
+        type: 'bell',
+        freq: 3000,
+        gain: -2.5,
+        q: 0.7,
+        job: 'room for the vocal or lead',
+        why: 'A wide dip where the vocal or lead speaks. A pad is carved to fit around the lead part.',
+        hl: 'A pad is carved to fit around the lead part.',
+      },
+      {
+        type: 'highcut12',
+        freq: 10000,
+        q: Q,
+        job: 'darker, so it sits behind',
+        why: 'Darker, so it sits behind.',
+      },
     ],
     note: 'A pad is a supporting part, so every band here takes something away. It gets quieter and the mix gets clearer.',
   },
@@ -389,19 +556,46 @@ export const EQ_EXAMPLES: readonly EqExample[] = [
       rough: 2.6,
     },
     bands: [
-      { type: 'lowcut12', freq: 25, q: Q, job: 'what no speaker plays' },
-      { type: 'bell', freq: 250, gain: -1, q: 0.6, job: 'a touch less mud' },
-      { type: 'highshelf', freq: 10000, gain: 1.5, q: Q, job: 'a little air' },
+      {
+        type: 'lowcut12',
+        freq: 25,
+        q: Q,
+        job: 'what no speaker plays',
+        why: 'What no speaker plays. It only uses up headroom.',
+      },
+      {
+        type: 'bell',
+        freq: 250,
+        gain: -1,
+        q: 0.6,
+        job: 'a touch less mud',
+        why: 'A touch less mud, very wide.',
+      },
+      {
+        type: 'highshelf',
+        freq: 10000,
+        gain: 1.5,
+        q: Q,
+        job: 'a little air',
+        why: 'A little air. On the Main track, 1 or 2 dB is the limit. If it needs more, fix it in the mix.',
+        hl: 'On the Main track, 1 or 2 dB is the limit.',
+      },
     ],
     note: 'Gentle polish means 1 or 2 dB with a wide Q. If the Main track needs more than that, go back and fix it in the mix.',
   },
 ];
 
-/** The settings in the "Reading the display" drawing: every kind of move in one curve. */
+/**
+ * The settings in the "Reading the display" drawing: all eight bands of an EQ Eight, with every
+ * kind of move in one curve. Two bands are switched off, as spare bands usually are, and band 6
+ * sits inside band 5 so the drawing can show that bands add.
+ */
 export const DISPLAY_EXAMPLE: {
   spectrumIs: string;
   spectrum: SpectrumModel;
   bands: readonly ExampleBand[];
+  /** The wide band and the narrow band inside it, as positions in `bands`. */
+  overlap: { wide: number; narrow: number };
 } = {
   spectrumIs: 'a synth chord: three notes and their harmonics',
   spectrum: {
@@ -417,13 +611,108 @@ export const DISPLAY_EXAMPLE: {
     floor: -82,
   },
   bands: [
-    { type: 'lowcut12', freq: 100, q: Q, job: 'a filter: no gain, only a slope' },
-    { type: 'bell', freq: 280, gain: -4, q: 1.2, job: 'a medium cut' },
-    { type: 'bell', freq: 2200, gain: 4, q: 0.6, job: 'a wide boost' },
-    { type: 'bell', freq: 3200, gain: -6, q: 8, job: 'a narrow cut inside it' },
-    { type: 'highshelf', freq: 9000, gain: 3, q: Q, job: 'a shelf' },
+    {
+      type: 'lowcut12',
+      freq: 80,
+      q: Q,
+      job: 'a filter: no gain, only a slope',
+      why: 'Clears the rumble under the lowest note. A low cut has no gain: it only removes.',
+    },
+    {
+      type: 'lowshelf',
+      freq: 160,
+      gain: -2,
+      q: Q,
+      off: true,
+      job: 'a shelf, waiting',
+      why: 'A little less weight, for when the bass needs more room. Off, it changes nothing: switch it on and compare.',
+    },
+    {
+      type: 'bell',
+      freq: 280,
+      gain: -4,
+      q: 1.2,
+      job: 'a medium cut',
+      why: 'Mud, where the three notes of the chord stack up.',
+    },
+    {
+      type: 'bell',
+      freq: 700,
+      gain: -2,
+      q: 1.4,
+      job: 'a small cut',
+      why: 'A touch of honk in the mids.',
+    },
+    {
+      type: 'bell',
+      freq: 2200,
+      gain: 4,
+      q: 0.6,
+      job: 'a wide boost',
+      why: 'Bite, so the chord reads on small speakers. Wide, so it still sounds like the same synth.',
+    },
+    {
+      type: 'bell',
+      freq: 3200,
+      gain: -6,
+      q: 8,
+      job: 'a narrow cut inside it',
+      why: 'One harsh ring. It sits inside the wide boost, so the two add: the curve here is not this band\u2019s own gain.',
+    },
+    {
+      type: 'highshelf',
+      freq: 9000,
+      gain: 3,
+      q: Q,
+      job: 'a shelf',
+      why: 'Air: everything above it gets the same lift.',
+    },
+    {
+      type: 'highcut12',
+      freq: 14000,
+      q: Q,
+      off: true,
+      job: 'a filter, waiting',
+      why: 'Would roll off the very top. Off, so the shelf keeps its air: switch it on and watch the top fall away.',
+    },
   ],
+  overlap: { wide: 4, narrow: 5 },
 };
+
+/** The middle of a log axis from 20 Hz to 20 kHz, rounded the way the note says it. */
+export const AXIS_MIDDLE_HZ = Math.round(Math.sqrt(20 * 20000) / 10) * 10;
+
+/**
+ * The lettered marks on the "Reading the display" drawing: how to read each part of an EQ
+ * display. Letters, because the numbers belong to the bands.
+ */
+export const DISPLAY_MARKS: readonly { tag: string; name: string; text: string }[] = [
+  {
+    tag: 'A',
+    name: 'Across is frequency,',
+    text: `on a log scale: every octave gets the same width. 100 to 200 Hz takes as much room as 5 to 10 kHz, so the middle is about ${formatHz(AXIS_MIDDLE_HZ)}, not 10 kHz.`,
+  },
+  {
+    tag: 'B',
+    name: 'Up is gain.',
+    text: 'The middle line is 0 dB: no change. Above it is a boost, below it a cut.',
+  },
+  {
+    tag: 'C',
+    name: 'Each dot is one band.',
+    text: 'It sits on its own band’s curve. In EQ Eight you drag it: sideways for frequency, up or down for gain.',
+  },
+  {
+    tag: 'D',
+    name: 'The strong line is what you hear:',
+    text: 'every band that is on, added together. A dashed line is one band alone.',
+  },
+  {
+    tag: 'E',
+    name: 'The shape behind is the spectrum:',
+    text: 'how loud the sound is at each frequency. Grey is the sound going in; the thin line is the sound coming out.',
+  },
+];
 
 /* ------------------------------------------------------------------ Q and slope */
 
@@ -431,7 +720,7 @@ export const Q_DEMO = {
   freq: 1000,
   gain: 9,
   qs: [
-    { q: 0.5, color: 'var(--color-green)' },
+    { q: 0.7, color: 'var(--color-green)' },
     { q: 1.4, color: 'var(--color-amber)' },
     { q: 8, color: 'var(--color-pink)' },
   ],

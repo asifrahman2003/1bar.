@@ -8,6 +8,9 @@
  *
  * These are the textbook filters, not Ableton's code: EQ Eight's curves will be close, not
  * identical. Good enough to draw what a setting really does.
+ *
+ * Also here: how the note writes hertz, dB and the filter types, so a drawing that runs in the
+ * browser can label itself without loading the note's content data.
  */
 
 /** The six cookbook shapes. */
@@ -108,7 +111,7 @@ export function biquadDb(c: Biquad, f: number, sampleRate: number): number {
   return Math.max(FLOOR_DB, 10 * Math.log10(num / den));
 }
 
-/** EQ Eight's eight filter types, top to bottom in its chooser. Its "Peak" is a bell. */
+/** EQ Eight's eight filter types, top to bottom in its chooser. */
 export type EqType =
   'lowcut48' | 'lowcut12' | 'lowshelf' | 'bell' | 'notch' | 'highshelf' | 'highcut12' | 'highcut48';
 
@@ -120,6 +123,32 @@ export interface EqBand {
   gain?: number;
   /** Defaults to 0.71. */
   q?: number;
+}
+
+/** EQ Eight's filter types, as the "EQ in depth" note names them. */
+export const EQ_TYPE_NAMES: Record<EqType, string> = {
+  lowcut48: 'Low cut 48',
+  lowcut12: 'Low cut 12',
+  lowshelf: 'Low shelf',
+  bell: 'Bell',
+  notch: 'Notch',
+  highshelf: 'High shelf',
+  highcut12: 'High cut 12',
+  highcut48: 'High cut 48',
+};
+
+/** 55 → "55 Hz", 3500 → "3.5 kHz". */
+export function formatHz(hz: number): string {
+  return hz >= 1000 ? `${+(hz / 1000).toFixed(2)} kHz` : `${hz} Hz`;
+}
+
+/** 3500 → "3.5k", for axes and tight labels. */
+export const shortHz = (hz: number): string =>
+  hz >= 1000 ? `${+(hz / 1000).toFixed(2)}k` : `${hz}`;
+
+/** "+2.5 dB", "−4 dB", with a real minus sign. */
+export function formatDb(db: number): string {
+  return `${db > 0 ? '+' : db < 0 ? '−' : ''}${Math.abs(db)} dB`;
 }
 
 /** Whether a filter type has a gain: the cuts and the notch do not. */

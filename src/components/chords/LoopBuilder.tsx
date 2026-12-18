@@ -1,38 +1,32 @@
 /**
  * @file src/components/chords/LoopBuilder.tsx
  * @author Asifur Rahman
- * @description The loop builder panel on the Chords page. Exports `LoopBuilder`, plus `LoopButton`
- * and `BeatLabels`, which the melody sketch and the chords-on-the-grid lesson reuse.
+ * @description The loop builder panel on the Chords page. Exports `LoopBuilder`, plus `LoopButton`,
+ * which the melody sketch and the starting loops reuse.
  */
 'use client';
 
-import { useState, type CSSProperties, type ReactNode } from 'react';
-import { beatLabels } from '@/theory/position';
+import { useState, type CSSProperties } from 'react';
 import Link from 'next/link';
-import { Panel } from '@/components/ui/Panel';
-import { OptionButton } from '@/components/ui/OptionButton';
-import { ChoiceGroup } from '@/components/ui/ChoiceGroup';
-import { RevealToggle, ToolsReveal } from '@/components/ui/ToolsReveal';
+import { Button, Label, Panel, PlayGlyph, Segmented, StopGlyph, cx } from '@/components/v3';
+import { ToolsReveal } from '@/components/ui/ToolsReveal';
 import { CHANGE_OPTIONS, CHORD_RHYTHMS } from '@/theory/rhythms';
 import { chordIndexAt, loopBars } from '@/theory/progressions';
-import { chordStepCells } from '@/theory/loop';
 import { RHYTHM_COPY } from '@/content/chords';
 import { CHORD_LOOP_COPY as COPY, VOICING_COPY } from '@/content/chordLoop';
 import { useChords } from '@/store/chords';
 import { useTransport } from '@/store/transport';
 import { togglePlayback } from '@/audio/engine';
 import { ChordBlock } from './ChordBlock';
-import { ChordSlots, ProgressionTools, RhythmEditor } from './ChordLoopEditor';
+import { ArrangementStrip, RhythmClip, type ArrangementClip } from './LiveClipViews';
+import { CHORD_SLOT, ChordSlots, ProgressionTools, RhythmEditor } from './ChordLoopEditor';
 import { useKey } from './useKey';
 import { useLoop } from './useLoop';
 import { MidiExport } from './MidiExport';
 import { LOOP_KEYBOARD_ID, LoopKeyboard, VoicedNotes, VoicingToggle } from './LoopVoicing';
 
 const BAR_COLORS = ['#FF8A4C', '#FFB32C', '#F2E55C', '#B9E86A'];
-const HIT = '#FF8A4C';
-const HELD = '#8A4F30';
-const REST = '#323232';
-const REST_BEAT = '#424242';
+const LINK = 'text-amber-text underline underline-offset-2 hover:text-amber';
 const PROG_TOOLS_ID = 'chord-loop-progression';
 const RHYTHM_TOOLS_ID = 'chord-loop-rhythm';
 
@@ -74,59 +68,58 @@ export function LoopBuilder() {
 
   const barMap = Array.from({ length: 8 }, (_, i) => {
     const b = firstBar + i;
-    if (!hasChords || !len) return { b, label: 'no chords', color: '#3A3A3A' };
+    if (!hasChords || !len) return { b, label: 'no chords' };
     const names: string[] = [];
     for (let h = 0; h < 16; h += 8) {
       const n = k.chords[degrees[chordIndexAt(b, h, changeEvery, len)]!]!.name;
       if (names[names.length - 1] !== n) names.push(n);
     }
-    return {
-      b,
-      label: names.join('  '),
-      color: BAR_COLORS[chordIndexAt(b, 0, changeEvery, len) % 4]!,
-    };
+    return { b, label: names.join('  ') };
   });
 
+  // The same eight bars as clips: one per chord change, as long as the chord lasts.
+  const clips: ArrangementClip[] = [];
+  if (hasChords && len) {
+    for (let s = 0; s < 8 * 16; s += Math.min(changeEvery, 8 * 16)) {
+      const at = chordIndexAt(firstBar + Math.floor(s / 16), s % 16, changeEvery, len);
+      clips.push({
+        start: s,
+        len: Math.min(changeEvery, 8 * 16 - s),
+        name: k.chords[degrees[at]!]!.name,
+        color: BAR_COLORS[at % 4]!,
+      });
+    }
+  }
+  const playStep = barNow >= 0 ? (barNow - firstBar) * 16 + step : -1;
+
   const strip = (
-    <div className="flex flex-col gap-2">
-      <BeatLabels />
-      <div
-        role="img"
-        aria-label={`One bar of ${rhythmEdited ? 'your own chord rhythm' : `the ${rhythm.name} rhythm`}`}
-        className="grid grid-cols-16 gap-[3px]"
-      >
-        {chordStepCells(loop.rhythm).map((c, i) => (
-          <span
-            key={i}
-            className="h-[30px] rounded-[3px]"
-            style={{
-              background: c === 'hit' ? HIT : c === 'held' ? HELD : i % 4 === 0 ? REST_BEAT : REST,
-              boxShadow: running && step === i ? 'inset 0 0 0 2px #fff' : undefined,
-            }}
-          />
-        ))}
-      </div>
-    </div>
+    <RhythmClip
+      steps={loop.rhythm}
+      step={running ? step : -1}
+      color={BAR_COLORS[0]!}
+      label={`One bar of ${rhythmEdited ? 'your own chord rhythm' : `the ${rhythm.name} rhythm`}`}
+    />
   );
 
   return (
+    // Not grown: the panel ends under "Take it to Live" and reads as one block. On a short screen
+    // it still shrinks to the column and its body scrolls.
     <Panel
       title="Loop builder"
       color="var(--color-orange)"
       meta={meta}
-      bodyClassName="flex flex-col gap-[18px] p-4 sm:p-5"
+      bodyClassName="[&>*]:flex-none"
     >
-      <div className="flex flex-col gap-3">
-        <span className="label">{RHYTHM_COPY.chordsLabel}</span>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap gap-1" aria-live="polite">
+      <div className="flex min-w-0 flex-col gap-2.5">
+        <Label>{RHYTHM_COPY.chordsLabel}</Label>
+        <div className="flex flex-wrap items-start gap-3">
+          <div className="flex min-w-0 flex-1 flex-wrap gap-1" aria-live="polite">
             {editing && hasChords ? (
               <ChordSlots slot={slot} onSlot={setSlot} nowChord={nowChord} />
             ) : (
               degrees.map((d, i) => (
-                <div key={i} className="flex min-w-[76px] flex-col gap-1 sm:min-w-[100px]">
+                <div key={i} className={CHORD_SLOT}>
                   <ChordBlock
-                    className="px-3"
                     roman={k.chords[d]!.roman}
                     name={k.chords[d]!.name}
                     lit={i === nowChord}
@@ -136,24 +129,10 @@ export function LoopBuilder() {
               ))
             )}
           </div>
-          <div className="ml-auto flex flex-wrap justify-end gap-1.5">
-            <button
-              type="button"
-              aria-pressed={drumsInLoop}
-              onClick={() => set({ drumsInLoop: !drumsInLoop })}
-              className="inline-flex h-[46px] items-center rounded-[4px] border px-3.5 text-[14px] font-semibold transition-colors active:scale-[0.97]"
-              style={
-                drumsInLoop
-                  ? {
-                      background: 'var(--color-amber)',
-                      borderColor: 'var(--color-amber)',
-                      color: 'var(--color-bg)',
-                    }
-                  : { borderColor: 'var(--color-faint)' }
-              }
-            >
+          <div className="ml-auto flex flex-none flex-wrap justify-end gap-1.5">
+            <Button pressed={drumsInLoop} onClick={() => set({ drumsInLoop: !drumsInLoop })}>
               Drums
-            </button>
+            </Button>
             <LoopButton running={running} />
           </div>
         </div>
@@ -161,32 +140,33 @@ export function LoopBuilder() {
         {hasChords ? <VoicingToggle /> : null}
 
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
-          <RevealToggle
-            open={editing}
-            onToggle={() => setEditing((e) => !e)}
-            controls={`${PROG_TOOLS_ID} ${RHYTHM_TOOLS_ID}`}
-            openLabel={COPY.editOpen}
-            closeLabel={COPY.editClose}
-            color="var(--color-orange)"
-          />
+          <Button
+            size="sm"
+            aria-expanded={editing}
+            aria-controls={`${PROG_TOOLS_ID} ${RHYTHM_TOOLS_ID}`}
+            onClick={() => setEditing((e) => !e)}
+          >
+            {editing ? COPY.editClose : COPY.editOpen}
+          </Button>
           {hasChords ? (
-            <RevealToggle
-              open={showKeys}
-              onToggle={() => setShowKeys((o) => !o)}
-              controls={LOOP_KEYBOARD_ID}
-              openLabel={VOICING_COPY.keyboardOpen}
-              closeLabel={VOICING_COPY.keyboardClose}
-              color="var(--color-orange)"
-            />
+            <Button
+              size="sm"
+              aria-expanded={showKeys}
+              aria-controls={LOOP_KEYBOARD_ID}
+              onClick={() => setShowKeys((o) => !o)}
+            >
+              {showKeys ? VOICING_COPY.keyboardClose : VOICING_COPY.keyboardOpen}
+            </Button>
           ) : null}
           {edited ? (
             <>
               <span className="tag" style={{ '--tag': 'var(--color-orange)' } as CSSProperties}>
                 {COPY.edited}
               </span>
-              <button
-                type="button"
-                className="min-h-8 px-1 text-[13px] font-semibold text-amber underline max-[820px]:min-h-11"
+              <Button
+                size="sm"
+                variant="ghost"
+                className="text-amber-text underline underline-offset-2"
                 title={COPY.backToPresetHint}
                 onClick={() => {
                   useChords.getState().resetLoopToPreset();
@@ -194,7 +174,7 @@ export function LoopBuilder() {
                 }}
               >
                 {COPY.backToPreset}
-              </button>
+              </Button>
             </>
           ) : null}
         </div>
@@ -205,90 +185,74 @@ export function LoopBuilder() {
         <ToolsReveal open={showKeys && hasChords} id={LOOP_KEYBOARD_ID}>
           <LoopKeyboard nowChord={nowChord} />
         </ToolsReveal>
-      </div>
 
-      <p className="text-[14px] text-dim">
-        {hasChords
-          ? progEdited
-            ? COPY.progEditedNote
-            : RHYTHM_COPY.loadHint
-          : 'This scale has no chord row, so the loop plays drums and melody only. Pick a seven-note scale for chords.'}{' '}
-        <Link href={RHYTHM_COPY.gridHref} className="font-semibold text-amber underline">
-          {RHYTHM_COPY.gridLink}
-        </Link>
-      </p>
-
-      <div className="flex flex-col gap-2">
-        <span className="label">{RHYTHM_COPY.rhythmLabel}</span>
-        <ChoiceGroup
-          label="Chord rhythm"
-          options={CHORD_RHYTHMS.map((r, i) => ({ value: i, label: r.name }))}
-          value={rhythmEdited ? null : rhythmIndex}
-          onChange={(i) => useChords.getState().loadRhythm(i)}
-          minForSelect={6}
-          placeholder="Your own rhythm"
-        />
-        <ToolsReveal open={!editing} id="chord-loop-strip">
-          {strip}
-        </ToolsReveal>
-        <ToolsReveal open={editing} id={RHYTHM_TOOLS_ID}>
-          <RhythmEditor />
-        </ToolsReveal>
-        <ul className="flex flex-wrap gap-x-[18px] gap-y-1.5 text-[13px] text-dim">
-          <LegendItem swatch={{ background: HIT }}>{RHYTHM_COPY.legend.hit}</LegendItem>
-          <LegendItem swatch={{ background: HELD }}>{RHYTHM_COPY.legend.held}</LegendItem>
-          <LegendItem swatch={{ background: REST }}>{RHYTHM_COPY.legend.rest}</LegendItem>
-          <LegendItem swatch={{ boxShadow: 'inset 0 0 0 2px #fff' }}>
-            {RHYTHM_COPY.legend.playhead}
-          </LegendItem>
-        </ul>
-        <p className="text-[14px] text-dim">
-          {RHYTHM_COPY.stripNote} {rhythmEdited ? COPY.rhythmEditedNote : rhythm.note}
+        <p className="text-[13.5px] text-pretty text-dim">
+          {hasChords
+            ? progEdited
+              ? COPY.progEditedNote
+              : RHYTHM_COPY.loadHint
+            : 'This scale has no chord row, so the loop plays drums and melody only. Pick a seven-note scale for chords.'}{' '}
+          <Link href={RHYTHM_COPY.gridHref} className={LINK}>
+            {RHYTHM_COPY.gridLink}
+          </Link>
         </p>
       </div>
 
-      <div className="flex flex-col gap-2">
-        <span className="label">{RHYTHM_COPY.changeLabel}</span>
-        <div className="flex flex-wrap gap-1">
-          {CHANGE_OPTIONS.map((c) => (
-            <OptionButton
-              key={c.steps}
-              on={c.steps === changeEvery}
-              onClick={() => set({ changeEvery: c.steps })}
-            >
-              {c.label}
-            </OptionButton>
-          ))}
+      <div
+        className={cx(
+          'grid grid-cols-1 gap-x-6 gap-y-3.5 border-t border-line pt-3.5',
+          !editing && 'min-[1180px]:grid-cols-2',
+        )}
+      >
+        <div className="flex min-w-0 flex-col gap-2">
+          <Label>{RHYTHM_COPY.rhythmLabel}</Label>
+          <div role="group" aria-label="Chord rhythm" className="flex flex-wrap gap-1">
+            {CHORD_RHYTHMS.map((r, i) => (
+              <Button
+                key={r.name}
+                size="sm"
+                pressed={!rhythmEdited && i === rhythmIndex}
+                onClick={() => useChords.getState().loadRhythm(i)}
+              >
+                {r.name}
+              </Button>
+            ))}
+          </div>
+          {editing ? null : strip}
+          <ToolsReveal open={editing} id={RHYTHM_TOOLS_ID}>
+            <RhythmEditor />
+          </ToolsReveal>
+          <p className="text-[13.5px] text-pretty text-dim">
+            {RHYTHM_COPY.stripNote} {rhythmEdited ? COPY.rhythmEditedNote : rhythm.note}
+          </p>
         </div>
-        <div
-          role="img"
-          aria-label={`The next eight bars: ${barMap.map((m) => `bar ${m.b + 1} ${m.label}`).join(', ')}`}
-          className="grid grid-cols-4 gap-[3px] sm:grid-cols-8"
-        >
-          {barMap.map(({ b, label, color }) => (
-            <span
-              key={b}
-              className="flex h-11 flex-col justify-center rounded-[3px] px-2 py-1 text-bg"
-              style={{
-                background: color,
-                boxShadow: b === barNow ? 'inset 0 0 0 2px #fff' : undefined,
-              }}
-            >
-              <span className="font-mono text-[11px] leading-tight">BAR {b + 1}</span>
-              <span className="overflow-hidden text-[13px] leading-tight font-bold text-ellipsis whitespace-pre">
-                {label}
-              </span>
-            </span>
-          ))}
+
+        <div className="@container flex min-w-0 flex-col gap-2">
+          <Label>{RHYTHM_COPY.changeLabel}</Label>
+          <Segmented
+            label={RHYTHM_COPY.changeLabel}
+            items={CHANGE_OPTIONS.map((c) => ({ value: c.steps, label: c.label }))}
+            value={changeEvery}
+            onChange={(steps) => set({ changeEvery: steps })}
+            size="sm"
+            className="self-start"
+          />
+          <ArrangementStrip
+            clips={clips}
+            firstBar={firstBar}
+            steps={loop.rhythm}
+            playStep={playStep}
+            label={`The next eight bars: ${barMap.map((m) => `bar ${m.b + 1} ${m.label}`).join(', ')}`}
+          />
+          <p className="text-[13.5px] text-pretty text-dim">
+            {RHYTHM_COPY.barMapNote} {change.note}
+          </p>
         </div>
-        <p className="text-[14px] text-dim">
-          {RHYTHM_COPY.barMapNote} {change.note}
-        </p>
       </div>
 
       {hasChords ? (
-        <div className="flex flex-wrap items-center gap-3 border-t border-line pt-4">
-          <span className="label w-full">{RHYTHM_COPY.exportLabel}</span>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-line pt-3.5">
+          <Label>{RHYTHM_COPY.exportLabel}</Label>
           <MidiExport what="loop" />
           <span className="text-[13px] text-dim">
             Drag the file onto a MIDI track in Live. Set the clip to loop.
@@ -302,38 +266,9 @@ export function LoopBuilder() {
 /** "Play loop" / "Stop", shared by the loop builder and the melody sketch. */
 export function LoopButton({ running }: { running: boolean }) {
   return (
-    <button
-      type="button"
-      aria-pressed={running}
-      onClick={() => togglePlayback('loop')}
-      className="inline-flex h-[46px] items-center rounded-[4px] border border-amber px-[18px] text-[15px] font-semibold transition-[filter,transform] hover:brightness-110 active:scale-[0.97]"
-      style={
-        running
-          ? { color: 'var(--color-amber)' }
-          : { background: 'var(--color-amber)', color: 'var(--color-bg)' }
-      }
-    >
+    <Button variant="primary" aria-pressed={running} onClick={() => togglePlayback('loop')}>
+      {running ? <StopGlyph /> : <PlayGlyph />}
       {running ? 'Stop' : 'Play loop'}
-    </button>
-  );
-}
-
-/** 1.1 to 1.4 over a 16-step strip, like the ruler in Live's piano roll. */
-export function BeatLabels() {
-  return (
-    <div aria-hidden="true" className="grid grid-cols-4 gap-[3px] font-mono text-[12px] text-dim">
-      {beatLabels(1).map((b) => (
-        <span key={b}>{b}</span>
-      ))}
-    </div>
-  );
-}
-
-function LegendItem({ swatch, children }: { swatch: CSSProperties; children: ReactNode }) {
-  return (
-    <li className="flex items-center gap-1.5">
-      <span aria-hidden="true" className="size-3.5 shrink-0 rounded-[3px]" style={swatch} />
-      {children}
-    </li>
+    </Button>
   );
 }

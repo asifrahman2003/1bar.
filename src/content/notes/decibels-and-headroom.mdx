@@ -1,8 +1,6 @@
 export const meta = {
   id: 'decibels-and-headroom',
   title: 'Decibels and headroom',
-  group: 'audio-basics',
-  order: 16,
   source: 'Study guide',
   intro:
     'Decibels (dB) measure level. Every fader, meter and gain knob in Live uses them. A decibel is a ratio, not a fixed amount, which is why a few dB can make a big difference.',
@@ -28,7 +26,7 @@ export const meta = {
 ## Peaks are not loudness
 
 - **Peak** is the single highest point. Live's meters show peak and RMS (an average). Drag the top of the Mixer up to see the numbers and a peak level you can click to reset.
-- **LUFS** measures loudness the way you hear it, over time. Streaming services turn tracks up or down to a target. See [loudness targets on the Master page](/master#loudness).
+- **LUFS** measures loudness the way you hear it, over time. Streaming services turn tracks up or down to a target. See [loudness targets on the Master page](/master?view=loudness).
 - **dB true peak (dBTP)** also catches peaks between the samples, which can clip after conversion or MP3 encoding. That is why <Hl>a master's ceiling sits at −1 dBTP</Hl>, not 0.
 - **Same peak, different loudness.** A squashed track and a dynamic one can both peak at −1 dBFS and sit several LUFS apart.
 

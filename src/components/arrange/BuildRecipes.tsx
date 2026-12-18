@@ -1,22 +1,26 @@
 /**
  * @file src/components/arrange/BuildRecipes.tsx
  * @author Asifur Rahman
- * @description Breakdown, build-up and drop recipes from the Arrange page content, each shown as a
- * device panel with numbered steps.
+ * @description Breakdown, build-up and drop recipes from the Arrange page content, as the guide
+ * column of the Tension and drops view: one tab per recipe, the moves in order.
  */
-import { Panel } from '@/components/ui/Panel';
-import { RECIPES } from '@/content/arrange';
-import { StepList } from './Cards';
+import { Guide } from '@/components/v3';
+import { RECIPES, RECIPES_TITLE } from '@/content/arrange';
+import { guideSteps } from './Cards';
 
-/** Breakdown, build-up and drop as three device panels with the moves in order. */
+/** Breakdown, build-up and drop as guide tabs with the moves in order. */
 export function BuildRecipes() {
   return (
-    <div className="grid items-start gap-2 [grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr))]">
-      {RECIPES.map((r) => (
-        <Panel key={r.title} title={r.title} color={r.color} meta={r.meta}>
-          <StepList steps={r.steps} />
-        </Panel>
-      ))}
-    </div>
+    <Guide
+      title={RECIPES_TITLE}
+      color="var(--color-violet)"
+      tabs={RECIPES.map((r) => ({
+        id: r.title.toLowerCase(),
+        label: r.title,
+        // The meta is a shouted label (TAKE ENERGY AWAY); as a heading it reads in sentence case.
+        heading: r.meta.charAt(0) + r.meta.slice(1).toLowerCase(),
+        steps: guideSteps(r.steps),
+      }))}
+    />
   );
 }

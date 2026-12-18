@@ -1,0 +1,362 @@
+/**
+ * @file src/components/landing/ExplodedSynth.module.css
+ * @author Asifur Rahman
+ * @description The landing hero's exploded synthesizer, drawn on a 480 × 250 px plane in 3D:
+ * the stage and its perspective, the five layers, the boards, the keybed and the case.
+ */
+
+.stage {
+  /*
+   * The stack opens evenly above and below its middle layer, so it sits in the centre. The 20px
+   * below lifts it by half that: perspective draws the far layers smaller, which otherwise leaves
+   * the drawing about 10px low, open or closed.
+   */
+  height: 480px;
+  padding-bottom: 20px;
+  box-sizing: border-box;
+  /* Flex, not grid: a grid track would grow to the 480px plane and push it off centre on phones. */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 2100px;
+  user-select: none;
+}
+
+.stack {
+  position: relative;
+  flex: none;
+  width: 480px;
+  height: 250px;
+  transform-style: preserve-3d;
+  transform: scale(0.76) rotateX(56deg) rotateZ(-32deg);
+}
+@media (max-width: 560px) {
+  .stage {
+    height: 380px;
+  }
+  .stack {
+    transform: scale(0.58) rotateX(56deg) rotateZ(-32deg);
+  }
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* Short and linear: the scroll position drives it, this only smooths the steps. */
+  transition: transform 0.15s linear;
+}
+/* On load: a longer ease as it comes apart, each layer (--i) 70ms after the one above it. */
+.stage[data-phase='intro'] .layer {
+  transition: transform 1.1s cubic-bezier(0.16, 0.84, 0.24, 1);
+  transition-delay: calc(var(--i) * 70ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .layer,
+  .stage[data-phase='intro'] .layer {
+    transition: none;
+  }
+}
+
+.part {
+  position: absolute;
+  pointer-events: auto;
+  box-shadow: 0 16px 34px rgb(0 0 0 / 0.45);
+}
+
+/* Tiny panel legends */
+.lg {
+  font-family: var(--font-sans);
+  font-size: 6.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* ── Front panel ── */
+.panel {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  background: linear-gradient(180deg, #1b1b1b, #111);
+}
+.section {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 0 7px;
+  border-left: 1px solid #333;
+}
+.section:first-child {
+  border-left: 0;
+}
+.controls {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+}
+.control {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.knob {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, #c9cbce 0 3px, #1a1a1a 3.5px 7px, #0b0b0b 7.5px);
+  box-shadow:
+    0 2px 3px rgb(0 0 0 / 0.7),
+    inset 0 0 0 1px #2a2a2a;
+}
+.knob::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 1px;
+  width: 1.5px;
+  height: 6px;
+  margin-left: -0.75px;
+  background: #ededef;
+  transform-origin: 50% 10px;
+  transform: rotate(var(--r));
+}
+.big {
+  width: 30px;
+  height: 30px;
+}
+.big::after {
+  height: 8px;
+  transform-origin: 50% 14px;
+}
+
+/* ── Boards ── */
+.pcb {
+  border-radius: 4px;
+  background-color: #0f2a1c;
+  background-image:
+    linear-gradient(rgb(140 210 170 / 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(140 210 170 / 0.06) 1px, transparent 1px);
+  background-size: 12px 12px;
+}
+.boardLabel {
+  position: absolute;
+  left: 10px;
+  bottom: 6px;
+  font-family: var(--font-mono);
+  font-size: 7px;
+  letter-spacing: 0.1em;
+  color: #6faf8b;
+}
+.pot {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  background: #2a6cb5;
+  box-shadow: inset 0 0 0 2px #1c4f87;
+}
+.led {
+  position: absolute;
+  top: 18px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #5a1a16;
+}
+.ribbon {
+  position: absolute;
+  right: 18px;
+  bottom: 6px;
+  width: 70px;
+  height: 12px;
+  border-radius: 1px;
+  background: repeating-linear-gradient(90deg, #8a8d92 0 2px, #5a5d62 2px 4px);
+}
+.cap {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #3c5a8c, #1c2c48);
+  box-shadow: inset 0 0 0 1px #6b86b5;
+}
+.ic {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border-radius: 2px;
+  background: #0b0b0c;
+  border: 1px solid #2a2a2c;
+  color: #b8c6be;
+  font-family: var(--font-mono);
+  font-size: 7px;
+  letter-spacing: 0.06em;
+  transition:
+    box-shadow 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+}
+.trace {
+  stroke: #3e7a57;
+  transition: stroke 0.15s;
+}
+/* While a note sounds, the signal path lights up. */
+.live .sig {
+  border-color: var(--color-amber);
+  color: var(--color-amber-text);
+  box-shadow: 0 0 10px rgb(255 179 44 / 0.45);
+}
+.live .trace {
+  stroke: var(--color-amber);
+}
+
+/* ── Keybed ── */
+.keybed {
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 4px;
+  background: #121214;
+}
+.wheels {
+  width: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 3px;
+  background: #1a1a1c;
+}
+.wheel {
+  width: 13px;
+  height: 70%;
+  border-radius: 3px;
+  background: repeating-linear-gradient(180deg, #2a2a2c 0 3px, #1a1a1c 3px 6px);
+  box-shadow:
+    inset 0 0 0 1px #000,
+    0 0 0 2px #0d0d0e;
+}
+.keys {
+  position: relative;
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+  border-radius: 2px;
+  background: #0a0a0b;
+  border-top: 2px solid #5a1a16;
+}
+.white,
+.black {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  /* A tap plays at once: no double-tap zoom delay. */
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.white {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 3px;
+  border-right: 1px solid #8e8e93;
+  border-radius: 0 0 2px 2px;
+  background: #ececee;
+  font-family: var(--font-mono);
+  font-size: 6px;
+  color: #6a6a70;
+}
+.black {
+  position: absolute;
+  top: 0;
+  width: 2.7%;
+  height: 60%;
+  margin-left: -1.35%;
+  border-radius: 0 0 2px 2px;
+  background: #141416;
+  box-shadow: 0 2px 2px rgb(0 0 0 / 0.5);
+}
+.white:focus-visible,
+.black:focus-visible {
+  outline: 2px solid var(--color-amber);
+  outline-offset: -2px;
+}
+/* A played key goes down and lights, like a key under your finger. */
+.on {
+  background: var(--color-amber);
+}
+.white.on {
+  box-shadow: inset 0 3px 4px rgb(0 0 0 / 0.35);
+}
+.black.on {
+  height: 57%;
+  box-shadow: none;
+}
+
+/* ── Chassis ── */
+.chassis {
+  inset: 0;
+  border-radius: 6px;
+  border: 2px solid #2b2c30;
+  background: linear-gradient(180deg, #1e1f22, #131315);
+}
+.cheek {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 16px;
+  background: linear-gradient(90deg, #4a2814, #7a4a26 40%, #5c3519);
+  box-shadow: inset 0 0 0 1px #2e170a;
+}
+.jacks {
+  position: absolute;
+  left: 14px;
+  top: 10px;
+  display: flex;
+  gap: 12px;
+}
+.jack {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #050505 35%, #8a8d92 38%, #4a4d52 64%);
+}
+.psu {
+  position: absolute;
+  right: 24px;
+  top: 10px;
+  width: 64px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 3px;
+  border: 1px solid #4a4d52;
+  background: linear-gradient(180deg, #3a3c40, #24262a);
+  font-family: var(--font-mono);
+  font-size: 6.5px;
+  color: #8a8d92;
+}
+.vents {
+  position: absolute;
+  left: 30px;
+  right: 30px;
+  top: 56%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.vents span {
+  height: 3px;
+  border-radius: 2px;
+  background: #0b0b0c;
+}

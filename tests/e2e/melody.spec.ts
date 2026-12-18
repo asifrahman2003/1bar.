@@ -35,7 +35,9 @@ async function writeIdea(mel: Locator, name: string) {
 
 test.describe('melody ideas', () => {
   test('are grouped by what they are for', async ({ page }) => {
-    await page.goto('/chords');
+    await page.goto('/chords?view=melody');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     const mel = sketch(page);
     for (const [group, idea] of [
       ['Start simple', 'Chord tones'],
@@ -51,7 +53,9 @@ test.describe('melody ideas', () => {
   });
 
   test('one idea writes notes over the whole 4-bar loop, chord by chord', async ({ page }) => {
-    await page.goto('/chords');
+    await page.goto('/chords?view=melody');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     const mel = sketch(page);
     await expect(mel.getByRole('button', { name: /^Match the loop · 4 bars$/ })).toHaveAttribute(
       'aria-pressed',
@@ -73,7 +77,9 @@ test.describe('melody ideas', () => {
   test('New notes, same rhythm keeps the rhythm; Another one writes the idea again', async ({
     page,
   }) => {
-    await page.goto('/chords');
+    await page.goto('/chords?view=melody');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     const mel = sketch(page);
     await writeIdea(mel, 'Garage skip');
     const before = await pressed(mel);
@@ -93,7 +99,9 @@ test.describe('melody ideas', () => {
   });
 
   test('slots keep ideas side by side and bring them back', async ({ page }) => {
-    await page.goto('/chords');
+    await page.goto('/chords?view=melody');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     const mel = sketch(page);
     await expect(mel.getByRole('button', { name: 'Idea A, empty' })).toBeDisabled();
     await writeIdea(mel, 'Piano-house riff');
@@ -123,9 +131,17 @@ test.describe('melody ideas', () => {
   });
 
   test('Take it into your track: export, sounds and where it goes', async ({ page }) => {
-    await page.goto('/chords');
-    const mel = sketch(page);
-    await expect(mel.getByRole('heading', { name: 'Take it into your track' })).toBeVisible();
+    await page.goto('/chords?view=melody');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
+    // The steps into a track are the melody guide's In Live tab.
+    const mel = page.getByRole('region', { name: 'Melody guide' });
+    await expect(async () => {
+      await mel.getByRole('radio', { name: 'In Live' }).click({ timeout: 1000 });
+      await expect(mel.getByRole('heading', { name: 'Take it into your track' })).toBeVisible({
+        timeout: 1000,
+      });
+    }).toPass();
     await expect(mel.getByRole('button', { name: 'Download melody .mid' })).toBeVisible();
     await expect(mel.getByText("Set the clip's scale to A Minor", { exact: false })).toBeVisible();
     // Suite-only instruments carry the SUITE tag, after the Live Standard route.
@@ -137,11 +153,11 @@ test.describe('melody ideas', () => {
     );
     await expect(mel.getByRole('link', { name: 'Breakdown, build-up and drop' })).toHaveAttribute(
       'href',
-      '/arrange#sections',
+      '/arrange?view=tension-and-drops',
     );
     await expect(mel.getByRole('link', { name: 'Call and response' })).toHaveAttribute(
       'href',
-      '/arrange#callresponse',
+      '/arrange?view=call-and-response',
     );
   });
 });
@@ -151,7 +167,9 @@ for (const width of [375, 390]) {
     test.use({ viewport: { width, height: 812 } });
 
     test('ideas are a grouped dropdown and nothing scrolls sideways', async ({ page }) => {
-      await page.goto('/chords');
+      await page.goto('/chords?view=melody');
+      // Wait until the page has switched to the view in the address.
+      await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
       const mel = sketch(page);
       const select = mel.getByRole('combobox', { name: 'Write a new idea' });
       await expect(select.locator('optgroup')).toHaveCount(5);
