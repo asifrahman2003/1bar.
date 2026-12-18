@@ -36,6 +36,7 @@ const noInnerScrollers = (page: Page) =>
       Array.from(document.querySelectorAll('main *')).filter((el) => {
         const s = getComputedStyle(el);
         return (
+          !el.closest('[data-scroll-ok]') &&
           (s.overflowX === 'auto' || s.overflowX === 'scroll') &&
           el.scrollWidth > el.clientWidth + 1
         );
@@ -54,9 +55,12 @@ for (const width of [375, 390]) {
       const kick = steps.getByRole('button', { name: 'Kick, 1.4.4', exact: true });
       await expect(kick).toBeInViewport();
       expect((await kick.boundingBox())!.height).toBeGreaterThanOrEqual(36);
-      await fits(page.locator('section.panel').filter({ hasText: 'One bar ·' }).first());
-      await page.getByRole('button', { name: '1/16 triplet' }).click();
-      await fits(page.locator('section.panel').filter({ hasText: 'One bar ·' }).first());
+      expect(await noInnerScrollers(page)).toBe(0);
+      await page.goto('/drums?view=grid-basics');
+      const grid = page.getByRole('region', { name: 'The grid', exact: true });
+      await fits(grid);
+      await grid.getByRole('button', { name: '1/16 triplet' }).click();
+      await fits(grid);
       await fits(page.getByRole('region', { name: 'Syncopation' }).first());
       expect(await noInnerScrollers(page)).toBe(0);
     });
@@ -69,8 +73,9 @@ for (const width of [375, 390]) {
     });
 
     test('the chord rhythm, melody grid and bar map fit', async ({ page }) => {
-      await page.goto('/chords');
+      await page.goto('/chords?view=melody');
       await fits(page.getByRole('region', { name: 'Melody notes' }));
+      await page.goto('/chords?view=builder');
       await fits(page.getByRole('img', { name: /^The next eight bars/ }));
       const lb = page.getByRole('region', { name: 'Loop builder' });
       await lb.getByRole('button', { name: 'Edit this loop' }).click();

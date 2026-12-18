@@ -18,11 +18,6 @@ export interface InfoBlock {
   body: readonly (string | readonly (readonly [lead: string, text: string])[])[];
   /** Links shown under the block. */
   links?: readonly { label: string; href: string }[];
-  /**
-   * Stack this card under the one before it, in the same column. Short cards stack, so every
-   * column of the grid ends on the same line.
-   */
-  stack?: boolean;
 }
 
 export interface InfoPage {
@@ -33,6 +28,10 @@ export interface InfoPage {
   intro: string;
   tag: string;
   tagColor: string;
+  /**
+   * The sections in reading order, one under the other, each listed in "On this page". On
+   * Contact they are the cards beside the form instead.
+   */
   blocks: readonly InfoBlock[];
 }
 
@@ -61,14 +60,14 @@ export const ABOUT: InfoPage = {
       heading: 'Where the content comes from',
       body: [
         [
-          ['My notes.', 'Cards and notes marked "My notes" come from my own notebooks.'],
+          ['Notes.', 'Cards and notes marked "Notes" come from my own notebooks.'],
           [
             'Study guides.',
             'Notes marked "Study guide" are ones I wrote up while learning things my notebooks do not cover yet, from manuals, tutorials and practice. Where I am not sure of something, the page says so.',
           ],
           [
             'Lessons I learned from.',
-            "Some notebook pages follow Ableton's free Learning Music site, which is linked from the Home page and the footer.",
+            "Some notebook pages follow Ableton's free Learning Music site.",
           ],
         ],
       ],
@@ -131,8 +130,8 @@ export const PRIVACY: InfoPage = {
             'If you connect one, your browser asks first. The notes you play are read inside the page to sound and name them. They are not recorded or sent anywhere.',
           ],
           [
-            'Three small settings.',
-            'Your Skim choice in My notes, the ticks on the mastering checklist, and whether the site plays sound for each MIDI instrument you connect (saved under the instrument’s name) are kept in your browser’s local storage, so they are there next time. They never leave your device. Clear them by clearing this site’s data in your browser.',
+            'Four small settings.',
+            'Your Skim choice and the notes you have read in Notes, the ticks on the mastering checklist, and whether the site plays sound for each MIDI instrument you connect (saved under the instrument’s name) are kept in your browser’s local storage, so they are there next time. They never leave your device. Clear them by clearing this site’s data in your browser.',
           ],
           [
             'Everything else',
@@ -171,7 +170,6 @@ export const PRIVACY: InfoPage = {
       ],
     },
     {
-      stack: true,
       heading: 'Changes',
       body: [
         'If the site starts collecting anything new, this page will say so before it does, and the date at the top will change.',
@@ -195,14 +193,12 @@ export const TERMS: InfoPage = {
       ],
     },
     {
-      stack: true,
       heading: 'Protect your hearing',
       body: [
         'The site plays sound. Start with your volume low, especially on headphones, and turn it up slowly.',
       ],
     },
     {
-      stack: true,
       heading: 'Links to other sites',
       body: [
         'Links to other websites are there because they are useful. Those sites are not run by this one, and their own terms apply.',
@@ -228,7 +224,6 @@ export const TERMS: InfoPage = {
       ],
     },
     {
-      stack: true,
       heading: 'Who owns what',
       body: [
         `The site and its content are made by ${SITE.author}. Ableton and Live are trademarks of Ableton AG, and other product names belong to their owners. ${SITE.wordmark} is not affiliated with Ableton.`,
@@ -254,7 +249,6 @@ export const TERMS: InfoPage = {
       ],
     },
     {
-      stack: true,
       heading: 'Changes',
       body: [
         'These terms may change as the site does. The date at the top shows when they last changed.',
@@ -294,10 +288,11 @@ export const INFO_PAGES: readonly InfoPage[] = [ABOUT, CONTACT, PRIVACY, TERMS];
 
 /**
  * The only files that use browser storage, as the privacy page describes them (the Skim choice,
- * the mastering checklist and the MIDI sound choice). A test fails if storage shows up anywhere else.
+ * the notes read, the mastering checklist and the MIDI sound choice). A test fails if storage shows up anywhere else.
  */
 export const FILES_USING_STORAGE = [
   'src/components/notes/skim.ts',
+  'src/store/notesProgress.ts',
   'src/components/master/FinalChecklist.tsx',
   'src/lib/midiConnection.ts',
 ] as const;

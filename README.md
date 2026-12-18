@@ -11,7 +11,7 @@
 
 Onebar turns the theory and studio know-how behind a dance track into tools you can play. Pick a key and hear its chords, build a chord loop and a bassline that lock to the kick, program drums, sketch a melody that follows the chords, hear what an automation shape or a filter does, and analyse a reference track. Every loop exports as a `.mid` file you can drag into Live.
 
-**Version 0.1.0, beta.** It works end to end; content is still growing.
+**Version 0.2.0, beta.** It works end to end; content is still growing.
 
 ## Contents
 
@@ -39,15 +39,15 @@ Onebar turns the theory and studio know-how behind a dance track into tools you 
 | **Mix and master**    | A mixer with sends and returns, loudness targets per streaming service, and a mastering checklist.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | **Reference**         | Drop in a track and get its loudness (LUFS, true peak), tempo, key, spectrum and sections, computed in a Web Worker. Nothing leaves the browser.                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | **Play (MIDI input)** | Plug in a MIDI keyboard, pad controller or HiChord over USB and play the site's synth from any page, with the sustain pedal and hot-plugging. The Play page names the chord you hold in any inversion (Am7/G, Fadd9), gives its numeral in your key, says whether it is borrowed and lights it among the key's chords. Record a take over a metronome and count-in, see it as a piano roll, quantize it to 1/16 or 1/8, play it back and download it as a `.mid` clip for Live. Instruments with their own speaker start with the site's sound off, and the choice is remembered (Web MIDI: Chrome, Edge and Firefox). |
-| **My notes**          | 52 study notes in MDX, in seven groups, with more than 130 explanatory drawings computed from the same maths the audio uses: EQ curves from biquad filters, compressor curves, unison detune, Live's synths mapped section by section.                                                                                                                                                                                                                                                                                                                                                                                 |
+| **Notes**             | 52 study notes in MDX, in seven groups, with more than 130 explanatory drawings computed from the same maths the audio uses: EQ curves from biquad filters, compressor curves, unison detune, Live's synths mapped section by section.                                                                                                                                                                                                                                                                                                                                                                                 |
 
 Musical details are taken seriously: notes are spelled for the key (B♭ in F major, never A♯), octave numbers follow Ableton Live (MIDI 60 = C3), and positions are written the way Live writes them (bar.beat.sixteenth).
 
-| Chords                                      | Arrange                                       | Synths                                       |
-| ------------------------------------------- | --------------------------------------------- | -------------------------------------------- |
-| ![Chords page](docs/screenshots/chords.png) | ![Arrange page](docs/screenshots/arrange.png) | ![Synths page](docs/screenshots/synths.png)  |
-| **Drums**                                   | **Library**                                   | **My notes**                                 |
-| ![Drums page](docs/screenshots/drums.png)   | ![Library page](docs/screenshots/library.png) | ![My notes page](docs/screenshots/notes.png) |
+| Chords                                      | Arrange                                       | Synths                                      |
+| ------------------------------------------- | --------------------------------------------- | ------------------------------------------- |
+| ![Chords page](docs/screenshots/chords.png) | ![Arrange page](docs/screenshots/arrange.png) | ![Synths page](docs/screenshots/synths.png) |
+| **Drums**                                   | **Library**                                   | **Notes**                                   |
+| ![Drums page](docs/screenshots/drums.png)   | ![Library page](docs/screenshots/library.png) | ![Notes page](docs/screenshots/notes.png)   |
 
 ## Tech stack
 

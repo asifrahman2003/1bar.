@@ -39,6 +39,49 @@ export const PROCESS_LINE = {
   after: ' first, then work down this page.',
 } as const;
 
+/** Labels for the v3 Master page: panel titles, readouts and short field names. */
+export const MASTER_COPY = {
+  chainTitle: 'Main',
+  chainMeta: 'Master chain',
+  chainLabel: 'Device chain, left to right',
+  optional: 'Optional',
+  lastLabel: 'Last on the Main track',
+  meterLabel: 'Metering',
+  processLabel: 'In your process',
+  loudnessTitle: 'Loudness targets by platform',
+  loudnessMeta: 'LUFS · dBTP',
+  advice: 'One master',
+  sourcesLabel: 'Sources',
+  exportTitle: 'Export Audio/Video',
+  exportKeys: 'Cmd Shift R',
+  exportStepsTitle: 'How to export',
+  exportNotesLabel: 'Good to know',
+  checklistTitle: 'Before you send it out',
+  checklistMeta: 'Saved in this browser',
+  checklistProgress: 'Progress',
+  reset: 'Reset',
+  ready: 'Ready to send.',
+  tipsTitle: 'Mastering tips',
+  targetsTitle: 'The numbers to check',
+} as const;
+
+/** The three numbers to remember, shown as readouts above the loudness table. */
+export const LOUDNESS_READOUTS: readonly {
+  label: string;
+  value: string;
+  unit: string;
+  note: string;
+}[] = [
+  {
+    label: 'Streaming',
+    value: '−14',
+    unit: 'LUFS',
+    note: 'Integrated, one master for every service',
+  },
+  { label: 'Ceiling', value: '−1', unit: 'dBTP', note: 'True peak, set on Limiter' },
+  { label: 'Clubs', value: '−9 to −6', unit: 'LUFS', note: 'A range people use, not a target' },
+];
+
 // ---------------------------------------------------------------------------
 // 1. Finish the mix first
 
@@ -86,7 +129,7 @@ export const FINISH_STEPS: readonly FinishStep[] = [
     lead: 'Bounce a pre-master.',
     text: 'Switch the master chain off and export a 32-bit WAV, as in Export it from Live below. It is your safety copy, and the file a mastering engineer will ask for.',
     source: AD,
-    link: { match: 'Export it from Live', href: '#export' },
+    link: { match: 'Export it from Live', href: '/master?view=export' },
   },
 ];
 

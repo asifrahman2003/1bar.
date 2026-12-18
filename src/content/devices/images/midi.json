@@ -1,0 +1,142 @@
+[
+  {
+    "id": "arpeggiator/device",
+    "src": "midi-arpeggiator+bouncy-notes+cc-control.png",
+    "crop": {
+      "left": 4,
+      "top": 10,
+      "width": 872,
+      "height": 460
+    }
+  },
+  {
+    "id": "cc-control/device",
+    "src": "midi-arpeggiator+bouncy-notes+cc-control.png",
+    "crop": {
+      "left": 2316,
+      "top": 10,
+      "width": 652,
+      "height": 460
+    }
+  },
+  {
+    "id": "chord/device",
+    "src": "midi-chord+envelope-midi+expression-control+expressive-chords.png",
+    "crop": {
+      "left": 8,
+      "top": 16,
+      "width": 614,
+      "height": 456
+    }
+  },
+  {
+    "id": "envelope-midi/device",
+    "src": "midi-chord+envelope-midi+expression-control+expressive-chords.png",
+    "crop": {
+      "left": 636,
+      "top": 16,
+      "width": 612,
+      "height": 456
+    }
+  },
+  {
+    "id": "expression-control/device",
+    "src": "midi-expression-control+microtuner+midi-monitor+mpe-control.png",
+    "crop": {
+      "left": 12,
+      "top": 28,
+      "width": 838,
+      "height": 450
+    }
+  },
+  {
+    "id": "midi-monitor/device",
+    "src": "midi-expression-control+microtuner+midi-monitor+mpe-control.png",
+    "crop": {
+      "left": 2024,
+      "top": 28,
+      "width": 756,
+      "height": 448
+    }
+  },
+  {
+    "id": "mpe-control/device",
+    "src": "midi-expression-control+microtuner+midi-monitor+mpe-control.png",
+    "crop": {
+      "left": 2798,
+      "top": 28,
+      "width": 452,
+      "height": 448
+    }
+  },
+  {
+    "id": "note-echo/device",
+    "src": "midi-note-echo+note-length+pitch+random+rhythmic-steps.png",
+    "crop": {
+      "left": 8,
+      "top": 14,
+      "width": 398,
+      "height": 454
+    }
+  },
+  {
+    "id": "note-length/device",
+    "src": "midi-note-echo+note-length+pitch+random+rhythmic-steps.png",
+    "crop": {
+      "left": 424,
+      "top": 14,
+      "width": 300,
+      "height": 454
+    }
+  },
+  {
+    "id": "pitch/device",
+    "src": "midi-note-echo+note-length+pitch+random+rhythmic-steps.png",
+    "crop": {
+      "left": 744,
+      "top": 14,
+      "width": 288,
+      "height": 454
+    }
+  },
+  {
+    "id": "random/device",
+    "src": "midi-note-echo+note-length+pitch+random+rhythmic-steps.png",
+    "crop": {
+      "left": 1050,
+      "top": 14,
+      "width": 286,
+      "height": 454
+    }
+  },
+  {
+    "id": "scale/device",
+    "src": "midi-rotating-rhythm-generator+scale.png",
+    "crop": {
+      "left": 1732,
+      "top": 26,
+      "width": 582,
+      "height": 446
+    }
+  },
+  {
+    "id": "shaper-midi/device",
+    "src": "midi-shaper-midi+sq-sequencer.png",
+    "crop": {
+      "left": 8,
+      "top": 14,
+      "width": 1132,
+      "height": 454
+    }
+  },
+  {
+    "id": "velocity/device",
+    "src": "midi-step-arp+velocity.png",
+    "crop": {
+      "left": 1234,
+      "top": 14,
+      "width": 398,
+      "height": 452
+    }
+  }
+]

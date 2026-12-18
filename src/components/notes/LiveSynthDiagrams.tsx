@@ -275,9 +275,16 @@ interface Routing {
 const routingLabel = (r: Routing) =>
   `${r.name}: ${r.lanes.map((l) => l.join(' into ')).join(', and ')}. ${r.say}`;
 
+/** Full rows only: four routings as two by two, three as one row, never three and one alone. */
+const ROUTING_COLS: Readonly<Record<number, string>> = {
+  2: '@[480px]:grid-cols-2',
+  3: '@[720px]:grid-cols-3',
+  4: '@[480px]:grid-cols-2',
+};
+
 function Routings({ routings, color }: { routings: readonly Routing[]; color: string }) {
   return (
-    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(250px,100%),1fr))] gap-2">
+    <div className={`grid grid-cols-1 gap-2 ${ROUTING_COLS[routings.length] ?? ''}`}>
       {routings.map((r) => (
         <div key={r.name} className="flex min-w-0 flex-col gap-2 rounded-[3px] bg-well p-3">
           <span className="text-[13px] font-semibold" style={{ color }}>

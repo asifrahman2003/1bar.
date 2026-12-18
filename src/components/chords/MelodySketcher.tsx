@@ -2,15 +2,16 @@
  * @file src/components/chords/MelodySketcher.tsx
  * @author Asifur Rahman
  * @description The melody sketch panel on the Chords page. Exports `MelodySketcher`: a scale-locked
- * step grid with idea generators, modifiers, three keep slots and .mid export.
+ * step grid with idea generators, modifiers and three keep slots. The .mid export sits in the
+ * melody guide's "In Live" tab.
  */
 'use client';
 
 import { useState, type CSSProperties } from 'react';
-import { Panel } from '@/components/ui/Panel';
+import { Button, Panel } from '@/components/v3';
 import { LengthGridControls } from '@/components/ui/LengthGridControls';
 import { StepGrid, type StepGridRow } from '@/components/ui/StepGrid';
-import { RevealToggle, ToolsReveal } from '@/components/ui/ToolsReveal';
+import { ToolsReveal } from '@/components/ui/ToolsReveal';
 import {
   COUNTER_MELODY,
   MELODY_GENERATORS,
@@ -34,7 +35,6 @@ import { previewChord } from '@/audio/engine';
 import { LoopButton } from './LoopBuilder';
 import { useKey } from './useKey';
 import { useLoop } from './useLoop';
-import { MelodyToTrack } from './MelodyToTrack';
 import { ChoiceGroup } from '@/components/ui/ChoiceGroup';
 
 const MIN_BAR = { 16: 506, 8: 264 } as const;
@@ -47,10 +47,7 @@ const AGAIN = MELODY_COPY.again;
 const SLOTS = MELODY_COPY.slots;
 
 const RowLabel = ({ children }: { children: string }) => (
-  <span
-    aria-hidden="true"
-    className="font-mono text-[11px] tracking-[0.1em] whitespace-nowrap text-dim uppercase min-[821px]:mr-1.5"
-  >
+  <span aria-hidden="true" className="v3-label whitespace-nowrap min-[821px]:mr-2">
     {children}
   </span>
 );
@@ -154,6 +151,7 @@ export function MelodySketcher() {
     !!slot && slot.bars === bars && sameMelody(slot.melody, melody);
 
   return (
+    // Not grown: the piano roll keeps its fixed rows and the panel ends right under them.
     <Panel
       title="Melody sketch"
       color="var(--color-lime)"
@@ -162,14 +160,14 @@ export function MelodySketcher() {
           {bars === 1 ? 'One bar' : `${bars} bars`} · <span className="normal-case">{k.title}</span>
         </>
       }
-      bodyClassName="flex flex-col gap-[18px] p-4 sm:p-5"
+      bodyClassName="[&>*]:flex-none"
     >
       {/* The ideas on top; under them the buttons that change or keep one, then Play, above the grid. */}
       <div className="flex flex-col gap-3">
         <div className="flex min-w-0 flex-col gap-2">
           <ChoiceGroup
             label={MELODY_COPY.ideasLabel}
-            labelClassName="label"
+            labelClassName="v3-label"
             options={IDEAS}
             value={how}
             onChange={write}
@@ -270,14 +268,14 @@ export function MelodySketcher() {
 
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            <RevealToggle
-              open={open}
-              onToggle={() => setOpen((o) => !o)}
-              controls={OPTIONS_ID}
-              openLabel={OPTIONS.open}
-              closeLabel={OPTIONS.close}
-              color="var(--color-lime)"
-            />
+            <Button
+              size="sm"
+              aria-expanded={open}
+              aria-controls={OPTIONS_ID}
+              onClick={() => setOpen((o) => !o)}
+            >
+              {open ? OPTIONS.close : OPTIONS.open}
+            </Button>
             {loopLength ? (
               <button
                 type="button"
@@ -306,7 +304,7 @@ export function MelodySketcher() {
         </div>
       </div>
 
-      <p className="text-[15px]">
+      <p className="text-[13.5px] leading-relaxed text-pretty">
         <span className="hl">
           {how >= 0 ? (MELODY_GENERATORS[how]?.explain ?? MELODY_COPY.idle) : MELODY_COPY.idle}
         </span>
@@ -316,7 +314,7 @@ export function MelodySketcher() {
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div className="flex min-w-0 flex-col gap-2">
-              <span className="label">Change the one you have</span>
+              <span className="v3-label">Change the one you have</span>
               <div className="flex flex-wrap gap-1">
                 {MELODY_MODIFIERS.map((m) => (
                   <button
@@ -344,7 +342,7 @@ export function MelodySketcher() {
               onGrid={(g) => c().setMelodyGrid(g)}
             />
           </div>
-          <p className="text-[14px] text-dim">{MELODY_COPY.gridNote(k.title)}</p>
+          <p className="text-[13.5px] text-pretty text-dim">{MELODY_COPY.gridNote(k.title)}</p>
         </div>
       </ToolsReveal>
 
@@ -359,12 +357,10 @@ export function MelodySketcher() {
         labelWidth={44}
         compactLabels={24}
         minBarWidth={MIN_BAR}
-        cellClass="h-[30px]"
+        cellClass="h-[30px] min-[1180px]:h-[25px]"
         rowGap={3}
         beatColor="#424242"
       />
-
-      <MelodyToTrack keyTitle={k.title} />
     </Panel>
   );
 }

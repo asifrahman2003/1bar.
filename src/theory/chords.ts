@@ -40,6 +40,17 @@ const SEVENTH_QUALITY: Record<string, string> = {
   'aug,10': '7♯5',
 };
 
+/**
+ * Sevenths on the unusual triads a few scales make (Bhairav, Hungarian Minor), named by how they
+ * sound, the way a lead sheet would. The notes stay spelled for the key.
+ *   m + a diminished 7th: E G B D♭ sounds as E minor with a 6th, so Em6.
+ *   major 3rd + ♭5 + minor 7th: G B D♭ F is G7♭5.
+ */
+const ODD_SEVENTH: Record<string, string> = {
+  'm,9': 'm6',
+  '(♭5),10': '7♭5',
+};
+
 /** Ninth-chord names: the seventh chord's name with the 9th added. */
 const NINTH_QUALITY: Record<string, string> = {
   maj7: 'maj9',
@@ -115,7 +126,7 @@ export interface Unavailable {
 }
 
 /** Semitones from the chord root on `degree` to the scale note `steps` steps above it (0–11). */
-function intervalAbove(iv: readonly number[], degree: number, steps: number): number {
+export function intervalAbove(iv: readonly number[], degree: number, steps: number): number {
   return pc(iv[(degree + steps) % 7]! - iv[degree]!);
 }
 
@@ -255,13 +266,19 @@ export function diatonicChord(
   const standard = ['', 'm', 'dim', 'aug'].includes(triad);
 
   let quality = triad;
+  /** Set when the chord is better named from another note, as a slash chord. */
+  let slashName: string | null = null;
   if (type === 'seventh' || type === 'ninth') {
     const sv = intervalAbove(iv, degree, 6);
     const named = SEVENTH_QUALITY[`${triad},${sv}`];
-    quality =
-      named !== undefined && standard
-        ? named
-        : `${triad} +${sv === 11 ? 'maj7' : sv === 10 ? '7' : sv === 9 ? '6' : sv}`;
+    const odd = ODD_SEVENTH[`${triad},${sv}`];
+    if (named !== undefined && standard) quality = named;
+    else if (odd !== undefined) quality = odd;
+    else if (triad === 'sus2(♭5)' && sv === 9) {
+      // B D♭ F A♭: the notes of a D♭7 (D♭ F A♭ C♭) with its 7th in the bass, so D♭7/B.
+      quality = '7';
+      slashName = `${names[(degree + 2) % 7]!}7/${names[degree]!}`;
+    } else quality = `${triad} +${sv === 11 ? 'maj7' : sv === 10 ? '7' : sv === 9 ? '6' : sv}`;
     // Only offered on maj7, 7, m7 and m(maj7) chords (see chordTypeAvailability).
     if (type === 'ninth') quality = NINTH_QUALITY[quality] ?? `${quality}(9)`;
   } else if (type === 'add9') {
@@ -295,7 +312,7 @@ export function diatonicChord(
 
   return {
     roman,
-    name: names[degree]! + quality,
+    name: slashName ?? names[degree]! + quality,
     root: names[degree]!,
     midi,
     noteNames,

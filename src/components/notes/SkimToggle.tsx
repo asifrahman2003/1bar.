@@ -13,8 +13,9 @@ import { setSkim, useSkim } from './skim';
 export function SkimToggle() {
   const skim = useSkim();
   return (
-    <div className="flex items-center gap-3">
-      <p id="notes-skim-help" className="m-0 text-[13px] text-dim">
+    // On phones the row has a line to itself: text flush left, the button at the right edge.
+    <div className="flex items-center gap-3 max-[759px]:justify-between">
+      <p id="notes-skim-help" className="m-0 text-[12.5px] text-faint">
         Highlights mark the lines to remember.
       </p>
       <button

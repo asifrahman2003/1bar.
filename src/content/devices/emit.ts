@@ -1,0 +1,221 @@
+/**
+ * @file src/content/devices/emit.ts
+ * @author Asifur Rahman
+ * @description The device guide for Emit, the particle granular synth from the Inspired by Nature
+ * pack. The Live 12 manual has no section for it, so the text keeps to what the owner's screenshot
+ * shows and to Ableton's pack page.
+ */
+
+import type { DeviceGuide } from './types';
+
+export const EMIT: DeviceGuide = {
+  slug: 'emit',
+  name: 'Emit',
+  kind: 'instrument',
+  family: 'Samplers and drums',
+  edition: 'Suite',
+  standardAlternative:
+    'Simpler in Texture warp mode. Inspired by Nature also runs on Standard with the Max for Live add-on.',
+  what: 'A visual granular synth from the Inspired by Nature pack: particles fly across your sample’s spectrogram, and each one plays a grain of it.',
+  manualSection: '34.1',
+  manualUrl:
+    'https://www.ableton.com/en/live-manual/12/max-for-live-devices/#max-for-live-instruments',
+  images: [
+    {
+      id: 'emit/device',
+      label: 'Device',
+      alt: 'Emit in Live 12 with no sample loaded: a sample bar and particle display on the left, Emitter tabs with emit and grain settings in the middle, and Speed and Gain on the right.',
+      hotspots: [
+        {
+          id: 'drop',
+          x: 18,
+          y: 50,
+          w: 732,
+          h: 66,
+          name: 'Drop Sample Here',
+          does: 'Drop a sample here to load it.',
+        },
+        {
+          id: 'display',
+          x: 18,
+          y: 122,
+          w: 732,
+          h: 244,
+          name: 'Particle display',
+          does: 'Particles fly across the sample here. The small box is the emitter they come from.',
+          kind: 'section',
+        },
+        {
+          id: 'startlen',
+          x: 22,
+          y: 372,
+          w: 200,
+          h: 66,
+          name: 'Start · Length',
+          does: 'Which part of the sample the particles play.',
+        },
+        {
+          id: 'normalize',
+          x: 390,
+          y: 372,
+          w: 144,
+          h: 66,
+          name: 'Sample · Normalize',
+          does: 'Raises the sample so its loudest peak uses all the headroom.',
+        },
+        {
+          id: 'cursor',
+          x: 562,
+          y: 372,
+          w: 180,
+          h: 66,
+          name: 'Cursor Mode',
+          does: 'What dragging in the display does: move the emitter, or draw walls for particles to bounce off.',
+        },
+        {
+          id: 'emittertabs',
+          x: 756,
+          y: 50,
+          w: 602,
+          h: 32,
+          name: 'Emitter 1 · Emitter 2 · Mod',
+          does: 'Two emitters, each switched on by its box, and a Mod page.',
+        },
+        {
+          id: 'subtabs',
+          x: 756,
+          y: 86,
+          w: 600,
+          h: 36,
+          name: 'Emit · Grain',
+          does: 'Switches between how particles are fired and how each grain sounds.',
+        },
+        {
+          id: 'midi',
+          x: 766,
+          y: 132,
+          w: 84,
+          h: 28,
+          name: 'MIDI',
+          does: 'Lets MIDI notes fire this emitter.',
+        },
+        {
+          id: 'burst',
+          x: 762,
+          y: 168,
+          w: 330,
+          h: 64,
+          name: 'Burst · Rate · Skip',
+          does: 'Burst is how many particles fire at once; Rate is how often, here every beat (1b).',
+          start: 'Burst 1, Rate 1b, as in the default, to hear single grains.',
+        },
+        {
+          id: 'lifetime',
+          x: 762,
+          y: 238,
+          w: 330,
+          h: 66,
+          name: 'Spread · Lifetime · Rnd>Life',
+          does: 'Lifetime is how long each particle lasts; Rnd>Life makes it vary.',
+        },
+        {
+          id: 'xywh',
+          x: 1116,
+          y: 166,
+          w: 96,
+          h: 138,
+          name: 'x · y · w · h',
+          does: 'The emitter’s position and size in the display.',
+        },
+        {
+          id: 'edge',
+          x: 1236,
+          y: 238,
+          w: 110,
+          h: 66,
+          name: 'Edge',
+          does: 'What particles do at the display’s edge. Bounce sends them back in.',
+        },
+        {
+          id: 'grains',
+          x: 764,
+          y: 320,
+          w: 334,
+          h: 120,
+          name: 'Grains · Force · Friction',
+          does: 'Force pushes particles out; Friction slows them down. Grains sets how many.',
+          start: 'Add Friction so particles settle instead of flying off.',
+        },
+        {
+          id: 'angle',
+          x: 1116,
+          y: 322,
+          w: 232,
+          h: 114,
+          name: 'Angle · Bipolar · Width',
+          does: 'The direction particles fire in, and how wide the spray is, in degrees.',
+        },
+        {
+          id: 'speed',
+          x: 1366,
+          y: 56,
+          w: 112,
+          h: 132,
+          name: 'Speed',
+          does: 'The overall speed control, centred at 0.00.',
+        },
+        {
+          id: 'stereo',
+          x: 1366,
+          y: 230,
+          w: 110,
+          h: 36,
+          name: 'Stereo',
+          does: 'Stereo output, so particle movement can pan the sound.',
+        },
+        {
+          id: 'gain',
+          x: 1376,
+          y: 322,
+          w: 100,
+          h: 120,
+          name: 'Gain',
+          does: 'The output level.',
+        },
+      ],
+    },
+  ],
+  guide: {
+    useFor: 'Moving, organic textures from any sample, steered by watching and placing particles.',
+    goodOn: ['Ambient textures', 'Glitchy percussion', 'Evolving pads', 'Sound design'],
+    startHere: [
+      'Drop in a rich sample, such as a chord or a field recording.',
+      'Keep Burst 1 and Rate 1b while you learn what one grain sounds like.',
+      'Raise Burst and Force, then add Friction to calm the movement.',
+    ],
+    watchOut:
+      'With lots of particles and no Friction the sound gets busy fast. Add one setting at a time.',
+    pairsWith: ['Reverb', 'Echo', 'Auto Filter', 'EQ Eight'],
+  },
+  tryThis: [
+    'Load a sample, set Cursor Mode to Wall and draw a wall near the emitter: particles bounce back and replay the same part.',
+    'Raise Burst and Force together: one grain at a time becomes a dense spray of sound.',
+    'Drag the emitter box up and down the display: the tone and stereo position of the grains change.',
+  ],
+  menus: [
+    {
+      id: 'cursor',
+      title: 'Cursor Mode',
+      where: 'Below the particle display',
+      columns: ['Mode', 'What dragging does'],
+      groups: [
+        {
+          rows: [
+            { term: 'Emitter', text: 'Dragging moves the emitter.' },
+            { term: 'Wall', text: 'Dragging draws walls for particles to bounce off.' },
+          ],
+        },
+      ],
+    },
+  ],
+};

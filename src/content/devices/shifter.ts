@@ -1,0 +1,310 @@
+/**
+ * @file src/content/devices/shifter.ts
+ * @author Asifur Rahman
+ * @description The device guide for Shifter: hotspots on the owner's screenshot of Shifter in Live 12,
+ * with text checked against the Live 12 manual, section 30.35.
+ */
+
+import type { DeviceGuide } from './types';
+
+export const SHIFTER: DeviceGuide = {
+  slug: 'shifter',
+  name: 'Shifter',
+  kind: 'audio effect',
+  family: 'Pitch, spectral and resonance',
+  edition: 'Standard',
+  what: 'Shifts pitch or frequency in real time, or ring-modulates, with its own delay, LFO and envelope follower.',
+  manualSection: '30.35',
+  manualUrl: 'https://www.ableton.com/en/live-manual/12/live-audio-effect-reference/#shifter',
+  images: [
+    {
+      id: 'shifter/device',
+      label: 'Device',
+      alt: 'Shifter in Live 12: Coarse and Fine with Wide, Window and Tone, Delay and Feedback, the LFO display with Morph and Spin above the LFO, Rate and Amount controls, Attack, Release and Env Fol, and the Pitch, Freq and Ring modes with Output and Dry/Wet.',
+      hotspots: [
+        {
+          id: 'midi',
+          x: 1078,
+          y: 830,
+          w: 34,
+          h: 384,
+          name: 'MIDI Input',
+          does: 'Opens the sidechain: Internal uses Coarse and Fine; MIDI sets the shift from incoming notes.',
+          kind: 'section',
+        },
+        {
+          id: 'coarse',
+          x: 1142,
+          y: 830,
+          w: 100,
+          h: 150,
+          name: 'Coarse',
+          does: 'The shift: semitones in Pitch mode, hertz in Freq and Ring.',
+          start: '+12 or -12 st for octave layers.',
+        },
+        {
+          id: 'fine',
+          x: 1258,
+          y: 830,
+          w: 112,
+          h: 128,
+          name: 'Fine',
+          does: 'Fine adjustment: cents in Pitch mode, hertz in Freq and Ring.',
+        },
+        {
+          id: 'wide',
+          x: 1256,
+          y: 960,
+          w: 114,
+          h: 34,
+          name: 'Wide',
+          does: 'Flips the Spread for the right channel, for a stereo effect. Does nothing at Spread 0.',
+        },
+        {
+          id: 'window',
+          x: 1134,
+          y: 1008,
+          w: 118,
+          h: 66,
+          name: 'Window',
+          does: 'Pitch mode’s window size. Longer suits low sounds; shorter suits high ones.',
+        },
+        {
+          id: 'tone',
+          x: 1254,
+          y: 1008,
+          w: 118,
+          h: 66,
+          name: 'Tone',
+          does: 'Cuts high frequencies in the delay’s feedback.',
+        },
+        {
+          id: 'delay',
+          x: 1134,
+          y: 1094,
+          w: 112,
+          h: 118,
+          name: 'Delay',
+          does: 'Switches on a delay and sets its time, in milliseconds or synced to the beat.',
+          start: 'On with a pitch shift for metallic, echoing drum layers.',
+        },
+        {
+          id: 'feedback',
+          x: 1254,
+          y: 1094,
+          w: 122,
+          h: 118,
+          name: 'Feedback',
+          does: 'How much of the output goes back into the delay.',
+        },
+        {
+          id: 'display',
+          x: 1382,
+          y: 832,
+          w: 354,
+          h: 258,
+          name: 'LFO display',
+          does: 'Shows the LFO, with its two shaping controls inside.',
+          kind: 'section',
+        },
+        {
+          id: 'morph',
+          x: 1402,
+          y: 1012,
+          w: 90,
+          h: 70,
+          name: 'Morph',
+          does: 'Shapes the LFO wave; the manual calls this Duty Cycle.',
+        },
+        {
+          id: 'spin',
+          x: 1504,
+          y: 1012,
+          w: 114,
+          h: 70,
+          name: 'Spin',
+          does: 'Stereo offset between the left and right LFOs: Phase, Spin or Width, depending on the wave.',
+        },
+        {
+          id: 'lfowave',
+          x: 1394,
+          y: 1098,
+          w: 118,
+          h: 114,
+          name: 'LFO',
+          does: 'The LFO shape, and Hz or synced rate.',
+        },
+        {
+          id: 'rate',
+          x: 1518,
+          y: 1098,
+          w: 94,
+          h: 114,
+          name: 'Rate',
+          does: 'The LFO speed.',
+        },
+        {
+          id: 'amount',
+          x: 1622,
+          y: 1098,
+          w: 110,
+          h: 114,
+          name: 'Amount',
+          does: 'How much the LFO moves the shift.',
+          start: 'Small amounts in Pitch mode for vibrato.',
+        },
+        {
+          id: 'envelope',
+          x: 1740,
+          y: 832,
+          w: 132,
+          h: 258,
+          name: 'Attack · Release',
+          does: 'How fast the envelope follower reacts to the input rising and falling.',
+        },
+        {
+          id: 'envfol',
+          x: 1748,
+          y: 1098,
+          w: 110,
+          h: 116,
+          name: 'Env Fol · Amount',
+          does: 'Switches on the envelope follower, so louder input shifts more, by this Amount.',
+        },
+        {
+          id: 'mode',
+          x: 1880,
+          y: 830,
+          w: 118,
+          h: 148,
+          name: 'Mode',
+          does: 'Pitch shifts in semitones. Freq shifts every frequency by hertz. Ring adds and subtracts the frequency.',
+        },
+        {
+          id: 'output',
+          x: 1880,
+          y: 984,
+          w: 118,
+          h: 110,
+          name: 'Output',
+          does: 'Drive adds distortion, only in Ring mode, and the slider sets its level.',
+        },
+        {
+          id: 'drywet',
+          x: 1880,
+          y: 1098,
+          w: 118,
+          h: 116,
+          name: 'Dry/Wet',
+          does: 'The mix of dry and shifted signal.',
+          start: '50% gives the strongest phasing in Freq mode.',
+        },
+      ],
+    },
+  ],
+  guide: {
+    useFor:
+      'Pitch layers, metallic frequency shifting, ring modulation, and tremolo or phasing effects.',
+    goodOn: ['Drum loops', 'Vocals', 'Synths', 'Sound design'],
+    startHere: [
+      'Pitch mode, Coarse +12 or -12 st, Dry/Wet 50%: an octave layer.',
+      'Freq mode, Fine under 2 Hz, Dry/Wet 50%: lush phasing.',
+      'Ring mode, Coarse below 20 Hz, with Wide and a small Spread: stereo tremolo.',
+    ],
+    watchOut:
+      'Freq and Ring modes don’t keep the sound in key: they shift by hertz, so harmonics turn metallic and dissonant.',
+    pairsWith: ['Delay', 'Auto Filter', 'Reverb', 'Utility'],
+  },
+  tryThis: [
+    'Duplicate a drum track, put Shifter on the copy in Pitch mode, raise Coarse and switch Delay on: you hear crisp, metallic echoes behind the drums.',
+    'Switch to Freq mode and move Fine by 1 Hz with Dry/Wet at 50%: the sound starts to sweep and phase.',
+    'Choose Ring mode and raise Coarse: the tone turns bell-like and clangy.',
+  ],
+  menus: [
+    {
+      id: 'mode',
+      title: 'Mode',
+      where: 'Mode buttons, top right',
+      columns: ['Mode', 'What it does'],
+      groups: [
+        {
+          rows: [
+            {
+              term: 'Pitch',
+              text: 'Shifts pitch in semitones with **Coarse** and cents with **Fine**.',
+            },
+            {
+              term: 'Freq',
+              text: 'Moves all frequencies by hertz: phasing when small, metallic when large.',
+            },
+            { term: 'Ring', text: 'Adds and subtracts a frequency; **Drive** is available here.' },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'lfo',
+      title: 'LFO waveform',
+      where: 'LFO menu, below the display',
+      columns: ['Wave', 'What it does'],
+      groups: [
+        {
+          label: 'Periodic: Phase or Spin',
+          rows: [
+            { term: 'Sine', text: 'Smooth.' },
+            { term: 'Triangle', text: 'Even up and down.' },
+            { term: 'Triangle Analog', text: 'A triangle variant.' },
+            { term: 'Triangle 8', text: 'A triangle variant.' },
+            { term: 'Triangle 16', text: 'A triangle variant.' },
+            { term: 'Saw', variants: 'Up · Down', text: 'Ramps up or down.' },
+            { term: 'Rectangle', text: 'Hard switching between two values.' },
+          ],
+        },
+        {
+          label: 'Random',
+          rows: [
+            { term: 'Random', text: 'Random values; **Phase** only, no Spin.' },
+            {
+              term: 'Random S&H',
+              text: 'Stepped random values; **Width** sets their stereo spread.',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'delay-mode',
+      title: 'Delay Mode',
+      where: 'Buttons under Delay',
+      columns: ['Mode', 'What it does'],
+      groups: [
+        {
+          rows: [
+            { term: 'ms', text: '**Delay** time in milliseconds.' },
+            { term: 'Sync', text: '**Delay** time in beat divisions.' },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'pitch-mode',
+      title: 'Pitch Mode',
+      where: 'MIDI Input panel, unfolded',
+      columns: ['Mode', 'What it does'],
+      groups: [
+        {
+          rows: [
+            { term: 'Internal', text: '**Coarse** and **Fine** set the shift.' },
+            {
+              term: 'MIDI',
+              text: 'Incoming notes set the shift, with **Glide** between notes and a **PB** pitch bend range.',
+            },
+          ],
+        },
+      ],
+    },
+  ],
+  mistakes: [
+    'Using Freq mode to transpose a melody: it shifts by hertz, not semitones, so the notes go out of key. Use Pitch mode.',
+  ],
+};

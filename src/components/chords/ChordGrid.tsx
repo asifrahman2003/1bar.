@@ -1,36 +1,153 @@
 /**
  * @file src/components/chords/ChordGrid.tsx
  * @author Asifur Rahman
- * @description The "seven chords in this key" section of the Chords page. Exports `ChordGrid`: the
- * chord-type picker, a button per diatonic chord, and a keyboard panel for the selected chord.
+ * @description The chord finder's two workspace panels. `ChordsPanel`: the chord-type picker, the
+ * House stack toggle, a card per diatonic chord, and why any chord kept its plain version.
+ * `KeyboardPanel`: the selected chord's notes, a Play button and the keyboard.
  *
  * For scales that do not stack into seven chords it shows the scale itself on the keyboard.
  */
 'use client';
 
-import { Panel } from '@/components/ui/Panel';
-import { ChoiceGroup } from '@/components/ui/ChoiceGroup';
-import { CHORD_TYPE_COPY as COPY } from '@/content/chords';
+import { Button, Panel, PlayGlyph, Segmented, cx } from '@/components/v3';
+import { CHORDS_GUIDE, CHORD_TYPE_COPY as COPY } from '@/content/chords';
 import { midiLabel } from '@/theory/notes';
 import { CHORD_TYPES } from '@/theory/chords';
 import { useChords } from '@/store/chords';
 import { previewChord, previewSequence } from '@/audio/engine';
 import { Keyboard, keyboardRange, keyboardSpan } from './Keyboard';
-import { PlayIcon } from './PlayIcon';
-import { useKey } from './useKey';
+import { useKey, type KeyInfo } from './useKey';
 
 const TYPE_OPTIONS = CHORD_TYPES.map((t) => ({ value: t, label: COPY.types[t].label }));
 
-/** The seven diatonic chords, the selected chord's notes, and the keyboard. */
-export function ChordGrid() {
-  const k = useKey();
+/** The selected chord, or null for a scale with no chord row. */
+function useSelected(k: KeyInfo) {
   const degree = useChords((s) => s.degree);
+  const has = k.chords.length === 7;
+  return { has, degree, cur: has ? k.chords[Math.min(degree, 6)]! : null };
+}
+
+/** The seven diatonic chords as cards, with the chord type picker on top. */
+export function ChordsPanel() {
+  const k = useKey();
+  const { has, degree } = useSelected(k);
   const chordType = useChords((s) => s.chordType);
   const doubleRoot = useChords((s) => s.doubleRoot);
   const set = useChords((s) => s.set);
+  const fallbacks = has ? k.chords.flatMap((c, d) => (c.fallback ? [{ c, d }] : [])) : [];
 
-  const has = k.chords.length === 7;
-  const cur = has ? k.chords[Math.min(degree, 6)]! : null;
+  return (
+    <Panel
+      title={has ? `The seven chords in ${k.title}` : `${k.title} on the keyboard`}
+      color="var(--color-orange)"
+      className="flex-none"
+      scroll={false}
+    >
+      <div className="flex flex-wrap items-center gap-2">
+        <Segmented
+          label={COPY.label}
+          items={TYPE_OPTIONS}
+          value={chordType}
+          onChange={(t) => set({ chordType: t })}
+          size="sm"
+          className="max-[759px]:flex max-[759px]:w-full max-[759px]:[&>button]:flex-1 max-[759px]:[&>button]:!px-1"
+        />
+        <Button
+          size="sm"
+          pressed={doubleRoot}
+          onClick={() => set({ doubleRoot: !doubleRoot })}
+          className="ml-auto max-[759px]:ml-0"
+        >
+          {COPY.houseStack}
+        </Button>
+      </div>
+      <p className="text-[13.5px] leading-snug text-pretty text-dim" aria-live="polite">
+        <span className="mr-1.5 font-mono text-[10.5px] tracking-[0.1em] whitespace-nowrap text-faint uppercase">
+          {COPY.source}
+        </span>
+        {COPY.types[chordType].what}
+        {fallbacks.length ? ` ${COPY.fallbackNote}` : ''}
+      </p>
+
+      {has ? (
+        <div className="grid grid-cols-1 gap-1 min-[760px]:grid-cols-7">
+          {k.chords.map((c, d) => {
+            const on = d === degree;
+            return (
+              <button
+                key={d}
+                type="button"
+                aria-pressed={on}
+                onClick={() => {
+                  set({ degree: d });
+                  previewChord(c.midi);
+                }}
+                className={cx(
+                  '@container flex min-w-0 items-center gap-3 rounded border px-2.5 py-1.5 text-left transition-colors min-[760px]:min-h-[76px] min-[760px]:flex-col min-[760px]:items-start min-[760px]:justify-between min-[760px]:gap-1',
+                  on
+                    ? 'border-amber bg-amber text-on-amber'
+                    : 'border-line bg-inset/60 text-ink hover:border-line-strong',
+                )}
+              >
+                <span
+                  className={cx(
+                    'w-9 flex-none font-mono text-[12px] font-medium whitespace-nowrap min-[760px]:w-auto',
+                    on ? 'text-on-amber/80' : 'text-faint',
+                  )}
+                >
+                  {c.roman}
+                </span>
+                {/* One line, never split mid-name ("Am(add9)"): the size follows the card's width. */}
+                <span className="flex min-w-0 items-baseline gap-0.5 text-[16px] leading-none font-semibold tracking-[-0.01em] whitespace-nowrap min-[760px]:text-[clamp(12px,14.5cqi,19px)]">
+                  {c.name}
+                  {c.fallback ? (
+                    <span aria-hidden="true" className="text-[11px] font-medium opacity-70">
+                      *
+                    </span>
+                  ) : null}
+                </span>
+                <span
+                  className={cx(
+                    'ml-auto font-mono text-[11px] leading-tight whitespace-nowrap min-[760px]:ml-0',
+                    on ? 'text-on-amber/80' : 'text-dim',
+                  )}
+                >
+                  {c.tones.join(' ')}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      ) : (
+        <p className="rounded border border-dashed border-line-strong p-3 text-[13.5px] text-pretty text-dim">
+          {k.scale.name} has {k.scale.intervals.length} notes, so it does not stack into seven
+          chords. Use it for melodies and basslines. The keyboard below shows every note in it.
+        </p>
+      )}
+
+      {fallbacks.length ? (
+        <ul aria-label={CHORDS_GUIDE.fallbacks} className="flex flex-col gap-1">
+          {fallbacks.map(({ c, d }) => (
+            <li key={d} className="flex items-baseline gap-2 text-[13px] text-dim">
+              <span className="flex-none font-mono text-[11.5px] whitespace-nowrap text-ink">
+                <span aria-hidden="true">* </span>
+                {c.roman} {c.name}
+              </span>
+              <span data-testid={`chord-fallback-${d + 1}`} className="min-w-0 text-pretty">
+                {COPY.why(c.fallback!.from, c.root, c.fallback!.why)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </Panel>
+  );
+}
+
+/** The selected chord on the keyboard, with the notes to draw and a Play button. */
+export function KeyboardPanel() {
+  const k = useKey();
+  const { has, cur } = useSelected(k);
   // Non-chord scales: show the scale itself on the keyboard.
   const notes = cur
     ? cur.midi.map((m, i) => [m, cur.noteNames[i]!] as const)
@@ -42,7 +159,6 @@ export function ChordGrid() {
   // Wide enough for every chord in the key (a 9th on a high root needs a third octave),
   // so the keyboard keeps its size while you click through the chords.
   const span = keyboardSpan(has ? k.chords.flatMap((c) => c.midi) : notes.map(([m]) => m));
-  const anyFallback = k.chords.some((c) => c.fallback);
   const pianoRoll = notes.map(([m, n]) => midiLabel(m, n)).join(' ');
 
   const play = () => {
@@ -56,134 +172,41 @@ export function ChordGrid() {
   };
 
   return (
-    <section aria-label="Chords in this key" className="flex flex-col gap-3.5">
-      <div className="flex flex-col gap-2">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-sans text-[16px] font-semibold tracking-normal">
-            {has ? `The seven chords in ${k.title}` : `${k.title} on the keyboard`}
-          </h2>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-            {/* On phones the six types share one row. */}
-            <div className="w-full min-[821px]:w-auto">
-              <ChoiceGroup
-                label={COPY.label}
-                options={TYPE_OPTIONS}
-                value={chordType}
-                onChange={(t) => set({ chordType: t })}
-                ghost
-                chipClassName="max-[820px]:flex-1 max-[820px]:px-1"
-              />
-            </div>
-            <button
-              type="button"
-              aria-pressed={doubleRoot}
-              className="opt opt-ghost"
-              onClick={() => set({ doubleRoot: !doubleRoot })}
-            >
-              {COPY.houseStack}
-            </button>
-          </div>
-        </div>
-        <p className="m-0 text-[14px] text-dim" aria-live="polite">
-          <span className="mr-1.5 font-mono text-[11px] tracking-[0.1em] text-blue uppercase">
-            {COPY.source}
-          </span>
-          {COPY.types[chordType].what}
-          {has && anyFallback ? ` ${COPY.fallbackNote}` : ''}
-        </p>
-      </div>
-
-      {has ? (
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(140px,100%),1fr))] gap-1.5">
-          {k.chords.map((c, d) => {
-            const on = d === degree;
-            return (
-              <button
-                key={d}
-                type="button"
-                aria-pressed={on}
-                onClick={() => {
-                  set({ degree: d });
-                  previewChord(c.midi);
-                }}
-                className={`flex min-h-[124px] flex-col justify-between gap-3 rounded-[4px] border p-3.5 text-left transition-colors ${
-                  on ? 'border-amber bg-amber text-bg' : 'border-line bg-panel hover:border-faint'
-                }`}
-              >
-                <span
-                  className={`font-mono text-[13px] font-medium ${on ? 'text-[#4A2F00]' : 'text-dim'}`}
-                >
-                  {c.roman}
-                </span>
-                <span className="font-display text-[26px] leading-none font-semibold tracking-[-0.02em] [overflow-wrap:anywhere]">
-                  {c.name}
-                </span>
-                <span className="flex flex-col gap-1.5">
-                  <span
-                    className={`font-mono text-[12px] tracking-[0.12em] ${on ? 'text-[#4A2F00]' : 'text-dim'}`}
-                  >
-                    {c.tones.join(' ')}
-                  </span>
-                  {c.fallback ? (
-                    <span
-                      data-testid={`chord-fallback-${d + 1}`}
-                      className={`text-[12px] leading-snug ${on ? 'text-[#4A2F00]' : 'text-dim'}`}
-                    >
-                      {COPY.why(c.fallback.from, c.root, c.fallback.why)}
-                    </span>
-                  ) : null}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      ) : (
-        <p className="rounded-[4px] border border-dashed border-faint p-4 text-[15px] text-dim">
-          {k.scale.name} has {k.scale.intervals.length} notes, so it does not stack into seven
-          chords. Use it for melodies and basslines. The keyboard below shows every note in it.
-        </p>
-      )}
-
-      <Panel
-        title="Keyboard"
-        meta={keyboardRange(span.from, span.octaves)}
-        bodyClassName="flex flex-wrap gap-8 p-4 sm:p-5"
-      >
-        <div className="flex min-w-0 flex-[1_1_260px] flex-col gap-3.5">
-          <span className="label">
+    <Panel
+      title={CHORDS_GUIDE.keyboard}
+      color="var(--color-orange)"
+      meta={keyboardRange(span.from, span.octaves)}
+      grow
+    >
+      {/* Content sits at the top; any spare height of the column stays below it. The selected
+          chord's column is only as wide as it needs, and the keyboard takes the rest. */}
+      <div className="grid items-center gap-x-6 gap-y-4 min-[760px]:grid-cols-[minmax(170px,220px)_minmax(0,1fr)]">
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <span className="v3-label">
             Selected ·{' '}
             <span className="normal-case">
               {cur ? cur.roman : `${k.scale.intervals.length} notes`}
             </span>
           </span>
-          <span className="font-display text-[46px] leading-none font-semibold tracking-[-0.03em]">
+          <span className="text-[28px] leading-none font-semibold tracking-[-0.02em] whitespace-nowrap text-ink">
             {cur ? cur.name : k.title}
           </span>
-          <div className="flex flex-col gap-1">
-            <span className="text-[13px] text-dim">Draw in the piano roll</span>
-            <span className="font-mono text-[17px] font-bold text-amber">{pianoRoll}</span>
-          </div>
+          <span className="mt-1 text-[13px] text-dim">Draw in the piano roll</span>
+          <span className="font-mono text-[14px] font-semibold text-amber-text">{pianoRoll}</span>
           {cur ? (
-            <div className="flex flex-col gap-1">
-              <span className="text-[13px] text-dim">Bass note</span>
-              <span className="text-[15px]">
-                <b className="font-mono">{cur.root}</b> ·{' '}
-                <span className="hl">when in doubt, play the bottom note of the chord.</span>
-              </span>
-            </div>
+            <span className="text-[13px] text-dim">
+              Bass note <b className="font-mono text-ink">{cur.root}</b>
+            </span>
           ) : null}
-          {/* Explain sits beside Play chord; its answer, when open, drops to its own line. */}
-          <div className="flex flex-wrap items-center gap-2 [&>button]:self-center [&>div]:basis-full [&>div:empty]:hidden">
-            <button type="button" className="btn-primary h-[46px]" onClick={play}>
-              <PlayIcon />
-              {cur ? 'Play chord' : 'Play scale'}
-            </button>
-          </div>
+          <Button variant="primary" className="mt-1.5 self-start" onClick={play}>
+            <PlayGlyph />
+            {cur ? 'Play chord' : 'Play scale'}
+          </Button>
         </div>
-        <div className="min-w-0 flex-[999_1_520px]">
+        <div className="min-w-0">
           <Keyboard from={span.from} octaves={span.octaves} highlight={highlight} />
         </div>
-      </Panel>
-    </section>
+      </div>
+    </Panel>
   );
 }

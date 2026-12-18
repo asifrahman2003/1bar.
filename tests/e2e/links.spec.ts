@@ -99,7 +99,9 @@ for (const width of [1440, 390]) {
         .catch(() => {});
       const r = await hashLanding(page);
       if (!r.found) problems.push(`${key}: no target`);
-      else if (!(r.gap >= -4 && r.gap <= 48) && !(r.atBottom && r.gap >= -4))
+      // Rounded: scroll positions are whole pixels, so a fractional header height can leave
+      // the gap a fraction of a pixel over.
+      else if (!(r.gap >= -4 && Math.round(r.gap) <= 48) && !(r.atBottom && r.gap >= -4))
         problems.push(`${key}: section ${Math.round(r.gap)}px from the header`);
     }
     expect(problems).toEqual([]);
@@ -107,21 +109,24 @@ for (const width of [1440, 390]) {
 }
 
 test('opening a URL with a #section lands on it after the page settles', async ({ page }) => {
-  for (const url of ['/chords#melody', '/drums#gridbasics', '/notes#decibels-and-headroom']) {
+  // A note's section lands inside the note's own scrolling panel, below the page header.
+  for (const [url, most] of [
+    ['/chords#melody', 48],
+    ['/notes/decibels-and-headroom#peaks-are-not-loudness', 72],
+  ] as const) {
     await page.goto(url);
     // Let late content above the target settle, so this checks where the section ends up.
     await page.waitForTimeout(1500);
     const r = await hashLanding(page);
     expect(r.found, url).toBe(true);
     expect(r.gap, url).toBeGreaterThanOrEqual(-4);
-    expect(r.gap, url).toBeLessThanOrEqual(48);
+    expect(Math.round(r.gap), url).toBeLessThanOrEqual(most);
   }
 });
 
-test('the process stages open on stage 1', async ({ page }) => {
+test('the stages strip starts at stage 1 and opens its tool', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('button', { name: /^1 Idea/ })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
+  const first = page.locator('#process').getByRole('link').first();
+  await expect(first).toHaveAccessibleName('1 Idea: Reference');
+  await expect(first).toHaveAttribute('href', '/reference');
 });

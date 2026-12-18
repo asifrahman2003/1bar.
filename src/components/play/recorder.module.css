@@ -1,0 +1,34 @@
+/**
+ * @file src/components/play/recorder.module.css
+ * @author Asifur Rahman
+ * @description The take roll's playhead: a layer the width of the note area slides across it once
+ * per run (a transform, so it never re-renders React). Scoped by CSS modules; hidden under
+ * prefers-reduced-motion.
+ */
+
+.playhead {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* The duration and delay come from the run, inline. */
+  animation-name: take-sweep;
+  animation-timing-function: linear;
+  animation-iteration-count: 1;
+  animation-fill-mode: both;
+}
+
+/* Moving the layer by its own width carries the line from the first step to the end of the take. */
+@keyframes take-sweep {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .playhead {
+    display: none;
+  }
+}

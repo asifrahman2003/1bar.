@@ -10,6 +10,9 @@ import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // NEXT_DIST_DIR lets a second dev server run beside the usual one without sharing .next.
+  // Note: `next dev` then adds that folder to tsconfig.json's include list; restore it afterwards.
+  ...(process.env.NEXT_DIST_DIR ? { distDir: process.env.NEXT_DIST_DIR } : {}),
   // .md/.mdx are listed so MDX files can be imported (src/content/notes/*.mdx).
   // No route is written in MDX; pages stay .tsx.
   pageExtensions: ['js', 'jsx', 'md', 'mdx', 'ts', 'tsx'],

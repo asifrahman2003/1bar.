@@ -8,6 +8,7 @@
 
 import { describe, expect, it } from 'vitest';
 import {
+  ARRANGE_OLD_ANCHORS,
   COMBINE,
   COMBINE_LANES,
   PHRASE_VIEWS,
@@ -21,6 +22,7 @@ import {
   TENSION_ROWS,
   WHAT_TO_AUTOMATE,
 } from './arrange';
+import { NAV_ITEMS } from './site';
 import { splitBySuiteDevices } from './editions';
 import { shapePath } from '@/theory/automation';
 import { COMBINED_BARS, phraseMelody, phraseParts, sharedBars } from '@/theory/phrase';
@@ -87,12 +89,19 @@ describe('call and response charts', () => {
     expect(COMBINE.ariaLabel).toContain('Bass: bars 1 to 16, Keeps going.');
     expect(COMBINE.inLive.length).toBeGreaterThanOrEqual(5);
     for (const s of COMBINE.inLive) expect(s.body.endsWith('.'), s.lead).toBe(true);
-    // Its links point at sections of the Arrange page.
+    // Its links point at views of the Arrange page that exist.
     expect(COMBINE.next.links.map((l) => l.href)).toEqual([
-      '/arrange#sections',
-      '/arrange#tension',
-      '/arrange#automation',
+      '/arrange?view=tension-and-drops',
+      '/arrange?view=tension-and-drops',
+      '/arrange?view=automation',
     ]);
+    const views = NAV_ITEMS.find((p) => p.href === '/arrange')!.views.map((v) => v.id);
+    for (const l of COMBINE.next.links) expect(views).toContain(l.href.split('=')[1]);
+  });
+
+  it('sends every old section anchor to a view that exists', () => {
+    const views = NAV_ITEMS.find((p) => p.href === '/arrange')!.views.map((v) => v.id);
+    for (const id of Object.values(ARRANGE_OLD_ANCHORS)) expect(views).toContain(id);
   });
 });
 
@@ -160,7 +169,7 @@ describe('automation moves and techniques', () => {
 
   it('marks everything new as added and leaves the notes lesson alone', () => {
     for (const c of [...MOVES, ...LIVE_TECHNIQUES]) expect(c.source, c.title).toBe('added');
-    expect(DRAW_AUTOMATION.kicker).toBe('MY NOTES');
+    expect(DRAW_AUTOMATION.kicker).toBe('NOTES');
     expect(DRAW_AUTOMATION.steps[0]).toEqual({ lead: 'Press A', body: 'to open automation view.' });
     expect(DRAW_AUTOMATION.steps).toHaveLength(5);
   });

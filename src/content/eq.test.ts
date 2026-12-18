@@ -2,20 +2,24 @@
  * @file src/content/eq.test.ts
  * @author Asifur Rahman
  * @description Unit tests for `src/content/eq.ts`: Hz and dB formatting, the seven bands, where
- * each part sits, the six worked examples and the EQ Eight map, each checked against the "EQ in
- * depth" note's text.
+ * each part sits, the eight-band display, the six worked examples and the EQ Eight map, each
+ * checked against the "EQ in depth" note that draws them.
  */
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { eqDb, hasGain, spectrumDb, spectrumPeakHz } from '@/theory/eq';
+import { bandDb, eqDb, hasGain, spectrumDb, spectrumPeakHz } from '@/theory/eq';
 import {
+  AXIS_MIDDLE_HZ,
   BAND_GUIDE,
   COLLISIONS,
   DISPLAY_EXAMPLE,
+  DISPLAY_MARKS,
+  EQ_EIGHT_DEFAULT,
   EQ_EIGHT_PARTS,
   EQ_EXAMPLES,
+  EQ_TYPE_CHOOSER,
   EQ_TYPE_NAMES,
   PART_GROUPS,
   PART_RANGES,
@@ -73,11 +77,12 @@ describe('the seven bands', () => {
     }
   });
 
-  it('are listed in the note with the same edges', () => {
+  it('are drawn in the note, which leaves the band by band detail to the drawing', () => {
     const text = section('The seven bands');
-    for (const b of BAND_GUIDE) {
-      expect(text, b.name).toContain(`**${b.name}, ${written([b.lo, b.hi])}.**`);
-    }
+    expect(text).toContain('<FrequencyBandsDiagram />');
+    // The two bands the note still names sit on the drawing's own edges.
+    const lowMids = BAND_GUIDE.find((b) => b.name === 'Low mids')!;
+    expect(text).toContain(written([lowMids.lo, lowMids.hi]));
   });
 });
 
@@ -139,30 +144,24 @@ describe('where each part sits', () => {
 });
 
 describe('worked examples', () => {
-  it('are the six parts, each with a section in the note', () => {
+  it('are the six parts, behind one part picker in the note', () => {
     expect(EQ_EXAMPLES.map((e) => e.id)).toEqual(['kick', 'bass', 'vocal', 'hats', 'pad', 'main']);
-    for (const ex of EQ_EXAMPLES) expect(note).toContain(`<EqExampleDiagram part="${ex.id}" />`);
+    expect(section('Six worked examples')).toContain('<EqExamplesDiagram />');
   });
 
-  it('the note lists every band with the settings the drawing uses, in order', () => {
-    const headings: Record<string, string> = {
-      kick: 'Example: kick',
-      bass: 'Example: bass',
-      vocal: 'Example: vocal',
-      hats: 'Example: hats',
-      pad: 'Example: pad',
-      main: 'Example: the Main track',
-    };
-    for (const ex of EQ_EXAMPLES) {
-      const text = section(headings[ex.id]!);
+  it('give every band a job for its dot and a reason for its readout', () => {
+    for (const ex of [...EQ_EXAMPLES, { name: 'display', ...DISPLAY_EXAMPLE }]) {
       ex.bands.forEach((b, i) => {
-        const lead = `${i + 1}. **${EQ_TYPE_NAMES[b.type]} at ${formatHz(b.freq)}${
-          hasGain(b.type) ? `, ${formatDb(b.gain ?? 0)}` : ''
-        }, Q ${b.q}.**`;
-        expect(text, `${ex.name} band ${i + 1}`).toContain(lead);
+        const where = `${ex.name} band ${i + 1}`;
+        // The job is written beside the dot on a phone, so it has to stay short.
+        expect(b.job.length, where).toBeLessThanOrEqual(32);
+        expect(b.why, where).toMatch(/^[A-Z].*\.$/);
+        if (b.hl) expect(b.why, where).toContain(b.hl);
       });
-      expect(text).not.toContain(`${ex.bands.length + 1}. **`);
     }
+    // Each worked example has one line to remember, except where no band is the lesson.
+    const remembered = EQ_EXAMPLES.filter((ex) => ex.bands.some((b) => b.hl)).map((ex) => ex.id);
+    expect(remembered).toEqual(['kick', 'bass', 'vocal', 'hats', 'pad', 'main']);
   });
 
   it('stay in sensible ranges: starting points, not surgery', () => {
@@ -224,17 +223,86 @@ describe('worked examples', () => {
   });
 });
 
+describe('the eight-band display', () => {
+  const { bands, overlap } = DISPLAY_EXAMPLE;
+  const starting = bands.filter((b) => !b.off);
+
+  it('shows all eight bands of an EQ Eight, with spare ones switched off', () => {
+    expect(bands).toHaveLength(EQ_EIGHT_DEFAULT.length);
+    expect(bands).toHaveLength(8);
+    const off = bands.filter((b) => b.off).length;
+    expect(off).toBeGreaterThanOrEqual(1);
+    expect(off).toBeLessThanOrEqual(2);
+    // Filters, shelves and bells all appear.
+    const types = new Set(bands.map((b) => b.type));
+    for (const t of ['lowcut12', 'lowshelf', 'bell', 'highshelf', 'highcut12'] as const) {
+      expect(types.has(t), t).toBe(true);
+    }
+  });
+
+  it('has a narrow cut inside a wide boost, so the summed curve differs from the band', () => {
+    const wide = bands[overlap.wide]!;
+    const narrow = bands[overlap.narrow]!;
+    expect(wide.off ?? narrow.off).toBeFalsy();
+    expect(wide.gain).toBeGreaterThan(0);
+    expect(narrow.gain).toBeLessThan(0);
+    expect(narrow.q!).toBeGreaterThan(wide.q! * 4);
+    // The wide band is still lifting where the narrow one cuts.
+    expect(bandDb(wide, narrow.freq)).toBeGreaterThan(2);
+    const sum = eqDb(starting, narrow.freq);
+    expect(sum).toBeGreaterThan(narrow.gain! + 2);
+    expect(sum).toBeLessThan(0);
+    // Without the wide band the curve falls back to about the narrow band's own gain.
+    const alone = eqDb(
+      starting.filter((b) => b !== wide),
+      narrow.freq,
+    );
+    expect(alone).toBeCloseTo(narrow.gain!, 0);
+  });
+
+  it('a band that is off changes nothing until it is switched on', () => {
+    for (const spare of bands.filter((b) => b.off)) {
+      const probe = spare.type === 'highcut12' ? 18000 : spare.freq / 2;
+      expect(Math.abs(bandDb(spare, probe)), spare.type).toBeGreaterThan(1);
+      expect(eqDb([...starting, spare], probe)).not.toBeCloseTo(eqDb(starting, probe), 1);
+    }
+  });
+
+  it('marks how to read it with five letters, A to E', () => {
+    expect(DISPLAY_MARKS.map((m) => m.tag)).toEqual(['A', 'B', 'C', 'D', 'E']);
+    expect(AXIS_MIDDLE_HZ).toBe(630);
+    expect(DISPLAY_MARKS[0]!.text).toContain('about 630 Hz');
+    expect(section('Reading the display')).toContain('<EqDisplayDiagram />');
+  });
+});
+
+describe("EQ Eight's filter types", () => {
+  it('are the eight in the chooser, each with a use and a time to reach for it', () => {
+    expect(EQ_TYPE_CHOOSER.map((t) => t.type)).toEqual(Object.keys(EQ_TYPE_NAMES));
+    for (const t of EQ_TYPE_CHOOSER) {
+      expect(t.use.endsWith('.'), t.type).toBe(true);
+      expect(t.when.endsWith('.'), t.type).toBe(true);
+      expect(Boolean(t.steep), t.type).toBe(t.type.endsWith('48'));
+    }
+    expect(section("EQ Eight's filter types")).toContain('<EqTypeChooserDiagram />');
+  });
+});
+
 describe("EQ Eight's parts", () => {
-  it('are numbered 1 to 12, matching the steps in the note', () => {
+  it('are numbered 1 to 12 on the map the note draws', () => {
     expect(EQ_EIGHT_PARTS.map((p) => p.n)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
     const text = section('EQ Eight, control by control');
-    const leads = [...text.matchAll(/^(\d+)\. \*\*([^*]+?)\.\*\*/gm)].map((m) => m[2]!);
-    expect(leads).toHaveLength(12);
-    EQ_EIGHT_PARTS.forEach((p, i) => {
-      // "Freq, Gain, Q" on the map is "Freq, Gain and Q" in the note.
-      const words = p.name.split(/[ ,]+/).filter((w) => w.length > 1);
-      for (const w of words) expect(leads[i], `step ${p.n}`).toContain(w);
-    });
+    expect(text).toContain('<EqEightMapDiagram />');
+    for (const p of EQ_EIGHT_PARTS) {
+      expect(p.does.endsWith('.'), p.name).toBe(true);
+      expect(p.when.endsWith('.'), p.name).toBe(true);
+    }
+    // The fine print under the map uses the map's own names.
+    const names = EQ_EIGHT_PARTS.map((p) => p.name.replace('Freq, Gain, Q', 'Freq, Gain and Q'));
+    const leads = [...text.matchAll(/^- \*\*([^*]+?)\.\*\*/gm)].map((m) => m[1]!);
+    for (const lead of leads.filter((l) => l !== 'Start with Audition')) {
+      expect(names, lead).toContain(lead);
+    }
   });
 
   it('uses the names on the device', () => {

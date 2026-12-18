@@ -24,7 +24,7 @@ export const CHORD_LOOP_COPY = {
   noChords:
     'This scale has no seven-note chords, so there is no progression to edit. Pick a seven-note scale, like Minor or Dorian, and your chords come back.',
   progEditedNote:
-    'Your own progression is in the loop. Press the play button on a starting loop above to swap it for that one.',
+    'Your own progression is in the loop. Pick a starting loop in the Loops view to swap it for that one.',
 
   rhythmLabel: 'Your own chord rhythm · one bar',
   rhythmGridLabel: 'Chord rhythm steps',
@@ -51,9 +51,9 @@ export const CHORD_LOOP_COPY = {
 /** Copy for Smooth voicing in the loop builder. */
 export const VOICING_COPY = {
   toggle: 'Smooth voicing',
-  on: 'Smooth voicing: each chord uses the notes closest to the one before, so the chords glue together. The chord cards above still show root position.',
+  on: 'Each chord uses the notes closest to the one before, so the chords glue together.',
   off: 'Root position: every chord is stacked from its root, like in the chord cards.',
-  held: 'Amber notes are held over from the chord before.',
+  held: 'Amber: held over from the chord before.',
   /** Screen-reader text under each chord block. */
   notesName: (n: number, notes: string, held: string) =>
     `Chord ${n} plays ${notes}.${held ? ` Held from the chord before: ${held}.` : ''}`,

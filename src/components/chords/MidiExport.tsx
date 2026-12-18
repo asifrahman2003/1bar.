@@ -6,6 +6,7 @@
  */
 'use client';
 
+import { Button } from '@/components/v3';
 import { currentChordLoop, currentLoop } from '@/audio/engine';
 import { activeLoopNotes, barsTag, downloadMidi, encodeMidi, melodyNotes } from '@/lib/midi';
 import { melodyRowMidis } from '@/theory/melody';
@@ -47,13 +48,14 @@ export function MidiExport({ what }: { what: 'loop' | 'melody' }) {
   };
 
   return (
-    <button
-      type="button"
-      className="opt opt-ghost"
+    <Button
+      size="sm"
+      icon="download"
       onClick={download}
       title="Download a MIDI clip. Drag it onto a MIDI track in Live."
+      className="self-start"
     >
       {what === 'loop' ? 'Download loop .mid' : 'Download melody .mid'}
-    </button>
+    </Button>
   );
 }

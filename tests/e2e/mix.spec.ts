@@ -1,24 +1,25 @@
 /**
  * @file tests/e2e/mix.spec.ts
  * @author Asifur Rahman
- * @description End-to-end tests for the Mix page: the mixer strips and device chains, "try this"
- * moves, EQ suggestions, the plugin table and its phone cards, safe external links, and no
- * overflow.
+ * @description End-to-end tests for the Mix page: its four views, the mixer strips and device
+ * chains, "try this" moves, EQ suggestions, the plugin table and its narrow cards, safe external
+ * links, and no overflow.
  */
 
 import { expect, test } from '@playwright/test';
 
 test.describe('Mix page', () => {
-  test('shows the four sections and the mixer strips', async ({ page }) => {
-    await page.goto('/mix');
-    for (const name of [
-      'A working mixer, one strip per track',
-      'EQ suggestions, track by track',
-      'Plugins: what to use and when',
-      'Hardware that plugs into the DAW',
-    ]) {
-      await expect(page.getByRole('heading', { level: 2, name })).toBeAttached();
+  test('each view opens on its own panels; the mixer view has every strip', async ({ page }) => {
+    for (const [view, name] of [
+      ['eq-by-track', 'EQ: Kick'],
+      ['plugins', 'Plugins: what to use and when'],
+      ['hardware', 'HiChord: the chord finder as a hardware box'],
+    ] as const) {
+      await page.goto(`/mix?view=${view}`);
+      await expect(page.getByRole('region', { name, exact: true })).toBeVisible();
     }
+
+    await page.goto('/mix');
     const mixer = page.getByRole('region', { name: 'Mixer', exact: true });
     await expect(mixer).toContainText(/Demo loop · A minor · 124 BPM · Stopped/i);
     for (const name of ['Kick', 'Clap', 'Hats', 'Tops', 'Bass', 'Chords', 'Lead', 'Vocal']) {
@@ -28,6 +29,15 @@ test.describe('Mix page', () => {
     for (const name of ['A Reverb', 'B Delay', 'Main']) {
       await expect(page.getByRole('button', { name: `Mute ${name}` })).toBeAttached();
     }
+  });
+
+  test('the mixer view fits one screen at 1440×900', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/mix');
+    const scroll = await page.evaluate(
+      () => document.documentElement.scrollHeight - window.innerHeight,
+    );
+    expect(scroll).toBeLessThanOrEqual(0);
   });
 
   test('clicking a strip name shows its device chain', async ({ page }) => {
@@ -45,13 +55,15 @@ test.describe('Mix page', () => {
 
   test('a "try this" move sets the mixer and plays; reset puts it back', async ({ page }) => {
     await page.goto('/mix');
-    await page.getByRole('button', { name: 'Take the kick out' }).click();
+    const move = page.getByRole('button', { name: 'Take the kick out' });
+    await move.click();
+    await expect(move).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByRole('button', { name: 'Mute Kick' })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
     await expect(page.getByText('Everything feels like it is floating.')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Stop' })).toBeVisible();
+    await expect(page.getByRole('main').getByRole('button', { name: 'Stop' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Reset' }).click();
     await expect(page.getByRole('button', { name: 'Mute Kick' })).toHaveAttribute(
@@ -61,25 +73,33 @@ test.describe('Mix page', () => {
     await expect(
       page.getByText('Pick one of these to hear a mixing move, or grab a fader yourself.'),
     ).toBeVisible();
-    await page.getByRole('button', { name: 'Stop' }).click();
+    await page.getByRole('main').getByRole('button', { name: 'Stop' }).click();
     await expect(page.getByRole('button', { name: 'Play the demo loop' })).toBeVisible();
   });
 
   test('picking a track changes the EQ suggestions', async ({ page }) => {
-    await page.goto('/mix');
+    await page.goto('/mix?view=eq-by-track');
     const eq = page.getByRole('region', { name: /^EQ: / });
     await expect(eq).toHaveAccessibleName('EQ: Kick');
-    await eq.getByRole('button', { name: 'Vocal' }).click();
+    const tracks = page.getByRole('list', { name: 'EQ tracks' });
+    await tracks.getByRole('button', { name: 'Vocal' }).click();
+    await expect(tracks.getByRole('button', { name: 'Vocal' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
     await expect(page.getByRole('region', { name: 'EQ: Vocal' })).toContainText('3 to 5 kHz');
     await expect(page.getByRole('img', { name: /Suggested EQ curve for Vocal/ })).toBeAttached();
   });
-  test('plugin filter chips hide a column and update the count', async ({ page }) => {
+
+  test('plugin filters hide a column and update the count', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/mix');
+    await page.goto('/mix?view=plugins');
     const table = page.getByRole('table', { name: /Plugins for each job/ });
     const picks = page.getByRole('group', { name: 'Show picks' });
-    const jobs = page.getByRole('group', { name: 'Show jobs' });
-    const count = page.locator('#plugins').getByText(/^\d+ jobs?$/);
+    const jobs = page.getByRole('list', { name: 'Show jobs' });
+    const count = page
+      .getByRole('region', { name: 'Plugins: what to use and when' })
+      .getByText(/^\d+ jobs?$/);
     const all = await count.textContent();
     expect(Number(all?.split(' ')[0])).toBeGreaterThanOrEqual(16);
 
@@ -96,7 +116,7 @@ test.describe('Mix page', () => {
     await expect(table.getByRole('columnheader', { name: 'Free to try' })).toHaveCount(0);
     await expect(table.getByRole('link', { name: /Pro-Q 4/ }).first()).toBeVisible();
 
-    await jobs.getByRole('button', { name: 'Vocals' }).click();
+    await jobs.getByRole('button', { name: 'Vocals', exact: true }).click();
     await expect(count).toHaveText('2 jobs');
     await expect(table.getByRole('rowheader', { name: 'Pitch correction' })).toBeVisible();
     await expect(table.getByRole('rowheader', { name: 'EQ' })).toHaveCount(0);
@@ -108,7 +128,7 @@ test.describe('Mix page', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 375, height: 800 });
-    await page.goto('/mix');
+    await page.goto('/mix?view=plugins');
     await expect(page.getByRole('table', { name: /Plugins for each job/ })).toBeHidden();
     const synth = page.getByRole('heading', { level: 4, name: 'Synth', exact: true });
     await expect(synth).toBeVisible();
@@ -128,7 +148,7 @@ test.describe('Mix page', () => {
 
   test('plugin links open the maker page safely in a new tab', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/mix');
+    await page.goto('/mix?view=plugins');
     const links = page
       .getByRole('table', { name: /Plugins for each job/ })
       .locator('a[href^="http"]');
@@ -149,8 +169,10 @@ test.describe('Mix page', () => {
   for (const width of [375, 768, 1440]) {
     test(`the plugin guide does not overflow at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
-      await page.goto('/mix#plugins');
-      const box = await page.locator('#plugins').evaluate((el) => el.scrollWidth - el.clientWidth);
+      await page.goto('/mix?view=plugins');
+      const box = await page
+        .getByRole('region', { name: 'Plugins: what to use and when' })
+        .evaluate((el) => el.scrollWidth - el.clientWidth);
       expect(box).toBeLessThanOrEqual(0);
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - window.innerWidth,
@@ -161,7 +183,7 @@ test.describe('Mix page', () => {
 
   test('the Live 12 Standard setup comes before the plugin table', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/mix');
+    await page.goto('/mix?view=plugins');
     const stock = page.getByRole('table', { name: /Stock instruments and effects/ });
     await expect(stock).toBeVisible();
     await expect(stock.getByRole('rowheader')).toHaveCount(11);
@@ -169,7 +191,9 @@ test.describe('Mix page', () => {
     await expect(stock.getByRole('row', { name: /^EQ/ })).toContainText('EQ Eight');
     await expect(stock).toContainText('909 Core Kit');
     await expect(stock).not.toContainText('SUITE');
-    await expect(page.locator('#plugins')).toContainText('No paid plugins.');
+    await expect(
+      page.getByRole('region', { name: 'A whole track with Live 12 Standard only' }),
+    ).toContainText('No paid plugins.');
 
     const plugins = page.getByRole('table', { name: /Plugins for each job/ });
     const [stockY, pluginsY] = await Promise.all([

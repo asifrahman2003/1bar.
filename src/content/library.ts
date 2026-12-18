@@ -75,7 +75,7 @@ export const BROWSER_LABELS = [
     group: 'Library',
     name: 'Audio Effects',
     what: 'Every device that changes sound after the instrument.',
-    when: 'You need an EQ, compressor, reverb, delay or anything from the effects list in my notes.',
+    when: 'You need an EQ, compressor, reverb, delay or anything from the effects list in the notes.',
     tip: 'The filter chips above the list narrow it by job.',
     examples: {
       title: 'Filters in your screenshot',
@@ -106,7 +106,7 @@ export const BROWSER_LABELS = [
     name: 'Modulators',
     what: 'Devices that move other controls automatically over time.',
     when: 'You want a knob to wobble, swell or follow the volume of another sound.',
-    tip: 'I marked LFO and Envelope Follower as advanced in my notes, to come back to later. They are Max for Live devices. If your edition does not show them here, use the LFO built into Auto Filter or Auto Pan, or draw automation.',
+    tip: 'I marked LFO and Envelope Follower as advanced in my notebooks, to come back to later. They are Max for Live devices. If your edition does not show them here, use the LFO built into Auto Filter or Auto Pan, or draw automation.',
     examples: { title: 'Examples', items: ['LFO', 'Envelope Follower', 'Shaper'] },
   },
   {
@@ -239,14 +239,34 @@ export interface Tip {
 
 export const TIP_SOURCE: Record<TipSource, { label: string; color: string }> = {
   added: { label: 'Added', color: 'var(--color-blue)' },
-  notes: { label: 'My notes', color: 'var(--color-amber)' },
+  notes: { label: 'Notes', color: 'var(--color-amber)' },
 };
 
+/** Tips for finding things, shown beside the browser map. */
 export const BROWSER_TIPS: readonly Tip[] = [
   {
     source: 'added',
     title: 'Search first, then filter',
     body: 'Type in the search bar, then narrow the results with the filter chips above the list. The All label searches everything with every filter available.',
+  },
+  {
+    source: 'notes',
+    title: 'Swap a sound without leaving the rack',
+    body: 'Search the browser for Snare, try a few, then drag the one you like onto the drum pad to replace it.',
+  },
+  {
+    source: 'notes',
+    title: 'Two places to start for audio',
+    body: 'Packs and Splice are where I look first for loops and sounds.',
+  },
+];
+
+/** Tips for keeping your own sounds close, on the Your folders view. */
+export const FOLDER_TIPS: readonly Tip[] = [
+  {
+    source: 'added',
+    title: 'Add your own folders',
+    body: 'Drag a folder from Finder into Places, or use Add Folder. Do this for your sample folder and your reference tracks.',
   },
   {
     source: 'added',
@@ -258,21 +278,18 @@ export const BROWSER_TIPS: readonly Tip[] = [
     title: 'Save a filtered view',
     body: 'After searching and filtering, press the + at the top of the results to keep that view as your own label in the sidebar.',
   },
-  {
-    source: 'notes',
-    title: 'Swap a sound without leaving the rack',
-    body: 'Search the browser for Snare, try a few, then drag the one you like onto the drum pad to replace it.',
-  },
-  {
-    source: 'added',
-    title: 'Add your own folders',
-    body: 'Drag a folder from Finder into Places, or use Add Folder. Do this for your sample folder and your reference tracks.',
-  },
-  {
-    source: 'notes',
-    title: 'Two places to start for audio',
-    body: 'Packs and Splice are where I look first for loops and sounds.',
-  },
+];
+
+/** The Places labels as tiles on the Your folders view: your own files first, then the rest. */
+export const FOLDER_LABELS: readonly BrowserLabelName[] = [
+  'Your folders',
+  'Add Folder',
+  'User Library',
+  'Current Project',
+  'Packs',
+  'Splice',
+  'Cloud',
+  'Push',
 ];
 
 export const BROWSER_SHORTCUTS: readonly { action: string; keys: string }[] = [
@@ -320,7 +337,7 @@ export const SAMPLE_SOURCES: readonly SampleSource[] = [
     host: 'splice.com',
     url: 'https://splice.com/',
     what: 'A very large royalty-free library paid for with monthly credits. It also shows up inside Live’s browser.',
-    note: 'From my notes. One sample costs one credit.',
+    note: 'From Notes. One sample costs one credit.',
   },
   {
     kind: 'subscription',
@@ -352,7 +369,7 @@ export const SAMPLE_SOURCES: readonly SampleSource[] = [
     host: 'ableton.com',
     url: 'https://www.ableton.com/en/packs/',
     what: 'Kits, instruments and loops built for Live. Some come with your edition.',
-    note: 'From my notes. Also reachable from Packs in the browser.',
+    note: 'From Notes. Also reachable from Packs in the browser.',
   },
   {
     kind: 'buy',
@@ -517,6 +534,7 @@ export const LIBRARY_COPY = {
     whenLabel: 'Go here when',
     tipLabel: 'Tip',
     tipsTitle: 'Getting around faster',
+    shortcutsTitle: 'Browser keys',
     categories: {
       title: 'Sound categories',
       intro:
@@ -530,5 +548,14 @@ export const LIBRARY_COPY = {
     title: 'Where to find samples',
     intro: 'Every source in one place. Filter by how you pay, then open the site.',
     allLabel: 'All',
+    filterTitle: 'How you pay',
+    filterAria: 'Filter sources',
+    listAria: 'Sample sources',
+    licenceTitle: 'Licences',
+  },
+  folders: {
+    placesTitle: 'Places in the browser',
+    placesMeta: 'Places',
+    tipsTitle: 'Keep your sounds close',
   },
 } as const;

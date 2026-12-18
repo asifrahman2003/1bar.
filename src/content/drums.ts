@@ -18,7 +18,7 @@ export interface TipCard {
 }
 
 export const TIP_SOURCE_LABEL: Record<TipCard['source'], { label: string; color: string }> = {
-  notes: { label: 'My notes', color: 'var(--color-amber)' },
+  notes: { label: 'Notes', color: 'var(--color-amber)' },
   added: { label: 'Added', color: 'var(--color-blue)' },
 };
 
@@ -86,7 +86,7 @@ export const GRID_BASICS = {
   tag: 'Rhythm basics',
   title: 'Beats, bars and the grid',
   intro:
-    'What 1/4, 1/8 and 1/16 mean, how to count them, and what syncopation is. The drum grid above is built from this, and so are the chord rhythms, basslines and melodies on the other pages.',
+    'What 1/4, 1/8 and 1/16 mean, how to count them, and what syncopation is. The drum sequencer is built from this, and so are the chord rhythms, basslines and melodies on the other pages.',
 };
 
 export const RHYTHM_TERMS: readonly { term: string; body: string }[] = [
@@ -192,7 +192,7 @@ export const SYNCOPATION = {
   play: 'Hear it over a kick',
   toClap: 'Put it on the clap row',
   toClapDone:
-    'Added to the clap row of the sequencer above. Press Play beat to hear it in a full beat.',
+    'Added to the clap row of the sequencer. Press Play beat there to hear it in a full beat.',
   countExplainer: 'Drummers count 16ths as 1 e & a (one-ee-and-uh).',
   countPrefix: 'Count it out loud:',
   legend: {
@@ -314,4 +314,42 @@ export const MIXER_STRIPS: readonly { id: StripId; name: string; color: string }
 export const MIXER_COPY = {
   label: 'Mixer',
   note: "Faders set each sound's level. M mutes it, S solos it. The Chords strip controls the chord finder and progressions.",
+};
+
+// ---------------------------------------------------------------------------
+// v3 views
+// ---------------------------------------------------------------------------
+
+/**
+ * Panel titles and short lines for the Drums page's views (Patterns, Grid basics, Build methods,
+ * Percussion). The tips themselves are the lists above.
+ */
+export const DRUMS_VIEW_COPY = {
+  patterns: {
+    stylesTitle: 'Styles',
+    sequencerTitle: 'Sequencer',
+    styleLabel: 'Drum style',
+    clear: 'Clear',
+    play: 'Play beat',
+    guide: 'Guide',
+    guideTabs: { percussion: 'Percussion', build: 'Build', grid: 'Grid' },
+  },
+  gridBasics: {
+    shortcutsTitle: 'Grid shortcuts',
+    toSequencer: 'Go to the sequencer',
+  },
+  percussion: {
+    intro: 'Play a style and listen to the top three rows. Click their steps to try each tip.',
+  },
+} as const;
+
+/**
+ * Anchors from the one-page layout, and the view each one now lives in. Old links such as
+ * /drums#gridbasics open that view.
+ */
+export const DRUMS_OLD_ANCHORS: Readonly<Record<string, string>> = {
+  gridbasics: 'grid-basics',
+  'grid-in-live': 'grid-basics',
+  'build-ways': 'build-methods',
+  'row-tips': 'percussion',
 };

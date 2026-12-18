@@ -266,7 +266,7 @@ export const RESONATOR_TYPES: readonly { name: string; like: string }[] = [
   { name: 'Membrane', like: 'A drum skin: toms, hand drums.' },
   { name: 'Plate', like: 'A flat sheet: gongs, metal plates.' },
   { name: 'Pipe', like: 'A tube open at one end; Opening sets the other end.' },
-  { name: 'Tube', like: 'A tube open at both ends.' },
+  { name: 'Tube', like: 'A tube closed at both ends.' },
 ];
 
 /** Tension's four ways to set the string moving. */

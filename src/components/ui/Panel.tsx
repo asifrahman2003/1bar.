@@ -1,15 +1,16 @@
 /**
  * @file src/components/ui/Panel.tsx
  * @author Asifur Rahman
- * @description A Live-style device panel with a coloured title strip. Exports Panel, the frame used
- * by most widgets on the site.
+ * @description A Live-style device panel: a dark title bar with a colour chip (drawn by the
+ * `.panel-head` class in src/styles/v3.css). Exports Panel, the frame used by most widgets on the
+ * site.
  */
 
 import type { CSSProperties, ReactNode } from 'react';
 
 interface PanelProps {
   title: string;
-  /** Colour of the title strip. Any CSS colour or var(). */
+  /** Colour of the chip in the title bar. Any CSS colour or var(). */
   color?: string;
   /** Small mono text at the right of the title strip. */
   meta?: ReactNode;
@@ -18,7 +19,7 @@ interface PanelProps {
   children: ReactNode;
 }
 
-/** A Live-style device panel with a coloured title strip. */
+/** A Live-style device panel with a colour chip in its title bar. */
 export function Panel({
   title,
   color,
@@ -33,7 +34,6 @@ export function Panel({
         className="panel-head"
         style={color ? ({ '--head': color } as CSSProperties) : undefined}
       >
-        <span aria-hidden="true" className="size-2.5 rounded-[2px] bg-bg" />
         <span>{title}</span>
         {meta ? (
           <span className="ml-auto font-mono text-[11px] font-medium uppercase tracking-wide">

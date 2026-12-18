@@ -288,10 +288,10 @@ export function PartGuideTable() {
   return (
     <section
       aria-label="Starting points for seven parts"
-      className="@container flex flex-col gap-3.5 rounded-[4px] border border-line bg-panel p-5"
+      className="@container flex flex-col gap-3.5 rounded border border-line bg-lcd p-4"
     >
       <p className="label">Starting points · seven parts, four settings</p>
-      <div className="hidden overflow-hidden rounded-[3px] bg-inset @[700px]:block">
+      <div className="hidden overflow-hidden rounded-[3px] bg-inset @[660px]:block">
         <table className="w-full table-fixed border-collapse text-left">
           <caption className="sr-only">
             Where to start on each part: filter, mono or poly, unison voices and resonance
@@ -332,7 +332,7 @@ export function PartGuideTable() {
       <ul
         role="list"
         aria-label="Where to start on each part"
-        className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(240px,100%),1fr))] gap-2 p-0 @[700px]:hidden"
+        className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(240px,100%),1fr))] gap-2 p-0 @[660px]:hidden"
       >
         {PART_GUIDE.map((p) => (
           <li key={p.part} className="flex min-w-0 flex-col gap-2.5 rounded-[3px] bg-inset p-3">

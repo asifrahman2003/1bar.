@@ -287,38 +287,46 @@ export function synthPreset(name: string): SynthPreset {
 /** The note presets and "Hear it" buttons play: MIDI 48, C2 in Live. */
 export const PREVIEW_MIDI = 48;
 
-export const WAVE_OPTIONS: readonly { value: Wave; label: string }[] = [
-  { value: 'sine', label: 'Sine' },
-  { value: 'triangle', label: 'Triangle' },
-  { value: 'square', label: 'Square' },
-  { value: 'sawtooth', label: 'Saw' },
+/** `short` is what a narrow device panel shows; `label` stays the accessible name. */
+export const WAVE_OPTIONS: readonly { value: Wave; label: string; short: string }[] = [
+  { value: 'sine', label: 'Sine', short: 'Sine' },
+  { value: 'triangle', label: 'Triangle', short: 'Tri' },
+  { value: 'square', label: 'Square', short: 'Square' },
+  { value: 'sawtooth', label: 'Saw', short: 'Saw' },
 ];
 
-export const OCTAVE_OPTIONS: readonly { value: number; label: string }[] = [
-  { value: -1, label: 'Octave down' },
-  { value: 0, label: 'Normal' },
-  { value: 1, label: 'Octave up' },
+/** `label` is the accessible name; `short` is what the narrow switch shows beside "Octave". */
+export const OCTAVE_OPTIONS: readonly { value: number; label: string; short: string }[] = [
+  { value: -1, label: 'Octave down', short: '−1' },
+  { value: 0, label: 'Normal', short: '0' },
+  { value: 1, label: 'Octave up', short: '+1' },
 ];
 
-export const FILTER_OPTIONS: readonly { value: FilterKind; label: string }[] = [
-  { value: 'lowpass', label: 'Low-pass' },
-  { value: 'highpass', label: 'High-pass' },
-  { value: 'bandpass', label: 'Band-pass' },
+/** `short` is Live's own abbreviation, for a narrow panel; `label` stays the accessible name. */
+export const FILTER_OPTIONS: readonly { value: FilterKind; label: string; short: string }[] = [
+  { value: 'lowpass', label: 'Low-pass', short: 'LP' },
+  { value: 'highpass', label: 'High-pass', short: 'HP' },
+  { value: 'bandpass', label: 'Band-pass', short: 'BP' },
 ];
 
-export const LFO_OPTIONS: readonly { value: LfoTarget; label: string }[] = [
-  { value: 'off', label: 'Off' },
-  { value: 'vol', label: 'Volume' },
-  { value: 'pitch', label: 'Pitch' },
-  { value: 'filter', label: 'Filter' },
+export const LFO_OPTIONS: readonly { value: LfoTarget; label: string; short: string }[] = [
+  { value: 'off', label: 'Off', short: 'Off' },
+  { value: 'vol', label: 'Volume', short: 'Vol' },
+  { value: 'pitch', label: 'Pitch', short: 'Pitch' },
+  { value: 'filter', label: 'Filter', short: 'Filter' },
 ];
 
 /** The LFO's shapes. The oscillator has buttons with the same names, so these say "LFO". */
-export const LFO_SHAPE_OPTIONS: readonly { value: Wave; label: string; aria: string }[] = [
-  { value: 'sine', label: 'Sine', aria: 'Sine LFO' },
-  { value: 'triangle', label: 'Triangle', aria: 'Triangle LFO' },
-  { value: 'square', label: 'Square', aria: 'Square LFO' },
-  { value: 'sawtooth', label: 'Saw', aria: 'Saw LFO' },
+export const LFO_SHAPE_OPTIONS: readonly {
+  value: Wave;
+  label: string;
+  short: string;
+  aria: string;
+}[] = [
+  { value: 'sine', label: 'Sine', short: 'Sine', aria: 'Sine LFO' },
+  { value: 'triangle', label: 'Triangle', short: 'Tri', aria: 'Triangle LFO' },
+  { value: 'square', label: 'Square', short: 'Square', aria: 'Square LFO' },
+  { value: 'sawtooth', label: 'Saw', short: 'Saw', aria: 'Saw LFO' },
 ];
 
 export const LFO_NOTES: Readonly<Record<LfoTarget, string>> = {
@@ -350,6 +358,11 @@ export const SYNTH_CONTROL_COPY = {
   syncOff: 'Sync locks the rate to the tempo, as a note value.',
   tempoDown: 'Tempo down',
   tempoUp: 'Tempo up',
+  wave: 'Wave',
+  octave: 'Octave',
+  filterType: 'Filter type',
+  lfoTarget: 'LFO target',
+  harmonics: 'Harmonics after the filter',
 } as const;
 
 /** One of the "Play it" keys: its note name, spelled for the key, and MIDI number. */
@@ -664,7 +677,7 @@ export const ROLES_COPY = {
   hear: 'Hear the idea',
   stop: 'Stop the loop',
   added: 'ADDED',
-  note: 'The eight roles and the first line on each card are my list of ways to use a synth. Cards marked Added are new, and so is every “Make it” line. “Make it” names the controls of the synth at the top of this page; “Hear the idea” sets them for you and plays a rough version, not the real instrument.',
+  note: 'The eight roles and the first line on each card are my list of ways to use a synth. Cards marked Added are new, and so is every “Make it” line. “Make it” names the controls of the Playground synth; “Hear the idea” sets them for you and plays a rough version, not the real instrument.',
 } as const;
 
 export type InstrumentGroup = 'synths' | 'sampling' | 'drums' | 'containers';
@@ -837,7 +850,7 @@ export const LEARN_FIRST: readonly { name: string; best: string; why: string }[]
   {
     name: 'Drift',
     best: 'Warm, slightly imperfect synth textures.',
-    why: 'Start here. It has the four modules from the top of this page, oscillators, a filter, envelopes and an LFO, all on one screen.',
+    why: 'Start here. It has the four modules from the Playground, oscillators, a filter, envelopes and an LFO, all on one screen.',
   },
   {
     name: 'Analog',
@@ -865,7 +878,7 @@ export const LEARN_FIRST_COPY = {
   title: 'Which synths to learn first',
   added: 'ADDED',
   intro:
-    'You do not need every synth in Live at once. What each one is best for is from my list; the order is a suggestion that builds on the synth at the top of this page. Each name links to its card below.',
+    'You do not need every synth in Live at once. What each one is best for is from my list; the order is a suggestion that builds on the Playground synth. Each name links to its card.',
   listLabel: 'Five synths, in the order to learn them',
   best: 'Best for',
   why: 'Why now',
@@ -893,12 +906,12 @@ export const DRUM_SYNTHS_COPY = {
 } as const;
 
 export const INSTRUMENTS_NOTE =
-  'Cards marked My notes use the descriptions from my notebooks; I added the others from what I have learned since. Cards marked Suite only come with Live Suite, and each one names what to use in Live Standard instead. Everything else here comes with Live 12 Standard. “Hear the idea” plays a rough version on the synth at the top of this page, not the real instrument.';
+  'Cards marked Notes use the descriptions from my notebooks; I added the others from what I have learned since. Cards marked Suite only come with Live Suite, and each one names what to use in Live Standard instead. Everything else here comes with Live 12 Standard. “Hear the idea” plays a rough version on the Playground synth, not the real instrument.';
 
 export const SYNTH_TYPES: readonly { type: string; how: string; good: string; live: string }[] = [
   {
     type: 'Subtractive',
-    how: 'Start with a bright oscillator and filter harmonics away. This is the synth at the top of this page.',
+    how: 'Start with a bright oscillator and filter harmonics away. This is the Playground synth.',
     good: 'Basses, leads, pads, plucks. Most classic synth sounds.',
     live: 'Analog, Drift',
   },
@@ -929,7 +942,7 @@ export const SYNTH_TYPES: readonly { type: string; how: string; good: string; li
 ];
 
 export const SYNTH_TYPES_NOTE =
-  'My notes name two basic approaches: shaping a bright sound down, and building one up. I added this table on top of them. Live Standard covers subtractive and sampling; for FM, additive and wavetable in Standard, use a free synth.';
+  'My notebooks name two basic approaches: shaping a bright sound down, and building one up. I added this table on top of them. Live Standard covers subtractive and sampling; for FM, additive and wavetable in Standard, use a free synth.';
 
 /** EQ bands, in hertz. */
 export const FREQ_BANDS: readonly {
@@ -1011,7 +1024,7 @@ export const SYNTH_COPY = {
     tag: 'Instruments',
     title: 'Sounds by role: what each one is for',
     intro:
-      'A track is built from a handful of roles. These are eight ways to use a synth. For each: what it does in a song, what it sounds like, where it goes, how to make it on the synth above, and which Live instrument to reach for.',
+      'A track is built from a handful of roles. These are eight ways to use a synth. For each: what it does in a song, what it sounds like, where it goes, how to make it on the Playground synth, and which Live instrument to reach for.',
   },
   types: {
     tag: 'Synthesis',
@@ -1024,5 +1037,30 @@ export const SYNTH_COPY = {
     title: 'Where sounds live, from 20 Hz to 20 kHz',
     intro:
       'Use this when you reach for EQ Eight. Band ranges are in hertz. The lanes are a rough guide to where each part of a track has most of its energy.',
+  },
+} as const;
+
+/** Panel titles and short lines for the page's views (`?view=`). */
+export const SYNTH_VIEW_COPY = {
+  playground: {
+    presets: 'Presets',
+    playIt: 'Play it',
+  },
+  waves: {
+    keysTitle: 'Play the wave',
+    keysNote:
+      'Press Hear it on a wave, then play it on these keys. They follow the key and scale in the transport and use the Playground synth, so its filter and envelope shape the wave too.',
+  },
+  roles: {
+    moreTitle: 'Two more, not usually a synth',
+    suite:
+      'Devices marked SUITE come with Live Suite only. Hover the tag for a Live Standard alternative, or open Live instruments, which names one for each Suite instrument.',
+  },
+  instruments: {
+    title: 'Live’s instruments',
+    meta: (n: number) => `${n} instruments`,
+  },
+  freq: {
+    tipsTitle: 'Using the map',
   },
 } as const;

@@ -2,7 +2,7 @@
  * @file tests/e2e/choices.spec.ts
  * @author Asifur Rahman
  * @description End-to-end tests for long option lists: they become dropdowns on a phone and stay
- * chips on desktop, drum styles are grouped by family, and the play button sits right-most in its
+ * buttons on desktop (the drum styles as a browser list), drum styles are grouped by family, and the play button sits right-most in its
  * panel.
  */
 
@@ -23,16 +23,18 @@ test.describe('long option lists on a phone', () => {
     const seq = page.getByRole('region', { name: 'Sequencer' });
     await expect(seq).toContainText('Trap');
     await expect(seq).toContainText('Half-time: one snare on beat 3');
-    await expect(page.locator('header output')).toContainText('140');
+    await expect(page.getByRole('banner').getByRole('group', { name: 'Tempo' })).toContainText(
+      '140',
+    );
   });
 
   test('other long lists are dropdowns too', async ({ page }) => {
     await page.goto('/bass');
-    const pattern = page.getByRole('combobox', { name: 'Bass pattern' });
-    await expect(pattern).toBeVisible();
-    await pattern.selectOption({ label: 'Rolling 16ths' });
-    await expect(pattern).toHaveValue('2');
-    await expect(page.getByRole('combobox', { name: 'Chord loop' })).toBeVisible();
+    // The bass patterns are a v3 browser list (one row each); the chord loops are a dropdown.
+    const loop = page.getByRole('combobox', { name: 'Chord loop' });
+    await expect(loop).toBeVisible();
+    await loop.selectOption({ label: 'Two-chord vamp' });
+    await expect(loop.locator('option:checked')).toHaveText('Two-chord vamp');
 
     await page.goto('/library');
     const finds = page.getByRole('combobox', { name: /looking for/i });
@@ -41,8 +43,9 @@ test.describe('long option lists on a phone', () => {
     await finds.selectOption({ index: 1 });
     await expect(finds).toHaveValue('');
 
-    await page.goto('/mix');
-    await expect(page.getByRole('combobox', { name: 'Track' })).toBeVisible();
+    // The Mix page's EQ tracks are a v3 browser list (one row each), like the bass patterns.
+    await page.goto('/mix?view=eq-by-track');
+    await expect(page.getByRole('list', { name: 'EQ tracks' })).toBeVisible();
   });
 });
 
@@ -62,20 +65,21 @@ test.describe('drum styles are grouped by family', () => {
     'Slow and half-time': ['Dubstep', 'Trap', 'Dembow', 'Boom bap'],
   } as const;
 
-  test('desktop shows one labelled row of chips per family', async ({ page }) => {
+  test('desktop shows one labelled list per family in the Styles browser', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/drums');
     const styles = page.getByRole('group', { name: 'Drum style' });
     const tops: number[] = [];
     for (const [family, names] of Object.entries(FAMILIES)) {
-      const row = styles.getByRole('group', { name: family });
-      await expect(row.getByRole('button')).toHaveText([...names]);
+      const group = styles.getByRole('group', { name: family });
+      await expect(group.getByRole('button')).toHaveText([...names]);
       await expect(styles.getByText(family, { exact: true })).toBeVisible();
-      // Each family sits on one line: all its chips share a top edge.
-      const ys = await row
+      // One row per style, top to bottom in the family's order.
+      const ys = await group
         .getByRole('button')
         .evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
-      expect(new Set(ys).size, family).toBe(1);
+      expect(ys, family).toEqual([...ys].sort((a, b) => a - b));
+      expect(new Set(ys).size, family).toBe(names.length);
       tops.push(ys[0]!);
     }
     expect(tops).toEqual([...tops].sort((a, b) => a - b));
@@ -83,7 +87,9 @@ test.describe('drum styles are grouped by family', () => {
     // Picking a style in another family still loads it.
     // Trance: its tempo goes to the transport and its off-beat open hats to the grid.
     await styles.getByRole('button', { name: 'Trance' }).click();
-    await expect(page.locator('header output')).toContainText('138');
+    await expect(page.getByRole('banner').getByRole('group', { name: 'Tempo' })).toContainText(
+      '138',
+    );
     await expect(page.getByRole('region', { name: 'Sequencer' })).toContainText(
       'open hat on every off-beat',
     );
@@ -118,7 +124,7 @@ test.describe('drum styles are grouped by family', () => {
 
 test.describe('the play button is the right-most control of its panel', () => {
   const PLAY = [
-    ['/chords', 'Play loop'],
+    ['/chords?view=builder', 'Play loop'],
     ['/drums', 'Play beat'],
     ['/bass', 'Play bassline'],
     ['/mix', 'Play the demo loop'],

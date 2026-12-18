@@ -16,18 +16,40 @@ interface GraphProps {
   /** Accessible description. Leave out to hide the graph from screen readers. */
   label?: string;
   height?: number;
+  /**
+   * Grow to the spare height of a stretched panel (never below `height`), so a short panel in a
+   * row of equal panels shows a bigger graph instead of an empty gap.
+   */
+  fill?: boolean;
+  /**
+   * Width over height of the drawing, instead of a fixed `height`: it scales with the width and
+   * keeps its shape, like the wide, short oscillator display in Live's synths.
+   */
+  aspect?: number;
 }
 
 /** A 400×120 SVG graph in a dark well, stretched to the panel width. */
-export function Graph({ path, color, baseline, dashed, label, height = 120 }: GraphProps) {
+export function Graph({
+  path,
+  color,
+  baseline,
+  dashed,
+  label,
+  height = 120,
+  fill,
+  aspect,
+}: GraphProps) {
   return (
-    <div className="rounded-[3px] bg-well p-2">
+    <div
+      className={`rounded-[3px] bg-well p-2 ${fill ? 'flex min-h-0 flex-[1_1_auto] flex-col' : ''}`}
+      style={fill ? { minHeight: height + 16 } : undefined}
+    >
       <svg
         {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}
         viewBox="0 0 400 120"
         preserveAspectRatio="none"
-        className="block w-full"
-        style={{ height }}
+        className={`block w-full ${fill ? 'flex-1' : ''}`}
+        style={fill ? undefined : aspect ? { aspectRatio: aspect, height: 'auto' } : { height }}
       >
         <path
           d={`M0 ${baseline} H400`}
@@ -86,15 +108,21 @@ interface SliderProps {
   readout: string;
   color: string;
   onChange: (v: number) => void;
+  /** Smaller type and a shorter track, for the Synths page's four device panels. */
+  compact?: boolean;
 }
 
 /** A labelled horizontal slider with a live readout, like a Live device knob. */
-export function Slider({ label, value, max, readout, color, onChange }: SliderProps) {
+export function Slider({ label, value, max, readout, color, onChange, compact }: SliderProps) {
   return (
-    <label className="flex flex-col gap-0.5">
-      <span className="flex justify-between gap-2 font-mono text-[12px]">
-        <span className="text-dim">{label}</span>
-        <span className="font-bold">{readout}</span>
+    <label className="flex min-w-0 flex-col gap-0.5">
+      <span
+        className={`flex justify-between font-mono whitespace-nowrap ${compact ? 'gap-1.5 text-[10.5px] max-[1399px]:text-[10px]' : 'gap-2 text-[12px]'}`}
+      >
+        <span className={compact ? 'text-faint' : 'text-dim'}>{label}</span>
+        <span className={compact ? 'font-semibold text-ink tabular-nums' : 'font-bold'}>
+          {readout}
+        </span>
       </span>
       <input
         type="range"
@@ -104,7 +132,7 @@ export function Slider({ label, value, max, readout, color, onChange }: SliderPr
         value={value}
         aria-valuetext={readout}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="knob m-0 h-[30px]"
+        className={`knob m-0 ${compact ? 'h-6 max-[759px]:h-[30px]' : 'h-[30px]'}`}
         style={{ '--fader': color } as CSSProperties}
       />
     </label>

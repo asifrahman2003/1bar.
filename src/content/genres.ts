@@ -1,7 +1,7 @@
 /**
  * @file src/content/genres.ts
  * @author Asifur Rahman
- * @description Data for the genre drawings in My notes: tempo ranges, and how tracks are usually
+ * @description Data for the genre drawings in Notes: tempo ranges, and how tracks are usually
  * laid out. The tempo ranges are the owner's notes (from Ableton's Learning Music). The structures
  * are a study guide: typical shapes, counted in bars, not rules.
  */

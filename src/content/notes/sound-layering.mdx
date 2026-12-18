@@ -1,0 +1,146 @@
+export const meta = {
+  id: 'sound-layering',
+  title: 'Sound layering',
+  source: 'Study guide',
+  intro:
+    'Layering is playing two or more sounds at once so they land as one. Done without a plan, it only makes things louder and muddier. These are my notes on doing it on purpose: give each layer one job, split the work by time and by frequency, then build, mix and print the stack in Live.',
+  tip: 'Give each layer one job. If you cannot say what a layer adds, mute it.',
+  keys: [
+    ['Group tracks, or devices into a Rack', 'Cmd G'],
+    ['New audio track, for resampling', 'Cmd T'],
+    ['Snap to Grid on or off', 'Cmd 4'],
+  ],
+};
+
+## Why layer
+
+- **One job each.** One sound is rarely good at everything. A layer adds the one thing the main sound is missing: weight, attack, width or air.
+- **Name the gap first.** Solo the sound and say what it lacks before you look for a layer. <Hl>If you cannot name what a layer adds, you do not need it.</Hl>
+- **Fewer is better.** Two layers are common, three is plenty. A good sample often needs none.
+- **It should sound like one sound.** The listener should hear a bigger snare, not a snare and a clap.
+
+## Split by time: transient, body, tail
+
+<Terms label="Split by time" columns={['Part', 'What it does']}>
+
+- **Transient.** The first few milliseconds: the click, crack or pick. It tells the ear where the hit is.
+- **Body.** The next tenth of a second or so: the tone and the punch. It tells the ear what the sound is.
+- **Tail.** What rings after: noise, room and decay. It sets how long the sound lasts and how big the space feels.
+
+</Terms>
+
+<LayerTimeDiagram />
+
+- **Take each part from the best source.** The crack of one snare, the body of another, the tail from a clap or a short reverb.
+- **One transient.** <Hl>Only one layer should own the attack.</Hl> Soften the others: in Simpler, raise Fade In a few milliseconds (One-Shot mode) or the envelope's Attack (Classic mode), or trim the start of the sample.
+- **Shorten what you do not need.** Pull in the end of a layer that is only there for its attack, so its tail does not pile on top of another.
+
+## Split by frequency: sub, body, top
+
+<Terms label="Split by frequency" columns={['Range', 'What it does']}>
+
+- **Sub.** Below about 100 Hz. Weight you feel more than hear. Keep it mono.
+- **Body.** About 100 Hz to 2 kHz. The note, the tone and the punch.
+- **Top.** Above about 2 kHz. Click, grit, breath and air: the detail that makes a sound clear on small speakers.
+
+</Terms>
+
+<LayerBandsDiagram />
+
+- **One owner per range.** <Hl>Two layers in the same range fight; one layer per range adds up.</Hl> Where two overlap, cut one of them.
+- **Use the same crossover twice.** If you high-pass the upper layer at 120 Hz, low-pass the layer under it at about 120 Hz too. Nothing is missing and nothing is doubled.
+- **The ranges are starting points.** Move each crossover until the join disappears. Where each part usually sits is in [EQ in depth](/notes/eq-in-depth).
+
+## Drums
+
+- **Kick: a top and a sub.** A punchy kick for the body and the click, high-passed at around 90 to 120 Hz, and a sine or 808-style sub under it, low-passed at the same place. Tune the sub to the key of the track.
+- **Snare and clap.** Put the clap on the same step as the snare. High-pass the clap so the snare keeps the body, and let the clap add snap and width on top.
+- **Hats.** A closed hat with a quiet shaker or noise layer adds movement. Pan the extra layer a little to one side and keep it well under the hat.
+- **The parts are in another note.** What each drum is made of, and a kit in a Drum Rack, are in [Make your own drum sounds](/notes/make-your-own-drums). Program the pattern on the [Drums page](/drums).
+
+## Line the layers up
+
+1. **Put both on audio tracks.** In Arrangement View, place the two samples on the same beat and zoom in until you can see the waves.
+2. **Line up the first peak.** Switch off Snap to Grid with Cmd 4 and move one clip until the two waves start together. Or set a few milliseconds of Track Delay in the mixer.
+3. **Flip the polarity and listen.** Put Utility on one layer and switch on both Ø L and Ø R to flip its polarity. <Hl>Keep whichever setting sounds fuller in the low end.</Hl> A thinner sound means the layers are cancelling.
+4. **Inside a rack.** Trim the sample instead: in the late sample's Simpler, drag the left flag of the waveform display until both hits start together.
+5. **Check in mono.** Put Utility on the Main track and switch on Mono. If the stack gets thin or quiet, go back to step 2. More in [Mono, stereo and phase](/notes/mono-stereo-and-phase).
+
+## Bass
+
+- **A sub and a mid layer.** A sine, or a soft triangle, for the sub. A saw or a square for the mid layer. Both play the same notes.
+- **High-pass the mid layer.** EQ Eight on the mid layer, cutting below 80 to 150 Hz. <Hl>Only one sound should live below the crossover.</Hl> A pure sine needs no low-pass: it has nothing up high to cut.
+- **Keep the sub mono.** Utility after the whole stack, with Bass Mono on and Bass Mono Frequency at about 100 to 150 Hz.
+- **Distort only the mid layer.** Saturator on the mid layer adds grit you can hear on a phone. The sub stays clean.
+- **Match the notes.** Same note lengths. If one layer glides, set the other to glide the same, or the layers come apart between notes.
+- **Duck the whole stack.** Sidechain the stack from the kick, not one layer, so both move together. See [Compression](/notes/compression). The sine and saw layers are also on the [Bass page](/bass).
+
+## Leads and plucks
+
+- **An octave layer.** The same line an octave up, quieter. In an Instrument Rack, put the Pitch MIDI effect at +12 in front of the second synth.
+- **A detuned double.** The same patch on a second chain, a few cents sharp, panned apart from the first. Wider, but check it in mono.
+- **Unison does this inside one synth.** Several detuned copies of every note from one layer. See Unison in [Synth words](/notes/synth-words).
+- **A transient layer.** A soft lead with a slow attack can sound late. Add a short pluck or click on top for the start, and let only that layer have the fast attack.
+- **Different sources.** A saw for the body and a bell or a sine an octave up for shine. Try the presets on the [Synths page](/synths) to hear what each source adds.
+
+## Pads and textures
+
+- **A pad is already a stack.** A warm pad, a brighter layer high-passed above it and a very quiet texture. The recipes, and how to keep pads out of the way, are in [Pads and atmosphere](/notes/pads-and-atmosphere).
+- **The layering rule still holds.** High-pass every pad layer except the lowest, and keep the texture quieter than you think.
+
+## Vocals
+
+- **Doubles.** Record the same line two more times and pan them left and right. <Hl>Keep the lead in the centre and mostly dry.</Hl>
+- **Tighten the doubles.** Move the starts and ends of the doubles to match the lead, with warp markers if needed. The lead stays as sung.
+- **An octave layer.** The same line an octave up or down, quiet, under the lead. Sing it, or copy the clip, set its Transpose to +12 or −12 in the Clip View and choose the Complex Pro warp mode.
+- **A whisper layer.** Whisper the same words, high-pass them and tuck them under the lead. They add air and clear consonants.
+- **Effects on the layers.** Put most of the reverb, chorus and delay on the doubles and the backing layers, and keep the lead drier.
+- **Group them.** Select the vocal tracks and press Cmd G, so one fader sets them all. More in [Vocals with effects](/notes/vocals-with-effects).
+
+## Build a layer in an Instrument Rack
+
+1. **Load the first instrument.** Drop a synth or a sample on a MIDI track.
+2. **Wrap it in a Rack.** Select the device and press Cmd G. It is now the first chain of an Instrument Rack.
+3. **Show the chains.** Click the chain list button in the column on the Rack's left edge.
+4. **Add the second layer.** Drag another instrument or sample from the browser into the empty area under the chains in the chain list. It gets its own chain, and <Hl>every chain plays every note you send the Rack</Hl> until you set zones.
+5. **Name the chains by job.** Sub, Mid, Top: you will know which one to fix later.
+6. **Balance and shape each chain.** Set the chain's volume and pan, then put EQ Eight after the instrument on that chain to keep it in its range.
+
+## Rack tools for layers
+
+<Terms label="Rack tools for layers" columns={['Tool', 'What it does for layers']}>
+
+- **Chain volume and pan.** Each chain in the chain list has its own volume and pan, an on/off switch (the Chain Activator) and Solo. Balance the layers here first.
+- **Key Zones.** Click Key to show the zone editor. A chain plays only the notes inside its zone, so a layer can sit on the low keys only or the top octave only.
+- **Velocity Zones.** Click Vel. A chain plays only inside its velocity range, so a hard-hit layer joins only when you play loud. Fades blend it in gradually.
+- **Chain Selector.** Click Chain. Each chain answers only when the selector is inside its zone. <Hl>Map the selector to a Macro and one knob switches or blends layers.</Hl>
+- **Macros.** Map a control from each chain to one Macro: one knob opens every layer's filter, or turns one layer up while another goes down.
+- **Drum Rack pads.** Each pad is a chain too. To layer on one pad, select several samples in the browser and Cmd-drag them onto the pad: Live puts them in an Instrument Rack on that pad.
+
+</Terms>
+
+## Group, then print it
+
+- **Layers on separate tracks.** Recorded doubles and audio samples usually sit on their own tracks. Select them and press Cmd G to group them under one fader.
+- **Effects on the group.** Devices on the group track affect every layer at once. See [Signal flow](/notes/signal-flow).
+- **Print the stack.** When the sound is done, record it to one audio file. Make a new audio track with Cmd T, set its Audio From to the stack's group track (or to Resampling, which records everything you hear), and record the stack playing.
+- **Or freeze it.** Freeze Track renders the stack behind the scenes and saves CPU; flatten it to make it audio, or use Bounce Track in Place in Live 12.2 and later. See [Audio vs MIDI](/notes/audio-vs-midi).
+- **Why print.** <Hl>One audio file is one decision.</Hl> You can slice, reverse and pitch the whole stack like any sample.
+
+## Mix the layers
+
+1. **Gain-match first.** Start with the main layer alone. Bring each extra layer up until it just fills its gap, then mute it: if the sound loses that one thing, the layer earns its place.
+2. **EQ each layer to its job.** High-pass and low-pass each layer so only its range is left. Cut before you boost. See [EQ in depth](/notes/eq-in-depth).
+3. **Glue them.** Glue Compressor after the Rack or on the group, with 1 to 3 dB of gain reduction and an attack slow enough to let the transient through. See [Compression](/notes/compression).
+4. **One room for all of them.** Send the whole stack to the same reverb, so the layers sound like they were in one place. See [Reverb and delay](/notes/reverb-and-delay).
+5. **Check in mono.** <Hl>A stack that thins out in mono has two layers cancelling.</Hl> Flip one layer's polarity or move it in time.
+6. **Compare at the same level.** The stack is louder than one layer, and louder sounds better. Match the levels before you decide it is an improvement. The [Mix page](/mix) has the moves for each track.
+
+## Common mistakes
+
+- **Too many layers.** Five sounds doing the same job blur into one dull sound. <Hl>Mute layers until the sound gets worse, then put the last one back.</Hl>
+- **Stacked transients.** Two attacks a few milliseconds apart smear into a flam. Keep one and soften or trim the other.
+- **Two subs.** Two low layers drift in and out of phase, so the low end swells on some notes and vanishes on others. Keep one sub and high-pass everything else.
+- **Layers in different keys.** A pitched kick, tom or bass sample that is out of tune with the track clashes. Tune each one with Simpler's Transpose and Detune, and check with the Tuner device.
+- **Wide lows.** A stereo layer in the low end loses weight in mono and on club systems. Keep the stack's lows in the centre. See [Masking](/notes/masking-and-space) for parts that hide each other.
+- **Envelopes that do not match.** A layer with a long release under a short pluck smears every note. Shorten it, or let it be the tail on purpose.

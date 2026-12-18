@@ -8,20 +8,31 @@
 
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
-const loopBuilder = (page: Page) =>
-  page.locator('#rhythm').getByRole('region', { name: 'Loop builder' });
+const loopBuilder = (page: Page) => page.getByRole('region', { name: 'Loop builder' });
+
+/** Open a view of the Chords page from its tab: a client-side link keeps the stores. */
+async function openView(page: Page, label: string, id: string) {
+  await page
+    .getByRole('navigation', { name: 'Chords views' })
+    .getByRole('link', { name: label, exact: true })
+    .click();
+  await expect(page.locator(`#${id}`)).toBeVisible();
+}
 
 /** Open a reveal toggle. Retry the first click: before hydration the button does nothing. */
 async function open(scope: Locator, label: string, shows: Locator) {
   await expect(async () => {
-    await scope.getByRole('button', { name: label }).click({ timeout: 1000 });
+    // A previous click can finish after its timeout and change the button's name.
+    if (!(await shows.isVisible())) {
+      await scope.getByRole('button', { name: label }).click({ timeout: 1000 });
+    }
     await expect(shows).toBeVisible({ timeout: 1000 });
   }).toPass();
 }
 
 test.describe('editable chord loop', () => {
   test('starts simple: presets and downloads, no editors', async ({ page }) => {
-    await page.goto('/chords');
+    await page.goto('/chords?view=builder');
     const lb = loopBuilder(page);
     await expect(lb.getByRole('button', { name: 'Download loop .mid' })).toBeVisible();
     await expect(lb.getByRole('button', { name: 'Edit this loop' })).toHaveAttribute(
@@ -32,8 +43,12 @@ test.describe('editable chord loop', () => {
     await expect(lb.getByRole('button', { name: 'Add a chord' })).toHaveCount(0);
     await expect(lb.getByText('Edited', { exact: true })).toHaveCount(0);
 
+    await openView(page, 'Melody', 'melody');
     const mel = page.getByRole('region', { name: 'Melody sketch', exact: true });
-    await expect(mel.getByRole('button', { name: 'Download melody .mid' })).toBeVisible();
+    // The melody's .mid sits in the guide's In Live tab.
+    const guide = page.getByRole('region', { name: 'Melody guide' });
+    await guide.getByRole('radio', { name: 'In Live' }).click();
+    await expect(guide.getByRole('button', { name: 'Download melody .mid' })).toBeVisible();
     await expect(mel.getByRole('button', { name: 'Arpeggio' })).toBeVisible();
     await expect(mel.getByRole('button', { name: 'Play loop' })).toBeVisible();
     await expect(mel.getByRole('group', { name: 'Length' })).toHaveCount(0);
@@ -41,7 +56,7 @@ test.describe('editable chord loop', () => {
   });
 
   test('change a chord, draw a rhythm hit, then go back to the preset', async ({ page }) => {
-    await page.goto('/chords');
+    await page.goto('/chords?view=builder');
     const lb = loopBuilder(page);
     await open(lb, 'Edit this loop', lb.getByRole('button', { name: 'Done editing' }));
     await expect(lb.getByRole('button', { name: 'Done editing' })).toHaveAttribute(
@@ -80,7 +95,9 @@ test.describe('editable chord loop', () => {
     await lb.getByRole('button', { name: 'Done editing' }).click();
     await expect(lb.getByRole('button', { name: 'Add a chord' })).toHaveCount(0);
     await expect(lb.getByText('Loop: 5 bars')).toBeVisible();
+    await openView(page, 'Loops', 'loops');
     await expect(page.locator('#loops').getByText('IN THE LOOP', { exact: true })).toHaveCount(0);
+    await openView(page, 'Builder', 'builder');
 
     await lb.getByRole('button', { name: 'Back to the preset' }).click();
     await expect(lb.getByText('Edited', { exact: true })).toHaveCount(0);
@@ -89,16 +106,20 @@ test.describe('editable chord loop', () => {
       'aria-pressed',
       'true',
     );
+    await openView(page, 'Loops', 'loops');
     await expect(page.locator('#loops').getByText('IN THE LOOP', { exact: true })).toHaveCount(1);
   });
 
   test('a starting loop loads into the editor', async ({ page }) => {
-    await page.goto('/chords');
+    await page.goto('/chords?view=builder');
     const lb = loopBuilder(page);
-    await open(lb, 'Edit this loop', lb.getByRole('button', { name: 'Done editing' }));
+    // Load a starting loop in the Loops view, then edit it in the Builder.
+    await openView(page, 'Loops', 'loops');
     await page
       .getByRole('button', { name: 'Play Two-chord vamp and use it in the loop builder' })
       .click();
+    await openView(page, 'Builder', 'builder');
+    await open(lb, 'Edit this loop', lb.getByRole('button', { name: 'Done editing' }));
     await expect(lb.getByRole('button', { name: /^Chord \d/ })).toHaveCount(2);
     await expect(lb.getByText('Loop: 2 bars')).toBeVisible();
     await expect(lb.getByRole('button', { name: 'Remove' })).toHaveCount(0);
@@ -120,27 +141,26 @@ test.describe('editable chord loop', () => {
   });
 
   test('the Bass page follows your own progression', async ({ page }) => {
-    await page.goto('/chords');
+    await page.goto('/chords?view=builder');
     const lb = loopBuilder(page);
     await open(lb, 'Edit this loop', lb.getByRole('button', { name: 'Done editing' }));
     await lb.getByRole('button', { name: 'Chord 2: ♭VI F' }).click();
     await lb.getByRole('group', { name: 'Chord 2' }).getByRole('button', { name: 'iv Dm' }).click();
 
     // A client-side link keeps the store.
+    // At the default 1280px the sidebar lists the pages directly.
     const nav = page.getByRole('navigation', { name: 'Main' });
-    await nav.getByRole('button', { name: 'Write' }).click();
     await nav.getByRole('link', { name: 'Bass' }).click();
     await expect(page).toHaveURL(/\/bass$/);
     const builder = page.getByRole('region', { name: 'Bassline builder' });
     await expect(builder.getByText('iv · Dm')).toBeVisible();
     await expect(builder.getByText('Bass D', { exact: true })).toBeVisible();
-    await expect(builder.getByRole('button', { name: 'Deep loop' })).toHaveAttribute(
-      'aria-pressed',
-      'false',
-    );
+    // An edited loop matches no preset, so the Chord loop dropdown shows its placeholder.
+    const loop = builder.getByRole('combobox', { name: 'Chord loop' });
+    await expect(loop).toHaveValue('');
     await expect(builder.getByText('Playing your own progression', { exact: false })).toBeVisible();
 
-    await builder.getByRole('button', { name: 'Deep loop' }).click();
+    await loop.selectOption({ label: 'Deep loop' });
     await expect(builder.getByText('♭VI · F')).toBeVisible();
     await expect(builder.getByText('Bass F', { exact: true })).toBeVisible();
   });
@@ -154,7 +174,7 @@ test.describe('smooth voicing', () => {
   test('is on by default, shows the voiced notes, and turns off to root position', async ({
     page,
   }) => {
-    await page.goto('/chords');
+    await page.goto('/chords?view=builder');
     const lb = loopBuilder(page);
     const toggle = lb.getByRole('button', { name: 'Smooth voicing', exact: true });
     await expect(toggle).toHaveAttribute('aria-pressed', 'true');
@@ -185,7 +205,7 @@ test.describe('smooth voicing', () => {
   test('the voiced notes follow the editor, and the keyboard shows a loop chord', async ({
     page,
   }) => {
-    await page.goto('/chords');
+    await page.goto('/chords?view=builder');
     const lb = loopBuilder(page);
     await open(lb, 'Edit this loop', lb.getByRole('button', { name: 'Done editing' }));
     // Swap the F for Dm: A2 D3 F3 A3 keeps the A2 and A3 of the Am.
@@ -207,7 +227,7 @@ test.describe('smooth voicing', () => {
 
 test.describe('melody options', () => {
   test('More options reveals Length, Grid and the modifiers, and keeps them', async ({ page }) => {
-    await page.goto('/chords');
+    await page.goto('/chords?view=melody');
     const mel = page.getByRole('region', { name: 'Melody sketch', exact: true });
     const toggle = mel.getByRole('button', { name: 'More options' });
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');

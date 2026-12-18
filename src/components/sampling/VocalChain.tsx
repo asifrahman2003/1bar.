@@ -1,39 +1,41 @@
 /**
  * @file src/components/sampling/VocalChain.tsx
  * @author Asifur Rahman
- * @description The vocal device chain on the Sampling page, left to right like Live's Device View.
- * Exports VocalChain.
+ * @description The vocal device chain on the Sampling page, left to right like Live's Device View:
+ * one tile per device with its colour strip, then the tip for copying the chain. A panel body: the
+ * page's Panel gives it its title. Exports VocalChain.
  */
 
-import { Panel } from '@/components/ui/Panel';
+import { Callout } from '@/components/v3';
+import { TileGrid } from '@/components/v3/TileGrid';
 import { VOCAL_CHAIN, VOCAL_CHAIN_TIP } from '@/content/sampling';
 
 /** The vocal device chain, left to right, like a chain in Live's Device View. */
 export function VocalChain() {
   return (
-    <Panel
-      title="Vocal chain, left to right"
-      meta="My notes"
-      bodyClassName="flex flex-col gap-3.5 p-4 sm:p-5"
-    >
-      <ol className="flex flex-wrap gap-1">
+    <>
+      <TileGrid as="ol" label="Vocal chain" count={VOCAL_CHAIN.length} max={5} minTile={150}>
         {VOCAL_CHAIN.map((d, i) => (
           <li
             key={d.device}
-            className="flex min-w-0 flex-[1_1_150px] flex-col gap-0.5 rounded-[4px] p-3 text-bg"
-            style={{ background: d.color }}
+            className="flex min-w-0 flex-col overflow-hidden rounded border border-line bg-inset/60"
           >
-            <span aria-hidden="true" className="font-mono text-[12px] font-bold">
-              {i + 1}
+            <span aria-hidden="true" className="h-1" style={{ background: d.color }} />
+            <span className="flex flex-col gap-1 px-3 py-2.5">
+              <span className="flex items-baseline gap-2">
+                <span aria-hidden="true" className="font-mono text-[11px] text-faint">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <span className="text-[14px] font-semibold whitespace-nowrap text-ink">
+                  {d.device}
+                </span>
+              </span>
+              <span className="text-[13.5px] leading-relaxed text-pretty text-dim">{d.body}</span>
             </span>
-            <span className="text-[16px] font-semibold">{d.device}</span>
-            <span className="text-[13px]">{d.body}</span>
           </li>
         ))}
-      </ol>
-      <p className="text-[15px]">
-        <span className="hl">{VOCAL_CHAIN_TIP}</span>
-      </p>
-    </Panel>
+      </TileGrid>
+      <Callout label="Tip">{VOCAL_CHAIN_TIP}</Callout>
+    </>
   );
 }

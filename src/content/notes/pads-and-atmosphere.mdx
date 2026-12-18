@@ -1,8 +1,6 @@
 export const meta = {
   id: 'pads-and-atmosphere',
   title: 'Pads and atmosphere',
-  group: 'sound-design',
-  order: 41,
   source: 'Study guide',
   intro:
     'My tracks had drums, a bass and a hook, and still sounded empty. What I was missing is the layer you hardly notice: a pad holding the chords, and a quiet bed of air and noise under everything. These are my notes on making both, and on keeping them out of the way.',
@@ -53,7 +51,7 @@ export const meta = {
 4. **Envelope.** Attack of half a second to 2 seconds, high sustain, release of 1 to 3 seconds. <Hl>The slow attack and slow release are what make it a pad.</Hl>
 5. **Movement.** A slow LFO on the filter cutoff, one cycle every 2 to 8 bars, with a small amount. The pad should change without anyone noticing when.
 6. **Chorus, then reverb.** Chorus-Ensemble after the synth for width. Then a send to a Reverb with a long decay on a return track.
-7. **Try it here first.** The Pad preset on the [Synths page](/synths) is this recipe: two detuned saws, a slow attack and a slow LFO on the filter. The words are in [Synth basics](/notes#synth-basics).
+7. **Try it here first.** The Pad preset on the [Synths page](/synths) is this recipe: two detuned saws, a slow attack and a slow LFO on the filter. The words are in [Synth basics](/notes/synth-basics).
 
 ## Voice the chords
 
@@ -69,7 +67,7 @@ export const meta = {
 ## Atmosphere layers
 
 - **Noise.** A very quiet layer of filtered noise adds air. Drift has a noise source; a recording of tape hiss works too.
-- **Field recordings.** Rain, a street, a café, a train. Your phone is enough to record them. See [Speech, clips and found sound](/notes#speech-and-found-sound) for getting them in and for what you may use.
+- **Field recordings.** Rain, a street, a café, a train. Your phone is enough to record them. See [Speech, clips and found sound](/notes/speech-and-found-sound) for getting them in and for what you may use.
 - **Crackle.** Vinyl Distortion adds record crackle to a track, or loop a crackle sample underneath.
 - **Reverb tails.** Send one hit or one chord to a long reverb and record the tail: make a new audio track, set its Audio From to Resampling, and record. The tail is now a sound you can stretch, reverse and loop.
 - **Frozen reverb.** Reverb's Freeze button holds the tail for as long as it is on. Any sound becomes a drone.
@@ -82,10 +80,10 @@ export const meta = {
 ## Keep it out of the way
 
 1. **High-pass it.** EQ Eight, cutting everything below 150 to 300 Hz. Go higher in a busy drop. The kick and bass own the lows.
-2. **Dip it for the lead.** A gentle cut of a few dB where the vocal or lead is strongest, often between 1 and 4 kHz. See [Masking](/notes#masking-and-space).
-3. **Duck it under the kick.** Compressor on the pad, sidechained from the kick, so the pad breathes with the groove. The steps are in [Compression](/notes#compression).
-4. **Keep it to the sides.** Widen it a little with Utility's Width. Or set EQ Eight's Mode to M/S and cut the pad's low mids in the middle only. Then check in mono: a pad that is too wide can vanish. See [Phase, mics and stereo](/notes#phase-mics-and-stereo).
-5. **Darker is further away.** Lower the low-pass and add reverb to push the pad behind the other parts. See Depth in [Reverb and delay](/notes#reverb-and-delay).
+2. **Dip it for the lead.** A gentle cut of a few dB where the vocal or lead is strongest, often between 1 and 4 kHz. See [Masking](/notes/masking-and-space).
+3. **Duck it under the kick.** Compressor on the pad, sidechained from the kick, so the pad breathes with the groove. The steps are in [Compression](/notes/compression).
+4. **Keep it to the sides.** Widen it a little with Utility's Width. Or set EQ Eight's Mode to M/S and cut the pad's low mids in the middle only. Then check in mono: a pad that is too wide can vanish. See [Phase, mics and stereo](/notes/phase-mics-and-stereo).
+5. **Darker is further away.** Lower the low-pass and add reverb to push the pad behind the other parts. See Depth in [Reverb and delay](/notes/reverb-and-delay).
 6. **Set the level last.** With everything playing, bring the pad's fader up from silence until you just notice it. <Hl>Then back it off a little.</Hl>
 
 <PadSpaceDiagram />
@@ -98,5 +96,5 @@ export const meta = {
 - **Meld.** Suite only. Two layered engines, good for textures that are not quite notes. In Standard, layer two instruments in an Instrument Rack.
 - **Hybrid Reverb.** Suite only. Mixes a real space with an algorithmic tail, for very long, lush rooms. In Standard, use Reverb with a long decay.
 - **Spectral Time and Spectral Resonator.** Suite only. They freeze and smear a sound into a texture. In Standard, try Grain Delay or Resonators.
-- **Packs.** Drone Lab and Mood Reel come with Suite: drones, beds and cinematic textures. What each Pack is for is in [The Packs in Live Suite](/notes#suite-packs).
+- **Packs.** Drone Lab and Mood Reel come with Suite: drones, beds and cinematic textures. What each Pack is for is in [The Packs in Live Suite](/notes/suite-packs).
 - **The browser.** Under Sounds, look in Pad and in Ambient & Evolving. <Hl>Start from a preset, then change the attack, the filter and the reverb until it fits your track.</Hl>

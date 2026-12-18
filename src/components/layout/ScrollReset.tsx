@@ -23,16 +23,22 @@ const HOLD_MS = 2500;
  * content above it settles (grids measuring themselves, panels loading), which would
  * otherwise push it away. Stops when the visitor scrolls, taps or types, or after
  * HOLD_MS. A page can mark one element `data-hash-landing` as the target for hashes
- * that aren't element ids (My notes uses the hash to pick a note). Returns a cleanup.
+ * that aren't element ids (Notes uses the hash to pick a note). Returns a cleanup.
  */
-function holdHashLanding(): () => void {
-  const hash = decodeURIComponent(window.location.hash.slice(1));
+function holdHashLanding(fromLink = ''): () => void {
+  const hash = decodeURIComponent(window.location.hash.slice(1) || fromLink);
   if (!hash) return () => {};
   const target = () =>
     document.getElementById(hash) ?? document.querySelector<HTMLElement>('[data-hash-landing]');
+  let retry = 0;
   const align = () => {
     const el = target();
-    if (!el) return;
+    // Moving between the two layouts (the studio and the site pages), the new page can render a
+    // frame or two after the URL changes: keep looking until the target is there.
+    if (!el) {
+      if (!done) retry = requestAnimationFrame(align);
+      return;
+    }
     const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
     const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - pad);
     if (Math.abs(window.scrollY - top) > 1) window.scrollTo({ top, behavior: 'instant' });
@@ -44,6 +50,9 @@ function holdHashLanding(): () => void {
     ro.disconnect();
     clearTimeout(timer);
     cancelAnimationFrame(frame);
+    cancelAnimationFrame(retry);
+    cancelAnimationFrame(scrolled);
+    window.removeEventListener('scroll', onScroll);
     for (const ev of STOP_EVENTS) window.removeEventListener(ev, stop, true);
   };
   const STOP_EVENTS = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const;
@@ -51,6 +60,17 @@ function holdHashLanding(): () => void {
     if (!done) align();
   });
   ro.observe(document.body);
+  // The router may scroll to the hash itself after this runs, ignoring the sticky header:
+  // put it back. Your own scrolling (wheel, touch, keys) has already ended the hold by then.
+  let scrolled = 0;
+  const onScroll = () => {
+    if (!done)
+      scrolled ||= requestAnimationFrame(() => {
+        scrolled = 0;
+        align();
+      });
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
   const frame = requestAnimationFrame(align);
   const timer = setTimeout(stop, HOLD_MS);
   for (const ev of STOP_EVENTS) window.addEventListener(ev, stop, { capture: true, passive: true });
@@ -80,6 +100,8 @@ export function ScrollReset() {
   const positions = useRef(new Map<string, number>());
   /** Stops the current #hash landing hold, if any. */
   const stopHold = useRef<() => void>(() => {});
+  /** The #hash of a link just followed to another page, before the URL shows it. */
+  const pendingHash = useRef('');
 
   useEffect(() => {
     let frame = 0;
@@ -107,6 +129,8 @@ export function ScrollReset() {
             stopHold.current();
             stopHold.current = holdHashLanding();
           }, 0);
+        } else {
+          pendingHash.current = url.hash.slice(1);
         }
         return;
       }
@@ -150,8 +174,10 @@ export function ScrollReset() {
     }
     popTo.current = null;
     stopHold.current();
-    if (window.location.hash) {
-      stopHold.current = holdHashLanding();
+    const fromLink = pendingHash.current;
+    pendingHash.current = '';
+    if (window.location.hash || fromLink) {
+      stopHold.current = holdHashLanding(fromLink);
       return;
     }
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });

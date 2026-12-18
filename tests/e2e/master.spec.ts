@@ -1,21 +1,23 @@
 /**
  * @file tests/e2e/master.spec.ts
  * @author Asifur Rahman
- * @description End-to-end tests for the Finishing and mastering page: headings, the master chain,
- * the loudness table, the checklist (saved across reloads, and working without storage), safe
- * external links, and no overflow.
+ * @description End-to-end tests for the Finishing and mastering page: its views and panels, the
+ * master chain, the loudness table, the checklist (saved across reloads, and working without
+ * storage), safe external links, and no overflow.
  */
 
 import { expect, test } from '@playwright/test';
 
-const SECTIONS = [
-  'Finish the mix first',
-  'A simple master chain in Live',
-  'How loud: loudness targets',
-  'Export it from Live',
-  'Final checklist before you send it out',
-  'Mastering tips',
-];
+/** Each view and a panel it must show. */
+const VIEWS = [
+  ['chain', 'Finish the mix first'],
+  ['chain', 'Main'],
+  ['loudness', 'Loudness targets by platform'],
+  ['loudness', 'New to loudness?'],
+  ['export', 'Export Audio/Video'],
+  ['checklist', 'Before you send it out'],
+  ['tips', 'Mastering tips'],
+] as const;
 
 const PLATFORMS = [
   'Spotify',
@@ -28,24 +30,29 @@ const PLATFORMS = [
 ];
 
 test.describe('Finishing and mastering page', () => {
-  test('has its title, one h1 and every section heading', async ({ page }) => {
+  test('has its title, one h1 and a panel for every view', async ({ page }) => {
     await page.goto('/master');
     await expect(page).toHaveTitle(/^Finishing and mastering/);
     await expect(page.locator('h1')).toHaveCount(1);
-    for (const name of SECTIONS) {
-      await expect(page.getByRole('heading', { level: 2, name })).toBeAttached();
-    }
     await expect(page.getByRole('link', { name: 'stage 9, Finish and export' })).toHaveAttribute(
       'href',
       '/#process',
     );
     await expect(page.getByRole('link', { name: 'Mix page' })).toHaveAttribute('href', '/mix');
+    await expect(page.getByRole('link', { name: 'Export it from Live' })).toHaveAttribute(
+      'href',
+      '/master?view=export',
+    );
+    for (const [view, name] of VIEWS) {
+      await page.goto(`/master?view=${view}`);
+      await expect(page.getByRole('region', { name, exact: true })).toBeVisible();
+    }
   });
 
   test('the master chain ends with Limiter', async ({ page }) => {
     await page.goto('/master');
     const chain = page.getByRole('list', { name: 'Device chain, left to right' });
-    const devices = chain.getByRole('heading', { level: 4 });
+    const devices = chain.getByRole('heading', { level: 3 });
     await expect(devices).toHaveText([
       '1. EQ Eight',
       '2. Glue Compressor',
@@ -58,19 +65,23 @@ test.describe('Finishing and mastering page', () => {
     ).toBeVisible();
   });
 
-  test('the loudness table lists every platform', async ({ page }) => {
+  test('the loudness table lists every platform, with each target as a readout', async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
-    await page.goto('/master');
+    await page.goto('/master?view=loudness');
     const table = page.getByRole('table', { name: 'Loudness targets by platform' });
     await expect(table).toBeVisible();
     for (const name of PLATFORMS) {
       await expect(table.getByRole('rowheader', { name, exact: true })).toBeVisible();
     }
-    await expect(table.getByRole('row', { name: /^Spotify/ })).toContainText('−14 LUFS');
+    const spotify = table.getByRole('row', { name: /^Spotify/ });
+    await expect(spotify).toContainText('−14 LUFS');
+    await expect(spotify.getByRole('group', { name: 'Published' })).toContainText('−14 LUFS');
   });
 
   test('the checklist ticks, survives a reload and resets', async ({ page }) => {
-    await page.goto('/master');
+    await page.goto('/master?view=checklist');
     const progress = page.getByText(/^\d+ of 10 done/);
     await expect(progress).toHaveText('0 of 10 done');
     await expect(page.getByRole('checkbox')).toHaveCount(10);
@@ -102,7 +113,7 @@ test.describe('Finishing and mastering page', () => {
         },
       });
     });
-    await page.goto('/master');
+    await page.goto('/master?view=checklist');
     const box = page.getByRole('checkbox', { name: 'Metadata and artwork ready' });
     await box.check();
     await expect(box).toBeChecked();
@@ -110,23 +121,37 @@ test.describe('Finishing and mastering page', () => {
   });
 
   test('external links open safely in a new tab', async ({ page }) => {
-    await page.goto('/master');
-    const external = page.locator('main a[href^="http"]');
-    expect(await external.count()).toBeGreaterThan(5);
-    for (const link of await external.all()) {
-      await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
-      await expect(link).toHaveAttribute('target', '_blank');
+    let count = 0;
+    for (const [view, tab] of [
+      ['loudness', 'Loudness'],
+      ['export', 'Export'],
+    ] as const) {
+      await page.goto(`/master?view=${view}`);
+      // The page is prerendered with its first view; wait until it has switched.
+      await expect(page.getByRole('link', { name: tab, exact: true })).toHaveAttribute(
+        'aria-current',
+        'page',
+      );
+      const external = page.locator('main a[href^="http"]');
+      count += await external.count();
+      for (const link of await external.all()) {
+        await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+        await expect(link).toHaveAttribute('target', '_blank');
+      }
     }
+    expect(count).toBeGreaterThan(5);
   });
 
   for (const width of [375, 768, 1440]) {
     test(`has no horizontal overflow at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
-      await page.goto('/master');
-      const overflow = await page.evaluate(
-        () => document.documentElement.scrollWidth - window.innerWidth,
-      );
-      expect(overflow).toBeLessThanOrEqual(0);
+      for (const view of ['chain', 'loudness', 'export', 'checklist', 'tips']) {
+        await page.goto(`/master?view=${view}`);
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - window.innerWidth,
+        );
+        expect(overflow, view).toBeLessThanOrEqual(0);
+      }
     });
   }
 });

@@ -1,7 +1,7 @@
 /**
  * @file src/components/notes/figureKit.tsx
  * @author Asifur Rahman
- * @description Shared parts for the drawings in My notes. A figure is a panel with a mono title and
+ * @description Shared parts for the drawings in Notes. A figure is a panel with a mono title and
  * one `role="img"` whose `aria-label` says everything the picture shows; the drawings and captions
  * inside it are for sighted readers.
  *
@@ -62,6 +62,8 @@ const GRID = {
   one: 'flex flex-col gap-3',
   two: 'grid grid-cols-[repeat(auto-fit,minmax(min(220px,100%),1fr))] gap-5',
   three: 'grid grid-cols-[repeat(auto-fit,minmax(min(200px,100%),1fr))] gap-5',
+  /** Six panes: 3 × 2 on a wide figure, then 2 × 3, then one column, so no row is left short. */
+  six: 'grid grid-cols-1 gap-5 @[460px]:grid-cols-2 @[700px]:grid-cols-3',
 } as const;
 
 /**
@@ -85,7 +87,7 @@ export function Figure({
   return (
     <section
       aria-label={title}
-      className="@container flex flex-col gap-3.5 rounded-[4px] border border-line bg-panel p-5"
+      className="@container flex flex-col gap-3.5 rounded border border-line bg-lcd p-4"
     >
       <p className="label">{title}</p>
       <div role="img" aria-label={label} className={GRID[layout]}>

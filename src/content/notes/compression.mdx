@@ -1,8 +1,6 @@
 export const meta = {
   id: 'compression',
   title: 'Compression, limiting and gating',
-  group: 'engineering',
-  order: 29,
   source: 'Study guide',
   intro:
     'A compressor turns a sound down when it gets loud. That evens out the level, and with the right settings it can add punch or glue. Limiters and gates are close relatives. All three are in Live 12 Standard.',
@@ -12,12 +10,16 @@ export const meta = {
 
 ## The controls
 
+<Terms label="The controls" columns={['Control', 'What it does']}>
+
 - **Threshold.** The level where it starts working. Anything quieter passes untouched.
 - **Ratio.** How hard it turns down what goes over. <Hl>At 4:1, every 4 dB over the threshold comes out as 1.</Hl>
 - **Attack.** How fast it clamps down once the sound goes over. Slow lets the start of a hit through.
 - **Release.** How fast it lets go once the sound drops below.
 - **Knee.** Soft knee eases in around the threshold; hard knee starts at once.
 - **Makeup.** Turns the whole result back up, so you compare fairly. Live's Compressor has a Makeup button that does it for you.
+
+</Terms>
 
 <CompressorDiagram />
 
@@ -39,8 +41,12 @@ export const meta = {
 
 ## Relatives
 
+<Terms label="Relatives" columns={['Device', 'What it does']}>
+
 - **Limiter.** A compressor at ∞:1 with a very fast attack: <Hl>nothing gets past its ceiling.</Hl> It goes last on the Main track.
 - **Gate.** The opposite job: it mutes a sound when it drops below the threshold. Use Gate to cut the hiss between vocal phrases or the ring between drum hits.
+
+</Terms>
 
 ## Parallel compression
 

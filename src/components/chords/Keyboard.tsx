@@ -17,12 +17,13 @@ interface KeyboardProps {
   /** Lowest C on the keyboard (MIDI). */
   from?: number;
   octaves?: number;
+  compact?: boolean;
   /** MIDI note → label for highlighted keys. */
   highlight: ReadonlyMap<number, string>;
 }
 
 /** Piano, two octaves by default. Highlighted keys show their note name; any key plays on click. */
-export function Keyboard({ from = 48, octaves = 2, highlight }: KeyboardProps) {
+export function Keyboard({ from = 48, octaves = 2, compact = false, highlight }: KeyboardProps) {
   const whites: { midi: number }[] = [];
   const blacks: { midi: number; left: number }[] = [];
   const totalWhites = octaves * 7;
@@ -41,11 +42,18 @@ export function Keyboard({ from = 48, octaves = 2, highlight }: KeyboardProps) {
   const range = `${midiLabel(from, 'C')} to ${midiLabel(last, 'B')}`;
 
   return (
-    <div className="flex flex-col gap-2">
+    // A size container: the keys' height below follows the keyboard's own width.
+    <div className="@container">
       <div
         role="img"
         aria-label={`Piano keyboard, ${range}, with ${[...highlight.values()].join(' ') || 'no notes'} highlighted`}
-        className="relative flex h-[180px] gap-[2px]"
+        className="relative flex gap-[2px]"
+        // White keys keep a piano's shape (four times taller than wide) as the keyboard widens,
+        // instead of turning squat; 180px is the floor for phones, 260px the ceiling. Not
+        // aspect-ratio: with a max-height that would narrow the keyboard instead.
+        style={{
+          height: compact ? 136 : `clamp(180px, calc(100cqw * 4 / ${totalWhites}), 260px)`,
+        }}
       >
         {/* The keys are a mouse and touch extra: the role="img" label above already names the
             highlighted notes, so the keys stay out of the tab order and the accessibility tree. */}
@@ -74,7 +82,7 @@ export function Keyboard({ from = 48, octaves = 2, highlight }: KeyboardProps) {
               tabIndex={-1}
               aria-hidden="true"
               onClick={() => previewChord([midi], 0.6)}
-              className="absolute top-0 flex h-[108px] items-end justify-center rounded-b-[3px] border-2 border-t-0 border-panel pb-1.5 font-mono text-[11px] font-bold text-bg"
+              className="absolute top-0 flex h-[60%] items-end justify-center rounded-b-[3px] border-2 border-t-0 border-panel pb-1.5 font-mono text-[11px] font-bold text-bg"
               style={{
                 left: `${left - blackWidth / 2}%`,
                 width: `${blackWidth}%`,
@@ -86,7 +94,7 @@ export function Keyboard({ from = 48, octaves = 2, highlight }: KeyboardProps) {
           );
         })}
       </div>
-      <div className="flex justify-between font-mono text-[12px] text-dim">
+      <div className="mt-2 flex justify-between font-mono text-[12px] text-dim">
         <span>C{octaveOf(from)}</span>
         <span>C{octaveOf(from + 12)}</span>
         <span>B{octaveOf(last)}</span>

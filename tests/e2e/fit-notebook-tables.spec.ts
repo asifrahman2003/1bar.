@@ -25,11 +25,11 @@ for (const width of [375, 390]) {
     test.use({ viewport: { width, height: 844 } });
 
     test('instrument groups and the Drum Synths list', async ({ page }) => {
-      await page.goto('/synths');
+      await page.goto('/synths?view=live-instruments');
       const ds = page.getByRole('list', { name: 'Drum Synths in Live 12' });
       await expect(ds).toBeVisible();
       expect(await fits(ds)).toBe(true);
-      expect(await fits(page.getByRole('heading', { level: 5, name: 'External Instrument' }))).toBe(
+      expect(await fits(page.getByRole('heading', { level: 4, name: 'External Instrument' }))).toBe(
         true,
       );
       expect(await pageOverflow(page)).toBeLessThanOrEqual(0);
@@ -37,14 +37,14 @@ for (const width of [375, 390]) {
 
     test('sound categories', async ({ page }) => {
       await page.goto('/library');
-      const cards = page.getByRole('list', { name: 'Sound categories in Live’s browser' });
-      await expect(cards).toBeVisible();
-      expect(await fits(cards)).toBe(true);
+      const table = page.getByRole('table', { name: 'Sound categories in Live’s browser' });
+      await expect(table).toBeAttached();
+      expect(await fits(table)).toBe(true);
       expect(await pageOverflow(page)).toBeLessThanOrEqual(0);
     });
 
     test('the stock setup', async ({ page }) => {
-      await page.goto('/mix');
+      await page.goto('/mix?view=plugins');
       const cards = page.getByRole('list', { name: /Stock instruments and effects/ });
       await expect(cards).toBeVisible();
       expect(await fits(cards)).toBe(true);
@@ -52,7 +52,7 @@ for (const width of [375, 390]) {
     });
 
     test('the worked example note', async ({ page }) => {
-      await page.goto('/notes#rebuilding-a-reference-drop');
+      await page.goto('/notes/rebuilding-a-reference-drop');
       const heading = page.getByRole('heading', { name: 'The chords (unconfirmed)' });
       await expect(heading).toBeVisible();
       expect(await pageOverflow(page)).toBeLessThanOrEqual(0);

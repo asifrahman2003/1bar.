@@ -63,7 +63,7 @@ export interface Lesson {
   steps: readonly Step[];
 }
 
-export const SOURCE_LABEL: Record<Source, string> = { notes: 'MY NOTES', added: 'ADDED' };
+export const SOURCE_LABEL: Record<Source, string> = { notes: 'NOTES', added: 'ADDED' };
 
 /* ------------------------------------------------------------------ */
 /* From an 8-bar loop to a full track                                  */
@@ -175,7 +175,7 @@ export const TECHNIQUES: readonly Card[] = [
 ];
 
 export const SIX_MOVES: Lesson = {
-  kicker: 'LESSON · MY NOTES',
+  kicker: 'LESSON · NOTES',
   title: 'Turn your loop into a track in six moves',
   highlight: 'You can build the whole song from the layers already in your loop.',
   steps: [
@@ -229,6 +229,9 @@ export const BUILD_CURVES: readonly { name: string; color: string; path: string 
   { name: 'Reverb send', color: '#B79CF5', path: 'M0 22 L300 18 L400 3 L400 24 L500 24' },
 ];
 
+/** The guide column that holds the three recipes. */
+export const RECIPES_TITLE = 'Breakdown, build-up and drop';
+
 export interface Recipe {
   title: string;
   color: string;
@@ -244,13 +247,13 @@ export const RECIPES: readonly Recipe[] = [
     steps: [
       {
         lead: 'Remove the kick and bass.',
-        body: 'My notes: strip it down to just the chords.',
+        body: 'From Notes: strip it down to just the chords.',
       },
       { lead: 'Open up the space.', body: 'Hold the chords long, and turn up the reverb send.' },
       { lead: 'Feature one thing.', body: 'A vocal line or the melody on its own.' },
       {
         lead: 'Play the chords differently.',
-        body: 'My notes: change the rhythm or the harmony here.',
+        body: 'From Notes: change the rhythm or the harmony here.',
       },
       {
         lead: 'Rebuild in the second half.',
@@ -270,7 +273,7 @@ export const RECIPES: readonly Recipe[] = [
       },
       {
         lead: 'Open a filter.',
-        body: 'My notes: Auto Filter on the drum group, cutoff automated upward.',
+        body: 'From Notes: Auto Filter on the drum group, cutoff automated upward.',
       },
       { lead: 'Add a riser.', body: 'Noise or a synth note that climbs in pitch and volume.' },
       { lead: 'Raise the sends.', body: 'More reverb and delay as the build goes on.' },
@@ -299,7 +302,7 @@ export const RECIPES: readonly Recipe[] = [
       { lead: 'Add one new sound.', body: 'Something the listener has not heard yet.' },
       {
         lead: 'Change something after 8 bars.',
-        body: 'My notes: one small change every 8 bars.',
+        body: 'From Notes: one small change every 8 bars.',
       },
     ],
   },
@@ -454,7 +457,7 @@ export const AUTOMATION_SECTION = {
 } as const;
 
 export const DRAW_AUTOMATION: Lesson = {
-  kicker: 'MY NOTES',
+  kicker: 'NOTES',
   title: 'Draw automation in Live',
   highlight: 'Automation is a change in a control over time that you set up in advance.',
   steps: [
@@ -856,7 +859,7 @@ export const CALL_RESPONSE = {
       body: 'The breakdown states the idea quietly. The drop answers it at full strength.',
     },
   ] satisfies readonly Card[],
-  link: { href: '/chords#melody', label: 'Try it in the melody sketcher on the Chords page' },
+  link: { href: '/chords?view=melody', label: 'Try it in the melody sketcher on the Chords page' },
 } as const;
 
 /** A coloured block in a lane chart: a span of bars with a short label. */
@@ -1099,9 +1102,9 @@ export const COMBINE = {
     title: 'Bar 17: hand over',
     body: 'The gap at the end of bar 16 is the hand-over. Drop into a breakdown by taking the kick and bass out, or start a build-up over the next 4 or 8 bars. That one beat of nothing is the "Brief silence" from the tension list.',
     links: [
-      { href: '/arrange#sections', label: 'Breakdown, build-up and drop' },
-      { href: '/arrange#tension', label: 'What creates tension' },
-      { href: '/arrange#automation', label: 'Automation: open a filter into bar 17' },
+      { href: '/arrange?view=tension-and-drops', label: 'Breakdown, build-up and drop' },
+      { href: '/arrange?view=tension-and-drops', label: 'What creates tension' },
+      { href: '/arrange?view=automation', label: 'Automation: open a filter into bar 17' },
     ],
   },
   inLiveTitle: 'How to do it in Live',
@@ -1179,3 +1182,45 @@ export const SNARE_ROLL = {
     },
   ],
 } as const;
+
+/* ------------------------------------------------------------------ */
+/* The page's views                                                    */
+/* ------------------------------------------------------------------ */
+
+/** Panel and guide titles and tab labels for the views (?view=) of the Arrange page. */
+export const ARRANGE_VIEW_COPY = {
+  structure: {
+    lessonTitle: 'Lesson · Notes',
+  },
+  tension: {
+    /** The tabs of the panel under the build demo. */
+    tabs: {
+      tension: 'Tension',
+      roll: 'Snare roll',
+      elastic: 'Elastic feel',
+      transitions: 'Transitions',
+    },
+    tabsLabel: 'Tension topics',
+  },
+  automation: {
+    guideTitle: 'Automation guide',
+    tabs: { draw: 'Draw', what: 'What', moves: 'Moves', live: 'In Live' },
+  },
+  callResponse: {
+    guideTitle: 'Call and response guide',
+    tabs: { ideas: 'Ideas', live: 'In Live' },
+    linkLabel: 'On the Chords page',
+  },
+} as const;
+
+/**
+ * The page's old section anchors and the view each one now opens, so links such as
+ * /arrange#automation from notes and other pages still land in the right place.
+ */
+export const ARRANGE_OLD_ANCHORS: Readonly<Record<string, string>> = {
+  arrange: 'structure',
+  sections: 'tension-and-drops',
+  tension: 'tension-and-drops',
+  automation: 'automation',
+  callresponse: 'call-and-response',
+};

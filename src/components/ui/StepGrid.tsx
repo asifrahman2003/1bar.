@@ -1,8 +1,9 @@
 /**
  * @file src/components/ui/StepGrid.tsx
  * @author Asifur Rahman
- * @description The shared step sequencer grid used by the drum, chord, bass and melody editors.
- * Exports StepGrid and the StepGridRow and StepGridCell types.
+ * @description The shared step sequencer grid used by the drum, chord, bass and melody editors,
+ * drawn in the v3 look (mono ruler, recessed empty cells; it sits in a `bg-well` box). Exports
+ * StepGrid and the StepGridRow and StepGridCell types.
  */
 'use client';
 
@@ -95,7 +96,8 @@ interface StepGridProps {
 
 /** Gap after the label column. Bars side by side sit two gaps apart. */
 const COL_GAP = 10;
-const EMPTY = '#323232';
+/** An empty cell off the beat: a step darker than the beat cells, on the well behind the grid. */
+const EMPTY = 'var(--color-inset)';
 
 /** How many bars fit side by side in `width`. */
 function barsThatFit(width: number, labelWidth: number, minBar: number): number {
@@ -229,7 +231,7 @@ export function StepGrid(props: StepGridProps) {
                   key={bar}
                   aria-hidden="true"
                   data-bar={bars > 1 ? bar : undefined}
-                  className="grid grid-cols-4 font-mono text-[12px] text-dim data-play:text-amber"
+                  className="grid grid-cols-4 font-mono text-[11px] whitespace-nowrap text-faint tabular-nums data-play:text-amber-text"
                   style={{ gridColumn: above ? 1 : barColumn(j), gridRow: 1, gap: cellGap }}
                 >
                   {[1, 2, 3, 4].map((b) => (
@@ -242,7 +244,7 @@ export function StepGrid(props: StepGridProps) {
                   {above ? (
                     <div
                       aria-hidden="true"
-                      className="-mb-0.5 flex items-center gap-1.5 pt-1 font-mono text-[12px] font-semibold text-dim"
+                      className="-mb-0.5 flex items-center gap-1.5 pt-1 text-[11.5px] font-semibold whitespace-nowrap text-dim"
                       style={{ gridColumn: 1, gridRow: cellRow(ri) - 1 }}
                     >
                       <span className="size-2 rounded-[2px]" style={{ background: r.color }} />
@@ -332,7 +334,7 @@ export function StepGrid(props: StepGridProps) {
         </div>
       </div>
       {bars > 1 || hidden ? (
-        <p className="text-[13px] text-dim">
+        <p className="text-[12.5px] leading-relaxed text-pretty text-dim">
           {[bars > 1 ? STEP_GRID_COPY.copyHint : '', hidden ? STEP_GRID_COPY.hiddenHint : '']
             .filter(Boolean)
             .join(' ')}

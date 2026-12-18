@@ -1,10 +1,10 @@
 /**
  * @file tests/e2e/midi.spec.ts
  * @author Asifur Rahman
- * @description End-to-end tests for the header's MIDI menu, with a fake Web MIDI instrument:
+ * @description End-to-end tests for the control bar's MIDI menu, with a fake Web MIDI instrument:
  * connecting, playing notes (named in the transport's key), choosing an instrument, unplugging,
- * a refused permission, browsers without Web MIDI, the Play page's chord naming, recording a take
- * to a .mid file, and the panel fitting a phone screen.
+ * a refused permission, browsers without Web MIDI, the Play page's connection status and chord
+ * naming, recording a take to a .mid file (Takes view), and the panel fitting a phone screen.
  */
 
 import { expect, test, type Page } from '@playwright/test';
@@ -175,7 +175,14 @@ test.describe('Play page', () => {
   }) => {
     await fakeMidi(page);
     await page.goto('/play');
+    // The connection shows clearly before and after: a status field beside the reader.
+    const midiStatus = page.getByTestId('midi-status');
+    await expect(midiStatus).toContainText('Not connected');
+    await expect(page.getByText('Connect your instrument', { exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Connect instrument' }).click();
+    await expect(midiStatus).toContainText('Connected');
+    await expect(midiStatus).toHaveAttribute('data-state', 'on');
+    await expect(page.getByRole('button', { name: 'Connect instrument' })).toHaveCount(0);
     await expect(chord(page)).toHaveText('Hold a chord…');
 
     // The transport starts in A minor.
@@ -248,6 +255,7 @@ test.describe('Play page', () => {
     });
     await page.goto('/play');
     await expect(page.getByText('Your browser cannot read MIDI instruments')).toBeVisible();
+    await expect(page.getByTestId('midi-status')).toContainText('Not available');
   });
 });
 
@@ -258,20 +266,26 @@ test.describe('Recording a take', () => {
 
   test('needs an instrument before it records', async ({ page }) => {
     await fakeMidi(page);
-    await page.goto('/play');
+    await page.goto('/play?view=takes');
     await expect(page.getByRole('button', { name: 'Record' })).toBeDisabled();
-    await expect(status(page)).toHaveText('Connect an instrument above to record.');
+    await expect(status(page)).toHaveText('Connect your instrument to record.');
+    await expect(page.getByTestId('midi-status')).toContainText('Not connected');
   });
 
   test('records a bar, shows it, plays it back and downloads a .mid clip', async ({ page }) => {
     await fakeMidi(page);
-    await page.goto('/play');
+    await page.goto('/play?view=takes');
     await page.getByRole('button', { name: 'Connect instrument' }).click();
     const recorder = page.getByRole('region', { name: 'Record a take' });
-    await recorder.getByRole('button', { name: '1 bar' }).click();
+    const settings = page.getByRole('region', { name: 'Take settings' });
+    await settings.getByRole('radio', { name: '1 bar' }).click();
+    await expect(settings.getByRole('radio', { name: '1 bar' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
     // No count-in, so the take starts at once (a bar at the default 124 BPM is just under 2 s).
-    await recorder.getByRole('button', { name: 'Count-in' }).click();
-    await expect(recorder.getByRole('button', { name: 'Count-in' })).toHaveAttribute(
+    await settings.getByRole('button', { name: 'Count-in' }).click();
+    await expect(settings.getByRole('button', { name: 'Count-in' })).toHaveAttribute(
       'aria-pressed',
       'false',
     );
@@ -318,7 +332,7 @@ test.describe('Recording a take', () => {
 
   test('Stop during the count-in keeps nothing', async ({ page }) => {
     await fakeMidi(page);
-    await page.goto('/play');
+    await page.goto('/play?view=takes');
     await page.getByRole('button', { name: 'Connect instrument' }).click();
     const recorder = page.getByRole('region', { name: 'Record a take' });
     await recorder.getByRole('button', { name: 'Record' }).click();
@@ -332,9 +346,11 @@ test.describe('Recording a take', () => {
 test.describe('MIDI menu on a phone', () => {
   test.use({ viewport: { width: 375, height: 740 } });
 
-  test('sits next to Menu and its panel fits the screen', async ({ page }) => {
+  test('stays in the control bar and its panel fits the screen', async ({ page }) => {
     await fakeMidi(page);
     await page.goto('/chords');
+    // Pinned at the right of the bar, so it is in reach without scrolling the bar.
+    await expect(midiButton(page)).toBeInViewport({ ratio: 1 });
     await midiButton(page).click();
     await panel(page).getByRole('button', { name: 'Connect' }).click();
     await expect(panel(page).getByRole('button', { name: 'HiChord' })).toBeVisible();

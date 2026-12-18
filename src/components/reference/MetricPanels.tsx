@@ -1,8 +1,8 @@
 /**
  * @file src/components/reference/MetricPanels.tsx
  * @author Asifur Rahman
- * @description The measurement panels on the Reference page: loudness, tempo and key, one column or
- * block per analysed track. Also exports TrackName and the useLoaded hook that the other result
+ * @description The measurement panels on the Reference page (v3 Panels): loudness, tempo and key,
+ * one column or block per analysed track. Also exports TrackName and the useLoaded hook that the other result
  * panels share.
  */
 'use client';
@@ -18,15 +18,14 @@ import {
 import { keyConfidence, keyName, scaleIndexFor } from '@/lib/analysis/key';
 import { doubleTempo, halveTempo, tempoConfidenceLabel } from '@/lib/analysis/tempo';
 import { clampBpm, useTransport } from '@/store/transport';
-import { OptionButton } from '@/components/ui/OptionButton';
-import { Panel } from '@/components/ui/Panel';
+import { Button, Panel, Readout } from '@/components/v3';
 import { signed } from './format';
 import { useReference, type Slot } from './store';
 
 /** Name of the track with its colour dot, used as a column heading. */
 export function TrackName({ id, short }: { id: SlotId; short?: boolean }) {
   return (
-    <span className="flex items-center gap-2 text-[13px] font-semibold">
+    <span className="flex items-center gap-2 text-[13px] font-semibold whitespace-nowrap text-ink">
       <span
         aria-hidden="true"
         className="h-[3px] w-4 flex-none rounded-full"
@@ -60,7 +59,7 @@ const meterPct = (l: number) =>
   `${(Math.max(0, Math.min(1, (l - METER_MIN) / (METER_MAX - METER_MIN))) * 100).toFixed(1)}%`;
 
 /** Integrated loudness, range and peaks, one column per track. */
-export function LoudnessPanel({ loaded }: { loaded: Loaded[] }) {
+export function LoudnessPanel({ loaded, grow }: { loaded: Loaded[]; grow?: boolean }) {
   const value = (s: Loaded['slot'], row: (typeof LOUDNESS_COPY.rows)[number]['id']) => {
     const l = s.result.loudness;
     if (row === 'integrated' && !Number.isFinite(l.integrated)) return null;
@@ -75,12 +74,7 @@ export function LoudnessPanel({ loaded }: { loaded: Loaded[] }) {
     .join('. ')}.`;
 
   return (
-    <Panel
-      title={LOUDNESS_COPY.title}
-      color="var(--color-green)"
-      meta="BS.1770"
-      bodyClassName="flex flex-col gap-4 p-4 sm:p-5"
-    >
+    <Panel title={LOUDNESS_COPY.title} color="var(--color-green)" meta="BS.1770" grow={grow}>
       <table className="w-full border-collapse text-left">
         <thead>
           <tr>
@@ -88,7 +82,7 @@ export function LoudnessPanel({ loaded }: { loaded: Loaded[] }) {
               Measurement
             </th>
             {loaded.map(({ id }) => (
-              <th key={id} scope="col" className="pb-2 pl-3 text-right font-normal">
+              <th key={id} scope="col" className="pb-1.5 pl-3 text-right font-normal">
                 <span className="inline-flex justify-end">
                   {loaded.length > 1 ? (
                     <TrackName id={id} short />
@@ -103,20 +97,22 @@ export function LoudnessPanel({ loaded }: { loaded: Loaded[] }) {
         <tbody>
           {LOUDNESS_COPY.rows.map((row) => (
             <tr key={row.id} className="border-t border-line">
-              <th scope="row" className="py-2 pr-2 text-left font-normal">
-                <span className="block text-[14px]">{row.label}</span>
-                <span className="block text-[12px] text-dim">{row.hint}</span>
+              <th scope="row" className="py-1.5 pr-2 text-left font-normal">
+                <span className="block text-[13.5px] font-medium text-ink">{row.label}</span>
+                <span className="block text-[12px] text-faint">{row.hint}</span>
               </th>
               {loaded.map(({ id, slot }) => {
                 const v = value(slot, row.id);
                 return (
-                  <td key={id} className="py-2 pl-2 text-right align-top whitespace-nowrap">
-                    <span
-                      className={`font-mono font-bold ${row.id === 'integrated' ? 'text-[22px]' : 'text-[16px]'}`}
-                    >
-                      {v === null ? '—' : signed(v)}
-                    </span>{' '}
-                    <span className="font-mono text-[11px] text-dim">{row.unit}</span>
+                  <td key={id} className="py-1.5 pl-2 text-right align-middle whitespace-nowrap">
+                    <span className="inline-flex items-baseline gap-1 rounded border border-line bg-lcd px-2 py-1 shadow-[inset_0_1px_2px_rgb(0_0_0/0.5)]">
+                      <span
+                        className={`font-mono font-semibold text-ink tabular-nums ${row.id === 'integrated' ? 'text-[18px]' : 'text-[14px]'}`}
+                      >
+                        {v === null ? '—' : signed(v)}
+                      </span>{' '}
+                      <span className="font-mono text-[10.5px] text-faint">{row.unit}</span>
+                    </span>
                   </td>
                 );
               })}
@@ -140,7 +136,7 @@ export function LoudnessPanel({ loaded }: { loaded: Loaded[] }) {
             </div>
           );
         })}
-        <div aria-hidden="true" className="relative h-4 font-mono text-[11px] text-dim">
+        <div aria-hidden="true" className="relative h-4 font-mono text-[11px] text-faint">
           <span className="absolute left-0">−30</span>
           <span
             className="absolute -translate-x-1/2 text-green"
@@ -151,12 +147,28 @@ export function LoudnessPanel({ loaded }: { loaded: Loaded[] }) {
           <span className="absolute right-0">0 LUFS</span>
         </div>
       </div>
-      <p className="text-[13px] text-dim">{LOUDNESS_COPY.note}</p>
+      <p className="text-[13px] text-pretty text-faint">{LOUDNESS_COPY.note}</p>
     </Panel>
   );
 }
 
 // ---------------------------------------------------------------------------
+
+/** "Confidence: High", coloured by how sure the reading is. */
+function Confidence({ label, conf }: { label: string; conf: string }) {
+  return (
+    <span className="font-mono text-[11px] tracking-wide whitespace-nowrap text-faint uppercase">
+      {label}:{' '}
+      <span
+        className={
+          conf === 'High' ? 'text-green' : conf === 'Medium' ? 'text-yellow' : 'text-orange'
+        }
+      >
+        {conf}
+      </span>
+    </span>
+  );
+}
 
 function TempoBlock({ id, slot, showName }: Loaded & { showName: boolean }) {
   const setBpm = useReference((s) => s.setBpm);
@@ -172,68 +184,56 @@ function TempoBlock({ id, slot, showName }: Loaded & { showName: boolean }) {
       </div>
     );
   }
+  const used = siteBpm === clampBpm(bpm);
   return (
-    <div className="flex flex-col gap-2.5">
+    <div className="flex flex-col gap-2">
       {showName ? <TrackName id={id} /> : null}
-      <div className="flex flex-wrap items-baseline gap-x-2">
-        <span className="font-mono text-[34px] font-bold leading-none" aria-live="polite">
-          {bpm.toFixed(1)}
-        </span>
-        <span className="font-mono text-[12px] text-dim">BPM</span>
-        <span className="ml-auto font-mono text-[11px] uppercase tracking-wide text-dim">
-          {TEMPO_COPY.confidence}:{' '}
-          <span
-            className={
-              conf === 'High' ? 'text-green' : conf === 'Medium' ? 'text-yellow' : 'text-orange'
-            }
-          >
-            {conf}
-          </span>
-        </span>
-      </div>
+      <Readout
+        label={TEMPO_COPY.title}
+        value={<span aria-live="polite">{bpm.toFixed(1)}</span>}
+        unit="BPM"
+        note={<Confidence label={TEMPO_COPY.confidence} conf={conf} />}
+      />
       <div className="flex flex-wrap gap-1.5">
-        <button
-          type="button"
-          className="opt opt-key disabled:opacity-40"
+        <Button
+          size="sm"
+          className="font-mono"
           aria-label={`${TEMPO_COPY.halve} of the ${name}`}
           disabled={bpm / 2 < 40}
           onClick={() => setBpm(id, halveTempo(bpm))}
         >
           ÷2
-        </button>
-        <button
-          type="button"
-          className="opt opt-key disabled:opacity-40"
+        </Button>
+        <Button
+          size="sm"
+          className="font-mono"
           aria-label={`${TEMPO_COPY.double} of the ${name}`}
           disabled={bpm * 2 > 300}
           onClick={() => setBpm(id, doubleTempo(bpm))}
         >
           ×2
-        </button>
-        <OptionButton
-          on={siteBpm === clampBpm(bpm)}
+        </Button>
+        <Button
+          size="sm"
+          pressed={used}
           onClick={() => useTransport.getState().setBpm(bpm)}
-          label={`${TEMPO_COPY.use}: ${Math.round(bpm)} BPM`}
+          aria-label={`${TEMPO_COPY.use}: ${Math.round(bpm)} BPM`}
         >
-          {siteBpm === clampBpm(bpm) ? TEMPO_COPY.used : TEMPO_COPY.use}
-        </OptionButton>
+          {used ? TEMPO_COPY.used : TEMPO_COPY.use}
+        </Button>
       </div>
     </div>
   );
 }
 
 /** Detected tempo per track, with ×2 and ÷2 to fix half or double readings. */
-export function TempoPanel({ loaded }: { loaded: Loaded[] }) {
+export function TempoPanel({ loaded, grow }: { loaded: Loaded[]; grow?: boolean }) {
   return (
-    <Panel
-      title={TEMPO_COPY.title}
-      color="var(--color-orange)"
-      bodyClassName="flex flex-col gap-5 p-4 sm:p-5"
-    >
+    <Panel title={TEMPO_COPY.title} color="var(--color-orange)" grow={grow}>
       {loaded.map((l) => (
         <TempoBlock key={l.id} {...l} showName={loaded.length > 1} />
       ))}
-      <p className="text-[13px] text-dim">{TEMPO_COPY.note}</p>
+      <p className="mt-auto text-[13px] text-pretty text-faint">{TEMPO_COPY.note}</p>
     </Panel>
   );
 }
@@ -246,52 +246,43 @@ function KeyBlock({ id, slot, showName }: Loaded & { showName: boolean }) {
   const keys = slot.result.keys.slice(0, 2);
   const conf = keyConfidence(slot.result.keys);
   return (
-    <div className="flex flex-col gap-2.5">
-      <div className="flex items-center gap-2">
+    <div className="flex flex-col gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         {showName ? <TrackName id={id} /> : null}
-        <span className="ml-auto font-mono text-[11px] uppercase tracking-wide text-dim">
-          Confidence:{' '}
-          <span
-            className={
-              conf === 'High' ? 'text-green' : conf === 'Medium' ? 'text-yellow' : 'text-orange'
-            }
-          >
-            {conf}
-          </span>
+        <span className="ml-auto">
+          <Confidence label="Confidence" conf={conf} />
         </span>
       </div>
-      <ol className="flex flex-col gap-2">
+      <ol className="flex flex-col gap-1.5">
         {keys.map((k, i) => {
           const name = keyName(k);
           const on = root === k.root && scaleIndex === scaleIndexFor(k.mode);
           return (
             <li
               key={`${k.root}-${k.mode}`}
-              className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-[4px] border border-line bg-inset px-3 py-2"
+              className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded border border-line bg-lcd px-3 py-2 shadow-[inset_0_1px_2px_rgb(0_0_0/0.5)]"
             >
-              <span className="flex min-w-0 flex-col">
-                <span className="font-mono text-[11px] uppercase tracking-wide text-dim">
-                  {KEY_COPY.guesses[i]}
-                </span>
+              <span className="flex min-w-0 flex-col gap-0.5">
+                <span className="v3-lcd-label">{KEY_COPY.guesses[i]}</span>
                 <span
-                  className={`font-display leading-tight ${i === 0 ? 'text-[26px]' : 'text-[20px] text-dim'}`}
+                  className={`font-mono leading-tight font-semibold whitespace-nowrap ${i === 0 ? 'text-[18px] text-amber-text' : 'text-[15px] text-dim'}`}
                 >
                   {name}
                 </span>
               </span>
-              <span className="ml-auto">
-                <OptionButton
-                  on={on}
-                  onClick={() => {
-                    const t = useTransport.getState();
-                    t.setRoot(k.root);
-                    t.setScale(scaleIndexFor(k.mode));
-                  }}
-                  label={`${KEY_COPY.use}: ${name}`}
-                >
-                  {on ? KEY_COPY.used : KEY_COPY.use}
-                </OptionButton>
-              </span>
+              <Button
+                size="sm"
+                className="ml-auto"
+                pressed={on}
+                onClick={() => {
+                  const t = useTransport.getState();
+                  t.setRoot(k.root);
+                  t.setScale(scaleIndexFor(k.mode));
+                }}
+                aria-label={`${KEY_COPY.use}: ${name}`}
+              >
+                {on ? KEY_COPY.used : KEY_COPY.use}
+              </Button>
             </li>
           );
         })}
@@ -301,17 +292,13 @@ function KeyBlock({ id, slot, showName }: Loaded & { showName: boolean }) {
 }
 
 /** The two most likely keys per track, each with a button to set the site key. */
-export function KeyPanel({ loaded }: { loaded: Loaded[] }) {
+export function KeyPanel({ loaded, grow }: { loaded: Loaded[]; grow?: boolean }) {
   return (
-    <Panel
-      title={KEY_COPY.title}
-      color="var(--color-blue)"
-      bodyClassName="flex flex-col gap-5 p-4 sm:p-5"
-    >
+    <Panel title={KEY_COPY.title} color="var(--color-blue)" grow={grow}>
       {loaded.map((l) => (
         <KeyBlock key={l.id} {...l} showName={loaded.length > 1} />
       ))}
-      <p className="text-[13px] text-dim">{KEY_COPY.note}</p>
+      <p className="mt-auto text-[13px] text-pretty text-faint">{KEY_COPY.note}</p>
     </Panel>
   );
 }

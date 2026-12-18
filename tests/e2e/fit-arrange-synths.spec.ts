@@ -23,6 +23,7 @@ const innerScrollers = (page: Page) =>
       .filter((el) => {
         const s = getComputedStyle(el);
         return (
+          !el.closest('[data-scroll-ok]') &&
           (s.overflowX === 'auto' || s.overflowX === 'scroll') &&
           el.scrollWidth > el.clientWidth + 1
         );
@@ -41,47 +42,63 @@ for (const width of [375, 390]) {
     test('arrange charts and the transitions list fit without sideways scrolling', async ({
       page,
     }) => {
+      // The charts live on different views of the page now; check each where it is shown.
+      const check = async (parts: Locator[]) => {
+        for (const part of parts) {
+          await expect(part).toBeVisible();
+          expect(await fits(part)).toBe(true);
+        }
+        expect(await innerScrollers(page)).toEqual([]);
+        expect(await pageOverflow(page)).toBeLessThanOrEqual(0);
+      };
       await page.goto('/arrange');
-      const parts: Locator[] = [
-        page.getByRole('img', { name: /^Arrangement chart/ }),
-        page.getByRole('region', { name: 'Build and drop' }).getByRole('img').first(),
-        page.getByRole('img', { name: /^4 bars\. Call: bars 1 to 2/ }),
-        page.getByRole('list', { name: 'Transition effects' }),
-      ];
-      for (const part of parts) {
-        await expect(part).toBeVisible();
-        expect(await fits(part)).toBe(true);
-      }
+      await check([page.getByRole('img', { name: /^Arrangement chart/ })]);
+
+      await page.goto('/arrange?view=tension-and-drops');
+      await check([page.getByRole('region', { name: 'Build and drop' }).getByRole('img').first()]);
+      await page.getByRole('radio', { name: 'Transitions' }).click();
+      await check([page.getByRole('list', { name: 'Transition effects' })]);
       // The table is kept for wider screens; phones get the cards.
       await expect(page.getByRole('table', { name: 'Transition effects' })).toBeHidden();
-      expect(await innerScrollers(page)).toEqual([]);
-      expect(await pageOverflow(page)).toBeLessThanOrEqual(0);
+
+      await page.goto('/arrange?view=call-and-response');
+      await check([page.getByRole('img', { name: /^4 bars\. Call: bars 1 to 2/ })]);
     });
 
     test('synth types and the frequency map fit without sideways scrolling', async ({ page }) => {
-      await page.goto('/synths');
-      const parts: Locator[] = [
-        page.getByRole('list', { name: 'Five kinds of synth' }),
-        page.getByRole('list', { name: 'EQ bands in hertz' }),
-        page.getByRole('img', { name: /^Rough frequency ranges/ }),
+      // Each has its own view of the page.
+      const views: [string, Locator[]][] = [
+        ['/synths?view=synthesis', [page.getByRole('list', { name: 'Five kinds of synth' })]],
+        [
+          '/synths?view=frequency-map',
+          [
+            page.getByRole('list', { name: 'EQ bands in hertz' }),
+            page.getByRole('img', { name: /^Rough frequency ranges/ }),
+          ],
+        ],
       ];
-      for (const part of parts) {
-        await expect(part).toBeVisible();
-        expect(await fits(part)).toBe(true);
+      for (const [url, parts] of views) {
+        await page.goto(url);
+        for (const part of parts) {
+          await expect(part).toBeVisible();
+          expect(await fits(part)).toBe(true);
+        }
+        expect(await innerScrollers(page)).toEqual([]);
+        expect(await pageOverflow(page)).toBeLessThanOrEqual(0);
       }
+      await page.goto('/synths?view=synthesis');
       await expect(page.getByRole('table', { name: 'Five kinds of synth' })).toBeHidden();
-      expect(await innerScrollers(page)).toEqual([]);
-      expect(await pageOverflow(page)).toBeLessThanOrEqual(0);
     });
   });
 }
 
 test('the tables come back from 768px', async ({ page }) => {
   await page.setViewportSize({ width: 768, height: 900 });
-  await page.goto('/arrange');
+  await page.goto('/arrange?view=tension-and-drops');
+  await page.getByRole('radio', { name: 'Transitions' }).click();
   await expect(page.getByRole('table', { name: 'Transition effects' })).toBeVisible();
   expect(await innerScrollers(page)).toEqual([]);
-  await page.goto('/synths');
+  await page.goto('/synths?view=synthesis');
   await expect(page.getByRole('table', { name: 'Five kinds of synth' })).toBeVisible();
   expect(await innerScrollers(page)).toEqual([]);
 });

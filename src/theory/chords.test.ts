@@ -302,3 +302,29 @@ describe('the house stack with the new types', () => {
     expect(notes('ninth', true)).toBe('C E G B D');
   });
 });
+
+describe('sevenths on the unusual triads of Bhairav and Hungarian Minor', () => {
+  const scale = (name: string) => SCALES.find((s) => s.name === name)!;
+  const seventh = (name: string, degree: number) =>
+    diatonicChord(0, scale(name), degree, { type: 'seventh' });
+
+  it('names them the way a lead sheet would, with the notes still spelled for the key', () => {
+    expect(seventh('Bhairav', 2).name).toBe('Em6');
+    expect(seventh('Bhairav', 2).tones).toEqual(['E', 'G', 'B', 'D♭']);
+    expect(seventh('Bhairav', 4).name).toBe('G7♭5');
+    // B D♭ F A♭ are the notes of D♭7 (D♭ F A♭ C♭) with its 7th, C♭ = B, in the bass.
+    expect(seventh('Bhairav', 6).name).toBe('D♭7/B');
+    expect(seventh('Bhairav', 6).tones).toEqual(['B', 'D♭', 'F', 'A♭']);
+    expect(seventh('Hungarian Minor', 1).name).toBe('D7♭5');
+    expect(seventh('Hungarian Minor', 3).name).toBe('A♭7/F♯');
+    expect(seventh('Hungarian Minor', 6).name).toBe('Bm6');
+  });
+
+  it('never falls back to a made-up "+" name for any seventh in any seven-note scale', () => {
+    for (const s of SCALES.filter((x) => x.intervals.length === 7)) {
+      for (let d = 0; d < 7; d++) {
+        expect(seventh(s.name, d).name, `${s.name} degree ${d + 1}`).not.toMatch(/ \+/);
+      }
+    }
+  });
+});

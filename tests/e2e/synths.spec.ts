@@ -1,8 +1,9 @@
 /**
  * @file tests/e2e/synths.spec.ts
  * @author Asifur Rahman
- * @description End-to-end tests for the Synths page: wave, filter and LFO controls, presets, the
- * playable loop and editable piano roll (in the transport's key), play-along drums and bass, and
+ * @description End-to-end tests for the Synths page and its views: wave, filter and LFO controls,
+ * presets, the playable loop and editable piano roll (in the transport's key), play-along drums and
+ * bass, the four device panels at one size, the roles, Live's instruments, the synth types, and
  * fitting a phone.
  */
 
@@ -10,48 +11,51 @@ import { expect, test, type Page } from '@playwright/test';
 
 /**
  * Open the Synths page in C minor, so the keys are C2 to C3 as these tests expect. The keys
- * follow the transport, which starts in A minor. On phones the key menu sits under More.
+ * follow the transport, which starts in A minor. The key menu is in the control bar at every
+ * width (on phones the bar scrolls sideways).
  */
 async function openSynths(page: Page) {
   await page.goto('/synths');
+  await hydrated(page);
+}
+
+/** Choosing a key does nothing until the page is hydrated: retry until the keys follow. */
+async function hydrated(page: Page) {
   const key = page.getByRole('combobox', { name: 'Key' });
-  if (!(await key.isVisible())) {
-    await page.getByRole('button', { name: 'More transport controls' }).click();
-  }
-  // Retry until the page is hydrated: before that, choosing a key does nothing.
   await expect(async () => {
     await key.selectOption({ label: 'C' }, { timeout: 1000 });
     await expect(page.getByRole('button', { name: 'Play C2' })).toBeVisible({ timeout: 1000 });
   }).toPass();
 }
 
+/** Open a view of the page by its tab, as a reader would (the stores keep their state). */
+const toView = (page: Page, label: string) =>
+  page.getByRole('navigation', { name: 'Synths views' }).getByRole('link', { name: label }).click();
+
+/** The oscillator, filter and LFO choices are radio groups, like Live's chooser buttons. */
+const radio = (page: Page, name: string) => page.getByRole('radio', { name, exact: true });
+
 test.describe('Synths page', () => {
   test('wave, filter and LFO choices toggle', async ({ page }) => {
     await openSynths(page);
-    const square = page.getByRole('button', { name: 'Square', exact: true });
-    await expect(square).toHaveAttribute('aria-pressed', 'false');
+    const square = radio(page, 'Square');
+    await expect(square).toHaveAttribute('aria-checked', 'false');
     await square.click();
-    await expect(square).toHaveAttribute('aria-pressed', 'true');
+    await expect(square).toHaveAttribute('aria-checked', 'true');
     await expect(page.getByRole('img', { name: /^Square waveform/ })).toBeVisible();
 
-    await page.getByRole('button', { name: 'High-pass' }).click();
+    await radio(page, 'High-pass').click();
     await expect(page.getByRole('img', { name: /^High-pass filter response/ })).toBeVisible();
 
-    await page.getByRole('button', { name: 'Pitch', exact: true }).click();
+    await radio(page, 'Pitch').click();
     await expect(page.getByText('LFO to pitch is vibrato.')).toBeVisible();
   });
 
   test('a preset sets the controls', async ({ page }) => {
     await openSynths(page);
     await page.getByRole('button', { name: 'Wobble bass' }).click();
-    await expect(page.getByRole('button', { name: 'Octave down' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
-    await expect(page.getByRole('button', { name: 'Filter', exact: true })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+    await expect(radio(page, 'Octave down')).toHaveAttribute('aria-checked', 'true');
+    await expect(radio(page, 'Filter')).toHaveAttribute('aria-checked', 'true');
   });
 
   test('the loop plays the synth, lights its keys and stops', async ({ page }) => {
@@ -85,7 +89,7 @@ test.describe('Synths page', () => {
     await expect(page.getByRole('button', { name: 'Play C2' })).toHaveAttribute('data-loop', '');
 
     // The octave switch moves the loop too.
-    await page.getByRole('button', { name: 'Octave up' }).click();
+    await radio(page, 'Octave up').click();
     await expect(page.getByRole('group', { name: /^Long note loop/ })).toHaveAccessibleName(
       /C3 at 1\.1\.1/,
     );
@@ -136,15 +140,15 @@ test.describe('Synths page', () => {
     const roll = page.getByRole('group', { name: /^Arp loop/ });
     await expect(roll.locator('[aria-pressed="true"]')).toHaveCount(16);
     await page
-      .getByRole('group', { name: 'Note length' })
-      .getByRole('button', { name: '1/8' })
+      .getByRole('radiogroup', { name: 'Note length' })
+      .getByRole('radio', { name: '1/8' })
       .click();
     // Every sixteenth becomes an eighth, except the last, which stops at the end of the bar.
     const custom = page.getByRole('group', { name: /^Custom loop/ });
     await expect(custom.locator('[aria-pressed="true"]')).toHaveCount(31);
     await page
-      .getByRole('group', { name: 'Note length' })
-      .getByRole('button', { name: '1/16' })
+      .getByRole('radiogroup', { name: 'Note length' })
+      .getByRole('radio', { name: '1/16' })
       .click();
     await expect(custom.locator('[aria-pressed="true"]')).toHaveCount(16);
   });
@@ -153,9 +157,9 @@ test.describe('Synths page', () => {
     page,
   }) => {
     await openSynths(page);
-    const lengths = page.getByRole('group', { name: 'Note length' });
-    await expect(lengths.getByRole('button', { name: '1/16' })).toHaveAttribute(
-      'aria-pressed',
+    const lengths = page.getByRole('radiogroup', { name: 'Note length' });
+    await expect(lengths.getByRole('radio', { name: '1/16' })).toHaveAttribute(
+      'aria-checked',
       'true',
     );
     await page.getByRole('button', { name: 'Clear', exact: true }).click();
@@ -163,9 +167,9 @@ test.describe('Synths page', () => {
     await expect(roll).toHaveAccessibleName(/no notes yet/);
     await expect(roll.locator('[aria-pressed="true"]')).toHaveCount(0);
 
-    await lengths.getByRole('button', { name: '1/4' }).click();
-    await expect(lengths.getByRole('button', { name: '1/4' })).toHaveAttribute(
-      'aria-pressed',
+    await lengths.getByRole('radio', { name: '1/4' }).click();
+    await expect(lengths.getByRole('radio', { name: '1/4' })).toHaveAttribute(
+      'aria-checked',
       'true',
     );
     // A quarter note covers four cells.
@@ -207,8 +211,8 @@ test.describe('Synths page', () => {
     const key = page.getByRole('button', { name: 'Play G2' });
     // Fill the G row with quarter notes: the G key is then held all bar.
     await page
-      .getByRole('group', { name: 'Note length' })
-      .getByRole('button', { name: '1/4' })
+      .getByRole('radiogroup', { name: 'Note length' })
+      .getByRole('radio', { name: '1/4' })
       .click();
     for (const at of ['1.1.1', '1.2.1', '1.3.1', '1.4.1'])
       await roll.getByRole('button', { name: `G2 at ${at}`, exact: true }).click();
@@ -294,15 +298,15 @@ test.describe('Synths page', () => {
   test('the LFO shape buttons toggle and the graph draws the shape', async ({ page }) => {
     await openSynths(page);
     // The graph is flat until the LFO has a target.
-    await page.getByRole('button', { name: 'Filter', exact: true }).click();
+    await radio(page, 'Filter').click();
     await expect(page.getByRole('img', { name: /^Sine LFO wave over two seconds/ })).toBeVisible();
 
-    const shapes = page.getByRole('group', { name: 'LFO shape' });
-    await expect(shapes.getByRole('button')).toHaveCount(4);
-    const sine = shapes.getByRole('button', { name: 'Sine LFO' });
-    const square = shapes.getByRole('button', { name: 'Square LFO' });
-    await expect(sine).toHaveAttribute('aria-pressed', 'true');
-    await expect(square).toHaveAttribute('aria-pressed', 'false');
+    const shapes = page.getByRole('radiogroup', { name: 'LFO shape' });
+    await expect(shapes.getByRole('radio')).toHaveCount(4);
+    const sine = shapes.getByRole('radio', { name: 'Sine LFO' });
+    const square = shapes.getByRole('radio', { name: 'Square LFO' });
+    await expect(sine).toHaveAttribute('aria-checked', 'true');
+    await expect(square).toHaveAttribute('aria-checked', 'false');
     const before = await page
       .getByRole('img', { name: /LFO wave over two seconds/ })
       .locator('path')
@@ -310,32 +314,29 @@ test.describe('Synths page', () => {
       .getAttribute('d');
 
     await square.click();
-    await expect(square).toHaveAttribute('aria-pressed', 'true');
-    await expect(sine).toHaveAttribute('aria-pressed', 'false');
+    await expect(square).toHaveAttribute('aria-checked', 'true');
+    await expect(sine).toHaveAttribute('aria-checked', 'false');
     const graph = page.getByRole('img', { name: /^Square LFO wave over two seconds/ });
     await expect(graph).toBeVisible();
     expect(await graph.locator('path').last().getAttribute('d')).not.toBe(before);
-    // The oscillator's own Square button is a different control, and still off.
-    await expect(page.getByRole('button', { name: 'Square', exact: true })).toHaveAttribute(
-      'aria-pressed',
-      'false',
-    );
+    // The oscillator's own Square choice is a different control, and still off.
+    await expect(radio(page, 'Square')).toHaveAttribute('aria-checked', 'false');
   });
 
   test('Sync swaps the LFO rate from hertz to a note value', async ({ page }) => {
     await openSynths(page);
-    await page.getByRole('button', { name: 'Filter', exact: true }).click();
-    const mode = page.getByRole('group', { name: 'LFO rate' });
-    const free = mode.getByRole('button', { name: 'Free rate, in hertz' });
-    const sync = mode.getByRole('button', { name: 'Sync rate to the tempo' });
+    await radio(page, 'Filter').click();
+    const mode = page.getByRole('radiogroup', { name: 'LFO rate' });
+    const free = mode.getByRole('radio', { name: 'Free rate, in hertz' });
+    const sync = mode.getByRole('radio', { name: 'Sync rate to the tempo' });
     const rate = page.getByRole('slider', { name: /^RATE/ });
-    await expect(free).toHaveAttribute('aria-pressed', 'true');
-    await expect(sync).toHaveAttribute('aria-pressed', 'false');
+    await expect(free).toHaveAttribute('aria-checked', 'true');
+    await expect(sync).toHaveAttribute('aria-checked', 'false');
     await expect(rate).toHaveAttribute('aria-valuetext', /Hz$/);
 
     await sync.click();
-    await expect(sync).toHaveAttribute('aria-pressed', 'true');
-    await expect(free).toHaveAttribute('aria-pressed', 'false');
+    await expect(sync).toHaveAttribute('aria-checked', 'true');
+    await expect(free).toHaveAttribute('aria-checked', 'false');
     await expect(rate).toHaveAttribute('aria-valuetext', '1/8');
     await expect(rate).toHaveAttribute('max', '5');
     await expect(
@@ -362,17 +363,11 @@ test.describe('Synths page', () => {
     await openSynths(page);
     await page.getByRole('button', { name: 'Pad', exact: true }).click();
     await expect(page.getByRole('slider', { name: /^DETUNE/ })).not.toHaveValue('0');
-    await expect(page.getByRole('button', { name: 'Triangle LFO' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+    await expect(radio(page, 'Triangle LFO')).toHaveAttribute('aria-checked', 'true');
     await page.getByRole('button', { name: 'Wobble bass' }).click();
     await expect(page.getByRole('slider', { name: /^DETUNE/ })).toHaveValue('0');
     await expect(page.getByRole('slider', { name: /^SUB/ })).not.toHaveValue('0');
-    await expect(page.getByRole('button', { name: 'Sync rate to the tempo' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+    await expect(radio(page, 'Sync rate to the tempo')).toHaveAttribute('aria-checked', 'true');
   });
 
   test('the synth panels fit a phone without sideways scrolling', async ({ page }) => {
@@ -409,13 +404,13 @@ test.describe('Synths page', () => {
     await openSynths(page);
     await expect(page.getByRole('button', { name: 'Play C2' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Play C3' })).toBeVisible();
-    await page.getByRole('button', { name: 'Octave up' }).click();
+    await radio(page, 'Octave up').click();
     await expect(page.getByRole('button', { name: 'Play C4' })).toBeVisible();
   });
 
   test('the synth types table becomes cards on a phone', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 900 });
-    await openSynths(page);
+    await page.goto('/synths?view=synthesis');
     await expect(page.getByRole('list', { name: 'Five kinds of synth' })).toBeVisible();
     await expect(page.getByRole('table', { name: 'Five kinds of synth' })).toBeHidden();
     const overflow = await page.evaluate(
@@ -427,7 +422,7 @@ test.describe('Synths page', () => {
   test('the eight synth roles are in order, each with what it does and how to make it', async ({
     page,
   }) => {
-    await openSynths(page);
+    await page.goto('/synths?view=roles');
     const roles = page.getByRole('list', { name: 'Eight ways to use a synth' });
     const cards = roles.getByRole('listitem');
     await expect(cards).toHaveCount(8);
@@ -455,33 +450,32 @@ test.describe('Synths page', () => {
     // Suite instruments are tagged inside the cards.
     await expect(cards.nth(2)).toContainText('SUITE');
 
-    // The two that are not synth roles sit under their own heading, one level down.
+    // The two that are not synth roles sit in their own panel beside the eight.
     const more = page.getByRole('list', { name: 'Keys and vocal chops' });
-    await expect(more.getByRole('heading', { level: 4 })).toHaveText(['Keys', 'Vocal chop']);
+    await expect(more.getByRole('heading', { level: 3 })).toHaveText(['Keys', 'Vocal chop']);
     await expect(more.getByRole('button')).toHaveCount(1);
     await expect(page.getByRole('heading', { level: 3, name: 'Sub bass' })).toHaveCount(0);
   });
 
   test('"Hear the idea" sets the synth for the role', async ({ page }) => {
     await openSynths(page);
-    // Bass has two layers, so two buttons.
+    await toView(page, 'Roles');
+    // Bass has two layers, so two buttons. The Playground shows what each one set.
     await page.getByRole('button', { name: 'Hear the idea: Bass, sub bass' }).click();
-    await expect(page.getByRole('button', { name: 'Sine', exact: true })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
-    await expect(page.getByRole('button', { name: 'Octave down' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+    await toView(page, 'Playground');
+    await expect(radio(page, 'Sine')).toHaveAttribute('aria-checked', 'true');
+    await expect(radio(page, 'Octave down')).toHaveAttribute('aria-checked', 'true');
+
+    await toView(page, 'Roles');
     await page.getByRole('button', { name: 'Hear the idea: Chords and stabs' }).click();
-    await expect(page.getByRole('button', { name: 'Saw', exact: true })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+    await toView(page, 'Playground');
+    await expect(radio(page, 'Saw')).toHaveAttribute('aria-checked', 'true');
     await expect(page.getByRole('slider', { name: /^SUSTAIN/ })).toHaveValue('0');
     await expect(page.getByRole('slider', { name: /^ENV AMOUNT/ })).not.toHaveValue('0');
+
+    await toView(page, 'Roles');
     await page.getByRole('button', { name: 'Hear the idea: FX and risers' }).click();
+    await toView(page, 'Playground');
     await expect(page.getByRole('slider', { name: /^ATTACK/ })).toHaveValue('100');
     await expect(page.getByRole('slider', { name: /^ENV AMOUNT/ })).toHaveValue('100');
   });
@@ -489,23 +483,26 @@ test.describe('Synths page', () => {
   test('the Arpeggio card starts and stops the Arp loop', async ({ page }) => {
     await openSynths(page);
     // Start from another pattern: the card brings the Arp back.
-    const patterns = page.getByRole('group', { name: 'Loop pattern' });
-    await patterns.getByRole('button', { name: 'Long note' }).click();
+    await page
+      .getByRole('group', { name: 'Loop pattern' })
+      .getByRole('button', { name: 'Long note' })
+      .click();
+    await toView(page, 'Roles');
     const arp = page.getByRole('button', { name: 'Hear the idea: Arpeggio' });
     await expect(arp).toHaveAttribute('aria-pressed', 'false');
     await arp.click();
     await expect(arp).toHaveAttribute('aria-pressed', 'true');
     await expect(arp).toHaveText('Stop the loop');
+    await arp.click();
+    await expect(arp).toHaveAttribute('aria-pressed', 'false');
+
+    // It is the Playground's own loop, now on the Arp pattern and stopped.
+    await toView(page, 'Playground');
+    const patterns = page.getByRole('group', { name: 'Loop pattern' });
     await expect(patterns.getByRole('button', { name: 'Arp', exact: true })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
-    await expect(page.getByRole('button', { name: 'Stop', exact: true })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
-    await arp.click();
-    await expect(arp).toHaveAttribute('aria-pressed', 'false');
     await expect(page.getByRole('button', { name: 'Play loop' })).toHaveAttribute(
       'aria-pressed',
       'false',
@@ -523,9 +520,9 @@ test.describe('Synths page', () => {
   });
 
   test('which synths to learn first: five in order, Suite ones tagged', async ({ page }) => {
-    await openSynths(page);
+    await page.goto('/synths?view=live-instruments');
     await expect(
-      page.getByRole('heading', { level: 3, name: 'Which synths to learn first' }),
+      page.getByRole('heading', { level: 2, name: 'Which synths to learn first' }),
     ).toBeVisible();
     const list = page.getByRole('list', { name: 'Five synths, in the order to learn them' });
     const rows = list.getByRole('listitem');
@@ -545,7 +542,7 @@ test.describe('Synths page', () => {
       );
     }
     await expect(rows.nth(2)).toContainText('Basslines, plucks, bells, percussion.');
-    // Each name goes to its card further down.
+    // Each name goes to its card in the instruments panel beside the list.
     await list.getByRole('link', { name: 'Operator' }).click();
     await expect(page).toHaveURL(/#instrument-operator$/);
     await expect(page.locator('#instrument-operator')).toBeInViewport();
@@ -556,35 +553,38 @@ test.describe('Synths page', () => {
   }) => {
     for (const width of [375, 390]) {
       await page.setViewportSize({ width, height: 900 });
-      await openSynths(page);
-      const list = page.getByRole('list', { name: 'Five synths, in the order to learn them' });
-      await list.scrollIntoViewIfNeeded();
-      await expect(list.getByRole('listitem')).toHaveCount(5);
-      const overflow = await page.evaluate(
-        () => document.documentElement.scrollWidth - window.innerWidth,
-      );
-      expect(overflow).toBeLessThanOrEqual(0);
-      for (const el of [
-        list,
-        page.getByRole('list', { name: 'Eight ways to use a synth' }),
-        page.getByRole('button', { name: 'Zap', exact: true }),
-      ]) {
-        const box = await el.boundingBox();
+      const parts = [
+        ['/synths?view=live-instruments', 'Five synths, in the order to learn them'],
+        ['/synths?view=roles', 'Eight ways to use a synth'],
+      ] as const;
+      for (const [url, name] of parts) {
+        await page.goto(url);
+        const list = page.getByRole('list', { name });
+        await list.scrollIntoViewIfNeeded();
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - window.innerWidth,
+        );
+        expect(overflow).toBeLessThanOrEqual(0);
+        const box = await list.boundingBox();
         expect(box!.x).toBeGreaterThanOrEqual(0);
         expect(box!.x + box!.width).toBeLessThanOrEqual(width);
       }
+      await openSynths(page);
+      const zap = await page.getByRole('button', { name: 'Zap', exact: true }).boundingBox();
+      expect(zap!.x).toBeGreaterThanOrEqual(0);
+      expect(zap!.x + zap!.width).toBeLessThanOrEqual(width);
     }
   });
 
   test("Live's instruments are grouped, with the Drum Synths as a compact list", async ({
     page,
   }) => {
-    await openSynths(page);
+    await page.goto('/synths?view=live-instruments');
     for (const name of ['Synths', 'Sampling', 'Drums and percussion', 'Containers and hardware']) {
-      await expect(page.getByRole('heading', { level: 4, name, exact: true })).toBeAttached();
+      await expect(page.getByRole('heading', { level: 3, name, exact: true })).toBeAttached();
     }
     for (const name of ['Collision', 'Impulse', 'Drum Sampler', 'Instrument Rack']) {
-      await expect(page.getByRole('heading', { level: 5, name, exact: true })).toBeVisible();
+      await expect(page.getByRole('heading', { level: 4, name, exact: true })).toBeAttached();
     }
     const ds = page.getByRole('list', { name: 'Drum Synths in Live 12' });
     await expect(ds.getByRole('listitem')).toHaveCount(8);
@@ -593,15 +593,61 @@ test.describe('Synths page', () => {
     }
     // Suite instruments keep their tag; the owner's descriptions are marked.
     const operator = page.getByRole('article').filter({
-      has: page.getByRole('heading', { level: 5, name: 'Operator', exact: true }),
+      has: page.getByRole('heading', { level: 4, name: 'Operator', exact: true }),
     });
     await expect(operator).toContainText('Suite only');
     await expect(operator).toContainText('In Live Standard:');
     const collision = page.getByRole('article').filter({
-      has: page.getByRole('heading', { level: 5, name: 'Collision', exact: true }),
+      has: page.getByRole('heading', { level: 4, name: 'Collision', exact: true }),
     });
-    await expect(collision).toContainText('My notes');
+    await expect(collision.getByText('Notes', { exact: true })).toBeVisible();
     await expect(collision).toContainText('Models vibrating and resonating objects.');
+  });
+});
+
+test.describe('Synths page: the four device panels are the same size', () => {
+  for (const width of [1440, 1024]) {
+    test(`at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/synths');
+      const heights = await Promise.all(
+        ['Oscillator', 'Filter', 'Envelope', 'LFO'].map(async (name) =>
+          Math.round((await page.getByRole('region', { name, exact: true }).boundingBox())!.height),
+        ),
+      );
+      expect(new Set(heights).size, heights.join(', ')).toBe(1);
+    });
+  }
+
+  test('at 1440px the playground fits the screen without scrolling the page', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/synths');
+    await expect(page.getByRole('button', { name: 'Play loop' })).toBeInViewport();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight),
+    ).toBeLessThanOrEqual(0);
+  });
+});
+
+test.describe('Synths views', () => {
+  test('Waveforms: four waves, each with a drawing and a button that sets the synth', async ({
+    page,
+  }) => {
+    await openSynths(page);
+    await toView(page, 'Waveforms');
+    for (const name of ['Sine', 'Triangle', 'Square', 'Sawtooth']) {
+      await expect(page.getByRole('img', { name: `${name} wave, two cycles` })).toBeVisible();
+    }
+    await page.getByRole('button', { name: 'Hear it: Square' }).click();
+    await toView(page, 'Playground');
+    await expect(radio(page, 'Square')).toHaveAttribute('aria-checked', 'true');
+  });
+
+  test('Frequency map: bands, lanes and the tips', async ({ page }) => {
+    await page.goto('/synths?view=frequency-map');
+    await expect(page.getByRole('list', { name: 'EQ bands in hertz' })).toBeVisible();
+    await expect(page.getByRole('img', { name: /^Rough frequency ranges/ })).toBeVisible();
+    await expect(page.getByText('Hear only the low end')).toBeVisible();
   });
 });
 
@@ -610,7 +656,7 @@ test.describe('Five kinds of synth: a drawing for each', () => {
 
   test('the table shows one drawing in each row', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await openSynths(page);
+    await page.goto('/synths?view=synthesis');
     const table = page.getByRole('table', { name: 'Five kinds of synth' });
     for (const type of TYPES) {
       const art = table.locator(`svg[data-synth-art="${type}"]`);
@@ -626,7 +672,7 @@ test.describe('Five kinds of synth: a drawing for each', () => {
 
   test('the phone cards show them too, without sideways scrolling', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 800 });
-    await openSynths(page);
+    await page.goto('/synths?view=synthesis');
     const list = page.getByRole('list', { name: 'Five kinds of synth' });
     for (const type of TYPES)
       await expect(list.locator(`svg[data-synth-art="${type}"]`)).toBeVisible();

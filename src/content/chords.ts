@@ -80,7 +80,7 @@ export const MELODY_TIPS: readonly Tip[] = [
   {
     source: 'added',
     title: 'Use fewer notes',
-    body: 'Three to five notes is plenty. Try the minor pentatonic from the scale chart below.',
+    body: 'Three to five notes is plenty. Try the minor pentatonic from the Scales view.',
   },
   {
     source: 'added',
@@ -122,7 +122,7 @@ export interface Principle {
 
 /** The owner's "Remember these 3 principles", with the key and progression filled in. */
 export const MELODY_PRINCIPLES = {
-  kicker: 'My notes',
+  kicker: 'Notes',
   title: 'Remember these 3 principles',
   /** Shown when the scale has no seven-note chords, so there is no progression. */
   noProgression: 'the chords of your loop (pick a seven-note scale to see them)',
@@ -150,7 +150,7 @@ export interface LayerRow {
 
 /** The owner's "notes vs sounds" layering table. */
 export const LAYERING = {
-  kicker: 'My notes',
+  kicker: 'Notes',
   title: 'Notes vs sounds',
   intro:
     "The key is to distinguish between the notes you're playing and the sounds playing those notes. Example: our melodic house track.",
@@ -262,8 +262,8 @@ export const MELODY_TO_TRACK = {
   placeBody:
     'Busy hooks go in the drop. Arps and long lines suit the intro and the breakdown. A counter-melody answers the lead in the second half of a section.',
   placeLinks: [
-    { href: '/arrange#sections', label: 'Breakdown, build-up and drop' },
-    { href: '/arrange#callresponse', label: 'Call and response' },
+    { href: '/arrange?view=tension-and-drops', label: 'Breakdown, build-up and drop' },
+    { href: '/arrange?view=call-and-response', label: 'Call and response' },
   ],
   variationTitle: 'Make bars 5 to 8',
   variationBody:
@@ -281,10 +281,10 @@ export const SCALE_VS_CHORD = {
   chordBody: 'Start on any note of the scale and take every other one.',
   example: (start: string, notes: string, chord: string) =>
     `Start on ${start}: ${notes}. That is ${chord}.`,
-  /** add9: the triad, then the extra note. Added, not from my notes. */
+  /** add9: the triad, then the extra note. Added, not from my notebooks. */
   exampleAdd: (start: string, notes: string, extra: string, chord: string) =>
     `Start on ${start}: ${notes}, plus ${extra}. That is ${chord}.`,
-  /** sus2 and sus4: the triad, then the swap. Added, not from my notes. */
+  /** sus2 and sus4: the triad, then the swap. Added, not from my notebooks. */
   exampleSus: (
     start: string,
     notes: string,
@@ -294,14 +294,16 @@ export const SCALE_VS_CHORD = {
     chord: string,
   ) => `Start on ${start}: ${notes}. Swap ${out} for ${into}: ${sus}. That is ${chord}.`,
   seven:
-    'One scale gives you seven chords, one starting on each note. Pick one in the grid below and the stacked notes light up here.',
+    'One scale gives you seven chords, one starting on each note. Pick one of the chord cards and the stacked notes light up here.',
   noChords:
     'This scale does not have seven notes, so stacking every other note does not give the usual chords. Use it for melodies.',
+  bassNote: 'For a bass note, try the bottom note of the chord.',
+  liveLabel: 'In Live',
   liveLead: 'In Live 12,',
   live: 'setting a clip to this scale highlights these notes in the piano roll, and devices with a scale switch follow it. It does not change notes you have already drawn.',
 } as const;
 
-/** What each chord type adds, for the line under the picker. Added, not from my notes. */
+/** What each chord type adds, for the line under the picker. Added, not from my notebooks. */
 const CHORD_TYPES_COPY = {
   triad: {
     label: 'Triad',
@@ -331,14 +333,15 @@ const CHORD_TYPES_COPY = {
 
 /**
  * The chord type picker above the chord grid. Added while building the site, not from my
- * notes (the House stack switch beside it is from my notes).
+ * notebooks (the House stack switch beside it is from my notebooks).
  */
 export const CHORD_TYPE_COPY = {
   label: 'Chord type',
   source: 'Added',
   houseStack: 'House stack: octave on top',
   types: CHORD_TYPES_COPY,
-  fallbackNote: 'Where it would clash, a chord keeps its plain version and its card says why.',
+  fallbackNote:
+    'Where it would clash, a chord keeps its plain version and the line under the cards says why.',
   /** The small line on a card whose chord fell back, e.g. "No add9: F is a half step above E, too harsh." */
   why: (type: ChordType, root: string, w: Unavailable): string => {
     const label = CHORD_TYPES_COPY[type].label;
@@ -367,21 +370,17 @@ export const CHORD_TYPE_COPY = {
 
 export const RHYTHM_COPY = {
   loadHint:
-    'Press the play button on any starting loop above to load it here. The lit chord is the one sounding.',
+    'Pick a starting loop in the Loops view to load it here. The lit chord is the one playing.',
   gridLink: 'New to the grid? Read Rhythm basics on the Drums page.',
-  gridHref: '/drums#gridbasics',
+  gridHref: '/drums?view=grid-basics',
   chordsLabel: '1 · Chords: what the loop plays',
   rhythmLabel: '2 · Rhythm: when the chord hits inside each bar',
-  stripNote: 'This strip is one bar: 16 steps, four per beat. It repeats every bar.',
+  stripNote:
+    'One bar of the clip, as Live’s note editor shows it: 16 steps, four per beat. Each chord is three stacked notes, as long as it rings.',
   changeLabel: '3 · Length: how many bars each chord lasts',
   exportLabel: '4 · Take it to Live',
-  barMapNote: 'The row above shows the next eight bars and which chord is in each.',
-  legend: {
-    hit: 'Chord is struck',
-    held: 'Still ringing',
-    rest: 'Silence',
-    playhead: 'Playhead',
-  },
+  barMapNote:
+    'The next eight bars as Live’s Arrangement View shows them: one clip per chord, as long as the chord lasts.',
 } as const;
 
 export interface MidiEffect {
@@ -413,7 +412,7 @@ export const MIDI_EFFECTS: readonly MidiEffect[] = [
     name: 'Arpeggiator',
     color: 'var(--color-blue)',
     what: 'Takes the notes of a held chord and plays them one after another as a rhythmic pattern.',
-    use: 'Hold a chord from the finder above and try the Up, Down and Random styles. Rate sets the note speed.',
+    use: 'Hold a chord from the Finder view and try the Up, Down and Random styles. Rate sets the note speed.',
   },
   {
     name: 'Note Length',
@@ -457,6 +456,8 @@ export const MIDI_FX_COPY = {
     `For this page: set Scale to ${keyTitle}. In Live 12 you can also switch on the device’s scale button so it follows the clip’s scale.`,
   chainLabel: 'A chain to try',
   chainNote: 'MIDI effects go before the instrument. They change the notes, not the sound.',
+  /** Title of the two comparisons when they get their own panel under the chain. */
+  comparedTitle: 'Two comparisons',
 } as const;
 
 /** One of Live's other MIDI effects, as a single plain-English line. */
@@ -603,19 +604,66 @@ export const CHORDS_HERO = {
     'Every chord below already belongs to the key you choose, so anything you try will fit. Click a chord to hear it and see which notes to draw in the piano roll.',
 } as const;
 
+/** Panel titles and tab labels of the v3 views (?view=) that are not section headings. */
+export const CHORDS_GUIDE = {
+  key: 'Key',
+  root: 'Root',
+  mode: 'Mode',
+  notes: 'Notes',
+  /** The last cell of the mode row: opens the Scales view. */
+  allScales: 'All scales',
+  keyboard: 'Keyboard',
+  fallbacks: 'Kept plain',
+  builder: 'Rhythm guide',
+  rhythmsTab: 'Four rhythms',
+  lengthTab: 'Chord length',
+  melody: 'Melody guide',
+  notesTab: 'Notes',
+  tipsTab: 'Tips',
+  /** The melody tips as their own panel under the sketch, where "Writing one" would be unclear. */
+  melodyTipsPanel: 'Writing a melody',
+  testsTab: 'Tests',
+  liveTab: 'In Live',
+  midiFx: 'More MIDI effects',
+  restTab: 'The rest',
+  compareTab: 'Compared',
+  loopNow: 'In the loop',
+  loopNowNone: 'Your own loop',
+  loopNowEdited:
+    'You have edited this loop in the builder, so it matches no starting loop. Pick a row to load one.',
+  openBuilder: 'Edit it in the builder',
+  loopTips: 'Tips',
+  startFrom: 'Start from',
+  scalesInUse: 'In use',
+} as const;
+
+/**
+ * The old one-page anchors (/chords#melody) and the view that now holds each section, so old
+ * links and bookmarks still land in the right place.
+ */
+export const CHORDS_OLD_ANCHORS: Readonly<Record<string, string>> = {
+  finder: 'finder',
+  loops: 'loops',
+  rhythm: 'builder',
+  chordgrid: 'builder',
+  circle: 'circle',
+  melody: 'melody',
+  midifx: 'midi-effects',
+  scales: 'scales',
+};
+
 /** Section headings and intros, in page order. Titles ending in "in"/"from" take the key or root. */
 export const CHORDS_SECTIONS = {
   loops: {
     tag: 'Progressions',
     title: 'Starting loops in',
-    intro:
-      'Each row is a pattern of scale steps, spelled out in your key. Change the key above and they all follow.',
+    intro: 'Select a row to hear it and load it into the loop builder. The chords follow your key.',
   },
   rhythm: {
     tag: 'Rhythm',
     title: 'Give the chords a rhythm',
     intro:
-      'Rhythm is two choices: when the chord hits inside a bar, and how many bars it lasts before the next chord. Hear four rhythms first, then build your loop in the panel under them.',
+      'Choose when each chord hits and how long it lasts. Try the four rhythm examples below the builder.',
     tipsTitle: 'How long should a chord last?',
   },
   melody: {
@@ -654,10 +702,10 @@ export interface ChordRhythmRow {
 export const CHORDS_ON_GRID = {
   title: 'Hear it first: one chord, four rhythms',
   meta: 'Each strip is one bar',
-  body: 'Each strip is one bar, cut into 16 steps. The numbers on top are the four beats, and the white dots mark where the kick lands. The same chord plays in all four strips.',
+  body: 'Each strip is one bar of a MIDI clip, as Live’s note editor shows it: 16 steps, four per beat, with the beat numbers on top. The chord is three stacked notes, as long as it rings, and the lane under it is the kick on every beat. The same chord plays in all four strips.',
   highlight: 'The notes never change. Only where they land does.',
   play: 'Hear it',
-  legend: { struck: 'Chord is struck', ringing: 'Still ringing', kick: 'Kick, on every beat' },
+  legend: { chord: 'Chord notes, as long as they ring', kick: 'Kick, on every beat' },
   use: 'Use this rhythm',
   inUse: 'In the loop',
   basics: 'New to the grid? Start with',
@@ -695,16 +743,6 @@ export const CHORD_RHYTHM_ROWS: readonly ChordRhythmRow[] = [
   },
 ];
 
-/** Per-cell state of a chord row: struck, still ringing, or empty. */
-export function chordRowCells(
-  row: Pick<ChordRhythmRow, 'hits' | 'len'>,
-): ('hit' | 'held' | null)[] {
-  return Array.from({ length: 16 }, (_, q) => {
-    if (row.hits.includes(q)) return 'hit';
-    return row.hits.some((h) => q > h && q < h + row.len) ? 'held' : null;
-  });
-}
-
 // The owner's notes on the scales, for the scale chart.
 
 /** What the owner's notes say about one of Live's scales. */
@@ -718,9 +756,9 @@ export interface ScaleNote {
 }
 
 export const SCALE_NOTES_COPY = {
-  kicker: 'My notes',
+  kicker: 'Notes',
   caveat:
-    'The character lines, the “Useful for” lines and the meanings of the specialised scales come from my notes. These are associations, not guarantees.',
+    'The character lines, the “Useful for” lines and the meanings of the specialised scales come from my notebooks. These are associations, not guarantees.',
   usefulFor: 'Useful for:',
 } as const;
 

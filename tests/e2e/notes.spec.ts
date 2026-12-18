@@ -1,79 +1,106 @@
 /**
  * @file tests/e2e/notes.spec.ts
  * @author Asifur Rahman
- * @description End-to-end tests for the My notes page: the grouped side list, picking notes by
- * click or hash, Prev and Next, highlights and Skim, and that each note's diagrams and tables are
- * labelled and fit a phone.
+ * @description End-to-end tests for My notes: the shelves home, each note's own page (outline,
+ * sections, keys, Next and read marks), old hash links, highlights and Skim, and that each note's
+ * diagrams and tables are labelled and fit a phone.
  */
 
 import { expect, test } from '@playwright/test';
 
+const SHELF_IDS = [
+  'make-a-track',
+  'sound-design',
+  'live-synths',
+  'house-and-genres',
+  'vocals',
+  'audio-basics',
+  'audio-engineering',
+];
+
 test.describe('My notes', () => {
-  test('lists every note in seven folding groups and opens the first one', async ({ page }) => {
+  test('the home lists seven shelves and opens the path first', async ({ page }) => {
     await page.goto('/notes');
-    const list = page.getByRole('navigation', { name: 'Notes' });
-    const groups = list.locator('button[aria-expanded]');
-    const notes = list.locator('button[aria-pressed]');
-    await expect(groups).toHaveCount(7);
-    // Only the open note's group is unfolded at first.
-    await expect(list.locator('button[aria-expanded="true"]')).toHaveCount(1);
-    await expect(list.getByRole('button', { name: /^Make a track/ })).toHaveAttribute(
-      'aria-expanded',
-      'true',
-    );
-    await expect(notes.filter({ visible: true })).toHaveCount(8);
-    // Unfold the rest by hand: all fifty-two are there.
-    // Open one folded group at a time: the set of folded groups shrinks as each one opens.
-    while ((await list.locator('button[aria-expanded="false"]').count()) > 0) {
-      await list.locator('button[aria-expanded="false"]').first().click();
-    }
-    await expect(notes.filter({ visible: true })).toHaveCount(52);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Make your first beat');
-    await expect(page.getByRole('heading', { name: 'Keys used in this note' })).toBeVisible();
+    const shelves = page.locator('[data-slot="browser"]').getByRole('button');
+    await expect(shelves).toHaveCount(7);
+    await expect(shelves.first()).toHaveAttribute('aria-pressed', 'true');
+    const table = page.getByRole('region', { name: 'Notes in Make a track' });
+    await expect(table.getByRole('link')).toHaveCount(8);
+    await expect(table.getByRole('link').first()).toContainText('Make your first beat');
+    await expect(page.getByRole('link', { name: 'Continue: Make your first beat' })).toBeVisible();
   });
 
-  test('picking a note shows it and updates the hash', async ({ page }) => {
+  test('picking a shelf shows its notes and keeps it in the URL', async ({ page }) => {
     await page.goto('/notes');
-    const list = page.getByRole('navigation', { name: 'Notes' });
-    await list.getByRole('button', { name: /^Sound design/ }).click();
-    const item = list.getByRole('button', { name: 'Synth basics' });
-    await item.click();
-    // Opening a note in another group folds the one you came from.
-    await expect(list.getByRole('button', { name: /^Make a track/ })).toHaveAttribute(
-      'aria-expanded',
-      'false',
-    );
-    await expect(item).toHaveAttribute('aria-pressed', 'true');
+    await page
+      .locator('[data-slot="browser"]')
+      .getByRole('button', { name: /^Audio basics/ })
+      .click();
+    const table = page.getByRole('region', { name: 'Notes in Audio basics' });
+    await expect(table.getByRole('link')).toHaveCount(10);
+    await expect(page).toHaveURL(/\/notes\?shelf=audio-basics$/);
+    await page.reload();
+    await expect(page.getByRole('region', { name: 'Notes in Audio basics' })).toBeVisible();
+  });
+
+  test('a note in the table opens its own page', async ({ page }) => {
+    await page.goto('/notes?shelf=sound-design');
+    await page
+      .getByRole('region', { name: 'Notes in Sound design' })
+      .getByRole('link', { name: /Synth basics/ })
+      .click();
+    await expect(page).toHaveURL(/\/notes\/synth-basics$/);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Synth basics');
     await expect(page.getByRole('img', { name: /ADSR envelope/ })).toBeVisible();
-    await expect(page).toHaveURL(/#synth-basics$/);
   });
 
-  test('Prev and Next wrap around the list', async ({ page }) => {
-    await page.goto('/notes');
-    await page.getByRole('button', { name: 'Previous note: Studio terms A to Z' }).click();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Studio terms A to Z');
-    await page.getByRole('button', { name: 'Next note: Make your first beat' }).click();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Make your first beat');
-  });
-
-  test('a hash link opens that note', async ({ page }) => {
+  test('an old /notes#id link opens that note', async ({ page }) => {
     await page.goto('/notes#bassline');
+    await expect(page).toHaveURL(/\/notes\/bassline$/);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Bassline');
   });
 
-  test('Audio basics is a group in the side list, and a deep link opens its note', async ({
-    page,
-  }) => {
-    await page.goto('/notes#decibels-and-headroom');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Decibels and headroom');
+  test('a note shows its shelf, sections and keys, and Next marks it read', async ({ page }) => {
+    await page.goto('/notes/make-your-first-beat');
+    const shelf = page.getByRole('navigation', { name: 'Notes in Make a track' });
+    await expect(shelf.getByRole('link')).toHaveCount(8);
+    await expect(shelf.getByRole('link', { name: /Make your first beat/ })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    const outline = page.getByRole('navigation', { name: 'On this page' });
+    await expect(outline.getByRole('link')).toHaveText([
+      /Set up/,
+      /Draw the pattern/,
+      /Customise and loop/,
+      /Keys used in this note/,
+    ]);
+    await expect(page.locator('#draw-the-pattern')).toHaveText('Draw the pattern');
+    await expect(
+      page.getByRole('table', { name: 'Keys used in Make your first beat' }),
+    ).toBeVisible();
 
-    const group = page
-      .getByRole('navigation', { name: 'Notes' })
-      .getByRole('list', { name: 'Audio basics' });
-    await expect(group.getByRole('button')).toHaveCount(10);
-    await expect(group.getByRole('button').first()).toHaveText('What sound is');
-    await expect(group.getByRole('button', { name: 'Decibels and headroom' })).toHaveAttribute(
+    await page.getByRole('link', { name: /Next · step 2 of 8/ }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      'House chords on the 1/16 grid',
+    );
+    await expect(
+      page
+        .getByRole('navigation', { name: 'Notes in Make a track' })
+        .getByRole('link', { name: /Make your first beat \(read\)/ }),
+    ).toBeVisible();
+    await page.goto('/notes');
+    await expect(page.getByText('1 / 8 read')).toBeVisible();
+    await expect(
+      page.getByRole('link', { name: 'Continue: House chords on the 1/16 grid' }),
+    ).toBeVisible();
+  });
+
+  test('the last note on a shelf can be marked read', async ({ page }) => {
+    await page.goto('/notes/studio-terms');
+    const mark = page.getByRole('button', { name: 'Mark as read' });
+    await mark.click();
+    await expect(page.getByRole('button', { name: '✓ Read' })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
@@ -88,17 +115,15 @@ test.describe('My notes', () => {
     ['mono-stereo-and-phase', /flipped to opposite polarity, they cancel/],
   ] as const;
 
-  // The app ignores `?open=`; the hash picks the note. The query only makes each URL differ,
-  // so goto() does a full page load instead of a same-page hash change.
   for (const [id, name] of DIAGRAMS) {
     test(`the ${id} diagram has a useful label: ${name.source.slice(0, 24)}`, async ({ page }) => {
-      await page.goto(`/notes?open=${id}#${id}`);
+      await page.goto(`/notes/${id}`);
       await expect(page.getByRole('img', { name })).toBeVisible();
     });
   }
 
   test('Rebuilding a reference drop has the Time by Carlita example', async ({ page }) => {
-    await page.goto('/notes#rebuilding-a-reference-drop');
+    await page.goto('/notes/rebuilding-a-reference-drop');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Rebuilding a reference drop');
     await expect(
       page.getByRole('heading', { level: 2, name: 'A worked example: Time by Carlita' }),
@@ -116,8 +141,8 @@ test.describe('My notes', () => {
 
   test('the Reference page links to the worked example', async ({ page }) => {
     await page.goto('/reference');
-    const link = page.getByRole('link', { name: 'See the worked example in my notes' });
-    await expect(link).toHaveAttribute('href', '/notes#rebuilding-a-reference-drop');
+    const link = page.getByRole('link', { name: 'See the worked example in Notes' });
+    await expect(link).toHaveAttribute('href', '/notes/rebuilding-a-reference-drop');
     await link.click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Rebuilding a reference drop');
   });
@@ -125,7 +150,7 @@ test.describe('My notes', () => {
 
 test.describe('My notes: highlights and Skim', () => {
   test('a note shows its highlighted lines', async ({ page }) => {
-    await page.goto('/notes#decibels-and-headroom');
+    await page.goto('/notes/decibels-and-headroom');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Decibels and headroom');
     const marks = page.locator('#note .notes-body mark.hl');
     expect(await marks.count()).toBeGreaterThan(0);
@@ -137,7 +162,7 @@ test.describe('My notes: highlights and Skim', () => {
   test('Skim fades the body, keeps it readable, and is remembered after a reload', async ({
     page,
   }) => {
-    await page.goto('/notes#bassline');
+    await page.goto('/notes/bassline');
     // The hash picks the note only after hydration, so this also waits for the button to work.
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Bassline');
     const article = page.locator('article#note');
@@ -177,7 +202,7 @@ test.describe('My notes: highlights and Skim', () => {
   for (const width of [375, 390]) {
     test(`no horizontal overflow at ${width} with Skim on`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
-      await page.goto('/notes#audio-effects-by-job');
+      await page.goto('/notes/audio-effects-by-job');
       await expect(page.getByRole('heading', { level: 1 })).toHaveText('Audio effects by job');
       await page.getByRole('button', { name: 'Skim: show highlights only' }).click();
       await expect(page.locator('article#note')).toHaveAttribute('data-skim', 'true');
@@ -203,7 +228,7 @@ test.describe('My notes: Synth basics diagrams', () => {
   ] as const;
 
   test('the synth concept diagrams have useful labels', async ({ page }) => {
-    await page.goto('/notes#synth-basics');
+    await page.goto('/notes/synth-basics');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Synth basics');
     for (const name of SYNTH_DIAGRAMS) {
       await expect(page.getByRole('img', { name })).toBeVisible();
@@ -216,7 +241,7 @@ test.describe('My notes: Synth basics diagrams', () => {
   test('the Tremolo, Vibrato and Wobble buttons toggle without page errors', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    await page.goto('/notes#synth-basics');
+    await page.goto('/notes/synth-basics');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Synth basics');
     const buttons = ['Tremolo', 'Vibrato', 'Wobble'].map((n) =>
       page.getByRole('button', { name: `Hear it: ${n}` }),
@@ -245,7 +270,7 @@ test.describe('My notes: Synth basics diagrams', () => {
   for (const width of [375, 390]) {
     test(`Synth basics has no horizontal overflow at ${width}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
-      await page.goto('/notes#synth-basics');
+      await page.goto('/notes/synth-basics');
       await expect(page.getByRole('heading', { level: 1 })).toHaveText('Synth basics');
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - window.innerWidth,
@@ -261,7 +286,7 @@ test.describe('My notes: Synth basics diagrams', () => {
 
 test.describe('My notes: Skim keeps diagram titles and buttons', () => {
   test('in Skim, Hear it buttons and diagram titles stay at full strength', async ({ page }) => {
-    await page.goto('/notes#synth-basics');
+    await page.goto('/notes/synth-basics');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Synth basics');
     await expect(page.locator('#note .notes-body mark.hl').first()).toBeVisible();
     await page.getByRole('button', { name: 'Skim: show highlights only' }).click();
@@ -292,116 +317,9 @@ test.describe('My notes: Skim keeps diagram titles and buttons', () => {
   });
 });
 
-test.describe('My notes: the side list follows you down the page', () => {
-  type Page = import('@playwright/test').Page;
-  /** Where the list sits in the window. */
-  const measure = (page: Page) =>
-    page.evaluate(() => {
-      const nav = document.querySelector<HTMLElement>('nav[aria-label="Notes"]')!;
-      const header = document.querySelector('header')!.getBoundingClientRect();
-      const list = nav.getBoundingClientRect();
-      return {
-        underHeader: Math.round(list.top - header.bottom),
-        bottom: Math.round(list.bottom),
-        ownScroll: nav.scrollHeight > nav.clientHeight + 1,
-        overflowY: getComputedStyle(nav).overflowY,
-      };
-    });
-  const scrollTo = async (page: Page, y: number) => {
-    await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), y);
-    await expect.poll(() => page.evaluate(() => Math.round(window.scrollY))).toBe(y);
-    // Let the page handle this step before the next one. Real scrolling cannot jump down and
-    // back up inside one frame, and the list only looks at where the page is once per frame.
-    await page.evaluate(
-      () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
-    );
-  };
-  /** Open a long note from the list (not by URL, so nothing re-scrolls the page afterwards). */
-  const openSynthBasics = async (page: Page) => {
-    await page.goto('/notes');
-    const list = page.getByRole('navigation', { name: 'Notes' });
-    await list.getByRole('button', { name: /^Sound design/ }).click();
-    await list.getByRole('button', { name: 'Synth basics' }).click();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Synth basics');
-  };
-  const unfoldAll = async (page: Page) => {
-    const list = page.getByRole('navigation', { name: 'Notes' });
-    // Open one folded group at a time: the set of folded groups shrinks as each one opens.
-    while ((await list.locator('button[aria-expanded="false"]').count()) > 0) {
-      await list.locator('button[aria-expanded="false"]').first().click();
-    }
-    await expect(list.locator('button[aria-expanded="false"]')).toHaveCount(0);
-  };
-
-  test('folded, it fits under the header and does not move at all', async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 700 });
-    await openSynthBasics(page);
-    for (const y of [800, 2400, 1200, 3000]) {
-      await scrollTo(page, y);
-      await expect.poll(async () => (await measure(page)).underHeader).toBe(16);
-      expect((await measure(page)).bottom).toBeLessThanOrEqual(700);
-    }
-  });
-
-  test('rides the page scroll and never needs a scrollbar of its own', async ({ page }) => {
-    // Short enough that the list, with every group unfolded, cannot fit under the header.
-    await page.setViewportSize({ width: 1440, height: 700 });
-    await openSynthBasics(page);
-    await unfoldAll(page);
-    await scrollTo(page, 0);
-    const start = await measure(page);
-    expect(start.ownScroll).toBe(false);
-    expect(start.overflowY).toBe('visible');
-    expect(start.bottom).toBeGreaterThan(700);
-
-    // Down the page: the list goes up with it until its last note shows, then holds there.
-    await scrollTo(page, 2400);
-    await expect.poll(async () => (await measure(page)).bottom).toBe(700 - 16);
-    await scrollTo(page, 3000);
-    await expect.poll(async () => (await measure(page)).bottom).toBe(700 - 16);
-
-    // A little way back up, it comes down by the same distance, and goes back with the page.
-    await scrollTo(page, 2900);
-    await expect.poll(async () => (await measure(page)).bottom).toBe(700 - 16 + 100);
-    await scrollTo(page, 2950);
-    await expect.poll(async () => (await measure(page)).bottom).toBe(700 - 16 + 50);
-
-    // Further up, it holds with its top just under the header.
-    await scrollTo(page, 1500);
-    await expect.poll(async () => (await measure(page)).underHeader).toBe(16);
-    await scrollTo(page, 900);
-    await expect.poll(async () => (await measure(page)).underHeader).toBe(16);
-    expect((await measure(page)).ownScroll).toBe(false);
-  });
-
-  test('stays put under the header when the whole list fits', async ({ page }) => {
-    // Tall enough for every group unfolded (52 notes in seven groups).
-    await page.setViewportSize({ width: 1440, height: 2200 });
-    await openSynthBasics(page);
-    await unfoldAll(page);
-    for (const y of [1500, 2600, 1200]) {
-      await scrollTo(page, y);
-      await expect.poll(async () => (await measure(page)).underHeader).toBe(16);
-      const m = await measure(page);
-      expect(m.bottom).toBeLessThanOrEqual(2200);
-      expect(m.ownScroll).toBe(false);
-    }
-  });
-
-  test('sits above the note, not stuck, on a phone', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 800 });
-    await page.goto('/notes');
-    const nav = page.getByRole('navigation', { name: 'Notes' });
-    expect(await nav.evaluate((el) => getComputedStyle(el).position)).not.toBe('sticky');
-    expect(await nav.evaluate((el) => el.style.top)).toBe('');
-    await page.evaluate(() => window.scrollTo({ top: 600, behavior: 'instant' }));
-    await expect.poll(() => nav.evaluate((el) => el.style.top)).toBe('');
-  });
-});
-
 test.describe('My notes: drawings are exact', () => {
   test('square and saw waves have truly vertical edges and no stray edge', async ({ page }) => {
-    await page.goto('/notes#synth-basics');
+    await page.goto('/notes/synth-basics');
     const square = await page
       .getByRole('img', { name: /^Square wave, two cycles/ })
       .locator('path')
@@ -418,17 +336,25 @@ test.describe('My notes: drawings are exact', () => {
 
   test('the Hear it buttons line up along the bottom of their cards', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/notes#synth-basics');
+    await page.goto('/notes/synth-basics');
     for (const names of [
       ['Sine', 'Square', 'Sawtooth', 'Triangle'],
       ['Tremolo', 'Vibrato', 'Wobble'],
     ]) {
-      const bottoms: number[] = [];
+      // Cards may wrap onto two rows; in every card the button sits the same distance from the
+      // card's bottom edge.
+      const gaps: number[] = [];
       for (const n of names) {
-        const box = await page.getByRole('button', { name: `Hear it: ${n}` }).boundingBox();
-        bottoms.push(Math.round((box?.y ?? 0) + (box?.height ?? 0)));
+        gaps.push(
+          await page.getByRole('button', { name: `Hear it: ${n}` }).evaluate((el) => {
+            const card = el.closest('[role="img"] > *') ?? el;
+            return Math.round(
+              card.getBoundingClientRect().bottom - el.getBoundingClientRect().bottom,
+            );
+          }),
+        );
       }
-      expect(new Set(bottoms).size, names.join(', ')).toBe(1);
+      expect(new Set(gaps).size, names.join(', ')).toBe(1);
     }
   });
 });
@@ -456,32 +382,34 @@ test.describe('My notes: every note has a drawing', () => {
 
   test('each of the fifteen has one, described for screen readers', async ({ page }) => {
     for (const [id, name] of Object.entries(DRAWINGS)) {
-      await page.goto(`/notes?open=${id}#${id}`);
+      await page.goto(`/notes/${id}`);
       await expect(page.locator('#note').getByRole('img', { name }), id).toBeVisible();
     }
   });
 
-  test('all fifty-two notes have at least one drawing', async ({ page }) => {
+  test('all fifty-three notes have at least one drawing', async ({ page }) => {
     // Walks every note in turn, so it needs longer than the default.
-    test.setTimeout(120_000);
-    await page.goto('/notes');
-    const seen = new Set<string>();
-    for (let i = 0; i < 52; i++) {
-      const title = (await page.getByRole('heading', { level: 1 }).textContent()) ?? '';
-      seen.add(title);
-      const drawings = page.locator('#note .notes-body > section');
-      expect(await drawings.count(), title).toBeGreaterThan(0);
-      await page.getByRole('button', { name: /^Next note:/ }).click();
-      await expect(page.getByRole('heading', { level: 1 })).not.toHaveText(title);
+    test.setTimeout(180_000);
+    const hrefs: string[] = [];
+    for (const shelf of SHELF_IDS) {
+      await page.goto(`/notes?shelf=${shelf}`);
+      const links = page.locator('section[aria-label^="Notes in"] a');
+      await expect(links.first()).toBeVisible();
+      hrefs.push(...(await links.evaluateAll((els) => els.map((a) => a.getAttribute('href')!))));
     }
-    expect(seen.size).toBe(52);
+    expect(new Set(hrefs).size).toBe(53);
+    for (const href of hrefs) {
+      await page.goto(href);
+      const drawings = page.locator('#note .notes-body > section');
+      expect(await drawings.count(), href).toBeGreaterThan(0);
+    }
   });
 
   for (const width of [375, 390]) {
     test(`the new drawings fit a ${width}px phone`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
       for (const id of Object.keys(DRAWINGS)) {
-        await page.goto(`/notes?open=${id}#${id}`);
+        await page.goto(`/notes/${id}`);
         await expect(page.locator('#note .notes-body > section').first()).toBeVisible();
         const overflow = await page.evaluate(
           () => document.documentElement.scrollWidth - window.innerWidth,
@@ -500,7 +428,7 @@ test.describe('My notes: the study guides', () => {
   test('MasterBar: the meters, the loudness windows and correlation are drawn', async ({
     page,
   }) => {
-    await page.goto('/notes#masterbar-meters');
+    await page.goto('/notes/masterbar-meters');
     const note = page.locator('#note');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
       'MasterBar: reading the meter bar',
@@ -529,7 +457,7 @@ test.describe('My notes: the study guides', () => {
   test('your own drums: each drum can be heard, and the rack is drawn', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    await page.goto('/notes#make-your-own-drums');
+    await page.goto('/notes/make-your-own-drums');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Make your own drum sounds');
     for (const drum of ['Kick', 'Snare', 'Clap', 'Closed hat', 'Open hat', 'Shaker', 'Perc']) {
       await expect(page.getByRole('img', { name: new RegExp(`^${drum}: `) })).toBeVisible();
@@ -546,7 +474,7 @@ test.describe('My notes: the study guides', () => {
   });
 
   test('EDM genres: the tempo chart and the six drum patterns are drawn', async ({ page }) => {
-    await page.goto('/notes#edm-genres');
+    await page.goto('/notes/edm-genres');
     const note = page.locator('#note');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('EDM genres');
     await expect(
@@ -555,16 +483,16 @@ test.describe('My notes: the study guides', () => {
     await expect(
       note.getByRole('img', { name: /Trance, 138 BPM: kick on steps 1, 5, 9, 13/ }),
     ).toBeVisible();
-    await expect(page.getByRole('navigation', { name: 'Notes' })).toContainText('House and genres');
+    await expect(page.getByRole('navigation', { name: 'Notes in House and genres' })).toBeVisible();
   });
 
   test('arranging: song shapes for six genres, pop marked as from the notes', async ({ page }) => {
-    await page.goto('/notes#arranging-loops');
+    await page.goto('/notes/arranging-loops');
     const shapes = page
       .locator('#note')
       .getByRole('img', { name: /Pop, 64 bars.*House and tech house, 208 bars.*Trance, 176 bars/ });
     await expect(shapes).toBeVisible();
-    await expect(shapes.getByText('my notes')).toHaveCount(1);
+    await expect(shapes.getByText('Notes', { exact: true })).toHaveCount(1);
   });
 
   for (const width of [375, 390]) {
@@ -576,7 +504,7 @@ test.describe('My notes: the study guides', () => {
         'edm-genres',
         'arranging-loops',
       ]) {
-        await page.goto(`/notes?open=${id}#${id}`);
+        await page.goto(`/notes/${id}`);
         await expect(page.locator('#note .notes-body > section').first()).toBeVisible();
         const overflow = await page.evaluate(
           () => document.documentElement.scrollWidth - window.innerWidth,
@@ -593,7 +521,7 @@ test.describe('My notes: the study guides', () => {
 
 test.describe('My notes: What Live Suite adds', () => {
   test('maps and explains every Suite device, with the Standard route', async ({ page }) => {
-    await page.goto('/notes#when-you-get-suite');
+    await page.goto('/notes/when-you-get-suite');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('What Live Suite adds');
     const note = page.locator('#note');
     await expect(
@@ -613,20 +541,7 @@ test.describe('My notes: What Live Suite adds', () => {
   });
 });
 
-test.describe('Synths page: the four panels are the same size', () => {
-  for (const width of [1440, 1024]) {
-    test(`at ${width}px`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 900 });
-      await page.goto('/synths');
-      const heights = await Promise.all(
-        ['Oscillator', 'Filter', 'Envelope', 'LFO'].map(async (n) =>
-          Math.round((await page.locator(`section[aria-label="${n}"]`).boundingBox())!.height),
-        ),
-      );
-      expect(new Set(heights).size, heights.join(', ')).toBe(1);
-    });
-  }
-});
+// The Synths page's four device panels are checked in synths.spec.ts.
 
 test.describe('My notes: Audio engineering', () => {
   const DRAWINGS: Record<string, RegExp> = {
@@ -643,17 +558,15 @@ test.describe('My notes: Audio engineering', () => {
     'studio-terms': /studio terms sorted by the stage/,
   };
 
-  test('is a group of eleven notes, each with its drawing', async ({ page }) => {
+  test('is a shelf of eleven notes, each with its drawing', async ({ page }) => {
     for (const [id, name] of Object.entries(DRAWINGS)) {
-      await page.goto(`/notes?open=${id}#${id}`);
+      await page.goto(`/notes/${id}`);
       await expect(page.locator('#note').getByRole('img', { name }), id).toBeVisible();
     }
-    const group = page
-      .getByRole('navigation', { name: 'Notes' })
-      .getByRole('list', { name: 'Audio engineering' });
-    await expect(group.getByRole('button')).toHaveCount(11);
+    const group = page.getByRole('navigation', { name: 'Notes in Audio engineering' });
+    await expect(group.getByRole('link')).toHaveCount(11);
     // The EQ note also maps the frequency bands: the same seven as the Synths page.
-    await page.goto('/notes?open=eq#eq-in-depth');
+    await page.goto('/notes/eq-in-depth');
     await expect(
       page.getByRole('img', { name: /Sub, 20 to 60 hertz.*Air, 6k to 20k hertz/ }),
     ).toBeVisible();
@@ -663,7 +576,7 @@ test.describe('My notes: Audio engineering', () => {
     test(`the engineering drawings fit a ${width}px phone`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
       for (const id of Object.keys(DRAWINGS)) {
-        await page.goto(`/notes?open=${id}#${id}`);
+        await page.goto(`/notes/${id}`);
         await expect(page.locator('#note .notes-body > section').first()).toBeVisible();
         const overflow = await page.evaluate(
           () => document.documentElement.scrollWidth - window.innerWidth,
@@ -679,23 +592,19 @@ test.describe('My notes: EQ in depth', () => {
   // from the filter maths, so a changed curve changes the name.
   const EQ_DRAWINGS: RegExp[] = [
     /Six EQ shapes.*high-pass cuts everything below about 100 hertz/,
-    /A parametric EQ display\..*Five numbered dots.*the summed curve reads minus 2\.7 dB/,
+    /A parametric EQ display with eight bands.*Eight numbered dots.*the summed curve reads minus 2\.8 dB/,
     /Q 1\.4 is about 1\.0 octaves wide.*48 dB per octave is 48 dB down one octave below.*Q 5 reads plus 14 dB at the cutoff/,
     /Starting points for a high-pass filter/,
     /seven bands on a log axis\. Sub, 20 to 60 hertz.*Air, 6k to 20k hertz.*Too much: hissy/,
     /16 parts of an electronic track.*Kick: fundamental 45 to 70 hertz.*A, 40 to 100 hertz: Kick and sub bass/,
     /schematic of EQ Eight with twelve numbered parts.*9, Adapt\. Q: Raises the Q/,
     /eight filter types in EQ Eight's chooser.*Low cut 48, marked times 4.*band 8, High cut 12, off/,
+    // The six worked settings share one drawing with a part picker: it opens on the kick.
     /EQ settings for the kick.*Band 3: bell, at 300 hertz, minus 4 dB, Q 1\.4/,
-    /EQ settings for the bass.*Band 4: high shelf, at 6 kilohertz, minus 4 dB/,
-    /EQ settings for the vocal.*Band 3: bell, at 2\.8 kilohertz, minus 4 dB, Q 6/,
-    /EQ settings for the hats.*Band 1: low cut, 48 dB per octave, at 500 hertz/,
-    /EQ settings for the pad.*Band 4: high cut, 12 dB per octave, at 10 kilohertz/,
-    /EQ settings for the main track.*Band 3: high shelf, at 10 kilohertz, plus 1\.5 dB/,
   ];
 
   test('has every drawing, each under its own heading', async ({ page }) => {
-    await page.goto('/notes?open=eq-in-depth#eq-in-depth');
+    await page.goto('/notes/eq-in-depth');
     const note = page.locator('#note');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('EQ in depth');
     for (const name of EQ_DRAWINGS) {
@@ -709,8 +618,7 @@ test.describe('My notes: EQ in depth', () => {
       'Where to put what',
       'EQ Eight, control by control',
       'What EQ costs',
-      'Example: kick',
-      'Example: the Main track',
+      'Six worked examples',
     ]) {
       await expect(
         note.getByRole('heading', { level: 2, name: heading, exact: true }),
@@ -719,25 +627,21 @@ test.describe('My notes: EQ in depth', () => {
   });
 
   test('the worked example lists its bands in the order of the dots', async ({ page }) => {
-    await page.goto('/notes?open=eq-in-depth#eq-in-depth');
-    const figure = page.locator('#note').getByRole('region', { name: 'Worked example · Kick' });
+    await page.goto('/notes/eq-in-depth');
+    const figure = page.locator('#note').getByRole('region', { name: 'Worked examples' });
     await figure.scrollIntoViewIfNeeded();
     await expect(figure).toContainText('Low cut 12');
     await expect(figure).toContainText('3.5 kHz');
-    // The steps above the drawing carry the same four settings.
-    const steps = page
-      .locator('#note .notes-steps')
-      .filter({ hasText: 'Low cut 12 at 30 Hz, Q 0.71.' })
-      .first()
-      .getByRole('listitem');
-    await expect(steps).toHaveCount(4);
-    await expect(steps.nth(2)).toContainText('Bell at 300 Hz, −4 dB, Q 1.4.');
+    // The kick's four bands are four switches, in the order of the dots.
+    const switches = figure.getByRole('group', { name: 'Band switches' }).getByRole('button');
+    await expect(switches).toHaveCount(4);
+    await expect(switches.nth(2)).toHaveAccessibleName('Band 3: Bell at 300 Hz');
   });
 
   for (const width of [375, 390]) {
     test(`fits a ${width}px phone, drawing by drawing`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
-      await page.goto('/notes?open=eq-in-depth#eq-in-depth');
+      await page.goto('/notes/eq-in-depth');
       await expect(page.getByRole('heading', { level: 1 })).toHaveText('EQ in depth');
       const figures = page.locator('#note .notes-body > section');
       await expect(figures).toHaveCount(EQ_DRAWINGS.length);
@@ -788,7 +692,7 @@ test.describe('My notes: studio terms', () => {
 
   test('every term has its drawing', async ({ page }) => {
     for (const [id, name] of TERMS) {
-      await page.goto(`/notes?open=${id}#${id}`);
+      await page.goto(`/notes/${id}`);
       await expect(
         page.locator('#note').getByRole('img', { name }).first(),
         `${id}: ${name}`,
@@ -797,7 +701,7 @@ test.describe('My notes: studio terms', () => {
   });
 
   test('the A to Z links open the note that explains each term', async ({ page }) => {
-    await page.goto('/notes?open=studio-terms#studio-terms');
+    await page.goto('/notes/studio-terms');
     await page
       .locator('#note')
       .getByRole('link', { name: 'Phase, mics and stereo' })
@@ -809,7 +713,7 @@ test.describe('My notes: studio terms', () => {
 
 test.describe('My notes: the Packs in Live Suite', () => {
   test('maps every pack and says what each one is for', async ({ page }) => {
-    await page.goto('/notes?open=suite-packs#suite-packs');
+    await page.goto('/notes/suite-packs');
     await expect(
       page.locator('#note').getByRole('img', { name: /All 48 packs grouped by job/ }),
     ).toBeVisible();
@@ -821,7 +725,7 @@ test.describe('My notes: the Packs in Live Suite', () => {
   for (const width of [375, 390]) {
     test(`fits a ${width}px phone`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
-      await page.goto('/notes?open=suite-packs#suite-packs');
+      await page.goto('/notes/suite-packs');
       await expect(page.locator('#note .notes-body > section').first()).toBeVisible();
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - window.innerWidth,
@@ -833,7 +737,7 @@ test.describe('My notes: the Packs in Live Suite', () => {
 
 test.describe('My notes: Live 13', () => {
   test('shows where the release is and a card per feature', async ({ page }) => {
-    await page.goto('/notes?open=live-13#live-13');
+    await page.goto('/notes/live-13');
     const note = page.locator('#note');
     await expect(note.getByRole('img', { name: /Three steps: announced on/ })).toBeVisible();
     await expect(note.getByRole('region', { name: 'Mixing' }).getByRole('listitem')).toHaveCount(4);
@@ -844,7 +748,7 @@ test.describe('My notes: Live 13', () => {
   for (const width of [375, 390]) {
     test(`fits a ${width}px phone`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
-      await page.goto('/notes?open=live-13#live-13');
+      await page.goto('/notes/live-13');
       await expect(page.locator('#note .notes-body > section').first()).toBeVisible();
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - window.innerWidth,
@@ -878,7 +782,7 @@ test.describe('My notes: tension, pads and speech', () => {
 
   test('every drawing is there', async ({ page }) => {
     for (const [id, name] of DRAWINGS) {
-      await page.goto(`/notes?open=${id}#${id}`);
+      await page.goto(`/notes/${id}`);
       await expect(
         page.locator('#note').getByRole('img', { name }),
         `${id}: ${name}`,
@@ -887,24 +791,30 @@ test.describe('My notes: tension, pads and speech', () => {
   });
 
   test('each note sits in its group and links to the others', async ({ page }) => {
-    await page.goto('/notes?open=speech-and-found-sound#speech-and-found-sound');
+    await page.goto('/notes/speech-and-found-sound');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
       'Speech, clips and found sound',
     );
-    const list = page.getByRole('navigation', { name: 'Notes' });
-    await expect(list.getByRole('list', { name: 'Vocals' }).getByRole('button')).toHaveCount(2);
+    const list = page.getByRole('navigation', { name: 'Notes in Vocals' });
+    await expect(list.getByRole('link')).toHaveCount(2);
     // The rights come before anything else in the note.
     await expect(page.locator('#note .notes-body h2').first()).toHaveText('Rights first');
-    await page.locator('#note').getByRole('link', { name: 'Tension, drops and space' }).click();
+    await page
+      .locator('#note .notes-body')
+      .getByRole('link', { name: 'Tension, drops and space' })
+      .click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tension, drops and space');
     await page
-      .locator('#note')
+      .locator('#note .notes-body')
       .getByRole('link', { name: 'Speech, clips and found sound' })
       .click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
       'Speech, clips and found sound',
     );
-    await page.locator('#note').getByRole('link', { name: 'Pads and atmosphere' }).click();
+    await page
+      .locator('#note .notes-body')
+      .getByRole('link', { name: 'Pads and atmosphere' })
+      .click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Pads and atmosphere');
   });
 
@@ -912,7 +822,7 @@ test.describe('My notes: tension, pads and speech', () => {
     test(`fit a ${width}px phone`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
       for (const id of ['tension-and-drops', 'pads-and-atmosphere', 'speech-and-found-sound']) {
-        await page.goto(`/notes?open=${id}#${id}`);
+        await page.goto(`/notes/${id}`);
         await expect(page.locator('#note .notes-body > section').first()).toBeVisible();
         const overflow = await page.evaluate(
           () => document.documentElement.scrollWidth - window.innerWidth,
@@ -939,28 +849,21 @@ test.describe("My notes: Live's synths", () => {
       /Which Live synth to reach for, by job.*order to learn them in: 1, Drift; 2, Analog; 3, Operator; 4, Wavetable; 5, Meld/,
     ],
     ['drift', /How sound flows through Drift.*Env 2 \/ Cyc moves/],
-    ['drift', /A map of Drift: its 7 sections/],
     ['drift', /switched to the Cycling Envelope/],
-    ['analog', /A map of Analog: its 10 sections.*4, Fil1\. Controls:.*To F2/],
     ['analog', /four quick ways to join them.*Series: Osc1 \+ 2 into Fil1 into Fil2 into Amp2/],
     ['operator', /Three of Operator's eleven algorithms.*Two pairs: B bends A and D bends C/],
     ['operator', /the carrier, being bent by a second sine at twice its frequency/],
-    ['operator', /A map of Operator: its 6 sections/],
     ['wavetable', /a stack of 9 single-cycle waves.*wavetable position/],
-    ['wavetable', /A map of Wavetable: its 5 sections.*Basics, Basic Shapes/],
     [
       'wavetable',
       /three ways to route the oscillators.*Split: Osc 1 into Filter 1, and Osc 2 into Filter 2/,
     ],
-    ['meld', /A map of Meld: its 6 sections.*L-B-H-N/],
     ['meld', /two complete synths, engine A and engine B.*Drive, then the Limit switch/],
     ['collision', /How sound flows through Collision.*Resonator 1, Resonator 2/],
     ['collision', /1 > 2 · in series: Mallet \+ Noise into Resonator 1 into Resonator 2/],
     ['collision', /seven resonator types.*Beam:.*Tube:/],
     ['tension-strings', /four exciter types.*Bow:.*Plectrum:/],
-    ['tension-strings', /A map of Tension: its 6 sections/],
     ['electric', /How sound flows through Electric.*First Hammer.*Then Fork: Tine, Tone/],
-    ['electric', /A map of Electric: its 4 sections/],
     ['synth-words', /same filter at three resonance settings.*24 decibel per octave/],
     ['synth-words', /^Graph of a high cut, also called a low-pass filter, at 991 hertz/],
     ['synth-words', /Two piano rolls of one bar each.*at least 3 voices.*it needs 6/],
@@ -970,7 +873,7 @@ test.describe("My notes: Live's synths", () => {
   test('every drawing is there', async ({ page }) => {
     test.setTimeout(60_000);
     for (const [id, name] of DRAWINGS) {
-      await page.goto(`/notes?open=${id}#${id}`);
+      await page.goto(`/notes/${id}`);
       await expect(
         page.locator('#note').getByRole('img', { name }),
         `${id}: ${name}`,
@@ -978,25 +881,40 @@ test.describe("My notes: Live's synths", () => {
     }
   });
 
-  test('is a group of ten notes after Sound design, and its notes link to each other', async ({
-    page,
-  }) => {
-    await page.goto('/notes?open=choosing-a-live-synth#choosing-a-live-synth');
+  // Each synth note links to the device's guide page; the guide itself lives only there.
+  const GUIDES: [note: string, device: string, slug: string][] = [
+    ['drift', 'Drift', 'drift'],
+    ['analog', 'Analog', 'analog'],
+    ['operator', 'Operator', 'operator'],
+    ['wavetable', 'Wavetable', 'wavetable'],
+    ['meld', 'Meld', 'meld'],
+    ['collision', 'Collision', 'collision'],
+    ['tension-strings', 'Tension', 'tension'],
+    ['electric', 'Electric', 'electric'],
+  ];
+
+  test('every synth note links to its device guide instead of repeating it', async ({ page }) => {
+    test.setTimeout(60_000);
+    for (const [id, device, slug] of GUIDES) {
+      await page.goto(`/notes/${id}`);
+      const note = page.locator('#note');
+      await expect(
+        note.getByRole('link', { name: new RegExp(`Open the ${device} guide`) }),
+        id,
+      ).toHaveAttribute('href', `/devices/${slug}`);
+      await expect(note.getByRole('list', { name: /^Every part of / }), id).toHaveCount(0);
+      await expect(note.getByRole('img', { name: /^(A map|A drawing) of/ }), id).toHaveCount(0);
+    }
+  });
+
+  test('is a shelf of ten notes, and its notes link to each other', async ({ page }) => {
+    await page.goto('/notes/choosing-a-live-synth');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Choosing a Live synth');
-    const list = page.getByRole('navigation', { name: 'Notes' });
-    const group = list.getByRole('list', { name: 'Live’s synths' });
-    await expect(group.getByRole('button')).toHaveCount(10);
-    await expect(group.getByRole('button').first()).toHaveText('Choosing a Live synth');
-    await expect(list.locator('button[aria-expanded]')).toHaveText([
-      /^Make a track/,
-      /^Sound design/,
-      /^Live’s synths/,
-      /^House and genres/,
-      /^Vocals/,
-      /^Audio basics/,
-      /^Audio engineering/,
-    ]);
-    const note = page.locator('#note');
+    const group = page.getByRole('navigation', { name: 'Notes in Live’s synths' });
+    await expect(group.getByRole('link')).toHaveCount(10);
+    await expect(group.getByRole('link').first()).toContainText('Choosing a Live synth');
+    // Links inside the note's text, not the related-note cards under it.
+    const note = page.locator('#note .notes-body');
     await note.getByRole('link', { name: 'Operator', exact: true }).first().click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Operator: FM synthesis');
     // Suite-only synths say so and give the Standard route.
@@ -1016,7 +934,7 @@ test.describe("My notes: Live's synths", () => {
       test.setTimeout(60_000);
       await page.setViewportSize({ width, height: 800 });
       for (const id of new Set(DRAWINGS.map(([note]) => note))) {
-        await page.goto(`/notes?open=${id}#${id}`);
+        await page.goto(`/notes/${id}`);
         await expect(page.locator('#note .notes-body > section').first()).toBeVisible();
         const overflow = await page.evaluate(
           () => document.documentElement.scrollWidth - window.innerWidth,
@@ -1035,7 +953,7 @@ test.describe('My notes: synth words you can move', () => {
   test('the filter explorer: switch, sliders, the curve and the words under it', async ({
     page,
   }) => {
-    await page.goto('/notes?open=synth-words#synth-words');
+    await page.goto('/notes/synth-words');
     const explorer = page.locator('#note').getByRole('region', { name: 'Filter explorer' });
     const graph = explorer.getByRole('img', { name: /^Graph of a / });
     const words = explorer.getByRole('status');
@@ -1080,7 +998,7 @@ test.describe('My notes: synth words you can move', () => {
   });
 
   test('stabs: three rows, each playable', async ({ page }) => {
-    await page.goto('/notes?open=synth-words#synth-words');
+    await page.goto('/notes/synth-words');
     const stabs = page
       .locator('#note')
       .getByRole('region', { name: 'Stabs · the same chord, held and short' });
@@ -1097,7 +1015,9 @@ test.describe('My notes: synth words you can move', () => {
   });
 
   test('the starting points cover seven parts', async ({ page }) => {
-    await page.goto('/notes?open=synth-words#synth-words');
+    // Wide enough for the table beside the shelf and the outline; narrower shows cards.
+    await page.setViewportSize({ width: 1920, height: 1000 });
+    await page.goto('/notes/synth-words');
     const guide = page
       .locator('#note')
       .getByRole('region', { name: 'Starting points for seven parts' });
@@ -1118,7 +1038,7 @@ test.describe('My notes: synth words you can move', () => {
 
   test('on a phone the starting points are cards', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 800 });
-    await page.goto('/notes?open=synth-words#synth-words');
+    await page.goto('/notes/synth-words');
     const guide = page
       .locator('#note')
       .getByRole('region', { name: 'Starting points for seven parts' });

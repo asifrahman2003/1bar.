@@ -4,8 +4,9 @@
  * @description LaneChart draws bars of coloured clip blocks over a bar ruler, like Live's
  * Arrangement View, and usePlayhead moves its playheads while the call-and-response demo plays.
  *
- * Charts longer than eight bars stack into rows of eight below 1024px, so they fit a phone instead
- * of scrolling sideways.
+ * Charts longer than eight bars stack into rows of eight when the chart is narrower than 860px (a
+ * container query, so it follows the panel, not the window): every clip label stays whole and a
+ * phone never scrolls sideways.
  */
 'use client';
 
@@ -14,7 +15,7 @@ import { callResponsePlayhead } from '@/audio/callResponseDemo';
 import type { Lane } from '@/content/arrange';
 import { clipSpan } from '@/theory/phrase';
 
-const EMPTY = '#2B2B2B';
+const EMPTY = 'var(--color-inset)';
 
 /** One stretch of the chart: a bar ruler and every lane, `per` bars wide, starting at `from`. */
 function ChartRow({ lanes, from, per }: { lanes: readonly Lane[]; from: number; per: number }) {
@@ -25,7 +26,7 @@ function ChartRow({ lanes, from, per }: { lanes: readonly Lane[]; from: number; 
       <div className="flex gap-2.5">
         <div className="hidden w-[92px] flex-none md:block" />
         <div
-          className="grid min-w-0 flex-1 gap-[3px] font-mono text-[12px] text-dim"
+          className="grid min-w-0 flex-1 gap-[3px] font-mono text-[11px] whitespace-nowrap text-faint"
           style={columns}
         >
           {Array.from({ length: per }, (_, i) => (
@@ -43,7 +44,7 @@ function ChartRow({ lanes, from, per }: { lanes: readonly Lane[]; from: number; 
             {lane.name}
           </span>
           <div
-            className={`hidden w-[92px] flex-none items-center rounded-[3px] px-2 text-[13px] font-semibold text-bg md:flex ${tall ? 'h-[34px]' : 'h-[30px]'}`}
+            className={`hidden w-[92px] flex-none items-center rounded-[3px] px-2 text-[12.5px] font-semibold whitespace-nowrap text-on-amber md:flex ${tall ? 'h-[34px]' : 'h-[30px]'}`}
             style={{ background: lane.color }}
           >
             {lane.name}
@@ -62,7 +63,7 @@ function ChartRow({ lanes, from, per }: { lanes: readonly Lane[]; from: number; 
               return (
                 <div
                   key={b.from}
-                  className={`flex min-w-0 items-center rounded-[3px] font-semibold text-bg ${tall ? 'h-[34px] px-2.5 text-[13px]' : `h-[30px] text-[11px] sm:text-[12px] ${part.bars === 1 ? 'justify-center px-0.5' : 'px-1 sm:px-1.5'}`}`}
+                  className={`flex min-w-0 items-center rounded-[3px] font-semibold whitespace-nowrap text-on-amber ${tall ? 'h-[34px] px-2.5 text-[13px]' : `h-[30px] text-[11px] sm:text-[12px] ${part.bars === 1 ? 'justify-center px-0.5' : 'px-1 sm:px-1.5'}`}`}
                   style={{
                     background: b.color,
                     gridRow: 1,
@@ -92,7 +93,7 @@ function ChartRow({ lanes, from, per }: { lanes: readonly Lane[]; from: number; 
 
 /**
  * Lanes of coloured blocks over a bar ruler, like clips in Live's Arrangement View. Charts
- * longer than eight bars stack into rows of eight below 1024px instead of shrinking.
+ * longer than eight bars stack into rows of eight in a box under 860px wide instead of shrinking.
  */
 export function LaneChart({
   bars,
@@ -108,12 +109,12 @@ export function LaneChart({
 }) {
   const stacked = bars > 8;
   return (
-    <div ref={chartRef} role="img" aria-label={label}>
-      <div className={stacked ? 'hidden lg:block' : undefined}>
+    <div ref={chartRef} role="img" aria-label={label} className="@container">
+      <div className={stacked ? 'hidden @min-[860px]:block' : undefined}>
         <ChartRow lanes={lanes} from={0} per={bars} />
       </div>
       {stacked ? (
-        <div className="flex flex-col gap-4 lg:hidden">
+        <div className="flex flex-col gap-4 @min-[860px]:hidden">
           {Array.from({ length: bars / 8 }, (_, r) => (
             <ChartRow key={r} lanes={lanes} from={r * 8} per={8} />
           ))}

@@ -1,8 +1,6 @@
 export const meta = {
   id: 'reverb-and-delay',
   title: 'Reverb and delay',
-  group: 'engineering',
-  order: 30,
   source: 'Study guide',
   intro:
     'Reverb puts a sound in a room. Delay repeats it. Both add space and depth, and both are easy to overdo. In Live 12 Standard, use Reverb and Delay, usually on return tracks.',
@@ -12,17 +10,25 @@ export const meta = {
 
 ## Reverb
 
+<Terms label="Reverb" columns={['Control', 'What it does']}>
+
 - **Pre-delay.** The gap before the room answers. <Hl>20 to 60 ms keeps a vocal clear in front of its own reverb.</Hl>
 - **Early reflections.** The first few echoes off nearby walls. They tell your ear the size of the room.
 - **Decay.** How long the tail lasts. Short for drums and busy parts, longer for pads and slow songs.
 - **Size and diffusion.** How big the space is and how smooth the tail sounds.
 
+</Terms>
+
 ## Delay
+
+<Terms label="Delay" columns={['Control', 'What it does']}>
 
 - **Time.** Turn on Sync and pick a note value. 1/4, 1/8 and 1/8 dotted sit naturally in a groove.
 - **Feedback.** How many repeats you hear before they fade.
 - **Ping Pong.** The repeats bounce between left and right.
 - **Filter.** Darker repeats sit behind the dry sound and stay out of the way.
+
+</Terms>
 
 <ReverbDelayDiagram />
 

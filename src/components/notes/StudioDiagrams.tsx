@@ -101,29 +101,31 @@ export function SidechainDiagram() {
         </g>
       </Pane>
       <div className="flex min-w-0 flex-col gap-2">
-        <div className="flex flex-col gap-1.5 rounded-[3px] bg-well p-3">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <Tiny className="w-[52px]">KICK</Tiny>
-            <span className="rounded-[3px] bg-amber px-2.5 py-1.5 text-[13px] font-semibold text-bg">
-              Drum Rack
-            </span>
-          </div>
+        {/* A label column and a chain column: if the chain wraps, it wraps under its first device. */}
+        <div className="grid grid-cols-[52px_minmax(0,1fr)] items-center gap-x-1.5 gap-y-1.5 rounded-[3px] bg-well p-3">
+          <Tiny>KICK</Tiny>
+          <span className="justify-self-start rounded-[3px] bg-amber px-2.5 py-1.5 text-[13px] font-semibold text-bg">
+            Drum Rack
+          </span>
           <div
-            className="ml-[58px] font-mono text-[12px] leading-none text-amber"
+            className="col-start-2 font-mono text-[12px] leading-none text-amber"
             aria-hidden="true"
           >
             ↓ <span className="text-dim">Sidechain · Audio From: Kick</span>
           </div>
+          <Tiny>BASS</Tiny>
           <div className="flex flex-wrap items-center gap-1.5">
-            <Tiny className="w-[52px]">BASS</Tiny>
             <span className="rounded-[3px] bg-orange px-2.5 py-1.5 text-[13px] font-semibold text-bg">
               Bass synth
             </span>
-            <span aria-hidden="true" className="font-mono text-[13px] text-dim">
-              →
-            </span>
-            <span className="rounded-[3px] border border-orange px-2.5 py-1.5 text-[13px] font-semibold">
-              Compressor
+            {/* The arrow travels with the device it points at, never left hanging at a line end. */}
+            <span className="inline-flex flex-none items-center gap-1.5">
+              <span aria-hidden="true" className="font-mono text-[13px] text-dim">
+                →
+              </span>
+              <span className="rounded-[3px] border border-orange px-2.5 py-1.5 text-[13px] font-semibold">
+                Compressor
+              </span>
             </span>
           </div>
         </div>

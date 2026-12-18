@@ -31,7 +31,7 @@ const h = (step: number, role: BassRole, length: number): BassHit => ({ step, ro
 export const BASS_PATTERNS: readonly BassPattern[] = [
   {
     name: 'Root notes',
-    note: 'From my notes: play the bottom note of each chord, on beats 1 and 3. Simple and solid, and the best place to start.',
+    note: 'From Notes: play the bottom note of each chord, on beats 1 and 3. Simple and solid, and the best place to start.',
     hits: [h(0, 'R', 6), h(8, 'R', 6)],
   },
   {

@@ -54,7 +54,7 @@ export const RECORD_COPY = {
   play: 'Play take',
   download: 'Download .mid',
   clear: 'Clear',
-  needsInstrument: 'Connect an instrument above to record.',
+  needsInstrument: 'Connect your instrument to record.',
   countingIn: 'Count-in… start on the next bar.',
   recording: 'Recording…',
   playing: 'Playing the take…',
@@ -83,3 +83,42 @@ export const PLAY_TIPS: readonly InfoCard[] = [
     link: { label: 'Open the Chords page', href: '/chords' },
   },
 ];
+
+/** Panel titles and short lines for the Play page's views (`?view=`). */
+export const PLAY_VIEW_COPY = {
+  instrument: 'Your instrument',
+  /** The status field's label, and its value in a browser without Web MIDI. */
+  midi: 'MIDI',
+  unavailable: 'Not available',
+  /** The status field's value, one or two words. */
+  state: {
+    idle: 'Not connected',
+    asking: 'Waiting for permission',
+    denied: 'Blocked by the browser',
+    ready: 'Connected',
+    empty: 'No instrument found',
+  },
+  listening: 'Listening to',
+  allInstruments: 'All instruments',
+  monitor: 'Playing',
+  monitorIdle: 'Nothing held',
+  reader: 'What you are playing',
+  connectFirst: 'Connect your instrument',
+  connectFirstNote: 'The chord you hold shows here, with its number in your key.',
+  settings: 'Take settings',
+  options: 'Options',
+  /** The list of chords you have played, beside the reader. */
+  log: {
+    title: 'Chords you played',
+    empty:
+      'Each chord you hold shows here, newest first, so you can write down a progression you stumble on. Click one to hear it again.',
+    count: (n: number) => `${n} ${n === 1 ? 'chord' : 'chords'}`,
+    clear: 'Clear',
+    borrowed: (numeral: string) => `${numeral} · borrowed`,
+    hear: (chord: string, numeral: string) => `Hear ${chord} again, ${numeral} in your key`,
+  },
+  intoLive: {
+    title: 'Take it into Live',
+    intro: 'Naming a chord is the first step. Here is how to keep it.',
+  },
+} as const;

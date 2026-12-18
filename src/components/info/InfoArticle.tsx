@@ -1,8 +1,10 @@
 /**
  * @file src/components/info/InfoArticle.tsx
  * @author Asifur Rahman
- * @description The shared layout for the About, Contact, Privacy and Terms pages: title, an
- * at-a-glance panel, then the sections as cards. Exports InfoArticle, a server component.
+ * @description The shared layout for the About, Contact, Privacy and Terms pages: a framed header
+ * (tag, title and intro beside an at-a-glance panel), then the sections as one document with an
+ * "On this page" menu beside it. Exports InfoArticle, a server component, and BlockCard, so the
+ * Contact page can show its sections as cards beside the form.
  */
 
 import Link from 'next/link';
@@ -10,36 +12,31 @@ import type { CSSProperties, ReactNode } from 'react';
 import { INFO_PAGES, LEGAL_UPDATED, type InfoBlock, type InfoPage } from '@/content/legal';
 import { SITE } from '@/content/site';
 import { VersionBadge } from '@/components/layout/VersionBadge';
+import { Arrow } from '@/components/v3/Arrow';
+// The home page's hero frame and its quiet grid, so the info pages sit inset the same way.
+import frame from '@/components/landing/Landing.module.css';
+import { OnThisPage } from './OnThisPage';
 
 const external = (href: string) => /^https?:\/\//.test(href);
 
-/** Groups the blocks into columns: each `stack` block joins the column of the one before it. */
-function columnsOf(blocks: readonly InfoBlock[]): InfoBlock[][] {
-  const columns: InfoBlock[][] = [];
-  for (const block of blocks) {
-    const last = columns.at(-1);
-    if (block.stack && last) last.push(block);
-    else columns.push([block]);
-  }
-  return columns;
-}
+/** The anchor for a section, from its heading: "Who owns what" becomes "who-owns-what". */
+export const blockId = (heading: string) =>
+  heading
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
 
-/** One section as a card: heading, paragraphs, bullet rows, and any links pinned to the bottom. */
-function BlockCard({ block, color, grow }: { block: InfoBlock; color: string; grow: boolean }) {
+/** A section's paragraphs, bullet rows and links, without the heading. */
+function BlockBody({ block }: { block: InfoBlock }) {
   return (
-    <section
-      aria-label={block.heading}
-      className={`flex min-w-0 flex-col gap-3 rounded-[4px] border border-line bg-panel p-5 ${grow ? 'flex-[1_1_0]' : ''}`}
-      style={{ borderTop: `3px solid ${color}` }}
-    >
-      <h2 className="font-sans text-[19px] font-semibold tracking-normal">{block.heading}</h2>
+    <>
       {block.body.map((part, i) =>
         typeof part === 'string' ? (
-          <p key={i} className="m-0 text-[15px] text-dim">
+          <p key={i} className="m-0 max-w-[72ch] text-[15px] text-pretty text-dim">
             {part}
           </p>
         ) : (
-          <ul key={i} role="list" className="m-0 flex list-none flex-col p-0">
+          <ul key={i} role="list" className="m-0 flex max-w-[80ch] list-none flex-col p-0">
             {part.map(([lead, text]) => (
               <li
                 key={lead}
@@ -54,30 +51,48 @@ function BlockCard({ block, color, grow }: { block: InfoBlock; color: string; gr
         ),
       )}
       {block.links ? (
-        <p className="m-0 mt-auto flex flex-wrap gap-x-5 gap-y-1 border-t border-line pt-3">
+        <p className="m-0 flex flex-wrap gap-x-6 gap-y-1">
           {block.links.map((l) => (
             <a
               key={l.href}
               href={l.href}
               {...(external(l.href) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-              className="py-1 text-[14px] font-semibold text-amber underline-offset-2 hover:underline"
+              className="inline-flex items-center gap-1 py-1 text-[14px] font-semibold text-amber-text underline-offset-2 hover:underline"
             >
               {l.label}
+              <Arrow />
               {external(l.href) ? <span className="sr-only"> (opens in a new tab)</span> : null}
             </a>
           ))}
         </p>
       ) : null}
+    </>
+  );
+}
+
+/**
+ * One section as a card: heading, paragraphs, bullet rows and links. The card is as tall as its
+ * content; it never stretches to match a neighbour.
+ */
+export function BlockCard({ block, color }: { block: InfoBlock; color: string }) {
+  return (
+    <section
+      aria-label={block.heading}
+      className="flex min-w-0 flex-col gap-3 rounded-[4px] border border-line bg-panel p-5"
+      style={{ borderTop: `3px solid ${color}` }}
+    >
+      <h2 className="font-sans text-[17px] font-semibold tracking-normal">{block.heading}</h2>
+      <BlockBody block={block} />
     </section>
   );
 }
 
-/** The panel beside the title: version, the date, who made it, and the other info pages. */
+/** The panel in the header: version, the date, who made it, and the other info pages. */
 function AtAGlance({ page, dated }: { page: InfoPage; dated: boolean }) {
   return (
     <aside
       aria-label="At a glance"
-      className="flex flex-col gap-4 rounded-[4px] border border-line bg-inset p-5"
+      className="relative flex flex-col gap-4 rounded-[4px] border border-line bg-inset p-5"
     >
       <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-[14px]">
         <dt className="label self-center">Version</dt>
@@ -99,9 +114,10 @@ function AtAGlance({ page, dated }: { page: InfoPage; dated: boolean }) {
             href={SITE.portfolio}
             target="_blank"
             rel="noopener noreferrer"
-            className="underline decoration-faint underline-offset-2 hover:text-amber hover:decoration-amber"
+            className="inline-flex items-center gap-1 underline decoration-faint underline-offset-2 hover:text-amber-text hover:decoration-amber"
           >
             {SITE.author}
+            <Arrow />
             <span className="sr-only"> (opens in a new tab)</span>
           </a>
         </dd>
@@ -127,7 +143,44 @@ function AtAGlance({ page, dated }: { page: InfoPage; dated: boolean }) {
   );
 }
 
-/** About, Contact, Privacy and Terms: the title beside an at-a-glance panel, then the sections as cards. */
+/**
+ * The sections as one document: a sticky "On this page" menu on the left from 900px, and every
+ * section full width on the right, one under the other with a hairline between them. Nothing
+ * sits side by side, so no section can leave a hole beside a taller one.
+ */
+function Sections({ page }: { page: InfoPage }) {
+  const items = page.blocks.map((b) => ({ id: blockId(b.heading), title: b.heading }));
+  return (
+    <div className="grid items-start gap-6 min-[900px]:grid-cols-[220px_minmax(0,1fr)] min-[900px]:gap-10">
+      <div className="sticky top-[calc(var(--header-h)+24px)] rounded-[4px] border border-line px-4 py-5 max-[899px]:hidden">
+        <OnThisPage items={items} />
+      </div>
+      <div
+        className="min-w-0 overflow-hidden rounded-[4px] border border-line bg-panel"
+        style={{ borderTop: `3px solid ${page.tagColor}` }}
+      >
+        {page.blocks.map((block, i) => (
+          <section
+            key={block.heading}
+            id={blockId(block.heading)}
+            aria-label={block.heading}
+            className="flex flex-col gap-3.5 border-t border-line px-[clamp(20px,3.5vw,48px)] py-8 first:border-t-0 max-[759px]:py-6"
+          >
+            <h2 className="flex items-baseline gap-3 font-sans text-[20px] font-semibold tracking-normal">
+              <span aria-hidden="true" className="font-mono text-[12px] font-normal text-faint">
+                {String(i + 1).padStart(2, '0')}
+              </span>
+              {block.heading}
+            </h2>
+            <BlockBody block={block} />
+          </section>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** About, Contact, Privacy and Terms: the framed header, then the sections or the page's own body. */
 export function InfoArticle({
   page,
   dated = false,
@@ -135,13 +188,16 @@ export function InfoArticle({
 }: {
   page: InfoPage;
   dated?: boolean;
-  /** Shown between the title and the cards, such as the contact form. */
+  /** Shown under the header in place of the sections document, such as the contact form. */
   children?: ReactNode;
 }) {
   return (
-    <article className="flex flex-col gap-10 py-14">
-      <div className="grid gap-8 min-[900px]:grid-cols-[minmax(0,1fr)_300px] min-[900px]:items-center">
-        <header className="flex flex-col gap-4">
+    <article className="flex flex-col gap-10 pt-6 pb-16 max-[759px]:gap-8 max-[759px]:pt-4">
+      <div
+        className={`${frame.frame} grid gap-8 px-[clamp(20px,3.5vw,48px)] py-[clamp(28px,4.5vw,56px)] min-[900px]:grid-cols-[minmax(0,1fr)_300px] min-[900px]:items-center min-[900px]:gap-12`}
+      >
+        <div aria-hidden="true" className={frame.grid} />
+        <header className="relative flex min-w-0 flex-col gap-4">
           <span className="tag self-start" style={{ '--tag': page.tagColor } as CSSProperties}>
             {page.tag}
           </span>
@@ -150,20 +206,7 @@ export function InfoArticle({
         </header>
         <AtAGlance page={page} dated={dated} />
       </div>
-      {children}
-      {/*
-        A grid of columns. A card marked `stack` sits under the one before it in the same column,
-        and the cards in a column share its height equally, so every column ends on one line.
-      */}
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(340px,100%),1fr))] gap-2">
-        {columnsOf(page.blocks).map((column) => (
-          <div key={column[0]!.heading} className="flex min-w-0 flex-col gap-2">
-            {column.map((block) => (
-              <BlockCard key={block.heading} block={block} color={page.tagColor} grow />
-            ))}
-          </div>
-        ))}
-      </div>
+      {children ?? <Sections page={page} />}
     </article>
   );
 }

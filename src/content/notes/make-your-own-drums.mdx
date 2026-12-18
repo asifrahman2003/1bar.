@@ -1,8 +1,6 @@
 export const meta = {
   id: 'make-your-own-drums',
   title: 'Make your own drum sounds',
-  group: 'sound-design',
-  order: 24,
   source: 'Study guide',
   intro:
     'A ready-made kit or a drum machine is one way to get drums. You can also build the kit yourself, from single samples or from nothing but a synth. Here is what each drum sound is made of, and how to put your own kit together in a Drum Rack.',
@@ -15,6 +13,8 @@ export const meta = {
 
 ## What each drum is made of
 
+<Terms label="What each drum is made of" columns={['Drum', 'What it is made of']}>
+
 - **Kick.** A sine wave whose pitch drops very fast, from a click down to a thump, under a short volume envelope.
 - **Snare.** A burst of noise. Classic drum machines add a short tone under it: my notes on the TR-909 describe <Hl>a white noise burst with a tonal oscillator</Hl>.
 - **Clap.** Several noise bursts very close together, then a short tail. My notes on the TR-808 call it a multi-stage noise burst.
@@ -22,6 +22,8 @@ export const meta = {
 - **Open hat.** The same noise, left to ring. <Hl>The only difference between the two hats is the length.</Hl>
 - **Shaker.** Bright noise again, but it swells in softly where a hat starts with a tick.
 - **Perc.** A conga or a tom is the kick recipe, higher and shorter: a tone with a fast pitch drop.
+
+</Terms>
 
 <DrumRecipes />
 
