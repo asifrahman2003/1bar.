@@ -57,6 +57,8 @@ for (const width of [375, 390]) {
       expect((await kick.boundingBox())!.height).toBeGreaterThanOrEqual(36);
       expect(await noInnerScrollers(page)).toBe(0);
       await page.goto('/drums?view=grid-basics');
+      // Wait until the page has switched to the view in the address.
+      await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
       const grid = page.getByRole('region', { name: 'The grid', exact: true });
       await fits(grid);
       await grid.getByRole('button', { name: '1/16 triplet' }).click();
@@ -74,8 +76,12 @@ for (const width of [375, 390]) {
 
     test('the chord rhythm, melody grid and bar map fit', async ({ page }) => {
       await page.goto('/chords?view=melody');
+      // Wait until the page has switched to the view in the address.
+      await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
       await fits(page.getByRole('region', { name: 'Melody notes' }));
       await page.goto('/chords?view=builder');
+      // Wait until the page has switched to the view in the address.
+      await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
       await fits(page.getByRole('img', { name: /^The next eight bars/ }));
       const lb = page.getByRole('region', { name: 'Loop builder' });
       await lb.getByRole('button', { name: 'Edit this loop' }).click();

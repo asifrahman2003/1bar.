@@ -56,6 +56,8 @@ test('pages arrive from the server with their content, not an empty frame', asyn
 
 test('a page opened at ?view= shows that view, and nothing stays hidden', async ({ page }) => {
   await page.goto('/bass?view=kick-and-bass');
+  // Wait until the page has switched to the view in the address.
+  await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
   await expect(page.getByRole('link', { name: 'Kick and bass' })).toHaveAttribute(
     'aria-current',
     'page',

@@ -20,6 +20,8 @@ test('the Devices page lists guides by kind and links to each one', async ({ pag
 
 test('a guide numbers every part and shows the one you pick', async ({ page }) => {
   await page.goto('/devices/analog?view=device-map');
+  // Wait until the page has switched to the view in the address.
+  await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
   const figure = page.getByRole('figure');
   await expect(figure.getByRole('img', { name: /^Analog in Live 12/ })).toBeVisible();
   const parts = page.getByRole('list', { name: 'Every part of Analog' });
@@ -57,6 +59,8 @@ test('the views hold when to use it, the menus and where to read more', async ({
 
 test('Modes and menus shows each menu as a table, with a filter', async ({ page }) => {
   await page.goto('/devices/meld?view=modes-and-menus');
+  // Wait until the page has switched to the view in the address.
+  await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
   const osc = page.getByRole('region', { name: /^Oscillator type/ });
   await expect(osc).toBeVisible();
   // Knob names are bold, and the scale-aware types carry a tag.

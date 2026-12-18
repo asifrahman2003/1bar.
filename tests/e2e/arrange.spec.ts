@@ -41,6 +41,8 @@ test('old section links open the matching view', async ({ page }) => {
 
 test('the build and drop demo starts and stops', async ({ page }) => {
   await page.goto('/arrange?view=tension-and-drops');
+  // Wait until the page has switched to the view in the address.
+  await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
   const panel = page.getByRole('region', { name: 'Build and drop' });
   const play = panel.getByRole('button', { name: 'Hear a build and drop' });
   await play.click();
@@ -52,6 +54,8 @@ test('the build and drop demo starts and stops', async ({ page }) => {
 
 test('the three recipes are tabs in the guide', async ({ page }) => {
   await page.goto('/arrange?view=tension-and-drops');
+  // Wait until the page has switched to the view in the address.
+  await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
   const guide = page.getByRole('complementary', { name: 'Guide' });
   await expect(guide.getByText('Remove the kick and bass.')).toBeVisible();
   await guide.getByRole('radio', { name: 'Build-up' }).click();
@@ -62,6 +66,8 @@ test('the three recipes are tabs in the guide', async ({ page }) => {
 
 test('the automation shapes are labelled drawings in three groups', async ({ page }) => {
   await page.goto('/arrange?view=automation');
+  // Wait until the page has switched to the view in the address.
+  await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
   await expect(page.getByRole('heading', { name: 'Shapes and what they are for' })).toBeVisible();
   for (const name of ['Ramp', 'Late rush', 'Snap back', 'Steps', 'Wobble'])
     await expect(page.getByRole('img', { name: new RegExp(`^${name}:`) })).toBeAttached();
@@ -76,6 +82,8 @@ test('the automation shapes are labelled drawings in three groups', async ({ pag
 
 test('a shape can be heard and stopped', async ({ page }) => {
   await page.goto('/arrange?view=automation');
+  // Wait until the page has switched to the view in the address.
+  await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
   const play = page.getByRole('button', { name: 'Hear it: Late rush' });
   await expect(play).toHaveAttribute('aria-pressed', 'false');
   await play.click();
@@ -89,6 +97,8 @@ test('a shape can be heard and stopped', async ({ page }) => {
 
 test('starting another shape stops the first, and a shape stops itself', async ({ page }) => {
   await page.goto('/arrange?view=automation');
+  // Wait until the page has switched to the view in the address.
+  await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
   // 240 BPM would be shorter, but the default two bars are under five seconds anyway.
   await page.getByRole('button', { name: 'Hear it: Ramp' }).click();
   await page.getByRole('button', { name: 'Hear it: Gate' }).click();
@@ -106,6 +116,8 @@ test('starting another shape stops the first, and a shape stops itself', async (
 
 test('the shape can drive the filter or the volume', async ({ page }) => {
   await page.goto('/arrange?view=automation');
+  // Wait until the page has switched to the view in the address.
+  await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
   const group = page.getByRole('radiogroup', { name: 'The shape moves' });
   const filter = group.getByRole('radio', { name: 'Filter cutoff' });
   const volume = group.getByRole('radio', { name: 'Volume' });
@@ -120,6 +132,8 @@ test('the shape can drive the filter or the volume', async ({ page }) => {
 
 test('the automation guide has the lesson, the moves and the Live techniques', async ({ page }) => {
   await page.goto('/arrange?view=automation');
+  // Wait until the page has switched to the view in the address.
+  await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
   const guide = page.getByRole('complementary', { name: 'Guide' });
   // The lesson from the owner's notes opens first, unchanged.
   await expect(guide.getByRole('heading', { name: 'Draw automation in Live' })).toBeVisible();
@@ -148,6 +162,8 @@ for (const width of [375, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     for (const view of ['structure', 'tension-and-drops', 'automation', 'call-and-response']) {
       await page.goto(`/arrange?view=${view}`);
+      // Wait until the page has switched to the view in the address.
+      await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - window.innerWidth,
       );
@@ -158,6 +174,8 @@ for (const width of [375, 390, 768, 1440]) {
 
 test('the tension table lists six techniques and plays one at a time', async ({ page }) => {
   await page.goto('/arrange?view=tension-and-drops');
+  // Wait until the page has switched to the view in the address.
+  await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
   await expect(page.getByRole('heading', { name: 'What creates tension' })).toBeVisible();
   const table = page.getByRole('table', { name: 'What creates tension' });
   await expect(table.locator('tbody tr')).toHaveCount(6);
@@ -182,6 +200,8 @@ test('the tension table lists six techniques and plays one at a time', async ({ 
 test('the tension table becomes cards on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   await page.goto('/arrange?view=tension-and-drops');
+  // Wait until the page has switched to the view in the address.
+  await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
   await expect(page.getByRole('table', { name: 'What creates tension' })).toBeHidden();
   await expect(
     page.getByRole('list', { name: 'What creates tension' }).getByRole('listitem'),
@@ -190,6 +210,8 @@ test('the tension table becomes cards on a phone', async ({ page }) => {
 
 test('the snare roll example plays, shows where the hits fall and stops', async ({ page }) => {
   await page.goto('/arrange?view=tension-and-drops');
+  // Wait until the page has switched to the view in the address.
+  await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
   await page.getByRole('radio', { name: 'Snare roll' }).click();
   const panel = page.getByRole('region', { name: 'What a snare roll is' });
   await expect(
@@ -209,6 +231,8 @@ test('the snare roll example plays, shows where the hits fall and stops', async 
 
 test('the elastic feel and the transitions are tabs beside the tension table', async ({ page }) => {
   await page.goto('/arrange?view=tension-and-drops');
+  // Wait until the page has switched to the view in the address.
+  await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
   await page.getByRole('radio', { name: 'Elastic feel' }).click();
   await expect(page.getByRole('region', { name: 'That elastic feel' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'The sidechain pump' })).toBeVisible();
@@ -218,6 +242,8 @@ test('the elastic feel and the transitions are tabs beside the tension table', a
 
 test('call and response switches between 4, 8 and 16 bars', async ({ page }) => {
   await page.goto('/arrange?view=call-and-response');
+  // Wait until the page has switched to the view in the address.
+  await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
   const sizes = page.getByRole('radiogroup', { name: 'Phrase length' });
   // It opens on four bars, as before.
   await expect(sizes.getByRole('radio', { name: '4 bars' })).toHaveAttribute(
@@ -250,6 +276,8 @@ test('call and response switches between 4, 8 and 16 bars', async ({ page }) => 
 
 test('a call and response phrase can be heard and stopped', async ({ page }) => {
   await page.goto('/arrange?view=call-and-response');
+  // Wait until the page has switched to the view in the address.
+  await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
   const play = page.getByRole('button', { name: 'Hear it: 4 bars' });
   await expect(play).toHaveAttribute('aria-pressed', 'false');
   await play.click();
@@ -270,6 +298,8 @@ test('a call and response phrase can be heard and stopped', async ({ page }) => 
 
 test('the combined example shows every part and plays one thing at a time', async ({ page }) => {
   await page.goto('/arrange?view=call-and-response');
+  // Wait until the page has switched to the view in the address.
+  await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
   const panel = page.getByRole('region', { name: 'Put it all together' });
   await expect(
     panel.getByRole('img', { name: /^16 bars\. Lead: .*Answer: .*Bass: .*Drums: .*Fills: / }),
@@ -303,6 +333,8 @@ for (const width of [375, 390]) {
   test(`the 16-bar call and response chart fits a ${width}px phone`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/arrange?view=call-and-response');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     await page.getByRole('radio', { name: '16 bars' }).click();
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - window.innerWidth,

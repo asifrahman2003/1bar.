@@ -33,6 +33,8 @@ async function open(scope: Locator, label: string, shows: Locator) {
 test.describe('editable chord loop', () => {
   test('starts simple: presets and downloads, no editors', async ({ page }) => {
     await page.goto('/chords?view=builder');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     const lb = loopBuilder(page);
     await expect(lb.getByRole('button', { name: 'Download loop .mid' })).toBeVisible();
     await expect(lb.getByRole('button', { name: 'Edit this loop' })).toHaveAttribute(
@@ -57,6 +59,8 @@ test.describe('editable chord loop', () => {
 
   test('change a chord, draw a rhythm hit, then go back to the preset', async ({ page }) => {
     await page.goto('/chords?view=builder');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     const lb = loopBuilder(page);
     await open(lb, 'Edit this loop', lb.getByRole('button', { name: 'Done editing' }));
     await expect(lb.getByRole('button', { name: 'Done editing' })).toHaveAttribute(
@@ -112,6 +116,8 @@ test.describe('editable chord loop', () => {
 
   test('a starting loop loads into the editor', async ({ page }) => {
     await page.goto('/chords?view=builder');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     const lb = loopBuilder(page);
     // Load a starting loop in the Loops view, then edit it in the Builder.
     await openView(page, 'Loops', 'loops');
@@ -142,6 +148,8 @@ test.describe('editable chord loop', () => {
 
   test('the Bass page follows your own progression', async ({ page }) => {
     await page.goto('/chords?view=builder');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     const lb = loopBuilder(page);
     await open(lb, 'Edit this loop', lb.getByRole('button', { name: 'Done editing' }));
     await lb.getByRole('button', { name: 'Chord 2: ♭VI F' }).click();
@@ -175,6 +183,8 @@ test.describe('smooth voicing', () => {
     page,
   }) => {
     await page.goto('/chords?view=builder');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     const lb = loopBuilder(page);
     const toggle = lb.getByRole('button', { name: 'Smooth voicing', exact: true });
     await expect(toggle).toHaveAttribute('aria-pressed', 'true');
@@ -206,6 +216,8 @@ test.describe('smooth voicing', () => {
     page,
   }) => {
     await page.goto('/chords?view=builder');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     const lb = loopBuilder(page);
     await open(lb, 'Edit this loop', lb.getByRole('button', { name: 'Done editing' }));
     // Swap the F for Dm: A2 D3 F3 A3 keeps the A2 and A3 of the Am.
@@ -228,6 +240,8 @@ test.describe('smooth voicing', () => {
 test.describe('melody options', () => {
   test('More options reveals Length, Grid and the modifiers, and keeps them', async ({ page }) => {
     await page.goto('/chords?view=melody');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     const mel = page.getByRole('region', { name: 'Melody sketch', exact: true });
     const toggle = mel.getByRole('button', { name: 'More options' });
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');

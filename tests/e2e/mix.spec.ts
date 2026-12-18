@@ -16,6 +16,8 @@ test.describe('Mix page', () => {
       ['hardware', 'HiChord: the chord finder as a hardware box'],
     ] as const) {
       await page.goto(`/mix?view=${view}`);
+      // Wait until the page has switched to the view in the address.
+      await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
       await expect(page.getByRole('region', { name, exact: true })).toBeVisible();
     }
 
@@ -79,6 +81,8 @@ test.describe('Mix page', () => {
 
   test('picking a track changes the EQ suggestions', async ({ page }) => {
     await page.goto('/mix?view=eq-by-track');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     const eq = page.getByRole('region', { name: /^EQ: / });
     await expect(eq).toHaveAccessibleName('EQ: Kick');
     const tracks = page.getByRole('list', { name: 'EQ tracks' });
@@ -94,6 +98,8 @@ test.describe('Mix page', () => {
   test('plugin filters hide a column and update the count', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/mix?view=plugins');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     const table = page.getByRole('table', { name: /Plugins for each job/ });
     const picks = page.getByRole('group', { name: 'Show picks' });
     const jobs = page.getByRole('list', { name: 'Show jobs' });
@@ -129,6 +135,8 @@ test.describe('Mix page', () => {
   }) => {
     await page.setViewportSize({ width: 375, height: 800 });
     await page.goto('/mix?view=plugins');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     await expect(page.getByRole('table', { name: /Plugins for each job/ })).toBeHidden();
     const synth = page.getByRole('heading', { level: 4, name: 'Synth', exact: true });
     await expect(synth).toBeVisible();
@@ -149,10 +157,12 @@ test.describe('Mix page', () => {
   test('plugin links open the maker page safely in a new tab', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/mix?view=plugins');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     const links = page
       .getByRole('table', { name: /Plugins for each job/ })
       .locator('a[href^="http"]');
-    expect(await links.count()).toBeGreaterThan(30);
+    await expect.poll(() => links.count()).toBeGreaterThan(30);
     for (const link of await links.all()) {
       await expect(link).toHaveAttribute('target', '_blank');
       await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
@@ -170,6 +180,8 @@ test.describe('Mix page', () => {
     test(`the plugin guide does not overflow at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto('/mix?view=plugins');
+      // Wait until the page has switched to the view in the address.
+      await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
       const box = await page
         .getByRole('region', { name: 'Plugins: what to use and when' })
         .evaluate((el) => el.scrollWidth - el.clientWidth);
@@ -184,6 +196,8 @@ test.describe('Mix page', () => {
   test('the Live 12 Standard setup comes before the plugin table', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/mix?view=plugins');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     const stock = page.getByRole('table', { name: /Stock instruments and effects/ });
     await expect(stock).toBeVisible();
     await expect(stock.getByRole('rowheader')).toHaveCount(11);

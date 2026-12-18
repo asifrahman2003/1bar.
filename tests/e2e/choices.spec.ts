@@ -45,6 +45,8 @@ test.describe('long option lists on a phone', () => {
 
     // The Mix page's EQ tracks are a v3 browser list (one row each), like the bass patterns.
     await page.goto('/mix?view=eq-by-track');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     await expect(page.getByRole('list', { name: 'EQ tracks' })).toBeVisible();
   });
 });

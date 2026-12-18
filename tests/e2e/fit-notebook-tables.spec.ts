@@ -26,6 +26,8 @@ for (const width of [375, 390]) {
 
     test('instrument groups and the Drum Synths list', async ({ page }) => {
       await page.goto('/synths?view=live-instruments');
+      // Wait until the page has switched to the view in the address.
+      await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
       const ds = page.getByRole('list', { name: 'Drum Synths in Live 12' });
       await expect(ds).toBeVisible();
       expect(await fits(ds)).toBe(true);
@@ -45,6 +47,8 @@ for (const width of [375, 390]) {
 
     test('the stock setup', async ({ page }) => {
       await page.goto('/mix?view=plugins');
+      // Wait until the page has switched to the view in the address.
+      await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
       const cards = page.getByRole('list', { name: /Stock instruments and effects/ });
       await expect(cards).toBeVisible();
       expect(await fits(cards)).toBe(true);

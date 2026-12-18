@@ -11,6 +11,8 @@ import { expect, test, type Page } from '@playwright/test';
 /** Opens a guide on its Device map view, where the numbered list of parts is. */
 async function open(page: Page, slug: string, device: string) {
   await page.goto(`/devices/${slug}?view=device-map`);
+  // Wait until the page has switched to the view in the address.
+  await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
   const body = page.getByRole('main');
   await expect(body.getByRole('list', { name: `Every part of ${device}, Device` })).toBeVisible({
     timeout: 15000,
@@ -29,6 +31,8 @@ test.describe('Device guide: Wavetable', () => {
     await page.goto('/devices/wavetable');
     await expect(page.getByText(/In Live Standard: Drift or Analog/)).toBeVisible();
     await page.goto('/devices/wavetable?view=read-more');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     await expect(page.getByRole('link', { name: /Live 12 manual · 32\.13/ })).toBeVisible();
   });
 

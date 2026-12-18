@@ -20,6 +20,8 @@ test.describe('Sampling and vocals page', () => {
     ).toHaveCount(3);
 
     await page.goto('/sampling?view=acapella');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     await expect(
       page.getByRole('heading', { level: 2, name: 'Sampling an acapella' }),
     ).toBeVisible();
@@ -29,10 +31,14 @@ test.describe('Sampling and vocals page', () => {
     await expect(page.getByText('Rights:')).toHaveCount(4);
 
     await page.goto('/sampling?view=vocals');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     await expect(page.getByRole('heading', { level: 2, name: 'Vocal techniques' })).toBeVisible();
     await expect(page.getByText('Auto Shift', { exact: true })).toBeVisible();
 
     await page.goto('/sampling?view=robot-vocals');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     await expect(page.getByRole('heading', { level: 2, name: 'Robot vocals' })).toBeVisible();
     await expect(
       page.getByRole('list', { name: 'How a vocoder works' }).getByRole('listitem'),
@@ -42,6 +48,8 @@ test.describe('Sampling and vocals page', () => {
 
   test('the "record your own" source links to the vocal steps', async ({ page }) => {
     await page.goto('/sampling?view=acapella');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     await page.getByRole('link', { name: 'the vocal steps on this page' }).click();
     await expect(page).toHaveURL(/\/sampling\?view=vocals$/);
     await expect(page.getByRole('heading', { level: 2, name: 'Vocal techniques' })).toBeVisible();
@@ -49,6 +57,8 @@ test.describe('Sampling and vocals page', () => {
 
   test('the acapella guide switches to where the vocal goes in the track', async ({ page }) => {
     await page.goto('/sampling?view=acapella');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     const guide = page.getByRole('complementary', { name: 'Guide' });
     await guide.getByRole('radio', { name: 'In the track' }).click();
     await expect(guide.getByRole('heading', { name: 'Where it goes in the track' })).toBeVisible();

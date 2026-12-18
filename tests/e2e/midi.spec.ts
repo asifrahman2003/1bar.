@@ -267,6 +267,8 @@ test.describe('Recording a take', () => {
   test('needs an instrument before it records', async ({ page }) => {
     await fakeMidi(page);
     await page.goto('/play?view=takes');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     await expect(page.getByRole('button', { name: 'Record' })).toBeDisabled();
     await expect(status(page)).toHaveText('Connect your instrument to record.');
     await expect(page.getByTestId('midi-status')).toContainText('Not connected');
@@ -275,6 +277,8 @@ test.describe('Recording a take', () => {
   test('records a bar, shows it, plays it back and downloads a .mid clip', async ({ page }) => {
     await fakeMidi(page);
     await page.goto('/play?view=takes');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     await page.getByRole('button', { name: 'Connect instrument' }).click();
     const recorder = page.getByRole('region', { name: 'Record a take' });
     const settings = page.getByRole('region', { name: 'Take settings' });
@@ -333,6 +337,8 @@ test.describe('Recording a take', () => {
   test('Stop during the count-in keeps nothing', async ({ page }) => {
     await fakeMidi(page);
     await page.goto('/play?view=takes');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     await page.getByRole('button', { name: 'Connect instrument' }).click();
     const recorder = page.getByRole('region', { name: 'Record a take' });
     await recorder.getByRole('button', { name: 'Record' }).click();

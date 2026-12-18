@@ -11,8 +11,12 @@ import { expect, test } from '@playwright/test';
 test.describe('Drums page', () => {
   test('each view has its panels, and old #section links open their view', async ({ page }) => {
     await page.goto('/drums?view=build-methods');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     await expect(page.getByRole('heading', { name: 'Six ways to build the drums' })).toBeVisible();
     await page.goto('/drums?view=grid-basics');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     await expect(page.getByRole('heading', { name: 'Beats, bars and the grid' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Using the grid in Live' })).toBeVisible();
     await expect(
@@ -20,12 +24,16 @@ test.describe('Drums page', () => {
     ).toHaveCount(4);
     // The page used to be one long page; its anchors now open the view that holds the section.
     await page.goto('/drums?view=grid-basics');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     await expect(page).toHaveURL(/\/drums\?view=grid-basics$/);
     await expect(page.getByRole('region', { name: 'The grid', exact: true })).toBeVisible();
   });
 
   test('picking a grid changes the step count', async ({ page }) => {
     await page.goto('/drums?view=grid-basics');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     const grid = page.getByRole('region', { name: 'The grid', exact: true });
     await expect(grid).toContainText('16 steps');
     await grid.getByRole('button', { name: '1/8 triplet' }).click();
@@ -38,6 +46,8 @@ test.describe('Drums page', () => {
 
   test('the grid demo toggles between play and stop', async ({ page }) => {
     await page.goto('/drums?view=grid-basics');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     const grid = page.getByRole('region', { name: 'The grid', exact: true });
     await grid.getByRole('button', { name: 'Hear two bars' }).click();
     await expect(grid.getByRole('button', { name: 'Stop' })).toHaveAttribute(
@@ -48,6 +58,8 @@ test.describe('Drums page', () => {
 
   test('syncopation shows how to count the selected rhythm', async ({ page }) => {
     await page.goto('/drums?view=grid-basics');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     const sync = page.getByRole('region', { name: 'Syncopation' });
     await sync.getByRole('button', { name: 'Off-beat' }).click();
     await expect(sync).toContainText('· · & · · · & · · · & · · · & ·');
@@ -56,6 +68,8 @@ test.describe('Drums page', () => {
 
   test('the grid demos label positions with the ruler only', async ({ page }) => {
     await page.goto('/drums?view=grid-basics');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     const grid = page.getByRole('region', { name: 'The grid', exact: true });
     await expect(grid).toContainText('Count them 1 e and a.');
     // No per-step count row under the cells: no lone "e" or "&" labels.
@@ -137,6 +151,8 @@ test.describe('Drums page', () => {
     page,
   }) => {
     await page.goto('/drums?view=percussion');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     await expect(page.getByRole('heading', { name: 'Claps, shakers and percs' })).toBeVisible();
     const tips = page.getByRole('list', { name: 'Claps, shakers and percs' });
     await expect(tips.getByRole('listitem')).toHaveCount(3);

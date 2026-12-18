@@ -45,6 +45,8 @@ test.describe('Finishing and mastering page', () => {
     );
     for (const [view, name] of VIEWS) {
       await page.goto(`/master?view=${view}`);
+      // Wait until the page has switched to the view in the address.
+      await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
       await expect(page.getByRole('region', { name, exact: true })).toBeVisible();
     }
   });
@@ -70,6 +72,8 @@ test.describe('Finishing and mastering page', () => {
   }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/master?view=loudness');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     const table = page.getByRole('table', { name: 'Loudness targets by platform' });
     await expect(table).toBeVisible();
     for (const name of PLATFORMS) {
@@ -82,6 +86,8 @@ test.describe('Finishing and mastering page', () => {
 
   test('the checklist ticks, survives a reload and resets', async ({ page }) => {
     await page.goto('/master?view=checklist');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     const progress = page.getByText(/^\d+ of 10 done/);
     await expect(progress).toHaveText('0 of 10 done');
     await expect(page.getByRole('checkbox')).toHaveCount(10);
@@ -114,6 +120,8 @@ test.describe('Finishing and mastering page', () => {
       });
     });
     await page.goto('/master?view=checklist');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     const box = page.getByRole('checkbox', { name: 'Metadata and artwork ready' });
     await box.check();
     await expect(box).toBeChecked();
@@ -127,6 +135,8 @@ test.describe('Finishing and mastering page', () => {
       ['export', 'Export'],
     ] as const) {
       await page.goto(`/master?view=${view}`);
+      // Wait until the page has switched to the view in the address.
+      await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
       // The page is prerendered with its first view; wait until it has switched.
       await expect(page.getByRole('link', { name: tab, exact: true })).toHaveAttribute(
         'aria-current',
@@ -147,6 +157,8 @@ test.describe('Finishing and mastering page', () => {
       await page.setViewportSize({ width, height: 900 });
       for (const view of ['chain', 'loudness', 'export', 'checklist', 'tips']) {
         await page.goto(`/master?view=${view}`);
+        // Wait until the page has switched to the view in the address.
+        await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
         const overflow = await page.evaluate(
           () => document.documentElement.scrollWidth - window.innerWidth,
         );

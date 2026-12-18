@@ -121,12 +121,16 @@ test.describe('Bass page views', () => {
 
   test('Notes spells the bass notes in your key', async ({ page }) => {
     await page.goto('/bass?view=notes');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     await expect(page.getByRole('img', { name: /^Bass notes: root A, fifth E/ })).toBeVisible();
   });
 
   test('Kick and bass and Mix play the bassline with the duck', async ({ page }) => {
     for (const view of ['kick-and-bass', 'mix']) {
       await page.goto(`/bass?view=${view}`);
+      // Wait until the page has switched to the view in the address.
+      await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
       const main = page.locator('main');
       await expect(main.getByRole('button', { name: 'Play bassline' })).toBeVisible();
       await expect(main.getByRole('button', { name: 'Duck under kick' })).toHaveAttribute(
@@ -139,6 +143,8 @@ test.describe('Bass page views', () => {
 
   test('Sounds picks a bass sound', async ({ page }) => {
     await page.goto('/bass?view=sounds');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     const sounds = page.getByRole('radiogroup', { name: 'Bass sound' });
     const sub = sounds.getByRole('radio', { name: 'Sub', exact: true });
     await expect(async () => {

@@ -12,6 +12,8 @@ test.describe('rhythm lives where it is used', () => {
     page,
   }) => {
     await page.goto('/chords?view=builder');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     // The lesson is the first tab of the Builder view's guide.
     const panel = page.getByRole('region', { name: 'Rhythm guide' });
     await expect(
@@ -42,6 +44,8 @@ test.describe('rhythm lives where it is used', () => {
 
   test('syncopation can be put on the clap row of the sequencer', async ({ page }) => {
     await page.goto('/drums?view=grid-basics');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     const sync = page.getByRole('region', { name: 'Syncopation' });
     await sync.getByRole('button', { name: '3-3-2' }).click();
     await sync.getByRole('button', { name: 'Put it on the clap row' }).click();

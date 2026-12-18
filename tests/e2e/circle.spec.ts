@@ -48,6 +48,8 @@ async function check(radio: Locator) {
 test.describe('circle of thirds', () => {
   test('opens on the key chord, with the notes a third apart', async ({ page }) => {
     await page.goto('/chords?view=circle');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     await expect(
       page.getByRole('heading', { name: 'The circle of thirds in A Minor' }),
     ).toBeVisible();
@@ -69,6 +71,8 @@ test.describe('circle of thirds', () => {
 
   test('tapping a note builds the chord that starts there', async ({ page }) => {
     await page.goto('/chords?view=circle');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     await press(note(page, 'E'));
     await expect(note(page, 'A')).toHaveAttribute('aria-pressed', 'false');
     await expect(drawing(page)).toHaveAccessibleName(/E, G and B are joined: Em, v\./);
@@ -92,6 +96,8 @@ test.describe('circle of thirds', () => {
     page,
   }) => {
     await page.goto('/chords?view=circle');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     await pickSize(page, '7th');
     await expect(drawing(page)).toHaveAccessibleName(/A, C, E and G are joined: Am7, i\./);
     await expect(note(page, 'G')).toHaveAccessibleName('G, 7th of Am7. Build G7 (♭VII) from here.');
@@ -108,6 +114,8 @@ test.describe('circle of thirds', () => {
 
   test('11th and 13th take the rest of the circle', async ({ page }) => {
     await page.goto('/chords?view=circle');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     await expect(
       section(page).getByRole('radiogroup', { name: 'Chord size' }).getByRole('radio'),
     ).toHaveText(['Triad', '7th', '9th', '11th', '13th']);
@@ -132,6 +140,8 @@ test.describe('circle of thirds', () => {
 
   test('the sus switch swaps the 3rd, and is off where it would clash', async ({ page }) => {
     await page.goto('/chords?view=circle');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     await page.getByRole('combobox', { name: 'Key' }).selectOption({ label: 'C' });
     await page.getByRole('combobox', { name: 'Scale' }).selectOption({ label: 'Major' });
     await expect(note(page, 'C')).toHaveAttribute('aria-pressed', 'true');
@@ -169,6 +179,8 @@ test.describe('circle of thirds', () => {
 
   test('a swap moves one step round and names the shared notes', async ({ page }) => {
     await page.goto('/chords?view=circle');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     const swaps = section(page).getByRole('group', { name: 'Swap it for a neighbour' });
     await expect(swaps.getByRole('button')).toHaveCount(2);
     await expect(swaps.getByRole('button', { name: 'Swap for F: shares A and C' })).toBeVisible();
@@ -184,6 +196,8 @@ test.describe('circle of thirds', () => {
 
   test('follows the key and scale, and says so when the scale has no circle', async ({ page }) => {
     await page.goto('/chords?view=circle');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     await press(note(page, 'E'));
     await page.getByRole('combobox', { name: 'Key' }).selectOption({ label: 'F' });
     await page.getByRole('combobox', { name: 'Scale' }).selectOption({ label: 'Major' });
@@ -238,6 +252,8 @@ test.describe('circle of thirds', () => {
         bytes,
       );
     await page.goto('/chords?view=circle');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     await expect(section(page).getByText('Green ring:', { exact: false })).toHaveCount(0);
     await page.getByRole('button', { name: /^MIDI instrument/ }).click();
     await page
@@ -264,6 +280,8 @@ test.describe('circle of thirds', () => {
     test(`fits a ${width}px screen at every chord size`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto('/chords?view=circle');
+      // Wait until the page has switched to the view in the address.
+      await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
       for (const label of ['7th', '9th', '11th', '13th', 'Triad']) {
         await pickSize(page, label);
         const overflow = await page.evaluate(

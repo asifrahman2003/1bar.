@@ -23,6 +23,8 @@ const hydrated = (page: Page) =>
 
 test('the Chord MIDI effect card follows the selected chord', async ({ page }) => {
   await page.goto('/chords?view=midi-effects');
+  // Wait until the page has switched to the view in the address.
+  await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
   const fx = page.locator('#midi-effects');
   await expect(fx.getByText('For Am: set the Shift knobs to +3, +7, +12 semitones.')).toBeVisible();
   await hydrated(page);
@@ -37,6 +39,8 @@ test('the Chord MIDI effect card follows the selected chord', async ({ page }) =
 
 test('the rhythm and melody tips are in the guides', async ({ page }) => {
   await page.goto('/chords?view=builder');
+  // Wait until the page has switched to the view in the address.
+  await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
   await expect(page.getByRole('region', { name: 'Loop builder' })).toBeVisible();
   const rhythm = page.getByRole('region', { name: 'Rhythm guide' });
   await expect(async () => {
@@ -55,6 +59,8 @@ test('the rhythm and melody tips are in the guides', async ({ page }) => {
 
 test('headings follow the key, and Start from sets the root', async ({ page }) => {
   await page.goto('/chords?view=scales');
+  // Wait until the page has switched to the view in the address.
+  await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
   await expect(page.getByRole('heading', { name: 'Every scale in Live, from A' })).toBeVisible();
   await hydrated(page);
   await page.getByRole('button', { name: 'Start from D', exact: true }).click();
@@ -67,6 +73,8 @@ test('headings follow the key, and Start from sets the root', async ({ page }) =
 
 test('the loop builder shows the loop length in bars', async ({ page }) => {
   await page.goto('/chords?view=builder');
+  // Wait until the page has switched to the view in the address.
+  await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
   await hydrated(page);
   const lb = page.getByRole('region', { name: 'Loop builder' });
   await expect(lb.getByText('Loop: 4 bars')).toBeVisible();
@@ -83,6 +91,8 @@ test('the keyboard panel has a Play chord button', async ({ page }) => {
 
 test('the melody sketch can be two bars long on a 1/8 grid', async ({ page }) => {
   await page.goto('/chords?view=melody');
+  // Wait until the page has switched to the view in the address.
+  await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
   const mel = page.getByRole('region', { name: 'Melody sketch', exact: true });
   // Length and Grid sit behind "More options". Retry the first click: before hydration it does nothing.
   await expect(async () => {
@@ -107,6 +117,8 @@ test('the MIDI effects view lists the rest of the effects and the useful ones', 
   page,
 }) => {
   await page.goto('/chords?view=midi-effects');
+  // Wait until the page has switched to the view in the address.
+  await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
   const fx = page.locator('#midi-effects');
   await expect(fx.getByRole('heading', { name: "The rest of Live's MIDI effects" })).toBeVisible();
   await expect(fx.getByText('Rotating Rhythm Generator', { exact: true })).toBeVisible();
@@ -124,6 +136,8 @@ test('the MIDI effects view lists the rest of the effects and the useful ones', 
 
 test('the three melody principles follow the key and the loop', async ({ page }) => {
   await page.goto('/chords?view=melody');
+  // Wait until the page has switched to the view in the address.
+  await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
   const principles = page.getByRole('list', { name: 'Remember these 3 principles' });
   await expect(principles.getByText('mainly within A Minor for now')).toBeVisible();
   await expect(principles.getByText('should support Am → F → C → G')).toBeVisible();
@@ -145,6 +159,8 @@ test('the three melody principles follow the key and the loop', async ({ page })
 
 test('a scale row shows what the scale is useful for', async ({ page }) => {
   await page.goto('/chords?view=scales');
+  // Wait until the page has switched to the view in the address.
+  await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
   const scales = page.locator('#scales');
   await expect(
     scales.getByText('These are associations, not guarantees.', { exact: false }),
@@ -163,6 +179,8 @@ test('every view fits one screen, and the 21 minor loops fit a compact list', as
   });
   for (const id of ['loops', 'builder', 'circle', 'melody', 'midi-effects', 'scales']) {
     await page.goto(`/chords?view=${id}`);
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     await expect(page.locator(`#${id}`)).toBeVisible();
     // The page itself never scrolls: long content scrolls inside its panel.
     expect(
@@ -171,6 +189,8 @@ test('every view fits one screen, and the 21 minor loops fit a compact list', as
     ).toBeLessThanOrEqual(0);
   }
   await page.goto('/chords?view=loops');
+  // Wait until the page has switched to the view in the address.
+  await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
   const rows = page.locator('#loops ul');
   await expect(rows.getByRole('button')).toHaveCount(21);
   // Two rows side by side: 21 loops in 11 lines.
@@ -179,6 +199,8 @@ test('every view fits one screen, and the 21 minor loops fit a compact list', as
 
 test('combined filters load the original preset and recover from no matches', async ({ page }) => {
   await page.goto('/chords?view=loops');
+  // Wait until the page has switched to the view in the address.
+  await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
   await hydrated(page);
   const loops = page.getByRole('region', { name: /^Starting loops/ });
   const style = loops.getByLabel('Progression style');

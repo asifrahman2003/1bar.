@@ -60,6 +60,8 @@ test('on desktop the page fits one screen and the detail stays in view', async (
 
 test('sample filters toggle and narrow the list', async ({ page }) => {
   await page.goto('/library?view=samples');
+  // Wait until the page has switched to the view in the address.
+  await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
   const sources = page.getByRole('list', { name: 'Sample sources' }).getByRole('link');
   await expect(sources).toHaveCount(18);
 
@@ -113,6 +115,8 @@ test('the sound categories are a reference table, linked from the Sounds label',
 
 test('Your folders shows the places for your own files', async ({ page }) => {
   await page.goto('/library?view=your-folders');
+  // Wait until the page has switched to the view in the address.
+  await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
   for (const name of ['Your folders', 'Add Folder', 'User Library', 'Current Project']) {
     await expect(page.getByRole('heading', { level: 3, name, exact: true })).toBeVisible();
   }

@@ -411,6 +411,8 @@ test.describe('Synths page', () => {
   test('the synth types table becomes cards on a phone', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 900 });
     await page.goto('/synths?view=synthesis');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     await expect(page.getByRole('list', { name: 'Five kinds of synth' })).toBeVisible();
     await expect(page.getByRole('table', { name: 'Five kinds of synth' })).toBeHidden();
     const overflow = await page.evaluate(
@@ -423,6 +425,8 @@ test.describe('Synths page', () => {
     page,
   }) => {
     await page.goto('/synths?view=roles');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     const roles = page.getByRole('list', { name: 'Eight ways to use a synth' });
     const cards = roles.getByRole('listitem');
     await expect(cards).toHaveCount(8);
@@ -521,6 +525,8 @@ test.describe('Synths page', () => {
 
   test('which synths to learn first: five in order, Suite ones tagged', async ({ page }) => {
     await page.goto('/synths?view=live-instruments');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     await expect(
       page.getByRole('heading', { level: 2, name: 'Which synths to learn first' }),
     ).toBeVisible();
@@ -580,6 +586,8 @@ test.describe('Synths page', () => {
     page,
   }) => {
     await page.goto('/synths?view=live-instruments');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     for (const name of ['Synths', 'Sampling', 'Drums and percussion', 'Containers and hardware']) {
       await expect(page.getByRole('heading', { level: 3, name, exact: true })).toBeAttached();
     }
@@ -645,6 +653,8 @@ test.describe('Synths views', () => {
 
   test('Frequency map: bands, lanes and the tips', async ({ page }) => {
     await page.goto('/synths?view=frequency-map');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     await expect(page.getByRole('list', { name: 'EQ bands in hertz' })).toBeVisible();
     await expect(page.getByRole('img', { name: /^Rough frequency ranges/ })).toBeVisible();
     await expect(page.getByText('Hear only the low end')).toBeVisible();
@@ -657,6 +667,8 @@ test.describe('Five kinds of synth: a drawing for each', () => {
   test('the table shows one drawing in each row', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/synths?view=synthesis');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     const table = page.getByRole('table', { name: 'Five kinds of synth' });
     for (const type of TYPES) {
       const art = table.locator(`svg[data-synth-art="${type}"]`);
@@ -673,6 +685,8 @@ test.describe('Five kinds of synth: a drawing for each', () => {
   test('the phone cards show them too, without sideways scrolling', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 800 });
     await page.goto('/synths?view=synthesis');
+    // Wait until the page has switched to the view in the address.
+    await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
     const list = page.getByRole('list', { name: 'Five kinds of synth' });
     for (const type of TYPES)
       await expect(list.locator(`svg[data-synth-art="${type}"]`)).toBeVisible();

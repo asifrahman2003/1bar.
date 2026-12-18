@@ -55,6 +55,8 @@ for (const width of [375, 390]) {
       await check([page.getByRole('img', { name: /^Arrangement chart/ })]);
 
       await page.goto('/arrange?view=tension-and-drops');
+      // Wait until the page has switched to the view in the address.
+      await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
       await check([page.getByRole('region', { name: 'Build and drop' }).getByRole('img').first()]);
       await page.getByRole('radio', { name: 'Transitions' }).click();
       await check([page.getByRole('list', { name: 'Transition effects' })]);
@@ -62,6 +64,8 @@ for (const width of [375, 390]) {
       await expect(page.getByRole('table', { name: 'Transition effects' })).toBeHidden();
 
       await page.goto('/arrange?view=call-and-response');
+      // Wait until the page has switched to the view in the address.
+      await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
       await check([page.getByRole('img', { name: /^4 bars\. Call: bars 1 to 2/ })]);
     });
 
@@ -87,6 +91,8 @@ for (const width of [375, 390]) {
         expect(await pageOverflow(page)).toBeLessThanOrEqual(0);
       }
       await page.goto('/synths?view=synthesis');
+      // Wait until the page has switched to the view in the address.
+      await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
       await expect(page.getByRole('table', { name: 'Five kinds of synth' })).toBeHidden();
     });
   });
@@ -95,10 +101,14 @@ for (const width of [375, 390]) {
 test('the tables come back from 768px', async ({ page }) => {
   await page.setViewportSize({ width: 768, height: 900 });
   await page.goto('/arrange?view=tension-and-drops');
+  // Wait until the page has switched to the view in the address.
+  await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
   await page.getByRole('radio', { name: 'Transitions' }).click();
   await expect(page.getByRole('table', { name: 'Transition effects' })).toBeVisible();
   expect(await innerScrollers(page)).toEqual([]);
   await page.goto('/synths?view=synthesis');
+  // Wait until the page has switched to the view in the address.
+  await expect(page.locator('html')).not.toHaveAttribute('data-query', 'pending');
   await expect(page.getByRole('table', { name: 'Five kinds of synth' })).toBeVisible();
   expect(await innerScrollers(page)).toEqual([]);
 });
